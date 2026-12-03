@@ -1,0 +1,38 @@
+import { myocardium, great-vessels } from "./surfaces.reel"
+import { valves-fill, valves-eject } from "./valves.reel"
+
+# +Z faces the removed anterior wall. In this view the subject's right
+# appears on the left. The cool/warm lining identifies each blood circuit.
+part cutaway
+  use myocardium
+  use great-vessels
+  use muscle-fibers
+
+# These two states share the same tissue and blood-vessel geometry.
+part heart
+  use cutaway
+  use valves-fill
+
+part ejecting-heart
+  use cutaway
+  use valves-eject
+
+part muscle-fibers
+  sphere at=1.53,-0.15,0.481 scale=0.19,0.019,0.015 rotate=0,0,60 color=#DB8B7D inspect="Cut muscle fibers"
+  sphere at=1.54,-0.32,0.481 scale=0.22,0.019,0.015 rotate=0,0,55 color=#DB8B7D inspect="Cut muscle fibers"
+  sphere at=1.45,-0.54,0.481 scale=0.21,0.019,0.015 rotate=0,0,46 color=#DB8B7D inspect="Cut muscle fibers"
+  sphere at=1.39,-0.71,0.481 scale=0.23,0.019,0.015 rotate=0,0,45 color=#DB8B7D inspect="Cut muscle fibers"
+  sphere at=1.31,-0.88,0.481 scale=0.22,0.019,0.015 rotate=0,0,44 color=#DB8B7D inspect="Cut muscle fibers"
+  sphere at=1.2,-1.04,0.481 scale=0.21,0.019,0.015 rotate=0,0,40 color=#DB8B7D inspect="Cut muscle fibers"
+  sphere at=1.1,-1.2,0.481 scale=0.22,0.019,0.015 rotate=0,0,39 color=#DB8B7D inspect="Cut muscle fibers"
+  sphere at=0.98,-1.37,0.481 scale=0.18,0.019,0.015 rotate=0,0,37 color=#DB8B7D inspect="Cut muscle fibers"
+  sphere at=0.87,-1.51,0.481 scale=0.15,0.019,0.015 rotate=0,0,35 color=#DB8B7D inspect="Cut muscle fibers"
+  sphere at=0.78,-1.66,0.481 scale=0.14,0.019,0.015 rotate=0,0,30 color=#DB8B7D inspect="Cut muscle fibers"
+  sphere at=0.63,-1.82,0.481 scale=0.11,0.019,0.015 rotate=0,0,28 color=#DB8B7D inspect="Cut muscle fibers"
+  sphere at=-0.02,-0.16,0.481 scale=0.14,0.019,0.015 rotate=0,0,89 color=#DB8B7D inspect="Cut muscle fibers"
+  sphere at=-0.01,-0.32,0.481 scale=0.16,0.019,0.015 rotate=0,0,91 color=#DB8B7D inspect="Cut muscle fibers"
+  sphere at=0,-0.48,0.481 scale=0.14,0.019,0.015 rotate=0,0,90 color=#DB8B7D inspect="Cut muscle fibers"
+  sphere at=0.015,-0.65,0.481 scale=0.14,0.019,0.015 rotate=0,0,92 color=#DB8B7D inspect="Cut muscle fibers"
+  sphere at=0.045,-0.81,0.481 scale=0.12,0.019,0.015 rotate=0,0,96 color=#DB8B7D inspect="Cut muscle fibers"
+  sphere at=0.095,-0.99,0.481 scale=0.13,0.019,0.015 rotate=0,0,90 color=#DB8B7D inspect="Cut muscle fibers"
+  sphere at=0.11,-1.15,0.481 scale=0.11,0.019,0.015 rotate=0,0,100 color=#DB8B7D inspect="Cut muscle fibers"

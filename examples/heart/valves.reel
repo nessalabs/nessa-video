@@ -1,0 +1,96 @@
+# Hinges are shared between the tricuspid and mitral orifices. Each flow phase
+# moves the leaflets about their annulus and the chordae about papillary muscles.
+
+part leaflet
+  mesh inspect="Valve leaflet" color=#FFE1B5
+    ```three
+    {"attributes":{"position":[
+      0,-0.005,-0.18,0,0.048,-0.063,0,0.045,0.063,0,-0.003,0.18,
+      0.11,0.03,-0.18,0.11,0.083,-0.063,0.11,0.08,0.063,0.11,0.032,0.18,
+      0.25,0.022,-0.135,0.25,0.075,-0.047,0.25,0.072,0.047,0.25,0.024,0.135,
+      0.345,-0.011,-0.08,0.345,0.042,-0.028,0.345,0.039,0.028,0.345,-0.009,0.08,
+      0.4,-0.028,-0.014,0.4,0.025,-0.005,0.4,0.022,0.005,0.4,-0.026,0.014
+    ]},"index":[
+      0,1,5,0,5,4,1,2,6,1,6,5,2,3,7,2,7,6,4,5,9,
+      4,9,8,5,6,10,5,10,9,6,7,11,6,11,10,8,9,13,8,13,12,
+      9,10,14,9,14,13,10,11,15,10,15,14,12,13,17,12,17,16,13,14,18,
+      13,18,17,14,15,19,14,19,18
+    ]}
+    ```
+
+part chord
+  cylinder at=0,0.204,0 scale=0.013,0.413,0.013 color=#F1CFB2 inspect="Chordae tendineae"
+
+part tendons-fill
+  use chord at=.085,-.73,0
+    pose 0s rotate=0,0,-20.231
+  use chord
+    pose 0s at=0.237,-0.319,0 rotate=0,0,159.769
+
+part inlet-fill
+  use leaflet
+    pose 0s rotate=0,0,-53
+  use tendons-fill at=0,0,-0.035
+  use tendons-fill at=0,0,0.026
+  sphere at=.085,-.82,-.090 scale=.118,.215,.385 rotate=-40,0,0 color=#A57C7C inspect="Papillary muscle"
+
+part outlet-fill
+  use leaflet at=-0.2,0,0 scale=.51
+    pose 0s rotate=0,0,-5
+  use leaflet at=0.2,0,0 scale=.51 mirror=x
+    pose 0s rotate=0,0,-5
+
+part valves-fill
+  use inlet-fill at=-1.19,0.17,.405 scale=.95
+  use inlet-fill at=-0.43,0.17,.405 scale=.95 mirror=x
+  use inlet-fill at=0.4,0.2,.405 scale=.95
+  use inlet-fill at=1.16,0.2,.405 scale=.95 mirror=x
+  use outlet-fill at=-.25,.42,.622 rotate=0,0,-11 scale=.88
+  use outlet-fill at=.26,.45,.615 rotate=0,0,15 scale=.83
+
+part tendons-eject
+  use chord at=.085,-.73,0
+    pose 0s rotate=0,0,-20.231
+    pose 0.48s rotate=0,0,-20.231
+    pose 1s rotate=0,0,-23.227
+    pose 8.7s rotate=0,0,-23.227
+    pose 9.35s rotate=0,0,-20.231
+  use chord
+    pose 0s at=0.237,-0.319,0 rotate=0,0,159.769
+    pose 0.48s at=0.237,-0.319,0 rotate=0,0,159.769
+    pose 1s at=0.397,-0.003,0 rotate=0,0,156.773
+    pose 8.7s at=0.397,-0.003,0 rotate=0,0,156.773
+    pose 9.35s at=0.237,-0.319,0 rotate=0,0,159.769
+
+part inlet-eject
+  use leaflet
+    pose 0s rotate=0,0,-53
+    pose 0.48s rotate=0,0,-53
+    pose 1s rotate=0,0,0
+    pose 8.7s rotate=0,0,0
+    pose 9.35s rotate=0,0,-53
+  use tendons-eject at=0,0,-0.035
+  use tendons-eject at=0,0,0.026
+  sphere at=.085,-.82,-.090 scale=.118,.215,.385 rotate=-40,0,0 color=#A57C7C inspect="Papillary muscle"
+
+part outlet-eject
+  use leaflet at=-0.2,0,0 scale=.51
+    pose 0s rotate=0,0,-5
+    pose 0.48s rotate=0,0,-5
+    pose 1s rotate=0,0,77
+    pose 8.7s rotate=0,0,77
+    pose 9.35s rotate=0,0,-5
+  use leaflet at=0.2,0,0 scale=.51 mirror=x
+    pose 0s rotate=0,0,-5
+    pose 0.48s rotate=0,0,-5
+    pose 1s rotate=0,0,77
+    pose 8.7s rotate=0,0,77
+    pose 9.35s rotate=0,0,-5
+
+part valves-eject
+  use inlet-eject at=-1.19,0.17,.405 scale=.95
+  use inlet-eject at=-0.43,0.17,.405 scale=.95 mirror=x
+  use inlet-eject at=0.4,0.2,.405 scale=.95
+  use inlet-eject at=1.16,0.2,.405 scale=.95 mirror=x
+  use outlet-eject at=-.25,.42,.622 rotate=0,0,-11 scale=.88
+  use outlet-eject at=.26,.45,.615 rotate=0,0,15 scale=.83

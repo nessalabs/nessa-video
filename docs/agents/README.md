@@ -26,6 +26,8 @@ Then everything is available from the CLI, with no repository needed:
 5. `reel still -o DIR FILE` and look at each scene's PNG.
 6. `reel render -o OUT.mp4 FILE`.
 
+For narrated 3D on a Mac, `reel float FILE` plays the model above the desktop and closes at the end. Use `--timeout 12s` to dismiss it earlier, even while paused. The heart lesson is a runnable example. [Human heart](../../examples/human-heart.reel)
+
 `voice phonon` narrates with the built-in local voice (Harper); nothing
 needs to be set up. The first narrated render on a machine unpacks the
 voice model into the user cache, about 63 MB.
