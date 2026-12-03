@@ -40,18 +40,19 @@ type CheckReport struct {
 
 // SceneInfo summarizes one scene.
 type SceneInfo struct {
-	Name     string  `json:"name"`
-	Elements int     `json:"elements"`
-	Steps    int     `json:"steps"`
-	Duration string  `json:"duration,omitempty"` // as written in the script
-	Start    float64 `json:"start"`              // seconds into the video
-	Seconds  float64 `json:"seconds"`            // how long it plays
+	Objects3D int     `json:"objects3d,omitempty"`
+	Name      string  `json:"name"`
+	Elements  int     `json:"elements"`
+	Steps     int     `json:"steps"`
+	Duration  string  `json:"duration,omitempty"` // as written in the script
+	Start     float64 `json:"start"`              // seconds into the video
+	Seconds   float64 `json:"seconds"`            // how long it plays
 }
 
 // Check resolves a script that reads no files.
 func Check(src string) CheckReport { return CheckIn(src, "") }
 
-// CheckIn resolves a script whose `file=` paths are relative to dir.
+// CheckIn resolves a script whose imports and entry-file assets are relative to dir.
 // An empty dir means the script cannot read files.
 func CheckIn(src, dir string) CheckReport { return CheckWith(src, dir, nil) }
 
@@ -97,6 +98,9 @@ func CheckWith(src, dir string, vo func(*c.VoiceSpec) voice.Voice) CheckReport {
 		n := 0
 		s.Root.Walk(func(*c.Element) { n++ })
 		info := SceneInfo{Name: s.Name, Elements: n - 1, Steps: len(s.Steps)}
+		if s.World != nil {
+			info.Objects3D = len(s.World.Objects)
+		}
 		if s.Duration > 0 {
 			info.Duration = s.Duration.String()
 		}
@@ -187,7 +191,13 @@ func (r CheckReport) FormatTimeline() string {
 func (r CheckReport) FormatText(file string) string {
 	var b strings.Builder
 	for _, d := range r.Diags {
-		fmt.Fprintf(&b, "%s:%s\n", file, d.Error())
+		switch {
+		case d.Pos.File == "":
+			d.Pos.File = file
+		case filepath.Ext(d.Pos.File) == ".reel" && !filepath.IsAbs(d.Pos.File):
+			d.Pos.File = filepath.Join(filepath.Dir(file), d.Pos.File)
+		}
+		fmt.Fprintln(&b, d.Error())
 	}
 	errs, warns := 0, 0
 	for _, d := range r.Diags {

@@ -86,7 +86,7 @@ func (r *resolver) plotBlock(e *c.Element, n *script.Node) {
 		if t == "" || strings.HasPrefix(t, "# ") {
 			continue
 		}
-		pos := diag.Pos{Line: n.Pos.Line + 1 + i, Col: n.Pos.Col + 2}
+		pos := diag.Pos{File: n.File, Line: n.Pos.Line + 1 + i, Col: n.Pos.Col + 2}
 		head, rest := "complex", t
 		if m := plotFn.FindStringSubmatch(t); m != nil {
 			head, rest = "y", m[1]

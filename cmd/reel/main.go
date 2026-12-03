@@ -39,7 +39,8 @@ Workflow for agents and people:
   3. Check it:                  reel check FILE     exit 0 = ok, 1 = problems; each
                                 problem has a line number and a suggested fix.
                                 Add --json for machine-readable output.
-  4. Look at it:                reel still -o DIR FILE   one PNG per scene; read them.
+  4. Inspect the layout:        reel inspect --at 1 FILE   text bounds at a frame
+     Preview the image:         reel still --scale 0.25 -o DIR FILE
   5. Render it:                 reel render -o OUT.mp4 FILE
   Fix what check reports and re-run until it passes before rendering.
 
@@ -48,14 +49,24 @@ Commands:
                 Parse and resolve a script; report problems with line numbers.
                 --timeline lists when every step runs; --explain '#id' shows
                 where each property of an element came from.
-  still [--scene NAME | --at SECONDS] [-o PATH] FILE
+  still [--scene NAME | --at SECONDS] [--scale FACTOR] [-o PATH] FILE
                 Render how each scene looks once its steps have run, as PNG.
-  render [-o OUT.mp4] [--crf N] [--preset NAME] [--mute] FILE
+  render [-o OUT.mp4] [--scale FACTOR] [--crf N] [--preset NAME] [--mute] FILE
                 Render the whole video. --mute skips narration.
   skill         Print the reel skill: how to plan and write a good script.
   skill install [DIR]
                 Install the skill for an agent (default ~/.claude/skills/reel).
   ref           Print the built-in kinds, steps and properties.
+  ref 3d        Show 3D parts, component imports, lofts, meshes and motion presets.
+  ref audio     Set up local narration, time speech to a scene and export audio.
+  ref web       Build and embed an interactive WebAssembly viewer in a chat host.
+  3d --help     Quick guide to authoring, inspecting, previewing and exporting 3D.
+  inspect [--at SEC | --from SEC --to SEC --every-frames N] [--summary] [--focus NAME|PATH]
+          [--position] [--guides LIST] [--crop square|W:H] [--overlaps]
+          [--bounds] [--ascii] [--json] FILE
+                Locate objects, count a component's geometry and check framing.
+  import [-o OUT.glb] FILE.blend
+                Export visible meshes from a Blender project using installed Blender.
   themes        List the built-in theme packs.
   theme export NAME [DIR]
                 Copy a built-in pack to DIR (default themes/NAME) to edit it.
@@ -109,6 +120,12 @@ func main() {
 	switch os.Args[1] {
 	case "check":
 		os.Exit(check(os.Args[2:]))
+	case "inspect":
+		os.Exit(inspect(os.Args[2:], os.Stdout, os.Stderr))
+	case "3d":
+		os.Exit(threeDHelp(os.Args[2:], os.Stdout, os.Stderr))
+	case "import":
+		os.Exit(importCmd(os.Args[2:]))
 	case "still":
 		os.Exit(still(os.Args[2:]))
 	case "render":
@@ -124,7 +141,19 @@ func main() {
 	case "theme":
 		os.Exit(themeCmd(os.Args[2:]))
 	case "ref":
-		ref()
+		if len(os.Args) == 3 && (os.Args[2] == "3d" || os.Args[2] == "web" || os.Args[2] == "audio") {
+			b, err := skill.Files.ReadFile("references/" + os.Args[2] + ".md")
+			if err != nil {
+				fmt.Fprintln(os.Stderr, err)
+				os.Exit(1)
+			}
+			os.Stdout.Write(b)
+		} else if len(os.Args) == 2 {
+			ref()
+		} else {
+			fmt.Fprintln(os.Stderr, "usage: reel ref [3d|web|audio]")
+			os.Exit(2)
+		}
 	case "skill":
 		os.Exit(skillCmd(os.Args[2:]))
 	case "version", "--version", "-v":
@@ -196,6 +225,7 @@ func ref() {
 	sec := func(title string, items []string) {
 		fmt.Printf("%s\n  %s\n\n", title, strings.Join(items, " "))
 	}
+	fmt.Println("3D scenes can import reusable parts, build hulls from cross-sections, and animate meshes. Run reel ref 3d for syntax.")
 	fmt.Println("Kinds and what they take (every element also takes state= enter= exit= hidden= w= h=)")
 	for _, group := range [][]string{c.Primitives, c.Layouts, c.Blocks} {
 		for _, k := range group {
@@ -271,12 +301,13 @@ func printJSON(v any) {
 
 func still(args []string) int {
 	fs := flag.NewFlagSet("still", flag.ExitOnError)
+	scale := fs.Float64("scale", 1, "output resolution multiplier, e.g. 0.25 for a draft or 2 for double size")
 	scene := fs.String("scene", "", "render only this scene")
 	at := fs.Float64("at", -1, "render the frame at this many seconds into the video instead")
 	out := fs.String("o", ".", "output directory, or a .png file with --scene")
 	fs.Parse(args)
 	if fs.NArg() != 1 {
-		fmt.Fprintln(os.Stderr, "usage: reel still [--scene NAME] [-o PATH] FILE")
+		fmt.Fprintln(os.Stderr, "usage: reel still [--at SEC | --scene NAME] [--scale FACTOR] [-o PATH] FILE")
 		return 2
 	}
 	file := fs.Arg(0)
@@ -290,7 +321,7 @@ func still(args []string) int {
 		fmt.Fprintln(os.Stderr, "reel:", err)
 		return 1
 	}
-	sa := app.Stills{Raster: cv, Measure: cv, Dir: filepath.Dir(file), Voice: offlineVoice}
+	sa := app.Stills{Scale: scale, Raster: cv, Measure: cv, Dir: filepath.Dir(file), Voice: offlineVoice}
 	if *at >= 0 {
 		img, rep, err := sa.RenderAt(string(src), *at)
 		if err != nil {
@@ -361,13 +392,14 @@ func still(args []string) int {
 
 func renderCmd(args []string) int {
 	fs := flag.NewFlagSet("render", flag.ExitOnError)
+	scale := fs.Float64("scale", 1, "output resolution multiplier, e.g. 0.25 for a draft or 2 for double size")
 	out := fs.String("o", "", "output file (default: the script name with .mp4)")
 	crf := fs.Float64("crf", 18, "quality: lower is better and larger, 14 to 28 is useful")
 	preset := fs.String("preset", "veryfast", "x264 speed preset: ultrafast to slow")
 	mute := fs.Bool("mute", false, "skip narration even if the script names a voice")
 	fs.Parse(args)
 	if fs.NArg() != 1 {
-		fmt.Fprintln(os.Stderr, "usage: reel render [-o OUT.mp4] [--crf N] [--preset NAME] FILE")
+		fmt.Fprintln(os.Stderr, "usage: reel render [--scale FACTOR] [-o OUT.mp4] [--crf N] [--preset NAME] FILE")
 		return 2
 	}
 	file := fs.Arg(0)
@@ -392,6 +424,7 @@ func renderCmd(args []string) int {
 		return 1
 	}
 	vs := app.Videos{
+		Scale:  scale,
 		Raster: cv, Measure: cv, CRF: *crf, Preset: *preset, Dir: filepath.Dir(file),
 		NewEncoder:  func(w io.Writer, o encode.Options) (encode.Encoder, error) { return x264.New(w, o) },
 		Mute:        *mute,
@@ -406,7 +439,7 @@ func renderCmd(args []string) int {
 				}
 				return voice.Cached{Voice: el, Dir: voice.CacheDir()}, nil
 			case "phonon":
-				return localVoice(spec)
+				return localVoice(spec), nil
 			case "silent":
 				return voice.Silent{}, nil
 			}
@@ -551,12 +584,9 @@ func offlineVoice(spec *c.VoiceSpec) voice.Voice {
 // localVoice loads the Phonon model, fetching the pinned checkpoint and the
 // voice into the cache first unless model= names a folder of its own. The
 // model loads only when a line is not in the voice cache.
-func localVoice(spec *c.VoiceSpec) (voice.Voice, error) {
-	if !phonon.Available {
-		return nil, phonon.ErrNotBuilt
-	}
+func localVoice(spec *c.VoiceSpec) voice.Cached {
 	key := phonon.KeyFor(spec.Model, spec.ID, spec.Tune)
-	return voice.Cached{Voice: &lazyPhonon{spec: spec, key: key}, Dir: voice.CacheDir()}, nil
+	return voice.Cached{Voice: &lazyPhonon{spec: spec, key: key}, Dir: voice.CacheDir()}
 }
 
 // lazyPhonon loads the model on the first line that needs speaking.
@@ -571,6 +601,9 @@ type lazyPhonon struct {
 func (l *lazyPhonon) Key() string { return l.key }
 
 func (l *lazyPhonon) Speak(ctx context.Context, text string) (voice.Spoken, error) {
+	if !phonon.Available {
+		return voice.Spoken{}, phonon.ErrNotBuilt
+	}
 	l.once.Do(func() {
 		dir, name := l.spec.Model, l.spec.ID
 		if dir == "" {

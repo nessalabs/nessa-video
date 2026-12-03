@@ -14,14 +14,17 @@ import (
 
 	"github.com/nessalabs/nessa-video/assets"
 	"github.com/nessalabs/nessa-video/internal/render"
+	"github.com/nessalabs/nessa-video/scene3d"
 )
 
 // Canvas is the pure-Go backend built on github.com/tdewolff/canvas.
 // Canvas implements render.Rasterizer.
 type Canvas struct {
-	math  sync.Map // tex -> mathResult
-	fonts map[string]*canvas.FontFamily
-	paths sync.Map // d -> *canvas.Path
+	shapeMu sync.Mutex // the font shaper updates its glyph cache while measuring and shaping text
+	worlds  sync.Pool  // renderer scratch is exclusive to the frame being drawn
+	math    sync.Map   // tex -> mathResult
+	fonts   map[string]*canvas.FontFamily
+	paths   sync.Map // d -> *canvas.Path
 }
 
 const mmPerPt = 25.4 / 72
@@ -51,6 +54,8 @@ func (c *Canvas) Measure(s, font string, size float64) float64 {
 	if !ok {
 		f = c.fonts["sans400"]
 	}
+	c.shapeMu.Lock()
+	defer c.shapeMu.Unlock()
 	return f.Face(size / mmPerPt).TextWidth(s)
 }
 
@@ -80,9 +85,24 @@ func (c *Canvas) Rasterize(l *render.List, dst *image.RGBA) error {
 	cv := canvas.New(float64(l.W), float64(l.H))
 	ctx := canvas.NewContext(cv)
 	ctx.SetCoordSystem(canvas.CartesianIV)
-	ctx.SetFillColor(l.BG)
-	ctx.SetStrokeColor(canvas.Transparent)
-	ctx.DrawPath(0, 0, canvas.Rectangle(float64(l.W), float64(l.H)))
+	if l.World != nil {
+		r, _ := c.worlds.Get().(*scene3d.Renderer)
+		if r == nil {
+			r = new(scene3d.Renderer)
+		}
+		err := r.Draw(dst, l.World, l.Seconds)
+		c.worlds.Put(r)
+		if err != nil {
+			return err
+		}
+		if len(l.Ops) == 0 {
+			return nil
+		}
+	} else {
+		ctx.SetFillColor(l.BG)
+		ctx.SetStrokeColor(canvas.Transparent)
+		ctx.DrawPath(0, 0, canvas.Rectangle(float64(l.W), float64(l.H)))
+	}
 	ctx.SetStrokeCapper(canvas.RoundCap)
 	ctx.SetStrokeJoiner(canvas.RoundJoin)
 
@@ -119,7 +139,7 @@ func (c *Canvas) Rasterize(l *render.List, dst *image.RGBA) error {
 			ctx.DrawPath(0, 0, p)
 		case render.TextOp:
 			f := c.fonts[op.Font]
-			face := f.Face(op.Size/mmPerPt, color.Color(op.Color))
+
 			align := canvas.Left
 			switch op.Anchor {
 			case render.Middle:
@@ -127,7 +147,11 @@ func (c *Canvas) Rasterize(l *render.List, dst *image.RGBA) error {
 			case render.End:
 				align = canvas.Right
 			}
-			ctx.DrawText(op.X, op.Y, canvas.NewTextLine(face, op.Text, align))
+			c.shapeMu.Lock()
+			face := f.Face(op.Size/mmPerPt, color.Color(op.Color))
+			line := canvas.NewTextLine(face, op.Text, align)
+			c.shapeMu.Unlock()
+			ctx.DrawText(op.X, op.Y, line)
 		}
 	}
 	ctx.ResetView()

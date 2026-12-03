@@ -253,9 +253,13 @@ func (s *Stage) view(lay layout.Result, target *c.Element) (z, cx, cy float64) {
 
 // Frame returns the display list for one moment of a scene.
 func (s *Stage) Frame(sc *c.Scene, lay layout.Result, m motion.Moment) *render.List {
+	return s.frame(sc, lay, m, nil)
+}
+
+func (s *Stage) frame(sc *c.Scene, lay layout.Result, m motion.Moment, inspect *frameInspection) *render.List {
 	lay = lay.At(m.T) // live containers and set text move during the scene
 	dw, dh, scale := s.Design()
-	l := &render.List{W: s.W, H: s.H, BG: s.col("bg")}
+	l := &render.List{W: s.W, H: s.H, BG: s.col("bg"), World: sc.World, Seconds: m.T}
 	opt := s.Options()
 	area := s.Area()
 
@@ -269,7 +273,7 @@ func (s *Stage) Frame(sc *c.Scene, lay layout.Result, m motion.Moment) *render.L
 		Mul(render.Affine{z, 0, 0, z, 0, 0}).
 		Mul(render.Translate(-cx, -cy))
 
-	p := &painter{s: s, l: l, view: view, m: view, lay: lay, mo: m, opt: opt}
+	p := &painter{s: s, l: l, view: view, m: view, lay: lay, mo: m, opt: opt, inspect: inspect}
 	// carried elements glide from where the last scene left them
 	if g := m.Glide(); g < 1 && len(lay.Came) > 0 {
 		p.glide = map[*c.Element]render.Affine{}
@@ -364,16 +368,20 @@ func (s *Stage) Frame(sc *c.Scene, lay layout.Result, m motion.Moment) *render.L
 		if prev != "" && mix < 1 {
 			p.opacity = op * (1 - mix)
 			p.m = base.Mul(render.Translate(0, -8*mix))
-			p.runs(prev, dw/2, y, t, s.col("ink-2"), s.col("hi"), render.Middle)
+			p.heading("@heading.previous", prev, dw/2, y, t)
 		}
 		p.opacity = op * mix
 		p.m = base.Mul(render.Translate(0, 8*(1-mix)))
-		p.runs(text, dw/2, y, t, s.col("ink-2"), s.col("hi"), render.Middle)
+		p.heading("@heading", text, dw/2, y, t)
 		p.m = base
+	}
+	var footer float64
+	if sc.World != nil {
+		footer = p.swingCounters(sc.World.SwingCounters(m.T), dw, dh)
 	}
 	if words, elapsed, op := m.Subtitle(); op > 0 {
 		p.opacity = op
-		p.subtitle(words, elapsed, dw/2, dh-SubtitleBand/2+8, opt.Type["caption"])
+		p.subtitle(words, elapsed, dw/2, dh-SubtitleBand/2+8-footer, opt.Type["caption"])
 	}
 	return l
 }
@@ -384,6 +392,7 @@ func (s *Stage) Still(sp *motion.ScenePlan) *render.List {
 }
 
 type painter struct {
+	inspect *frameInspection
 	s       *Stage
 	tone    string // the tone of the element being drawn, or ""
 	l       *render.List
@@ -602,6 +611,13 @@ func (p *painter) element(e *c.Element, inherited string, opacity, rise float64)
 	p.m = p.view.Mul(render.Translate(0, -rise))
 	p.opacity = opacity
 	p.draw = ap.Draw
+	if p.inspect != nil && placed && r.W > 0 && r.H > 0 {
+		box := r
+		if p.drawingIso && e == p.iso && p.isoBox != nil {
+			box = *p.isoBox
+		}
+		p.inspect.visible[e] = frameRect(p.m, box)
+	}
 
 	p.tone = ""
 	plain := lk.text // the text colour before any tone
@@ -1426,6 +1442,9 @@ func (p *painter) subtitle(words []c.SaidWord, elapsed, cx, y float64, t layout.
 		total += widths[i]
 	}
 	x := cx - total/2
+	if p.inspect != nil {
+		p.inspectLine("@subtitle", "subtitle", strings.Join(texts, " "), cx, y, total, t.Size)
+	}
 	for i, w := range line {
 		dim, said, now := s.col("ink-dim"), s.col("ink-2"), s.col("hi")
 		if w.Tone != "" { // a toned word keeps its colour, dim until said

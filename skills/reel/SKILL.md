@@ -1,6 +1,6 @@
 ---
 name: reel
-description: Write a .reel script and render a short explainer video with the reel CLI. Use when asked to make a video, animation or visual walkthrough of a code change, pull request, system design, algorithm, or incident analysis, or to update an existing .reel script.
+description: Write a .reel script and render a short explainer video with the reel CLI. Use when asked to make a video, animation or visual walkthrough of a code change, pull request, system design, algorithm, 3D product model, physics experiment, or incident analysis, or to update an existing .reel script.
 ---
 
 # reel
@@ -11,6 +11,8 @@ You write the `.reel` script; `reel check` catches mistakes and timing issues,
 `reel render` writes the MP4. Read [the language reference](references/language.md)
 for element and step syntax, and [explaining a change](references/explaining.md)
 for the cognitive-load rules behind these guidelines.
+
+For a 3D assembly, define each repeated `part` once and place it with `use`. A scene can import a named part from another `.reel` file. Use `loft` for a hull drawn from cross-sections and `lathe` for a revolved profile. For an imported model, put glTF JSON or base64 GLB in a tagged block under `mesh`. Three.js geometry and OBJ can also be authored inline. For a silent physics lesson, start with a prediction, then show it with a pendulum or bouncing object. [3D reference](references/3d.md)
 
 ## How to tell an interactive-feeling story
 
@@ -125,7 +127,13 @@ for every built-in kind, step, and property.
 reel check video.reel                     # errors, warnings, and scene lengths
 reel check --timeline video.reel          # exact start/end time of every step
 reel still -o stills video.reel           # one PNG per scene, after its steps
-reel still --at 42.5 -o f.png video.reel  # inspect a single moment
+reel inspect --at 1 --bounds video.reel  # check placement as text
+reel inspect --at 4 --focus porthole --ascii=false video.reel  # count placed parts in each porthole
+reel inspect --at 4 --guides thirds,safe --position video.reel  # check placement against guides
+reel inspect --at 4 --focus porthole --crop square --overlaps video.reel  # measure crop cuts and intersections
+reel inspect --summary --crop square --sheet worst.png video.reel  # scan every frame and report problem ranges
+reel inspect --from 0 --to 3 --every-frames 15 video.reel
+reel still --at 1 --scale 0.25 -o draft.png video.reel
 reel render -o video.mp4 video.reel
 ```
 

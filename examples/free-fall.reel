@@ -1,0 +1,22 @@
+video "Two drops"
+  size 1920x1080 fps 30
+
+tokens
+  ink-2 #283A51
+  hi #673262
+  size-heading 38
+
+scene drop 9s
+  world style=clay motion=stop-motion bg=#DEF1EF light=-0.5,1,0.5 shadows=7
+    camera eye=2.0,3.0,8.1 target=0,1.66,0 fov=32
+    cylinder at=0,0.08,0 scale=5.0,0.16,2.45 color=#548886
+    cylinder at=0,0.18,0 scale=5.1,0.10,2.5 color=#B4DCCC
+    cylinder at=-1.12,0.29,0 scale=1.45,0.12,1.45 color=#EDB73F
+    cylinder at=1.12,0.29,0 scale=1.45,0.12,1.45 color=#EDB73F
+    # Baseline puts the bottom of each sphere on its pad (top y=0.35).
+    # A 2.18 m drop on Earth takes 2/3 s, exactly eight stop-motion poses.
+    sphere at=-1.12,0.55,0 scale=0.40 bounce=2.18 release=2.0 color=#008B81 texture=checker
+    sphere at=1.12,0.75,0 scale=0.80 bounce=2.18 release=2.0 color=#D95980 texture=stripes
+  say "Which ball will ==land first?=="
+  say "Watch both balls touch down ==together==." at=3.5s
+  say "Without air, both ==speed up equally==." at=6s

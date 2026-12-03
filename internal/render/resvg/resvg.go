@@ -106,6 +106,9 @@ func (r *Resvg) SVG(l *render.List) []byte {
 }
 
 func (r *Resvg) Rasterize(l *render.List, dst *image.RGBA) error {
+	if l.World != nil {
+		return fmt.Errorf("the resvg benchmark adapter only renders 2D display lists")
+	}
 	svg := r.SVG(l)
 	rc := C.rv_render((*C.uint8_t)(unsafe.Pointer(&svg[0])), C.size_t(len(svg)), C.uint32_t(l.W), C.uint32_t(l.H), (*C.uint8_t)(unsafe.Pointer(&dst.Pix[0])))
 	if rc != 0 {

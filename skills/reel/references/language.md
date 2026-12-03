@@ -33,6 +33,36 @@ Every line is `kind #id .class "text" key=value`. Indented lines belong to
 the line above. `# ` starts a comment. In quoted text, `\"` is a quote and
 `\n` a new line; on `math` lines backslashes are left for TeX.
 
+## Import components from another file
+
+Begin each file with its imports, before `video`, `part` or any other declaration. Comments and blank lines can appear among the imports. A module exposes its top-level 3D `part`, 2D `define` and `sequence` declarations. Each path is relative to the importing file. A component can use its file's own helpers and imports, and its asset paths are relative to its file. Keep the video and scenes in the entry script.
+
+```text
+import porthole from "./parts/porthole.reel"
+import { observation-dome, searchlight as lamp } from "./parts/bow.reel"
+```
+
+Instantiate a 3D component with `use lamp` inside a world or part. A 2D component or sequence is called by its imported name.
+
+## Reuse values in one file
+
+Declare a file variable with `let name = value` after the imports. Use a single token for a number or color, or quotes for a string containing spaces. Refer to the value with `${name}` in arguments and property values. Values are local to their declaring file, and a part reads its own props with `{name}`. Here the scene passes two file variables to one instance of the imported sub.
+
+```text
+import nereid from "./submersible/nereid.reel"
+
+let surveyTeal = #277A87
+let portBolts = 6
+
+video "Survey sub"
+scene dive 5s
+  world style=clay
+    camera eye=4,2,5 target=0,1.4,0
+    use nereid hullColor=${surveyTeal} boltCount=${portBolts}
+```
+
+Use literal names and paths in imports. Variable references can point to another `let` in the same file, including one declared later. Code blocks and geometry fences retain their literal text.
+
 ## Elements
 
 | Kind | Notes |

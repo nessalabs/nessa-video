@@ -1,0 +1,460 @@
+package main
+
+import (
+	"encoding/json"
+	"errors"
+	"flag"
+	"fmt"
+	"image"
+	"io"
+	"math"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+
+	"github.com/nessalabs/nessa-video/internal/app"
+	"github.com/nessalabs/nessa-video/internal/render/canvas"
+)
+
+const guide3D = `Build and inspect a Reel 3D scene
+
+  reel ref 3d                       Full syntax and runnable examples
+  reel ref web                      Browser preview, controls and file loading
+  reel check --json FILE            Check imports, variables, parts and geometry
+  reel inspect --at 1 FILE          See object bounds and a legend at one second
+  reel inspect --from 0 --to 3 --every-frames 15 --bounds FILE
+                                    Sample a range on the exported frame grid
+  reel inspect --json --at 2 FILE   Read IDs and screen bounds as JSON
+  reel inspect --at 4 --focus porthole --ascii=false FILE
+                                    Count placed geometry and locate each instance
+  reel inspect --at 4 --focus porthole --crop square --overlaps FILE
+                                    Measure crop loss and pairwise box overlap
+  reel inspect --summary --crop square --sheet worst.png FILE
+                                    Scan every frame for issue ranges and fixes
+  reel inspect --at 4 --focus 3d/inspection-port-1/porthole-1 FILE
+                                    Inspect one instance by its full path
+  reel inspect --at 4 --guides golden,square --sheet guides.png FILE
+                                    Check composition on the diagram and a draft
+  reel inspect --sheet frames.png FILE
+                                    See preview frames from the entire sequence
+  reel still --scale 0.25 --at 1 -o draft.png FILE
+                                    Quickly check lighting, materials and occlusion
+  reel render -o film.mp4 FILE      Encode at the script's full resolution
+  reel render --scale 2 -o film-2x.mp4 FILE
+                                    Double both output dimensions
+  reel import -o part.glb part.blend
+                                    Convert a Blender mesh for use in a world
+
+Start the file with imports, then declare file-local values and the video.
+A part declares props with defaults. A use supplies values and a placement.
+
+  import nereid from "./submersible/nereid.reel"
+  let paint = #EF702A
+  video "Nereid"
+    size 1280x720 fps 30
+  scene survey 4s
+    world style=clay
+      camera eye=5.5,3.35,5.2 target=0,1.39,-0.1 orbit=15
+      use nereid hullColor=${paint} boltCount=6
+
+Use {propName} inside a part. Create ellipses with loft/section,
+round profiles with lathe/point, and repeated objects with radial.
+For a browser preview, run make web in the repository and serve web/
+over HTTP. Open the studio to orbit, cut, pick parts and edit the source.
+`
+
+func threeDHelp(args []string, out, errs io.Writer) int {
+	if len(args) > 1 || (len(args) == 1 && args[0] != "--help" && args[0] != "-h" && args[0] != "help") {
+		fmt.Fprintln(errs, "usage: reel 3d --help")
+		return 2
+	}
+	fmt.Fprint(out, guide3D)
+	return 0
+}
+
+const inspectUsage = `usage: reel inspect [--at SEC | --from SEC --to SEC --every-frames N] [--summary] [--ascii] [--width COLS] [--bounds] [--focus NAME|PATH] [--exclude ID] [--position] [--guides LIST] [--crop square|W:H] [--overlaps] [--json] [--sheet PATH.png] [--thumb-width PX] FILE
+
+Times are seconds on the full video timeline. Each time selects the zero-based
+output frame displayed then. At the end of the video, inspect the final frame.
+A range starts on the frame displayed at --from (default 0) and steps through
+--to (default end), inclusive. The default stride is one second of frames.
+The default single sample is frame zero. --sheet alone samples the full video
+at the default stride. A sheet contains actual preview frames in reading order,
+with timestamps and frame indices. --thumb-width sets tile width (32–1024 px,
+default 240). Choose a wider stride or smaller tiles for the 16-megapixel budget.
+
+Text shows an ASCII bounding-box map by default. --bounds adds a table.
+Use --ascii=false for the table alone. --width sets 12–160 columns (default 48).
+--json returns detailed objects and bounds, and --json --ascii adds the map.
+Bounds use percentages of the viewport, with (0,0) at the top left. Projected
+boxes ignore occlusion. Use reel still to verify materials and pixel coverage.
+
+--focus selects placed 3D components by name, primitive inspect label, or exact
+3d/... path. Read each match's geometry counts and child assembly paths. Copy
+a child path to narrow the next query. Counts include occluded/offscreen parts.
+For ranges, a frame may have zero matches; the command fails if all frames miss.
+--position adds screen aspect, axes, pixel boxes and centers (on with --focus).
+--guides center,thirds,golden,square,safe,diagonals draws the selected guides on
+the ASCII map and sheet, and lists guide locations in text or JSON. Square is
+a centered 1:1 crop; safe uses 5% action and 10% title insets on each edge.
+With --sheet, cyan corner marks locate the focused objects on the full frame.
+
+--crop square (or a centered aspect ratio such as 9:16) measures the percentage
+of each on-screen projected box kept and cut, and the pixels cut at each edge.
+Inside boxes include their minimum clearance. --guides square,safe also reports
+crop and safe-area measurements. Only positive-area on-screen boxes are measured.
+--overlaps reports intersecting boxes in this selection, the intersection in
+authored pixels, and the fraction of each box shared. It marks the intersection
+with ! in ASCII and red hatching on a sheet. Touching edges and 3D parent/child
+pairs are excluded. These measurements describe layout, including occluded items.
+
+--summary scans every frame of the video (or selected time range) and returns
+contiguous problem ranges, their peaks, repair suggestions and the worst frame.
+It checks overlaps by default; add --crop square or another crop to check both.
+Use --overlaps=false for crops alone. A range ends when a frame is clean for
+that issue or the scene changes. End times are exclusive. Severity is the
+percentage of a box cut or the larger percentage in an overlapping pair; the
+earliest frame wins ties. --sheet saves only the worst frame and its guide.
+--exclude ID skips an exact instance ID (and its 3D descendants); repeat as
+needed, e.g. --exclude 3d/plane-1 for an intentionally overlapping ground plane.
+`
+
+func inspect(args []string, out, errs io.Writer) int {
+	fs := flag.NewFlagSet("inspect", flag.ContinueOnError)
+	fs.SetOutput(errs)
+	at := fs.Float64("at", 0, "single time in seconds")
+	from := fs.Float64("from", 0, "range start in seconds")
+	to := fs.Float64("to", 0, "range end in seconds")
+	every := fs.Int("every-frames", 0, "range stride in frames")
+	asJSON := fs.Bool("json", false, "machine-readable bounds")
+	asASCII := fs.Bool("ascii", true, "draw a bounding-box diagram")
+	bounds := fs.Bool("bounds", false, "print numeric bounds")
+	focus := fs.String("focus", "", "select a 3D component name, inspect label, or full instance path")
+	position := fs.Bool("position", false, "include pixel bounds, centers and screen axes")
+	guideList := fs.String("guides", "", "comma-separated composition guides")
+	crop := fs.String("crop", "", "measure a centered square or W:H crop")
+	overlaps := fs.Bool("overlaps", false, "report pairwise intersections of projected component boxes")
+	summary := fs.Bool("summary", false, "scan every frame and report issue ranges and fixes")
+	var excluded []string
+	fs.Func("exclude", "exclude an object ID, repeatable", func(s string) error {
+		s = strings.TrimSpace(s)
+		if s == "" {
+			return errors.New("use an object ID from the inspect report")
+		}
+		excluded = append(excluded, s)
+		return nil
+	})
+	width := fs.Int("width", 48, "ASCII columns")
+	sheet := fs.String("sheet", "", "write a PNG contact sheet of sampled frames")
+	thumbWidth := fs.Int("thumb-width", 240, "preview frame width in the contact sheet")
+	fs.Usage = func() { fmt.Fprint(errs, inspectUsage) }
+	if err := fs.Parse(args); err != nil {
+		if errors.Is(err, flag.ErrHelp) {
+			return 0
+		}
+		return 2
+	}
+	seen := map[string]bool{}
+	fs.Visit(func(f *flag.Flag) { seen[f.Name] = true })
+	*focus = strings.TrimSpace(*focus)
+	if seen["focus"] && *focus == "" {
+		fmt.Fprintln(errs, "reel inspect: --focus needs a 3D component name, inspect label, or instance path")
+		return 2
+	}
+	if *focus != "" && !seen["position"] {
+		*position = true
+	}
+	rangeMode := seen["from"] || seen["to"] || seen["every-frames"] || (seen["sheet"] || *summary) && !seen["at"]
+	if fs.NArg() != 1 || seen["at"] && rangeMode {
+		fs.Usage()
+		return 2
+	}
+	if *width < 12 || *width > 160 || seen["every-frames"] && *every < 1 {
+		fmt.Fprintln(errs, "reel inspect: use 12–160 ASCII columns and a positive frame stride")
+		return 2
+	}
+	if *summary {
+		if seen["every-frames"] && *every != 1 {
+			fmt.Fprintln(errs, "reel inspect: --summary needs a frame stride of 1 for exact issue ranges")
+			return 2
+		}
+		if !seen["overlaps"] {
+			*overlaps = true
+		}
+	}
+	file := fs.Arg(0)
+	if seen["thumb-width"] && (!seen["sheet"] || *thumbWidth < 32 || *thumbWidth > 1024) {
+		fmt.Fprintln(errs, "reel inspect: --thumb-width needs --sheet and a width of 32–1024 pixels")
+		return 2
+	}
+	if seen["sheet"] {
+		if err := checkSheetPath(file, *sheet); err != nil {
+			fmt.Fprintln(errs, "reel inspect:", err)
+			return 2
+		}
+	}
+	src, err := os.ReadFile(file)
+	if err != nil {
+		fmt.Fprintln(errs, "reel inspect:", err)
+		return 1
+	}
+	rep := app.CheckWith(string(src), filepath.Dir(file), offlineVoice)
+	if !rep.OK {
+		if *asJSON {
+			_ = json.NewEncoder(out).Encode(rep)
+		} else {
+			fmt.Fprint(errs, rep.FormatText(file))
+		}
+		return 1
+	}
+	cv, err := canvas.New()
+	if err != nil {
+		fmt.Fprintln(errs, "reel inspect:", err)
+		return 1
+	}
+	in, err := app.NewInspector(rep, cv)
+	if err != nil {
+		fmt.Fprintln(errs, "reel inspect:", err)
+		return 1
+	}
+	screen := inspectScreen(in.Width, in.Height)
+	guides, err := parseInspectGuides(*guideList, in.Width, in.Height)
+	if err == nil && seen["crop"] {
+		guides, err = guides.withCrop(*crop, in.Width, in.Height)
+	}
+	if err != nil {
+		fmt.Fprintln(errs, "reel inspect:", err)
+		return 2
+	}
+	start, end := *at, *at
+	if rangeMode {
+		start, end = *from, in.Duration
+		if seen["to"] {
+			end = *to
+		}
+	}
+	if !(start >= 0 && end >= start && end <= in.Duration) {
+		fmt.Fprintf(errs, "reel inspect: times must be in increasing order within 0..%gs\n", in.Duration)
+		return 2
+	}
+	stride := in.FPS
+	if seen["every-frames"] {
+		stride = *every
+	}
+	frameAt := func(t float64) int {
+		return min(in.FrameCount-1, int(math.Floor(t*float64(in.FPS)+1e-9)))
+	}
+	first, last := frameAt(start), frameAt(end)
+	sample := func(seconds float64) (app.InspectionFrame, error) {
+		f, err := in.AtComponent(seconds, *focus)
+		if len(excluded) > 0 {
+			f.Objects = slices.DeleteFunc(f.Objects, func(o app.InspectionObject) bool {
+				for _, id := range excluded {
+					if id == o.ID || o.Layer == "3d" && strings.HasPrefix(o.ID, id+"/") {
+						return true
+					}
+				}
+				return false
+			})
+		}
+		return f, err
+	}
+	if *summary {
+		if !*overlaps && !slices.ContainsFunc(guides, func(g inspectGuide) bool { return len(g.Rectangles) > 0 }) {
+			fmt.Fprintln(errs, "reel inspect: --summary needs a crop rectangle or --overlaps")
+			return 2
+		}
+		opts := summaryOptions{first: first, last: last, guides: guides, overlaps: *overlaps,
+			focus: *focus, excluded: excluded, asJSON: *asJSON, sheet: *sheet, thumbWidth: *thumbWidth}
+		return runInspectSummary(in, cv, sample, opts, out, errs)
+	}
+	var sheetImage *image.RGBA
+	if seen["sheet"] {
+		sheetImage, err = in.ContactSheet(cv, first, last, stride, *thumbWidth, inspectSheetOverlay(sample, screen, *focus, guides, *overlaps))
+		if err != nil {
+			fmt.Fprintln(errs, "reel inspect:", err)
+			return 1
+		}
+	}
+	draw := *asASCII && (!*asJSON || seen["ascii"])
+	symbols := make(map[string]int)
+	var sceneName, lastLegend string
+	enc := json.NewEncoder(out)
+	enc.SetEscapeHTML(false)
+	if *asJSON {
+		fmt.Fprintf(out, `{"width":%d,"height":%d,"fps":%d,"duration":%g,"frame_count":%d,"bounds_unit":"percent"`, in.Width, in.Height, in.FPS, in.Duration, in.FrameCount)
+		if *position {
+			value, _ := json.Marshal(screen)
+			fmt.Fprintf(out, `,"screen":%s`, value)
+		}
+		if len(guides) > 0 {
+			value, _ := json.Marshal(guides)
+			fmt.Fprintf(out, `,"guides":%s`, value)
+		}
+		fmt.Fprint(out, `,"frames":[`)
+	} else {
+		fmt.Fprintf(out, "%dx%d  %d fps  %d frames  %.3fs  | projected bounds, viewport %%\n", in.Width, in.Height, in.FPS, in.FrameCount, in.Duration)
+		if *position {
+			fmt.Fprintln(out, screen)
+		}
+		guides.WriteText(out)
+	}
+	matched := false
+	for i := first; ; i += stride {
+		frame, err := sample(float64(i) / float64(in.FPS))
+		if err != nil {
+			fmt.Fprintln(errs, "reel inspect:", err)
+			return 1
+		}
+		matched = matched || len(frame.Objects) > 0
+		composition := inspectComposition{Crops: inspectCrops(frame.Objects, guides, screen)}
+		if *overlaps {
+			composition.Overlaps = findInspectOverlaps(frame.Objects, screen)
+		}
+		var rows []string
+		var legend []inspectMark
+		if draw {
+			if frame.Scene != sceneName {
+				clear(symbols)
+				sceneName, lastLegend = frame.Scene, ""
+			}
+			height := min(80, max(3, int(math.Round(float64(*width*in.Height)/float64(2*in.Width)))))
+			rows, legend = inspectDiagram(frame, symbols, *width, height, guides, composition.Overlaps, screen)
+		}
+		if *asJSON {
+			if i != first {
+				fmt.Fprint(out, ",")
+			}
+			if err := writeInspectFrameJSON(enc, i, frame, rows, legend, screen, *position, composition); err != nil {
+				fmt.Fprintln(errs, err)
+				return 1
+			}
+		} else {
+			fmt.Fprintf(out, "\nf%d  %.3fs  %s  +%.3fs\n", i, frame.Time, frame.Scene, frame.SceneTime)
+			for _, row := range rows {
+				fmt.Fprintln(out, row)
+			}
+			if len(legend) != 0 {
+				counts := map[string]int{}
+				for _, mark := range legend {
+					counts[mark.Label]++
+				}
+				items := make([]string, len(legend))
+				for j, mark := range legend {
+					label := mark.Label
+					if counts[label] > 1 {
+						label = mark.ID
+					}
+					items[j] = mark.Mark + "=" + label
+				}
+				text := strings.Join(items, "  ")
+				if text != lastLegend {
+					fmt.Fprintln(out, text)
+					lastLegend = text
+				}
+			}
+			if *bounds || *position || *focus != "" || !draw {
+				writeInspectObjects(out, frame.Objects, screen, *bounds, *position)
+			}
+			writeInspectCrops(out, composition.Crops)
+			if *overlaps {
+				composition.Overlaps.WriteText(out)
+			}
+			if *focus != "" && len(frame.Objects) == 0 {
+				fmt.Fprintf(out, "  no matches for %q in this frame\n", *focus)
+			}
+		}
+		if last-i < stride {
+			break
+		}
+	}
+	if *asJSON {
+		fmt.Fprintln(out, "]}")
+	}
+	if *focus != "" && !matched {
+		fmt.Fprintf(errs, "reel inspect: no 3D instance matches %q in the sampled frames; inspect without --focus to see top-level IDs\n", *focus)
+		return 1
+	}
+	if sheetImage != nil {
+		if err := writeSheetPNG(*sheet, sheetImage); err != nil {
+			fmt.Fprintln(errs, "reel inspect:", err)
+			return 1
+		}
+	}
+	return 0
+}
+
+func roundPercent(n float64) float64 { return math.Round(n*100) / 100 }
+
+type inspectMark struct {
+	Mark  string `json:"mark"`
+	ID    string `json:"id"`
+	Label string `json:"label"`
+}
+
+// Use viewport boxes, with large ones underneath the details they contain.
+// Room coordinates and depth cannot be inferred from this ASCII projection.
+func inspectDiagram(frame app.InspectionFrame, symbols map[string]int, width, height int, guides inspectGuides, overlaps inspectOverlaps, screen screenInfo) ([]string, []inspectMark) {
+	const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
+	grid := make([][]byte, height)
+	for y := range grid {
+		grid[y] = []byte(strings.Repeat(" ", width))
+	}
+	guides.DrawASCII(grid)
+	type box struct {
+		left, top, right, bottom int
+		mark                     byte
+	}
+	var boxes []box
+	var legend []inspectMark
+	overflow := 0
+	for _, o := range frame.Objects {
+		if o.Visibility != "in-frame" && o.Visibility != "partial" {
+			continue
+		}
+		key := o.Layer + "\x00" + o.ID
+		n, found := symbols[key]
+		if !found {
+			n = len(symbols)
+			symbols[key] = n
+		}
+		mark := byte('*')
+		if n < len(alphabet) {
+			mark = alphabet[n]
+			label := o.Label
+			if label == "" {
+				label = o.ID
+			}
+			legend = append(legend, inspectMark{string(mark), o.ID, label})
+		} else {
+			overflow++
+		}
+		b := o.Bounds
+		col := func(n float64) int { return min(width-1, max(0, int(math.Floor(n*float64(width)/100)))) }
+		row := func(n float64) int { return min(height-1, max(0, int(math.Floor(n*float64(height)/100)))) }
+		boxes = append(boxes, box{col(b.X), row(b.Y), col(b.X + b.W), row(b.Y + b.H), mark})
+	}
+	if overflow > 0 {
+		legend = append(legend, inspectMark{"*", "", fmt.Sprintf("%d more", overflow)})
+	}
+	area := func(b box) int { return (b.right - b.left + 1) * (b.bottom - b.top + 1) }
+	slices.SortStableFunc(boxes, func(a, b box) int { return area(b) - area(a) })
+	for _, b := range boxes {
+		for x := b.left; x <= b.right; x++ {
+			grid[b.top][x] = '-'
+			grid[b.bottom][x] = '-'
+		}
+		for y := b.top; y <= b.bottom; y++ {
+			grid[y][b.left] = '|'
+			grid[y][b.right] = '|'
+		}
+		grid[b.top][b.left], grid[b.bottom][b.right] = b.mark, b.mark
+	}
+	markOverlapCells(grid, overlaps, screen)
+	rows := make([]string, len(grid))
+	for i, g := range grid {
+		rows[i] = "|" + string(g) + "|"
+	}
+	return rows, legend
+}

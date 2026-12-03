@@ -6,6 +6,7 @@ package resolve
 
 import (
 	"fmt"
+	"maps"
 	"regexp"
 	"sort"
 	"strconv"
@@ -19,6 +20,7 @@ import (
 	"github.com/nessalabs/nessa-video/internal/source"
 	"github.com/nessalabs/nessa-video/internal/source/syntax"
 	"github.com/nessalabs/nessa-video/internal/theme"
+	"github.com/nessalabs/nessa-video/scene3d"
 )
 
 // Result is a resolved video and every problem found on the way.
@@ -29,7 +31,7 @@ type Result struct {
 
 // Options configure resolution.
 type Options struct {
-	// ReadFile reads files named by `file=`, relative to the script.
+	// ReadFile reads component modules and assets relative to the entry script.
 	// nil means files cannot be read, which is reported as an error.
 	ReadFile func(path string) ([]byte, error)
 }
@@ -39,23 +41,24 @@ func Script(src string) Result { return ScriptWith(src, Options{}) }
 
 // ScriptWith resolves a .reel source.
 func ScriptWith(src string, opt Options) Result {
-	r := &resolver{defs: map[string]*def{}, seqs: map[string]*seq{}, opt: opt}
+	r := &resolver{entry: newModule(nil), modules: map[string]*reelModule{}, opt: opt}
 	nodes, pd := script.Parse(src)
 	r.diags = append(r.diags, pd...)
+	r.resolveVariables(nodes)
 	v := &c.Video{Width: 1920, Height: 1080, FPS: 30, Theme: theme.Default}
 
 	var video *script.Node
 	for _, n := range nodes {
 		if n.Kind == "video" {
 			if video != nil {
-				r.diags.Errorf(n.Pos, "keep one video block at the top", "second video block")
+				r.diags.Errorf(n.Pos, "keep one video block after any imports", "second video block")
 				continue
 			}
 			video = n
 		}
 	}
 	if video == nil {
-		r.diags.Warnf(diag.Pos{Line: 1, Col: 1}, `start with: video "Title"`, "no video block; using 1920x1080, 30 fps, hairline theme")
+		r.diags.Warnf(diag.Pos{Line: 1, Col: 1}, `add video "Title" after any imports`, "no video block; using 1920x1080, 30 fps, hairline theme")
 	} else {
 		r.video(v, video)
 	}
@@ -78,26 +81,21 @@ func ScriptWith(src string, opt Options) Result {
 		r.loadTheme(theme.Default, themePos, v.Tokens, nil)
 	}
 
-	for _, n := range nodes { // definitions first, so style rules can name them
-		switch n.Kind {
-		case "define":
-			r.define(n, false)
-		case "sequence":
-			r.sequence(n)
-		}
-	}
+	// Declarations and imports precede style and scene resolution even when the
+	// author put their definitions below the scene that uses them.
+	r.themeDefs = maps.Clone(r.entry.defs)
+	r.collectModule(r.entry, nodes, nil)
+	r.checkModuleParts()
 	for _, n := range nodes {
 		switch n.Kind {
-		case "video", "define", "sequence":
+		case "video", "define", "sequence", "part", "import", "let":
 		case "tokens":
 			r.tokens(n, v.Tokens)
 		case "style":
 			r.style(n, c.LayerScriptRule)
-		case "import":
-			r.diags.Warnf(n.Pos, "inline the definitions for now", "import is not supported yet")
 		case "scene":
 		default:
-			r.diags.Errorf(n.Pos, hintFor(n.Kind, []string{"video", "tokens", "style", "define", "sequence", "scene", "import"}),
+			r.diags.Errorf(n.Pos, hintFor(n.Kind, []string{"video", "tokens", "style", "define", "sequence", "part", "scene", "import", "let"}),
 				"%q cannot be at the top level", n.Kind)
 		}
 	}
@@ -139,14 +137,18 @@ type seq struct {
 }
 
 type resolver struct {
-	diags       diag.List
-	defs        map[string]*def
-	seqs        map[string]*seq
-	rules       []*c.Rule
-	depth       int
-	inTheme     bool
-	opt         Options
-	orientation string // "portrait" or "landscape"
+	generatedInstances int
+	partObjects        map[partVariant]partGeometry
+	models             map[string][]scene3d.ModelPart
+	diags              diag.List
+	entry              *reelModule
+	modules            map[string]*reelModule
+	themeDefs          map[string]*def
+	rules              []*c.Rule
+	depth              int
+	inTheme            bool
+	opt                Options
+	orientation        string // "portrait" or "landscape"
 }
 
 func (r *resolver) video(v *c.Video, n *script.Node) {
@@ -307,7 +309,7 @@ func (r *resolver) loadTheme(name string, pos diag.Pos, tokens map[string]string
 		case "tokens":
 			r.tokens(n, tokens)
 		case "define":
-			r.define(n, true)
+			r.define(r.entry, n, true)
 		case "extends", "style":
 		default:
 			r.diags.Errorf(n.Pos, "a theme holds extends, tokens, style and define blocks", "%q cannot be in a theme", n.Kind)
@@ -401,7 +403,7 @@ func (r *resolver) styleRule(ch *script.Node, layer c.Layer, checkOnly bool) {
 	}
 }
 
-func (r *resolver) define(n *script.Node, fromTheme bool) {
+func (r *resolver) define(m *reelModule, n *script.Node, fromTheme bool) {
 	if len(n.Args) == 0 || n.Args[0].Quoted {
 		r.diags.Errorf(n.Pos, "e.g. `define queue items=3`", "define needs a name")
 		return
@@ -411,14 +413,14 @@ func (r *resolver) define(n *script.Node, fromTheme bool) {
 		r.diags.Errorf(n.Args[0].Pos, "pick another name", "%q is a built-in kind and cannot be redefined", name)
 		return
 	}
-	if old, ok := r.defs[name]; ok && !old.theme {
+	if old, ok := m.defs[name]; ok && !old.theme {
 		r.diags.Errorf(n.Pos, fmt.Sprintf("first defined at %s", old.pos), "%q is defined twice", name)
 		return
 	}
-	r.defs[name] = &def{name: name, params: n.Props, body: n.Children, pos: n.Pos, theme: fromTheme}
+	m.defs[name] = &def{name: name, params: n.Props, body: n.Children, pos: n.Pos, theme: fromTheme}
 }
 
-func (r *resolver) sequence(n *script.Node) {
+func (r *resolver) sequence(m *reelModule, n *script.Node) {
 	if len(n.Args) == 0 || n.Args[0].Quoted {
 		r.diags.Errorf(n.Pos, "e.g. `sequence request from to text=\"GET\"`", "sequence needs a name")
 		return
@@ -427,7 +429,7 @@ func (r *resolver) sequence(n *script.Node) {
 	for _, a := range n.Args[1:] {
 		s.params = append(s.params, a.Text)
 	}
-	r.seqs[s.name] = s
+	m.seqs[s.name] = s
 }
 
 func (r *resolver) scene(n *script.Node, prev *c.Element) *c.Scene {
@@ -476,16 +478,22 @@ func (r *resolver) scene(n *script.Node, prev *c.Element) *c.Scene {
 // a part address or an element.
 func (r *resolver) sceneChild(s *c.Scene, n *script.Node, vars map[string]string) {
 	if vars != nil {
-		n = subst(n, vars, &r.diags)
+		n = subst(n, vars, &r.diags, true)
 	}
 	switch {
+	case n.Kind == "world":
+		if s.World != nil {
+			r.diags.Errorf(n.Pos, "keep one world per scene", "second world in scene %s", s.Name)
+			return
+		}
+		s.World = r.world(n)
 	case c.IsVerb(n.Kind):
 		s.Steps = append(s.Steps, r.step(n))
 		if len(n.Children) > 0 {
 			r.diags.Errorf(n.Children[0].Pos, "steps cannot have indented lines", "unexpected lines under %s", n.Kind)
 		}
-	case r.seqs[n.Kind] != nil:
-		r.callSequence(s, r.seqs[n.Kind], n)
+	case r.scope(n.File).seqs[n.Kind] != nil:
+		r.callSequence(s, r.scope(n.File).seqs[n.Kind], n)
 	case strings.HasPrefix(n.Kind, "#") || strings.HasPrefix(n.Kind, "."):
 		// address an existing element or part and add children to it
 		sel := r.parseSel(n.Kind, n.Pos)
@@ -707,7 +715,7 @@ func (r *resolver) step(n *script.Node) c.Step {
 // owner is the instance and `#name` names a part rather than a global id.
 func (r *resolver) element(parent *c.Element, n *script.Node, inst *instance) {
 	if inst != nil {
-		n = subst(n, inst.vars, &r.diags)
+		n = subst(n, inst.vars, &r.diags, true)
 	}
 	if n.Kind == "edge" {
 		r.edge(parent, n, inst)
@@ -729,12 +737,12 @@ func (r *resolver) element(parent *c.Element, n *script.Node, inst *instance) {
 			return
 		}
 	}
-	if d := r.defs[n.Kind]; d != nil {
+	if d := r.scope(n.File).defs[n.Kind]; d != nil {
 		r.instantiate(parent, d, n, inst)
 		return
 	}
 	if !c.IsBuiltinKind(n.Kind) {
-		r.diags.Errorf(n.Pos, hintFor(n.Kind, r.kindNames()), "unknown kind %q", n.Kind)
+		r.diags.Errorf(n.Pos, hintFor(n.Kind, r.scope(n.File).kindNames()), "unknown kind %q", n.Kind)
 		return
 	}
 	e := r.base(n, inst)
@@ -771,7 +779,7 @@ func (r *resolver) codeBlock(e *c.Element, n *script.Node) {
 			r.diags.Errorf(n.Pos, "inline the lines instead", "files cannot be read here")
 			return
 		}
-		b, err := r.opt.ReadFile(file)
+		b, err := r.opt.ReadFile(r.assetPath(n, file))
 		if err != nil {
 			r.diags.Errorf(n.Pos, "paths are relative to the script", "cannot read %s: %v", file, err)
 			return
@@ -984,7 +992,7 @@ func (r *resolver) checkValue(key, val string, pos diag.Pos) {
 // since such a rule silently applies to nothing.
 func (r *resolver) checkSelectorKinds(sel *selector.Selector, pos diag.Pos) {
 	known := map[string]bool{"edge": true, "scene": true}
-	for _, k := range r.kindNames() {
+	for _, k := range r.scope(pos.File).kindNames() {
 		known[k] = true
 	}
 	var walk func(*selector.Selector)
@@ -992,7 +1000,7 @@ func (r *resolver) checkSelectorKinds(sel *selector.Selector, pos diag.Pos) {
 		for _, cx := range s.Group {
 			for _, p := range cx.Parts {
 				if p.Kind != "" && p.Kind != "*" && !known[p.Kind] {
-					r.diags.Warnf(pos, hintFor(p.Kind, r.kindNames()), "style rule names unknown kind %q, so it applies to nothing", p.Kind)
+					r.diags.Warnf(pos, hintFor(p.Kind, r.scope(pos.File).kindNames()), "style rule names unknown kind %q, so it applies to nothing", p.Kind)
 				}
 				for _, ps := range p.Pseudos {
 					if ps.Not != nil {
@@ -1150,7 +1158,7 @@ var varRe = regexp.MustCompile(`\{([A-Za-z_][A-Za-z0-9_-]*)\}`)
 
 // subst returns a copy of n with {name} replaced in args and prop values.
 // Children are substituted when they are expanded, so a repeat can add {i}.
-func subst(n *script.Node, vars map[string]string, diags *diag.List) *script.Node {
+func subst(n *script.Node, vars map[string]string, diags *diag.List, deferRepeatIndex bool) *script.Node {
 	cp := *n
 	rep := func(s string, pos diag.Pos) string {
 		return varRe.ReplaceAllStringFunc(s, func(m string) string {
@@ -1158,7 +1166,7 @@ func subst(n *script.Node, vars map[string]string, diags *diag.List) *script.Nod
 			if v, ok := vars[k]; ok {
 				return v
 			}
-			if k == "i" { // filled in by an enclosing repeat
+			if deferRepeatIndex && k == "i" { // filled in by an enclosing repeat
 				return m
 			}
 			diags.Errorf(pos, "parameters: "+strings.Join(keys(vars), ", "), "unknown parameter {%s}", k)
@@ -1228,12 +1236,12 @@ func (r *resolver) oneOf(v string, pos diag.Pos, allowed []string, what string) 
 	return false
 }
 
-func (r *resolver) kindNames() []string {
+func (m *reelModule) kindNames() []string {
 	out := c.AllKinds()
-	for k := range r.defs {
+	for k := range m.defs {
 		out = append(out, k)
 	}
-	for k := range r.seqs {
+	for k := range m.seqs {
 		out = append(out, k)
 	}
 	return out

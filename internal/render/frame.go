@@ -7,6 +7,8 @@ import (
 	"image"
 	"image/color"
 	"math"
+
+	"github.com/nessalabs/nessa-video/scene3d"
 )
 
 // Affine maps local coords to frame pixels: x' = a*x + c*y + e, y' = b*x + d*y + f.
@@ -63,9 +65,11 @@ type Op struct {
 }
 
 type List struct {
-	W, H int
-	BG   color.NRGBA
-	Ops  []Op
+	World   *scene3d.World
+	Seconds float64 // local time for the 3D backdrop
+	W, H    int
+	BG      color.NRGBA
+	Ops     []Op
 }
 
 // Rasterizer is the port every drawing backend implements.

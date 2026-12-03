@@ -1,0 +1,10 @@
+import nereid from "./submersible/nereid.reel"
+
+video "Nereid 07"
+  size 1920x1080 fps 30
+
+scene dive-survey 9s
+  world style=clay bg=#C8D8D6 light=0.45,1,0.72 shadows=6
+    camera eye=5.5,3.35,5.2 target=0,1.39,-0.10 fov=30.5 orbit=40
+    use nereid
+    plane at=0,0.057,0 scale=48,1,48 color=#CEE1DE
