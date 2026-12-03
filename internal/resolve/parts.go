@@ -222,11 +222,45 @@ func (p *worldParts) reserve(n *script.Node, count, width int) bool {
 	return true
 }
 
+func (p worldProps) withPoses(placement *scene3d.Placement) *scene3d.Placement {
+	if len(p.Children) == 0 {
+		return placement
+	}
+	keys := make([]scene3d.PoseKey, 0, len(p.Children))
+	for _, child := range p.Children {
+		if child.Kind != "pose" {
+			p.r.diags.Errorf(child.Pos, "indent pose keys, for example pose 1s at=0,1,0", "unexpected child of use: %s", child.Kind)
+			return nil
+		}
+		key := worldProps{child, p.r}
+		key.propertyKeys("at rotate")
+		key.uniqueProps()
+		key.noChildren()
+		if len(child.Args) != 1 || len(child.Props) == 0 || child.With {
+			p.r.diags.Errorf(child.Pos, "use pose 1s at=0,1,0 or pose 1s rotate=0,0,90", "pose needs a scene time and transform")
+			return nil
+		}
+		t, ok := p.r.duration(child.Args[0].Text, child.Args[0].Pos, false)
+		if !ok {
+			return nil
+		}
+		if len(keys) > 0 && t.Seconds() <= keys[len(keys)-1].Seconds {
+			p.r.diags.Errorf(child.Pos, "give each pose a later scene time", "pose times must increase")
+			return nil
+		}
+		keys = append(keys, scene3d.PoseKey{Seconds: t.Seconds(), At: key.vec("at", scene3d.Vec{}), Rotate: key.vec("rotate", scene3d.Vec{})})
+	}
+	result, err := placement.WithPoses(keys)
+	if err != nil {
+		p.r.diags.Errorf(p.Pos, "check the pose times and transforms", "%s", err)
+	}
+	return result
+}
+
 func (p *worldParts) use(ch *script.Node, scope map[string]*script.Node) partGeometry {
 	props := worldProps{ch, p.r}
 	name := props.partName()
 	props.uniqueProps()
-	props.noChildren()
 	at := props.vec("at", scene3d.Vec{})
 	rotate := props.vec("rotate", scene3d.Vec{})
 	scale := props.vec("scale", scene3d.Vec{X: 1, Y: 1, Z: 1})
@@ -242,6 +276,10 @@ func (p *worldParts) use(ch *script.Node, scope map[string]*script.Node) partGeo
 	placement, err := scene3d.NewPlacement(at, rotate, scale.X, mirror)
 	if err != nil {
 		props.bad("mirror", err.Error())
+		return partGeometry{}
+	}
+	placement = props.withPoses(placement)
+	if placement == nil {
 		return partGeometry{}
 	}
 	if name == "" {

@@ -212,3 +212,48 @@ func TestInspectComponentCountsPlacedInstancesAndKeepsTheirPaths(t *testing.T) {
 		t.Fatalf("unexpected rows for an absent instance: %+v", rows)
 	}
 }
+
+func TestPartPoseKeysResolveAndMoveProjectedLayout(t *testing.T) {
+	// A nested use forwards a prop into its local pose key.
+	script := partWorldHeader + `    part peg
+      box scale=0.2
+    part carriage travel=1
+      use peg
+        pose 0s at=0,0,0
+        pose 2s at={travel},0,0
+    use carriage travel=2
+`
+	res := Script(script)
+	if res.Diags.HasErrors() {
+		t.Fatal(res.Diags)
+	}
+	w := res.Video.Scenes[0].World
+	projector := &scene3d.LayoutProjector{}
+	var prev float64
+	for _, tm := range []float64{0, 1, 2} {
+		positions, err := projector.Project(w, 640, 360, tm)
+		if err != nil || len(positions) != 1 {
+			t.Fatalf("project: %v %v", positions, err)
+		}
+		if tm > 0 && positions[0].X <= prev+10 {
+			t.Fatalf("expected the carriage's projected x to advance: %+v", positions[0])
+		}
+		prev = positions[0].X
+	}
+	for _, tc := range []struct{ old, new, want string }{
+		{"pose 2s at={travel},0,0", "pose 0s at=1,0,0", "pose times must increase"},
+		{"pose 2s at={travel},0,0", "pose bad at=1,0,0", "bad duration"},
+		{"pose 2s at={travel},0,0", "pose 2s", "pose needs a scene time and transform"},
+	} {
+		result := Script(strings.ReplaceAll(script, tc.old, tc.new))
+		found := false
+		for _, d := range result.Diags {
+			if strings.Contains(d.Msg, tc.want) {
+				found = true
+			}
+		}
+		if !found {
+			t.Fatalf("expected %q: %v", tc.want, result.Diags)
+		}
+	}
+}

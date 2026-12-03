@@ -1,0 +1,159 @@
+# The cut plane exposes the near half of the cylinder. +Y is up; +Z faces the viewer.
+let enamel = #327D7D
+let edge = #B6DAD0
+let metal = #56747B
+let dark = #293F46
+let brass = #DEA456
+
+part fin
+  lathe angle=90,270 sides=36 color=${enamel}
+    point 0.76 0
+    point 0.97 0.018
+    point 0.97 0.065
+    point 0.76 0.082
+  box at=-0.86,0.041,0 scale=0.20,0.062,0.02 color=${edge}
+  box at=0.86,0.041,0 scale=0.20,0.062,0.02 color=${edge}
+
+part port color=#23888E
+  # Sectioned horizontal pipe opens into the valve pocket.
+  lathe angle=0,180 sides=24 at=0.79,0,0 rotate=0,0,-90 color={color}
+    point 0.215 -0.5
+    point 0.215 0.46
+    point 0.263 0.48
+    point 0.263 0.56
+    point 0.162 0.56
+    point 0.162 -0.5
+  box at=0.48,0.14,-0.18 scale=0.52,0.09,0.30 color={color}
+
+part barrel
+  lathe angle=90,270 sides=48 color=${metal} inspect="Cylinder liner"
+    point 0.765 0.74
+    point 0.765 2.67
+    point 0.675 2.67
+    point 0.675 0.74
+    point 0.765 0.74
+  box at=-0.72,1.705,0 scale=0.095,1.93,0.05 color=${edge}
+  box at=0.72,1.705,0 scale=0.095,1.93,0.05 color=${edge}
+  # A fixed stroke scale and the small crown marker show the piston travel.
+  box at=1.09,1.905,0.04 scale=0.014,1.20,0.015 color=#7D9290
+  box at=1.105,1.305,0.04 scale=0.075,0.014,0.015 color=#7D9290
+  box at=1.105,2.505,0.04 scale=0.075,0.014,0.015 color=#7D9290
+  use fin at=0,0.80,0
+  use fin at=0,1.13,0
+  use fin at=0,1.46,0
+  use fin at=0,1.79,0
+  use fin at=0,2.12,0
+  use fin at=0,2.45,0
+  box at=0,2.84,-0.38 scale=1.62,0.43,0.45 color=${enamel} inspect="Cylinder head"
+  # Three independent bridges leave working openings around the two valves.
+  box at=-0.68,2.66,0.01 scale=0.23,0.13,0.47 color=${edge}
+  box at=0.68,2.66,0.01 scale=0.23,0.13,0.47 color=${edge}
+  box at=0,2.66,0 scale=0.31,0.13,0.47 color=${edge}
+  use port at=0,2.81,0 color=#C16A48
+  use port at=0,2.81,0 mirror=x color=#24879A
+  use spark-plug at=0,2.65,0.04
+  use foot
+
+part spark-plug
+  cylinder at=0,0.045,0 scale=0.145,0.18,0.145 color=${metal} inspect="Spark plug"
+  cylinder at=0,0.19,0 scale=0.226,0.13,0.226 color=${brass}
+  lathe color=#F1E1BA
+    point 0.07 0.23
+    point 0.08 0.25
+    point 0.08 0.28
+    point 0.06 0.30
+    point 0.08 0.32
+    point 0.08 0.35
+    point 0.06 0.37
+    point 0.08 0.39
+    point 0.06 0.44
+    point 0.04 0.50
+  cylinder at=0,0.52,0 scale=0.072,0.09,0.072 color=${dark}
+
+part foot
+  box at=0,-0.97,-0.12 scale=2.15,0.14,1.13 color=${enamel} inspect="Crankcase foot"
+  box at=0,-1.07,-0.12 scale=2.42,0.09,1.31 color=${dark}
+  box at=-0.74,-0.45,-0.48 scale=0.21,0.99,0.34 rotate=0,0,-11 color=${metal}
+  box at=0.74,-0.45,-0.48 scale=0.21,0.99,0.34 rotate=0,0,11 color=${metal}
+  cylinder at=0,0,-0.47 rotate=90,0,0 scale=0.51,0.51,0.51 color=${dark}
+  cylinder at=-1,-0.93,0.25 scale=0.15,0.08,0.15 color=${brass}
+  cylinder at=1,-0.93,0.25 scale=0.15,0.08,0.15 color=${brass}
+
+part valve color=#44B9C4
+  cylinder at=0,0.155,0 scale=0.052,0.37,0.052 color=${dark}
+  lathe color={color} inspect="Poppet valve"
+    point 0 -0.031
+    point 0.194 -0.031
+    point 0.201 -0.002
+    point 0.153 0.029
+    point 0.04 0.050
+    point 0.024 0.095
+  cylinder at=0,0.35,0 scale=0.132,0.044,0.132 color={color}
+
+part wheel
+  # Open flywheel, counterweight, and an offset crankpin with a 0.60 throw.
+  lathe sides=60 rotate=90,0,0 at=0,0,-0.15 color=${dark} inspect="Flywheel"
+    point 0.823 -0.15
+    point 0.865 -0.11
+    point 0.865 0.08
+    point 0.823 0.12
+    point 0.72 0.12
+    point 0.72 -0.15
+    point 0.823 -0.15
+  radial count=6 axis=z at=0,0,-0.10
+    box at=0,0.433,0 scale=0.101,0.696,0.11 color=${metal}
+  lathe angle=-60,60 rotate=90,0,0 at=0,0,0.04 color=${brass} inspect="Counterweight"
+    point 0.72 -0.06
+    point 0.72 0.045
+    point 0.23 0.045
+    point 0.23 -0.06
+    point 0.72 -0.06
+  box at=0,0.27,0.045 scale=0.27,0.71,0.15 color=${brass} inspect="Crank web"
+  cylinder at=0,0,0.11 rotate=90,0,0 scale=0.37,0.27,0.37 color=${brass} inspect="Crankshaft"
+  cylinder at=0,0.6,0.145 rotate=90,0,0 scale=0.21,0.28,0.21 color=${metal}
+
+part piston-ring tint=#344D55
+  lathe sides=48 color={tint} inspect="Piston ring"
+    point 0.652 -0.020
+    point 0.663 -0.016
+    point 0.663 0.016
+    point 0.652 0.020
+
+part piston
+  # The wrist pin is at the part origin. The crown sits 0.405 above it.
+  lathe sides=48 color=#A6BCC0 inspect="Piston"
+    point 0.58 -0.085
+    point 0.634 -0.045
+    point 0.644 0.11
+    point 0.657 0.15
+    point 0.657 0.37
+    point 0.636 0.405
+    point 0 0.405
+  use piston-ring at=0,0.335,0
+  use piston-ring at=0,0.267,0
+  use piston-ring at=0,0.174,0 tint=#745E43
+  box at=1.09,0.405,0.06 scale=0.109,0.033,0.03 color=#C36849 inspect="Piston crown marker"
+  cylinder at=0,0,0.62 rotate=90,0,0 scale=0.147,0.060,0.147 color=${brass} inspect="Wrist pin"
+
+part rod
+  # The rod reaches from its crankpin origin to the wrist pin at y=1.50.
+  loft rotate=90,0,0 color=#DB7049 inspect="Connecting rod"
+    section -1.50 0.12 0.078
+    section -1.32 0.068 0.067
+    section -0.42 0.096 0.077
+    section -0.14 0.155 0.084
+    section 0 0.16 0.084
+  cylinder rotate=90,0,0 scale=0.416,0.14,0.416 color=#C56545
+  cylinder at=0,0,0.09 rotate=90,0,0 scale=0.26,0.06,0.26 color=#F0B571
+  cylinder at=0,0,0.128 rotate=90,0,0 scale=0.145,0.032,0.145 color=${dark}
+  cylinder at=0,1.5,0 rotate=90,0,0 scale=0.211,0.09,0.211 color=#CD7955
+
+part gas-row tint=#28899A
+  sphere at=-0.42,0,-0.08 scale=0.071 color={tint}
+  sphere at=-0.14,0.013,-0.17 scale=0.055 color={tint}
+  sphere at=0.14,0,-0.1 scale=0.070 color={tint}
+  sphere at=0.42,0.015,-0.08 scale=0.059 color={tint}
+
+part spark
+  box at=-0.012,0,0 scale=0.045,0.09,0.044 rotate=0,0,-26 color=#FFF1A4
+  box at=0.007,-0.069,0 scale=0.052,0.11,0.042 rotate=0,0,38 color=#FE9B35

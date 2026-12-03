@@ -1,0 +1,104 @@
+import { barrel, valve, spark } from "./engine/parts.reel"
+import { down-stroke, up-stroke } from "./engine/strokes.reel"
+
+video "Inside a four-stroke engine"
+  size 1920x1080 fps 30
+  voice phonon Harper
+
+tokens
+  ink #273F46
+  ink-2 #344D54
+  ink-dim #657572
+  hi #AC482F
+  size-heading 38
+  size-caption 24
+  size-p 21
+  size-label 15
+  line-2 #668885
+  motion-stagger 0.04
+
+style
+  * exit=none
+
+# The leader tips use design coordinates for the fixed cutaway camera.
+define callouts left="" right="" leftY=40 rightY=245 leftTipX=535 leftTipY=54 rightTipX=575 rightTipY=367
+  place w=1140 h=472
+    p #left "{left}" x=112 y={leftY}
+    p #right "{right}" x=856 y={rightY}
+    circle #left-tip w=6 h=6 x={leftTipX} y={leftTipY}
+    circle #right-tip w=6 h=6 x={rightTipX} y={rightTipY}
+    #left -- #left-tip
+    #right -- #right-tip
+
+part intake-valve
+  use valve color=#3EBBC5
+
+part exhaust-valve
+  use valve color=#DD7856
+
+part inlet-open
+  use intake-valve at=-0.374,2.606,0
+    pose 0s at=0,0,0
+    pose 1.4s at=0,-0.11,0
+    pose 3s at=0,-0.21,0
+    pose 5.3s at=0,-0.21,0
+    pose 7s at=0,-0.12,0
+    pose 8s at=0,0,0
+  use exhaust-valve at=0.374,2.606,0
+
+part outlet-open
+  use intake-valve at=-0.374,2.606,0
+  use exhaust-valve at=0.374,2.606,0
+    pose 0s at=0,0,0
+    pose 1.4s at=0,-0.18,0
+    pose 3s at=0,-0.21,0
+    pose 5.3s at=0,-0.21,0
+    pose 7s at=0,-0.08,0
+    pose 8s at=0,0,0
+
+part sealed
+  use intake-valve at=-0.374,2.606,0
+  use exhaust-valve at=0.374,2.606,0
+
+scene intake 8s
+  world style=clay bg=#F1EFE6 light=-0.45,0.85,0.85
+    camera eye=0.8,2.15,12.0 target=0,1.12,0 fov=29
+    use barrel
+    use inlet-open
+    use down-stroke gas=#53CBD3
+  callouts #labels left="Intake valve" right="Piston stroke" leftY=70 rightY=175 leftTipX=530 leftTipY=71 rightTipX=693 rightTipY=148
+  say "1. Intake" speak="The intake valve opens. As the piston moves down, it draws fresh air and fuel into the cylinder." at=0s
+
+scene compression 8s
+  clear
+  world style=clay bg=#F1EFE6 light=-0.45,0.85,0.85
+    camera eye=0.8,2.15,12.0 target=0,1.12,0 fov=29
+    use barrel
+    use sealed
+    use up-stroke gas=#53CBD3
+  callouts #labels left="Intake valve closed" right="Exhaust valve closed" leftY=78 rightY=78 leftTipX=528 leftTipY=57 rightTipX=610 rightTipY=57
+  say "2. Compression" speak="Both valves close. The piston rises, squeezing the mixture into the small space beneath the spark plug." at=0s
+
+scene power 8s
+  clear
+  world style=clay bg=#F1EFE6 light=-0.45,0.85,0.85
+    camera eye=0.8,2.15,12.0 target=0,1.12,0 fov=29
+    use barrel
+    use sealed
+    use down-stroke gas=#FF9B45
+    use spark at=0,2.59,0.26
+      pose 0s at=0,0,0
+      pose 0.48s at=0,0,0
+      pose 0.49s at=0,0,-2
+  callouts #labels left="Spark plug" right="Crankshaft" leftY=18 rightY=345 leftTipX=569 leftTipY=17 rightTipX=575 rightTipY=370
+  say "3. Power" speak="The spark ignites the mixture. Expanding gas drives the piston down, and the connecting rod turns the crankshaft." at=0s
+
+scene exhaust 8s
+  clear
+  world style=clay bg=#F1EFE6 light=-0.45,0.85,0.85
+    camera eye=0.8,2.15,12.0 target=0,1.12,0 fov=29
+    use barrel
+    use outlet-open
+    use up-stroke gas=#A58B76
+  callouts #labels left="Flywheel" right="Exhaust valve" leftY=342 rightY=74 leftTipX=483 leftTipY=367 rightTipX=613 rightTipY=72
+  say "4. Exhaust" speak="The exhaust valve opens. The rising piston pushes the burned gas out. Four strokes take two turns of the crankshaft." at=0s

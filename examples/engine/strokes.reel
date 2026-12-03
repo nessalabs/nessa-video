@@ -1,0 +1,127 @@
+import { piston, rod, wheel, gas-row } from "./parts.reel"
+
+# Slow-motion slider crank. Radius 0.60, rod length 1.50.
+# Pin = (r sin θ, r cos θ). Wrist height = r cos θ + √(L² − (r sin θ)²).
+# Each eight-second stroke advances the crank by half a turn.
+
+part down-stroke gas=#40ACB5
+  use wheel
+    pose 0s rotate=0,0,0
+    pose 8s rotate=0,0,-180
+  use piston
+    pose 0s at=0,2.1,0
+    pose 0.5s at=0,2.0839,0
+    pose 1s at=0,2.0366,0
+    pose 1.5s at=0,1.9614,0
+    pose 2s at=0,1.863,0
+    pose 2.5s at=0,1.748,0
+    pose 3s at=0,1.6234,0
+    pose 3.5s at=0,1.4968,0
+    pose 4s at=0,1.3748,0
+    pose 4.5s at=0,1.2627,0
+    pose 5s at=0,1.1642,0
+    pose 5.5s at=0,1.0813,0
+    pose 6s at=0,1.0145,0
+    pose 6.5s at=0,0.9636,0
+    pose 7s at=0,0.928,0
+    pose 7.5s at=0,0.907,0
+    pose 8s at=0,0.9,0
+  use rod
+    pose 0s at=0,0.6,0.24 rotate=0,0,0
+    pose 0.5s at=0.1171,0.5885,0.24 rotate=0,0,4.4757
+    pose 1s at=0.2296,0.5543,0.24 rotate=0,0,8.8051
+    pose 1.5s at=0.3333,0.4989,0.24 rotate=0,0,12.8399
+    pose 2s at=0.4243,0.4243,0.24 rotate=0,0,16.4299
+    pose 2.5s at=0.4989,0.3333,0.24 rotate=0,0,19.4259
+    pose 3s at=0.5543,0.2296,0.24 rotate=0,0,21.688
+    pose 3.5s at=0.5885,0.1171,0.24 rotate=0,0,23.0986
+    pose 4s at=0.6,0,0.24 rotate=0,0,23.5782
+    pose 4.5s at=0.5885,-0.1171,0.24 rotate=0,0,23.0986
+    pose 5s at=0.5543,-0.2296,0.24 rotate=0,0,21.688
+    pose 5.5s at=0.4989,-0.3333,0.24 rotate=0,0,19.4259
+    pose 6s at=0.4243,-0.4243,0.24 rotate=0,0,16.4299
+    pose 6.5s at=0.3333,-0.4989,0.24 rotate=0,0,12.8399
+    pose 7s at=0.2296,-0.5543,0.24 rotate=0,0,8.8051
+    pose 7.5s at=0.1171,-0.5885,0.24 rotate=0,0,4.4757
+    pose 8s at=0,-0.6,0.24 rotate=0,0,0
+  use gas-row tint={gas}
+    pose 0s at=0,2.5288,0
+    pose 1s at=0,2.4812,0
+    pose 2s at=0,2.351,0
+    pose 3s at=0,2.1713,0
+    pose 4s at=0,1.9848,0
+    pose 5s at=0,1.8269,0
+    pose 6s at=0,1.7146,0
+    pose 7s at=0,1.6497,0
+    pose 8s at=0,1.6288,0
+  use gas-row tint={gas}
+    pose 0s at=0,2.5772,0
+    pose 1s at=0,2.562,0
+    pose 2s at=0,2.5203,0
+    pose 3s at=0,2.4628,0
+    pose 4s at=0,2.4031,0
+    pose 5s at=0,2.3526,0
+    pose 6s at=0,2.3167,0
+    pose 7s at=0,2.2959,0
+    pose 8s at=0,2.2892,0
+
+part up-stroke gas=#40ACB5
+  use wheel
+    pose 0s rotate=0,0,-180
+    pose 8s rotate=0,0,-360
+  use piston
+    pose 0s at=0,0.9,0
+    pose 0.5s at=0,0.907,0
+    pose 1s at=0,0.928,0
+    pose 1.5s at=0,0.9636,0
+    pose 2s at=0,1.0145,0
+    pose 2.5s at=0,1.0813,0
+    pose 3s at=0,1.1642,0
+    pose 3.5s at=0,1.2627,0
+    pose 4s at=0,1.3748,0
+    pose 4.5s at=0,1.4968,0
+    pose 5s at=0,1.6234,0
+    pose 5.5s at=0,1.748,0
+    pose 6s at=0,1.863,0
+    pose 6.5s at=0,1.9614,0
+    pose 7s at=0,2.0366,0
+    pose 7.5s at=0,2.0839,0
+    pose 8s at=0,2.1,0
+  use rod
+    pose 0s at=0,-0.6,0.24 rotate=0,0,0
+    pose 0.5s at=-0.1171,-0.5885,0.24 rotate=0,0,-4.4757
+    pose 1s at=-0.2296,-0.5543,0.24 rotate=0,0,-8.8051
+    pose 1.5s at=-0.3333,-0.4989,0.24 rotate=0,0,-12.8399
+    pose 2s at=-0.4243,-0.4243,0.24 rotate=0,0,-16.4299
+    pose 2.5s at=-0.4989,-0.3333,0.24 rotate=0,0,-19.4259
+    pose 3s at=-0.5543,-0.2296,0.24 rotate=0,0,-21.688
+    pose 3.5s at=-0.5885,-0.1171,0.24 rotate=0,0,-23.0986
+    pose 4s at=-0.6,0,0.24 rotate=0,0,-23.5782
+    pose 4.5s at=-0.5885,0.1171,0.24 rotate=0,0,-23.0986
+    pose 5s at=-0.5543,0.2296,0.24 rotate=0,0,-21.688
+    pose 5.5s at=-0.4989,0.3333,0.24 rotate=0,0,-19.4259
+    pose 6s at=-0.4243,0.4243,0.24 rotate=0,0,-16.4299
+    pose 6.5s at=-0.3333,0.4989,0.24 rotate=0,0,-12.8399
+    pose 7s at=-0.2296,0.5543,0.24 rotate=0,0,-8.8051
+    pose 7.5s at=-0.1171,0.5885,0.24 rotate=0,0,-4.4757
+    pose 8s at=0,0.6,0.24 rotate=0,0,0
+  use gas-row tint={gas}
+    pose 0s at=0,1.6288,0
+    pose 1s at=0,1.6497,0
+    pose 2s at=0,1.7146,0
+    pose 3s at=0,1.8269,0
+    pose 4s at=0,1.9848,0
+    pose 5s at=0,2.1713,0
+    pose 6s at=0,2.351,0
+    pose 7s at=0,2.4812,0
+    pose 8s at=0,2.5288,0
+  use gas-row tint={gas}
+    pose 0s at=0,2.2892,0
+    pose 1s at=0,2.2959,0
+    pose 2s at=0,2.3167,0
+    pose 3s at=0,2.3526,0
+    pose 4s at=0,2.4031,0
+    pose 5s at=0,2.4628,0
+    pose 6s at=0,2.5203,0
+    pose 7s at=0,2.562,0
+    pose 8s at=0,2.5772,0

@@ -3,14 +3,59 @@ package scene3d
 import (
 	"fmt"
 	"math"
+	"slices"
+	"sort"
 )
 
-// Placement is a static coordinate frame outside an object's local motion.
+// Placement composes an instance frame and optional pose track outside an object's local motion.
 // A uniform scale and an orthogonal basis preserve surface normal directions.
 type Placement struct {
 	origin Vec
 	axes   basis
 	scale  float64
+	keys   []PoseKey
+	inner  *Placement
+}
+
+// PoseKey is a rigid transform in the instance's local axes at a scene time.
+type PoseKey struct {
+	Seconds    float64
+	At, Rotate Vec
+}
+
+// WithPoses adds a local track to this instance. Translation and unwrapped
+// Euler angles interpolate linearly. The first and last poses are held.
+func (p *Placement) WithPoses(keys []PoseKey) (*Placement, error) {
+	if p == nil || len(keys) == 0 {
+		return nil, fmt.Errorf("pose track needs a placement and at least one key")
+	}
+	for i, k := range keys {
+		if !(k.Seconds >= 0) || !representable(k.Seconds) || !k.At.valid() || !k.Rotate.valid() || i > 0 && k.Seconds <= keys[i-1].Seconds {
+			return nil, fmt.Errorf("pose keys need finite transforms and increasing nonnegative times")
+		}
+	}
+	copy := *p
+	copy.keys = slices.Clone(keys)
+	return &copy, nil
+}
+
+func (p *Placement) pose(t float64, at Vec, orient basis) (Vec, basis) {
+	if p.inner != nil {
+		at, orient = p.inner.pose(t, at, orient)
+	}
+	if keys := p.keys; len(keys) != 0 {
+		i := sort.Search(len(keys), func(i int) bool { return keys[i].Seconds >= t })
+		key := keys[min(i, len(keys)-1)]
+		if i > 0 && i < len(keys) {
+			prev := keys[i-1]
+			mix := (t - prev.Seconds) / (key.Seconds - prev.Seconds)
+			key.At = prev.At.add(key.At.sub(prev.At).mul(mix))
+			key.Rotate = prev.Rotate.add(key.Rotate.sub(prev.Rotate).mul(mix))
+		}
+		r := rotation(key.Rotate)
+		at, orient = key.At.add(r.apply(at)), r.compose(orient)
+	}
+	return p.origin.add(p.axes.apply(at.mul(p.scale))), p.axes.compose(orient)
 }
 
 // NewPlacement creates a frame that first scales and mirrors local coordinates,
@@ -31,7 +76,7 @@ func NewPlacement(at, rotate Vec, scale float64, mirror string) (*Placement, err
 	default:
 		return nil, fmt.Errorf("mirror axis must be x, y or z")
 	}
-	return &Placement{at, axes, scale}, nil
+	return &Placement{origin: at, axes: axes, scale: scale}, nil
 }
 
 func (a basis) compose(b basis) basis {
@@ -45,11 +90,18 @@ func (p *Placement) Apply(o Object) (Object, error) {
 		return Object{}, fmt.Errorf("placement needs a positive scale")
 	}
 	o.Scale = o.Scale.mul(p.scale)
-	if inner := o.placement; inner != nil {
+	if inner := o.placement; inner != nil && len(p.keys) != 0 {
+		// The outer track rotates and translates the already placed child.
+		copy := *p
+		copy.inner = inner
+		p = &copy
+	} else if inner != nil {
 		p = &Placement{
 			origin: p.origin.add(p.axes.apply(inner.origin.mul(p.scale))),
 			axes:   p.axes.compose(inner.axes),
 			scale:  p.scale * inner.scale,
+			keys:   inner.keys,
+			inner:  inner.inner,
 		}
 	}
 	// Matrix multiplication can leave components below the float32 minimum

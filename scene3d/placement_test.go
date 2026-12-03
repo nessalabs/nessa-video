@@ -54,3 +54,43 @@ func TestPlacementAcceptsRoundoffNearARightAngle(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestNestedPoseTracksAnimateInInstanceSpace(t *testing.T) {
+	identity, _ := NewPlacement(Vec{}, Vec{}, 1, "")
+	outerBase, _ := NewPlacement(Vec{X: 3}, Vec{}, 2, "")
+	keys := []PoseKey{{Seconds: 1}, {Seconds: 3, At: Vec{Y: 2}, Rotate: Vec{Z: 180}}}
+	outer, err := outerBase.WithPoses(keys)
+	if err != nil {
+		t.Fatal(err)
+	}
+	keys[1].Seconds = 1 // The placement owns its immutable trajectory.
+	inner, err := identity.WithPoses([]PoseKey{{Seconds: 0}, {Seconds: 2, At: Vec{Y: 1}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	o := NewObject(Primitive("box"))
+	o.At.X = 1
+	o.Release = 4 // A child's own motion clock must not delay either instance.
+	obj, err := inner.Apply(o)
+	if err != nil {
+		t.Fatal(err)
+	}
+	obj, err = outer.Apply(obj)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		t          float64
+		at, localX Vec
+	}{
+		{0, Vec{5, 0, 0}, Vec{X: 1}},
+		{2, Vec{1, 4, 0}, Vec{Y: 1}},
+		{4, Vec{1, 2, 0}, Vec{X: -1}},
+	} {
+		at, orient := obj.pose(tc.t, 9.81)
+		dx, da := orient.x.sub(tc.localX), at.sub(tc.at)
+		if da.dot(da) > 1e-20 || dx.dot(dx) > 1e-20 {
+			t.Fatalf("at %g: got %v and orientation X %v", tc.t, at, orient.x)
+		}
+	}
+}

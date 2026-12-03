@@ -170,6 +170,7 @@ func Pendulum(pivot Vec, length, angle, radius float64, col color.RGBA, texture 
 }
 
 func (o Object) pose(t, gravity float64) (Vec, basis) {
+	sceneTime := t
 	t = max(0, t-o.Release)
 	at, angles := o.At, o.Rotate.add(o.Spin.mul(t))
 	if o.swing != nil {
@@ -188,8 +189,7 @@ func (o Object) pose(t, gravity float64) (Vec, basis) {
 	}
 	orientation := rotation(angles)
 	if p := o.placement; p != nil {
-		at = p.origin.add(p.axes.apply(at.mul(p.scale)))
-		orientation = p.axes.compose(orientation)
+		at, orientation = p.pose(sceneTime, at, orientation)
 	}
 	return at, orientation
 }
