@@ -21,9 +21,9 @@ func TestOffscreenTransport(t *testing.T) {
 	if out, err := build.CombinedOutput(); err != nil {
 		t.Fatalf("build native test: %v\n%s", err, out)
 	}
-	for _, mode := range []string{"escape", "paused", "natural", "narrated"} {
+	for _, mode := range []string{"escape", "paused", "natural", "narrated", "narrated-slow"} {
 		t.Run(mode, func(t *testing.T) {
-			ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
+			ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
 			defer cancel()
 			out, err := exec.CommandContext(ctx, helper, mode).CombinedOutput()
 			var exit *exec.ExitError
