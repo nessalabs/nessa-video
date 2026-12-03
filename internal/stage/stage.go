@@ -371,9 +371,13 @@ func (s *Stage) Frame(sc *c.Scene, lay layout.Result, m motion.Moment) *render.L
 		p.runs(text, dw/2, y, t, s.col("ink-2"), s.col("hi"), render.Middle)
 		p.m = base
 	}
+	var footer float64
+	if sc.World != nil {
+		footer = p.swingCounters(sc.World.SwingCounters(m.T), dw, dh)
+	}
 	if words, elapsed, op := m.Subtitle(); op > 0 {
 		p.opacity = op
-		p.subtitle(words, elapsed, dw/2, dh-SubtitleBand/2+8, opt.Type["caption"])
+		p.subtitle(words, elapsed, dw/2, dh-SubtitleBand/2+8-footer, opt.Type["caption"])
 	}
 	return l
 }

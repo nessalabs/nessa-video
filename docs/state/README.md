@@ -60,7 +60,7 @@ defines the terms every page uses.
 
 ## What works today
 
-A scene can include a [3D world](render-3d.md) with cartoon or clay shading, textured shapes and physics presets.
+A scene can include a [3D world](render-3d.md) with inline or imported models, cartoon or clay shading, textured shapes, motion trails and pendulum counters.
 
 - `reel check FILE` parses and resolves a script and reports problems with
   line numbers and a fix hint. `--json` prints the same report for agents.

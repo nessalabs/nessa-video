@@ -12,10 +12,11 @@ import (
 // Renderer owns scratch for one worker. Reuse it across frames. Different
 // renderers can draw the same world concurrently and in any time order.
 type Renderer struct {
-	depth        []float32 // reciprocal camera depth, zero for untouched pixels
-	illumination []uint8   // direct light available for a cast shadow to remove
-	shadow       shadowMap
-	vertices     []corner
+	depth         []float32 // reciprocal camera depth, zero for untouched pixels
+	illumination  []uint8   // direct light available for a cast shadow to remove
+	trailCoverage []uint8   // reused for the visible bounds of one trail
+	shadow        shadowMap
+	vertices      []corner
 }
 
 type view struct {
@@ -61,9 +62,7 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 	if dst == nil || !representable(seconds) || seconds < 0 {
 		return fmt.Errorf("draw needs an RGBA image and a finite, nonnegative time")
 	}
-	if w.Cadence == StopMotion {
-		seconds = math.Floor(seconds*12) / 12
-	}
+	seconds = w.PoseTime(seconds)
 	b := dst.Bounds()
 	width, height := b.Dx(), b.Dy()
 	if width == 0 || height == 0 {
@@ -109,6 +108,8 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 			r.vertices[j] = pt
 		}
 		paint := material(w.Style, o.Texture, o.Color)
+		paint.imageMap.img, paint.imageMap.s, paint.imageMap.t, paint.imageMap.tint = o.BaseColorTexture, o.WrapS, o.WrapT, o.Color
+		paint.imageMap.minNearest, paint.imageMap.magNearest = o.MinNearest, o.MagNearest
 		for _, f := range mesh.faces {
 			if w.ShadowSpan > 0 {
 				r.shadow.cast(f)
@@ -127,6 +128,12 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 	}
 	if w.Style == Cartoon {
 		r.ink(dst)
+	}
+	for i := range w.Objects {
+		o := &w.Objects[i]
+		if o.Trail > 0 && seconds > o.Release {
+			r.drawTrail(dst, w, v, o, seconds)
+		}
 	}
 	return nil
 }
@@ -156,8 +163,9 @@ func (r *Renderer) clipped(dst *image.RGBA, paint *palette, v view, a, b, c came
 }
 
 type palette struct {
-	texture Texture
-	colors  [2][128]color.RGBA
+	imageMap imageMap
+	texture  Texture
+	colors   [2][128]color.RGBA
 }
 
 func material(style Style, texture Texture, base color.RGBA) palette {
@@ -176,6 +184,9 @@ func material(style Style, texture Texture, base color.RGBA) palette {
 				default:
 					t = 1
 				}
+			}
+			if variant == 0 {
+				p.imageMap.setLight(i, t)
 			}
 			// Keep shadows chromatic and reserve dark ink for silhouettes.
 			shade := func(ch uint8, shadow, highlight float64) uint8 {
@@ -207,6 +218,15 @@ func (r *Renderer) triangle(dst *image.RGBA, paint *palette, a, b, c sample) {
 	ux, uy, vx, vy := cy/det, -cx/det, -by/det, bx/det
 	dx, dy := float64(x0)+.5-a.x, float64(y0)+.5-a.y
 	rowU, rowV := dx*ux+dy*uy, dx*vx+dy*vy
+	var du, dv, dq [2]float64
+	mixedFilter := paint.imageMap.img != nil && paint.imageMap.minNearest != paint.imageMap.magNearest
+	if mixedFilter {
+		// Gradients of u/z, v/z and 1/z are constant across this triangle.
+		grad := func(aa, bb, cc float64) [2]float64 {
+			return [2]float64{(bb-aa)*ux + (cc-aa)*vx, (bb-aa)*uy + (cc-aa)*vy}
+		}
+		du, dv, dq = grad(a.u, b.u, c.u), grad(a.v, b.v, c.v), grad(a.q, b.q, c.q)
+	}
 	for y := y0; y <= y1; y++ {
 		u, v := rowU, rowV
 		for x := x0; x <= x1; x++ {
@@ -229,7 +249,18 @@ func (r *Renderer) triangle(dst *image.RGBA, paint *palette, a, b, c sample) {
 						}
 						variant = cell & 1
 					}
-					col := paint.colors[variant][int(min(127, max(0, light*127)))]
+					level := int(min(127, max(0, light*127)))
+					col := paint.colors[variant][level]
+					if paint.imageMap.img != nil {
+						tu := (a.u + u*(b.u-a.u) + v*(c.u-a.u)) / q
+						tv := (a.v + u*(b.v-a.v) + v*(c.v-a.v)) / q
+						tex := &paint.imageMap
+						nearest := tex.magNearest
+						if mixedFilter && tex.minifying(tu, tv, q, du, dv, dq) {
+							nearest = tex.minNearest
+						}
+						col = tex.sample(tu, tv, level, nearest)
+					}
 					k := y*dst.Stride + x*4
 					copy(dst.Pix[k:k+4], []byte{col.R, col.G, col.B, 255})
 				}

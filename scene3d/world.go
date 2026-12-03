@@ -4,6 +4,7 @@ package scene3d
 
 import (
 	"fmt"
+	"image"
 	"image/color"
 	"math"
 )
@@ -71,7 +72,8 @@ type World struct {
 	Background color.RGBA
 	Style      Style
 	Cadence    Cadence
-	ShadowSpan float64 // width of the sun shadow map in metres, centred on Camera.Target; zero disables it
+	FreezeAt   *float64 // optional scene-local time at which the entire 3D pose is held
+	ShadowSpan float64  // width of the sun shadow map in metres, centred on Camera.Target; zero disables it
 	Gravity    float64
 	Objects    []Object
 }
@@ -97,6 +99,9 @@ func (w *World) validate() error {
 	if !representable(w.Gravity) || w.Gravity < 0 || !representable(w.ShadowSpan) || w.ShadowSpan < 0 {
 		return fmt.Errorf("gravity and shadow span must be finite and nonnegative")
 	}
+	if w.FreezeAt != nil && (!representable(*w.FreezeAt) || *w.FreezeAt < 0) {
+		return fmt.Errorf("freeze time must be finite and nonnegative")
+	}
 	if w.Style > Clay || w.Cadence > StopMotion {
 		return fmt.Errorf("unknown 3D style or motion cadence")
 	}
@@ -107,6 +112,15 @@ func (w *World) validate() error {
 		}
 		if !representable(o.Release) || o.Release < 0 || !representable(o.Bounce) || o.Bounce < 0 || o.Texture > Checker {
 			return fmt.Errorf("object %d has an invalid release, bounce or texture", i)
+		}
+		if !representable(o.Trail) || o.Trail < 0 {
+			return fmt.Errorf("object %d needs a finite, nonnegative trail duration", i)
+		}
+		if o.BaseColorTexture != nil && (o.BaseColorTexture.Bounds().Empty() || o.WrapS > WrapMirror || o.WrapT > WrapMirror) {
+			return fmt.Errorf("object %d has an invalid image material", i)
+		}
+		if o.Counter != "" && o.swing == nil {
+			return fmt.Errorf("object %d needs a pendulum motion for a swing counter", i)
 		}
 		if p := o.swing; p != nil && (!p.pivot.valid() || !(p.length > 0) || !representable(p.time[len(p.time)-1])) {
 			return fmt.Errorf("object %d has invalid pendulum parameters", i)
@@ -120,12 +134,17 @@ func NewWorld() *World {
 }
 
 type Object struct {
+	BaseColorTexture        *image.NRGBA // optional top-left-origin base colour image, shared by all frames
+	WrapS, WrapT            TextureWrap
+	MinNearest, MagNearest  bool // use nearest texels under minification or magnification
 	Mesh                    *Mesh
 	At, Scale, Rotate, Spin Vec // Spin is degrees per second, in local Euler angles.
 	Color                   color.RGBA
 	Texture                 Texture
 	Release                 float64 // hold the initial pose until this many scene-local seconds
 	Bounce                  float64 // release height above At; an ideal elastic vertical bounce
+	Trail                   float64 // seconds of recent centre positions to draw, zero disables the trail
+	Counter                 string  // optional label for the pendulum's completed round trips
 	swing                   *pendulum
 }
 

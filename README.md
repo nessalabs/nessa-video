@@ -19,18 +19,17 @@ with no account and no internet connection.
 - **Design notes and onboarding.** A short narrated tour of a system for
   someone new to it.
 
-## Render a silent 3D physics lesson
+## Render a 3D model
 
-The two pendulums in [The swing race](examples/pendulums.reel) start at the same angle. One is four times as long and takes twice as long to swing back. Change the lengths or gravity and render the experiment again. [Two drops](examples/free-fall.reel) uses clay shading and stop-motion timing to compare falling balls.
+[Reel 35](examples/model-turntable.reel) is a rotating camera exported from Blender. Its meshes, materials and leather texture live inside one `gltf` block in the script. Agents can also write vertices and faces in a `three` or `obj` block, embed a base64 `glb`, or reference an external model file.
 
 ```sh
 make dev
 ./bin/reel ref 3d
-./bin/reel still --at 1 -o lesson.png examples/pendulums.reel
-./bin/reel render -o lesson.mp4 examples/pendulums.reel
+./bin/reel render -o camera.mp4 examples/model-turntable.reel
 ```
 
-Agents can assemble six built-in shapes, import OBJ geometry, or create indexed triangle meshes from Go. The [3D reference](skills/reel/references/3d.md) covers the available controls. The [renderer design and measurements](docs/state/render-3d.md) describe the physics, performance and next steps.
+[The swing race](examples/pendulums.reel) shows two pendulums with fading motion trails and live round-trip counters. The short pendulum swings twice while the long one swings once. [Two drops](examples/free-fall.reel) uses clay shading and stop-motion timing to compare falling balls. The [3D reference](skills/reel/references/3d.md) covers authoring, import and animation. The [renderer design](docs/state/render-3d.md) includes measurements.
 
 ## How fast it is
 

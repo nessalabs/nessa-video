@@ -56,7 +56,9 @@ Commands:
   skill install [DIR]
                 Install the skill for an agent (default ~/.claude/skills/reel).
   ref           Print the built-in kinds, steps and properties.
-  ref 3d        Show 3D shapes, physics, textures and animation presets.
+  ref 3d        Show 3D shapes, inline geometry, model imports and motion presets.
+  import [-o OUT.glb] FILE.blend
+                Export visible meshes from a Blender project using installed Blender.
   themes        List the built-in theme packs.
   theme export NAME [DIR]
                 Copy a built-in pack to DIR (default themes/NAME) to edit it.
@@ -110,6 +112,8 @@ func main() {
 	switch os.Args[1] {
 	case "check":
 		os.Exit(check(os.Args[2:]))
+	case "import":
+		os.Exit(importCmd(os.Args[2:]))
 	case "still":
 		os.Exit(still(os.Args[2:]))
 	case "render":

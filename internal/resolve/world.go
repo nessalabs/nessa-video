@@ -1,7 +1,6 @@
 package resolve
 
 import (
-	"bytes"
 	"fmt"
 	"image/color"
 	"math"
@@ -32,7 +31,7 @@ func (p worldProps) keys(allowed string) {
 func (p worldProps) number(key string, def, min, max float64) float64 {
 	if s, ok := p.Prop(key); ok {
 		v, err := strconv.ParseFloat(s, 64)
-		if err == nil && v >= min && v <= max {
+		if err == nil && v >= min && v <= max && (v == 0 || float32(v) != 0) {
 			return v
 		}
 		p.bad(key, fmt.Sprintf("use a finite number from %g to %g", min, max))
@@ -104,13 +103,14 @@ func (p worldProps) texture() scene3d.Texture {
 func (r *resolver) world(n *script.Node) *scene3d.World {
 	w := scene3d.NewWorld()
 	p := worldProps{n, r}
-	p.keys("style motion bg gravity light shadows")
+	p.keys("style motion bg gravity light shadows freeze")
+	if _, ok := n.Prop("freeze"); ok {
+		t := p.number("freeze", 0, 0, 1e9)
+		w.FreezeAt = &t
+	}
 	w.Background = p.color("bg", w.Background)
 	w.Gravity = p.number("gravity", w.Gravity, 0, 1e9)
 	w.ShadowSpan = p.number("shadows", 0, 0, 1e6)
-	if w.ShadowSpan != 0 && float32(w.ShadowSpan) == 0 {
-		p.bad("shadows", "use zero to disable shadows or a positive map width in metres")
-	}
 	w.Light = p.vec("light", w.Light)
 	if w.Light == (scene3d.Vec{}) {
 		p.bad("light", "give the sun a nonzero direction")
@@ -136,7 +136,7 @@ func (r *resolver) world(n *script.Node) *scene3d.World {
 	seenCamera := false
 	for _, ch := range n.Children {
 		p := worldProps{ch, r}
-		if len(ch.Children) > 0 {
+		if len(ch.Children) > 0 && ch.Kind != "mesh" {
 			r.diags.Errorf(ch.Children[0].Pos, "put each object directly inside world", "unexpected child of %s", ch.Kind)
 		}
 		switch ch.Kind {
@@ -155,64 +155,67 @@ func (r *resolver) world(n *script.Node) *scene3d.World {
 			c.FOV = p.number("fov", c.FOV, 1, 175)
 			c.Orbit = p.number("orbit", 0, -36000, 36000)
 		case "pendulum":
-			p.keys("at length angle radius color texture release")
+			p.keys("at length angle radius color texture release trail counter")
 			pivot := p.vec("at", scene3d.Vec{})
 			length := p.number("length", 1, .001, 1e6)
 			angle := p.number("angle", 12, -179, 179)
 			radius := p.number("radius", .2, .001, 1e6)
 			col := p.color("color", color.RGBA{247, 139, 71, 255})
 			pair := scene3d.Pendulum(pivot, length, angle, radius, col, p.texture())
+			pair[1].Trail = p.number("trail", 0, 0, 1e9)
+			if label, ok := ch.Prop("counter"); ok {
+				label = strings.TrimSpace(label)
+				if label == "" {
+					p.bad("counter", `give the counter a name, for example counter="Orange"`)
+				} else {
+					pair[1].Counter = label
+				}
+			}
 			release := p.number("release", 0, 0, 1e9)
 			for i := range pair {
 				pair[i].Release = release
 			}
 			w.Objects = append(w.Objects, pair...)
 		default:
-			m := scene3d.Primitive(ch.Kind)
-			keys := "at scale rotate spin bounce color texture release"
+			keys := "at scale rotate spin bounce color texture release trail"
+			var parts []scene3d.ModelPart
 			if ch.Kind == "mesh" {
 				keys += " file"
-				m = r.worldMesh(ch)
-			} else if m == nil {
+				parts = r.modelParts(ch)
+			} else if m := scene3d.Primitive(ch.Kind); m != nil {
+				parts = []scene3d.ModelPart{{Mesh: m, Color: scene3d.NewObject(m).Color}}
+			} else {
 				r.diags.Errorf(ch.Pos, "use box, sphere, cylinder, cone, ring, plane, mesh, pendulum or camera", "unknown 3D object %q", ch.Kind)
 				continue
 			}
 			p.keys(keys)
-			o := scene3d.NewObject(m)
+			if len(parts) == 0 {
+				continue
+			}
+			// Each primitive keeps its material. The authored transform and motion
+			// act around the common model origin, including for a multi-part asset.
+			o := scene3d.NewObject(parts[0].Mesh)
 			o.Release = p.number("release", 0, 0, 1e9)
 			o.At, o.Scale, o.Rotate, o.Spin = p.vec("at", o.At), p.vec("scale", o.Scale), p.vec("rotate", o.Rotate), p.vec("spin", o.Spin)
-			o.Color, o.Texture, o.Bounce = p.color("color", o.Color), p.texture(), p.number("bounce", 0, 0, 1e6)
-			w.Objects = append(w.Objects, o)
+			o.Bounce = p.number("bounce", 0, 0, 1e6)
+			o.Trail = p.number("trail", 0, 0, 1e9)
+			_, overrideColor := ch.Prop("color")
+			col := p.color("color", o.Color)
+			_, overrideTexture := ch.Prop("texture")
+			o.Texture = p.texture()
+			for _, part := range parts {
+				o.Mesh, o.Color = part.Mesh, part.Color
+				if overrideColor {
+					o.Color = col
+				}
+				if !overrideTexture {
+					o.BaseColorTexture, o.WrapS, o.WrapT = part.BaseColorTexture, part.WrapS, part.WrapT
+					o.MinNearest, o.MagNearest = part.MinNearest, part.MagNearest
+				}
+				w.Objects = append(w.Objects, o)
+				o.Trail = 0 // all parts share the same motion path
+			}
 		}
 	}
 	return w
-}
-
-func (r *resolver) worldMesh(n *script.Node) *scene3d.Mesh {
-	path, ok := n.Prop("file")
-	if !ok || path == "" {
-		r.diags.Errorf(n.Pos, "use mesh file=model.obj", "mesh needs a file")
-		return nil
-	}
-	if m := r.meshes[path]; m != nil {
-		return m
-	}
-	if r.opt.ReadFile == nil {
-		r.diags.Errorf(n.Pos, "use a built-in shape or provide a script directory", "mesh files cannot be read here")
-		return nil
-	}
-	data, err := r.opt.ReadFile(path)
-	var m *scene3d.Mesh
-	if err == nil {
-		m, err = scene3d.ReadOBJ(bytes.NewReader(data))
-	}
-	if err != nil {
-		r.diags.Errorf(n.Pos, "use a readable Wavefront OBJ with polygon faces", "cannot load %s: %v", path, err)
-		return nil
-	}
-	if r.meshes == nil {
-		r.meshes = map[string]*scene3d.Mesh{}
-	}
-	r.meshes[path] = m
-	return m
 }

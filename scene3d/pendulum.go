@@ -26,10 +26,22 @@ func newPendulum(pivot Vec, length, degrees float64) *pendulum {
 	}
 	return p
 }
+
+// cycles returns progress in full trips from the release point and back.
+// The period comes from the same finite-angle integral that defines the pose.
+func (p *pendulum) cycles(seconds, gravity float64) float64 {
+	if p.k == 0 || gravity == 0 {
+		return 0
+	}
+	quarter := p.time[len(p.time)-1]
+	return seconds * math.Sqrt(gravity/p.length) / (4 * quarter)
+}
+
 func (p *pendulum) degrees(seconds, gravity float64) float64 {
 	last := len(p.time) - 1
 	quarter := p.time[last]
-	t := math.Mod(seconds*math.Sqrt(gravity/p.length), 4*quarter)
+	_, phase := math.Modf(p.cycles(seconds, gravity))
+	t := phase * (4 * quarter)
 	sign := 1.0
 	if t >= 2*quarter {
 		t -= 2 * quarter

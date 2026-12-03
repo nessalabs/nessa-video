@@ -140,7 +140,7 @@ type seq struct {
 }
 
 type resolver struct {
-	meshes      map[string]*scene3d.Mesh
+	models      map[string][]scene3d.ModelPart
 	diags       diag.List
 	defs        map[string]*def
 	seqs        map[string]*seq

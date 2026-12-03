@@ -45,7 +45,7 @@ and encodes an H.264 MP4 with an AAC track. It ships as one binary.
   Third-party fonts and libraries are listed in
   [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md); add any new one there.
 
-For 3D physics lessons, run `reel ref 3d` or start from [the pendulum example](../../examples/pendulums.reel). The [3D design](../state/render-3d.md) covers the renderer and its benchmarks.
+For 3D models and animation, run `reel ref 3d`. Start from [a self-contained Blender turntable](../../examples/model-turntable.reel) or [the pendulum example](../../examples/pendulums.reel). The [3D design](../state/render-3d.md) covers the renderer and its benchmarks.
 
 ## Writing scripts
 

@@ -1,6 +1,6 @@
 ---
 name: reel
-description: Write a .reel script and render a short explainer video with the reel CLI. Use when asked to make a video, animation or visual walkthrough of a code change, pull request, system design, algorithm, physics experiment, or incident analysis, or to update an existing .reel script.
+description: Write a .reel script and render a short explainer video with the reel CLI. Use when asked to make a video, animation or visual walkthrough of a code change, pull request, system design, algorithm, 3D product model, physics experiment, or incident analysis, or to update an existing .reel script.
 ---
 
 # reel
@@ -12,7 +12,7 @@ You write the `.reel` script; `reel check` catches mistakes and timing issues,
 for element and step syntax, and [explaining a change](references/explaining.md)
 for the cognitive-load rules behind these guidelines.
 
-For a silent physics lesson, start with a prediction, then show it with a 3D pendulum or a bouncing object. Shape, material and animation presets are in the [3D reference](references/3d.md).
+For an imported model, put glTF JSON or base64 GLB in a tagged block under `mesh`. Three.js geometry and OBJ can also be authored inline. For a silent physics lesson, start with a prediction, then show it with a 3D pendulum or a bouncing object. Shape, material and animation presets are in the [3D reference](references/3d.md).
 
 ## How to tell an interactive-feeling story
 
