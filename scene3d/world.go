@@ -145,6 +145,7 @@ type Object struct {
 	Bounce                  float64 // release height above At; an ideal elastic vertical bounce
 	Trail                   float64 // seconds of recent centre positions to draw, zero disables the trail
 	Counter                 string  // optional label for the pendulum's completed round trips
+	placement               *Placement
 	swing                   *pendulum
 }
 
@@ -181,5 +182,10 @@ func (o Object) pose(t, gravity float64) (Vec, basis) {
 		tau = math.Min(tau, 2*fall-tau)
 		at.Y += o.Bounce - 0.5*gravity*tau*tau
 	}
-	return at, rotation(angles)
+	orientation := rotation(angles)
+	if p := o.placement; p != nil {
+		at = p.origin.add(p.axes.apply(at.mul(p.scale)))
+		orientation = p.axes.compose(orientation)
+	}
+	return at, orientation
 }

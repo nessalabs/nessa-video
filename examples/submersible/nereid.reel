@@ -1,0 +1,17 @@
+import pressure-hull from "./hull.reel"
+import porthole from "./porthole.reel"
+import { observation-dome, searchlight } from "./bow.reel"
+import { landing-gear, deck } from "./equipment.reel"
+import stern from "./stern.reel"
+
+# Y is up. The observation dome faces +Z.
+part nereid
+  use pressure-hull at=0,1.45,0
+  use observation-dome at=0,1.45,1.61
+  use porthole at=0.892,1.54,0.44
+  use porthole at=-0.892,1.54,0.44 mirror=x
+  use searchlight at=0.686,0.952,1.37
+  use searchlight at=-0.686,0.952,1.37 mirror=x
+  use landing-gear
+  use deck
+  use stern at=0,1.45,0

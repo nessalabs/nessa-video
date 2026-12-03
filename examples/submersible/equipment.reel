@@ -1,0 +1,51 @@
+part landing-gear
+  use runner at=0.68,0,0
+  use runner at=-0.68,0,0
+  cylinder at=0,0.23,-0.82 scale=0.09,1.36,0.09 rotate=0,0,90 color=#44656B
+  cylinder at=0,0.23,0.82 scale=0.09,1.36,0.09 rotate=0,0,90 color=#44656B
+
+part runner
+  cylinder at=0,0.18,0 scale=0.218,2.24,0.218 rotate=90,0,0 color=#203E47
+  sphere at=0,0.18,-1.12 scale=0.218 color=#203E47
+  cylinder at=0,0.262,-1.32 scale=0.218,0.432,0.218 rotate=-67.7,0,0 color=#203E47
+  sphere at=0,0.344,-1.52 scale=0.218 color=#203E47
+  cylinder at=0,0.25,-1.29 scale=0.229,0.049,0.229 rotate=-67.7,0,0 color=#DDA856
+  sphere at=0,0.18,1.12 scale=0.218 color=#203E47
+  cylinder at=0,0.262,1.32 scale=0.218,0.432,0.218 rotate=67.7,0,0 color=#203E47
+  sphere at=0,0.344,1.52 scale=0.218 color=#203E47
+  cylinder at=0,0.25,1.29 scale=0.229,0.049,0.229 rotate=67.7,0,0 color=#DDA856
+
+  cylinder at=0,0.18,-0.82 scale=0.246,0.22,0.246 rotate=90,0,0 color=#44656B
+  box at=0,0.635,-0.75 scale=0.12,0.9,0.16 rotate=10,0,0 color=#44656B
+  box at=0,0.37,-0.795 scale=0.132,0.064,0.172 rotate=10,0,0 color=#DDA856
+  cylinder at=0,0.18,0.82 scale=0.246,0.22,0.246 rotate=90,0,0 color=#44656B
+  box at=0,0.635,0.75 scale=0.12,0.9,0.16 rotate=-10,0,0 color=#44656B
+  box at=0,0.37,0.795 scale=0.132,0.064,0.172 rotate=-10,0,0 color=#DDA856
+
+part deck
+  # The hatch coaming stacks a rounded saddle, gasket, ivory cover and brass handwheel.
+  sphere at=0,2.225,0.15 scale=0.92,0.38,1.03 color=#F7EAC9
+  cylinder at=0,2.32,0.15 scale=0.76,0.15,0.76 color=#44656B
+  cylinder at=0,2.395,0.15 scale=0.81,0.055,0.81 color=#203E47
+  cylinder at=0,2.438,0.15 scale=0.8,0.051,0.8 color=#F7EAC9
+  sphere at=0,2.458,0.15 scale=0.77,0.118,0.77 color=#F7EAC9
+  cylinder at=0,2.53,0.15 scale=0.07,0.09,0.07 color=#44656B
+  ring at=0,2.571,0.15 scale=0.332,0.132,0.332 color=#DDA856
+  box at=0,2.57,0.15 scale=0.021,0.023,0.26 rotate=0,0,0 color=#DDA856
+  box at=0,2.57,0.15 scale=0.021,0.023,0.26 rotate=0,60,0 color=#DDA856
+  box at=0,2.57,0.15 scale=0.021,0.023,0.26 rotate=0,120,0 color=#DDA856
+  cylinder at=0,2.575,0.15 scale=0.061,0.03,0.061 color=#203E47
+
+  # A short survey periscope turns forward above the hatch. A second mast carries the aerial.
+  cylinder at=0.13,2.275,-0.42 scale=0.27,0.16,0.27 color=#44656B
+  cylinder at=0.13,2.36,-0.42 scale=0.222,0.06,0.222 color=#DDA856
+  cylinder at=0.13,2.576,-0.42 scale=0.142,0.416,0.142 color=#F7EAC9
+  cylinder at=0.13,2.717,-0.42 scale=0.153,0.046,0.153 color=#203E47
+  sphere at=0.13,2.797,-0.42 scale=0.183,0.17,0.181 color=#44656B
+  cylinder at=0.13,2.797,-0.332 scale=0.167,0.18,0.167 rotate=90,0,0 color=#44656B
+  cylinder at=0.13,2.797,-0.235 scale=0.177,0.039,0.177 rotate=90,0,0 color=#DDA856
+  cylinder at=0.13,2.797,-0.21 scale=0.121,0.015,0.121 rotate=90,0,0 color=#203E47
+  cylinder at=-0.19,2.257,-0.52 scale=0.135,0.12,0.135 color=#44656B
+  cylinder at=-0.19,2.321,-0.52 scale=0.087,0.07,0.087 color=#DDA856
+  cylinder at=-0.19,2.604,-0.558 scale=0.033,0.508,0.033 rotate=-8.6,0,0 color=#44656B
+  sphere at=-0.19,2.854,-0.595 scale=0.072 color=#DDA856

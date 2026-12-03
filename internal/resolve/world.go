@@ -21,6 +21,10 @@ func (p worldProps) keys(allowed string) {
 	if len(p.Args) > 0 || p.With {
 		p.r.diags.Errorf(p.Pos, "use named properties", "unexpected argument on %s", p.Kind)
 	}
+	p.propertyKeys(allowed)
+}
+
+func (p worldProps) propertyKeys(allowed string) {
 	for _, prop := range p.Props {
 		if !strings.Contains(" "+allowed+" ", " "+prop.Key+" ") {
 			p.r.diags.Errorf(prop.Pos, "supported properties: "+allowed, "unknown %s property %q", p.Kind, prop.Key)
@@ -133,89 +137,119 @@ func (r *resolver) world(n *script.Node) *scene3d.World {
 			p.bad("motion", "use smooth or stop-motion")
 		}
 	}
+	parts := r.worldParts(n)
 	seenCamera := false
 	for _, ch := range n.Children {
+		if ch.Kind == "part" {
+			continue
+		}
+		if ch.Kind != "camera" {
+			w.Objects = append(w.Objects, parts.objects(ch)...)
+			continue
+		}
 		p := worldProps{ch, r}
-		if len(ch.Children) > 0 && ch.Kind != "mesh" {
-			r.diags.Errorf(ch.Children[0].Pos, "put each object directly inside world", "unexpected child of %s", ch.Kind)
+		p.noChildren()
+		p.keys("eye target fov orbit")
+		if seenCamera {
+			r.diags.Errorf(ch.Pos, "keep one camera per world", "second 3D camera")
+			continue
 		}
-		switch ch.Kind {
-		case "camera":
-			p.keys("eye target fov orbit")
-			if seenCamera {
-				r.diags.Errorf(ch.Pos, "keep one camera per world", "second 3D camera")
-				continue
-			}
-			seenCamera = true
-			c := &w.Camera
-			c.Eye, c.Target = p.vec("eye", c.Eye), p.vec("target", c.Target)
-			if c.Eye == c.Target {
-				r.diags.Errorf(ch.Pos, "set eye and target to different points", "camera has no view direction")
-			}
-			c.FOV = p.number("fov", c.FOV, 1, 175)
-			c.Orbit = p.number("orbit", 0, -36000, 36000)
-		case "pendulum":
-			p.keys("at length angle radius color texture release trail counter")
-			pivot := p.vec("at", scene3d.Vec{})
-			length := p.number("length", 1, .001, 1e6)
-			angle := p.number("angle", 12, -179, 179)
-			radius := p.number("radius", .2, .001, 1e6)
-			col := p.color("color", color.RGBA{247, 139, 71, 255})
-			pair := scene3d.Pendulum(pivot, length, angle, radius, col, p.texture())
-			pair[1].Trail = p.number("trail", 0, 0, 1e9)
-			if label, ok := ch.Prop("counter"); ok {
-				label = strings.TrimSpace(label)
-				if label == "" {
-					p.bad("counter", `give the counter a name, for example counter="Orange"`)
-				} else {
-					pair[1].Counter = label
-				}
-			}
-			release := p.number("release", 0, 0, 1e9)
-			for i := range pair {
-				pair[i].Release = release
-			}
-			w.Objects = append(w.Objects, pair...)
-		default:
-			keys := "at scale rotate spin bounce color texture release trail"
-			var parts []scene3d.ModelPart
-			if ch.Kind == "mesh" {
-				keys += " file"
-				parts = r.modelParts(ch)
-			} else if m := scene3d.Primitive(ch.Kind); m != nil {
-				parts = []scene3d.ModelPart{{Mesh: m, Color: scene3d.NewObject(m).Color}}
-			} else {
-				r.diags.Errorf(ch.Pos, "use box, sphere, cylinder, cone, ring, plane, mesh, pendulum or camera", "unknown 3D object %q", ch.Kind)
-				continue
-			}
-			p.keys(keys)
-			if len(parts) == 0 {
-				continue
-			}
-			// Each primitive keeps its material. The authored transform and motion
-			// act around the common model origin, including for a multi-part asset.
-			o := scene3d.NewObject(parts[0].Mesh)
-			o.Release = p.number("release", 0, 0, 1e9)
-			o.At, o.Scale, o.Rotate, o.Spin = p.vec("at", o.At), p.vec("scale", o.Scale), p.vec("rotate", o.Rotate), p.vec("spin", o.Spin)
-			o.Bounce = p.number("bounce", 0, 0, 1e6)
-			o.Trail = p.number("trail", 0, 0, 1e9)
-			_, overrideColor := ch.Prop("color")
-			col := p.color("color", o.Color)
-			_, overrideTexture := ch.Prop("texture")
-			o.Texture = p.texture()
-			for _, part := range parts {
-				o.Mesh, o.Color = part.Mesh, part.Color
-				if overrideColor {
-					o.Color = col
-				}
-				if !overrideTexture {
-					o.BaseColorTexture, o.WrapS, o.WrapT = part.BaseColorTexture, part.WrapS, part.WrapT
-					o.MinNearest, o.MagNearest = part.MinNearest, part.MagNearest
-				}
-				w.Objects = append(w.Objects, o)
-				o.Trail = 0 // all parts share the same motion path
-			}
+		seenCamera = true
+		c := &w.Camera
+		c.Eye, c.Target = p.vec("eye", c.Eye), p.vec("target", c.Target)
+		if c.Eye == c.Target {
+			r.diags.Errorf(ch.Pos, "set eye and target to different points", "camera has no view direction")
 		}
+		c.FOV = p.number("fov", c.FOV, 1, 175)
+		c.Orbit = p.number("orbit", 0, -36000, 36000)
 	}
 	return w
+}
+
+func (p worldProps) noChildren() {
+	if len(p.Children) != 0 {
+		p.r.diags.Errorf(p.Children[0].Pos, "place sibling objects at the same indentation", "unexpected child of %s", p.Kind)
+	}
+}
+
+func (r *resolver) worldObject(ch *script.Node) []scene3d.Object {
+	p := worldProps{ch, r}
+	if ch.Kind != "mesh" && ch.Kind != "loft" && ch.Kind != "lathe" {
+		p.noChildren()
+	}
+	if ch.Kind == "pendulum" {
+		p.keys("at length angle radius color texture release trail counter")
+		pivot := p.vec("at", scene3d.Vec{})
+		length := p.number("length", 1, .001, 1e6)
+		angle := p.number("angle", 12, -179, 179)
+		radius := p.number("radius", .2, .001, 1e6)
+		col := p.color("color", color.RGBA{247, 139, 71, 255})
+		pair := scene3d.Pendulum(pivot, length, angle, radius, col, p.texture())
+		pair[1].Trail = p.number("trail", 0, 0, 1e9)
+		if label, ok := ch.Prop("counter"); ok {
+			label = strings.TrimSpace(label)
+			if label == "" {
+				p.bad("counter", `give the counter a name, for example counter="Orange"`)
+			} else {
+				pair[1].Counter = label
+			}
+		}
+		release := p.number("release", 0, 0, 1e9)
+		for i := range pair {
+			pair[i].Release = release
+		}
+		return pair
+	}
+
+	keys := "at scale rotate spin bounce color texture release trail"
+	var parts []scene3d.ModelPart
+	if ch.Kind == "mesh" {
+		keys += " file"
+		parts = r.modelParts(ch)
+	} else if ch.Kind == "loft" {
+		keys += " sides"
+		parts = r.loftParts(ch)
+	} else if ch.Kind == "lathe" {
+		keys += " sides angle"
+		parts = r.latheParts(ch)
+	} else if m := scene3d.Primitive(ch.Kind); m != nil {
+		parts = []scene3d.ModelPart{{Mesh: m, Color: scene3d.NewObject(m).Color}}
+	} else {
+		r.diags.Errorf(ch.Pos, "use a primitive, mesh, loft, lathe, pendulum, or a named part with use", "unknown 3D object %q", ch.Kind)
+		return nil
+	}
+	p.keys(keys)
+	if len(parts) == 0 {
+		return nil
+	}
+	// Each primitive keeps its material. The authored transform and motion
+	// act around the common model origin, including for a multi-part asset.
+	o := scene3d.NewObject(parts[0].Mesh)
+	o.Release = p.number("release", 0, 0, 1e9)
+	o.At, o.Scale, o.Rotate, o.Spin = p.vec("at", o.At), p.vec("scale", o.Scale), p.vec("rotate", o.Rotate), p.vec("spin", o.Spin)
+	o.Bounce = p.number("bounce", 0, 0, 1e6)
+	o.Trail = p.number("trail", 0, 0, 1e9)
+	_, overrideColor := ch.Prop("color")
+	col := o.Color
+	if ch.Kind == "loft" {
+		overrideColor = false // loftParts applied per-surface paint
+	} else if overrideColor {
+		col = p.color("color", col)
+	}
+	_, overrideTexture := ch.Prop("texture")
+	o.Texture = p.texture()
+	objects := make([]scene3d.Object, 0, len(parts))
+	for _, part := range parts {
+		o.Mesh, o.Color = part.Mesh, part.Color
+		if overrideColor {
+			o.Color = col
+		}
+		if !overrideTexture {
+			o.BaseColorTexture, o.WrapS, o.WrapT = part.BaseColorTexture, part.WrapS, part.WrapT
+			o.MinNearest, o.MagNearest = part.MinNearest, part.MagNearest
+		}
+		objects = append(objects, o)
+		o.Trail = 0 // all parts share the same motion path
+	}
+	return objects
 }

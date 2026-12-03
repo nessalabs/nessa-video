@@ -52,7 +52,7 @@ type SceneInfo struct {
 // Check resolves a script that reads no files.
 func Check(src string) CheckReport { return CheckIn(src, "") }
 
-// CheckIn resolves a script whose `file=` paths are relative to dir.
+// CheckIn resolves a script whose imports and entry-file assets are relative to dir.
 // An empty dir means the script cannot read files.
 func CheckIn(src, dir string) CheckReport { return CheckWith(src, dir, nil) }
 
@@ -191,7 +191,13 @@ func (r CheckReport) FormatTimeline() string {
 func (r CheckReport) FormatText(file string) string {
 	var b strings.Builder
 	for _, d := range r.Diags {
-		fmt.Fprintf(&b, "%s:%s\n", file, d.Error())
+		switch {
+		case d.Pos.File == "":
+			d.Pos.File = file
+		case filepath.Ext(d.Pos.File) == ".reel" && !filepath.IsAbs(d.Pos.File):
+			d.Pos.File = filepath.Join(filepath.Dir(file), d.Pos.File)
+		}
+		fmt.Fprintln(&b, d.Error())
 	}
 	errs, warns := 0, 0
 	for _, d := range r.Diags {

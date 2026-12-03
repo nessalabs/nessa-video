@@ -12,7 +12,7 @@ You write the `.reel` script; `reel check` catches mistakes and timing issues,
 for element and step syntax, and [explaining a change](references/explaining.md)
 for the cognitive-load rules behind these guidelines.
 
-For an imported model, put glTF JSON or base64 GLB in a tagged block under `mesh`. Three.js geometry and OBJ can also be authored inline. For a silent physics lesson, start with a prediction, then show it with a 3D pendulum or a bouncing object. Shape, material and animation presets are in the [3D reference](references/3d.md).
+For a 3D assembly, define each repeated `part` once and place it with `use`. A scene can import a named part from another `.reel` file. Use `loft` for a hull drawn from cross-sections and `lathe` for a revolved profile. For an imported model, put glTF JSON or base64 GLB in a tagged block under `mesh`. Three.js geometry and OBJ can also be authored inline. For a silent physics lesson, start with a prediction, then show it with a pendulum or bouncing object. [3D reference](references/3d.md)
 
 ## How to tell an interactive-feeling story
 

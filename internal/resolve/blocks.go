@@ -123,7 +123,7 @@ func (r *resolver) chart(e *c.Element, n *script.Node) {
 	}
 	cb.Series = rows[0][1:]
 	for i, row := range rows[1:] {
-		pos := diag.Pos{Line: n.Pos.Line + 2 + i, Col: n.Pos.Col + 2}
+		pos := diag.Pos{File: n.File, Line: n.Pos.Line + 2 + i, Col: n.Pos.Col + 2}
 		if len(row) != len(rows[0]) {
 			r.diags.Errorf(pos, fmt.Sprintf("the header has %d columns", len(rows[0])), "row %q has %d columns", row[0], len(row))
 			continue
@@ -154,7 +154,7 @@ func (r *resolver) timeline(e *c.Element, n *script.Node) {
 		if strings.TrimSpace(ln) == "" {
 			continue
 		}
-		pos := diag.Pos{Line: n.Pos.Line + 1 + i, Col: n.Pos.Col + 2}
+		pos := diag.Pos{File: n.File, Line: n.Pos.Line + 1 + i, Col: n.Pos.Col + 2}
 		parts := strings.Split(ln, "|")
 		lane := c.Lane{Label: strings.TrimSpace(parts[0])}
 		for _, sp := range parts[1:] {
@@ -255,7 +255,7 @@ func (r *resolver) mermaid(e *c.Element, n *script.Node) {
 		}
 	}
 	for i, ln := range lines[1:] {
-		pos := diag.Pos{Line: n.Pos.Line + 2 + i, Col: n.Pos.Col + 2}
+		pos := diag.Pos{File: n.File, Line: n.Pos.Line + 2 + i, Col: n.Pos.Col + 2}
 		rest := ln
 		prev := ""
 		for rest != "" {
@@ -390,7 +390,7 @@ func (r *resolver) sequenceDiagram(e *c.Element, n *script.Node, lines []string)
 	}
 	depth := 0
 	for i, ln := range lines {
-		pos := diag.Pos{Line: n.Pos.Line + 2 + i, Col: n.Pos.Col + 2}
+		pos := diag.Pos{File: n.File, Line: n.Pos.Line + 2 + i, Col: n.Pos.Col + 2}
 		switch {
 		case ln == "autonumber":
 			sb.Numbered = true

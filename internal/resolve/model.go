@@ -32,7 +32,11 @@ func (r *resolver) modelParts(n *script.Node) []scene3d.ModelPart {
 			}
 			data = decoded
 		}
-		parts, err := decodeModel(kind, data, r.opt.ReadFile)
+		read := r.opt.ReadFile
+		if read != nil {
+			read = func(name string) ([]byte, error) { return r.opt.ReadFile(r.assetPath(n, name)) }
+		}
+		parts, err := decodeModel(kind, data, read)
 		if err != nil {
 			r.diags.Errorf(block.Pos, "check the geometry in this code block", "invalid %s block: %v", kind, err)
 		}
@@ -42,6 +46,7 @@ func (r *resolver) modelParts(n *script.Node) []scene3d.ModelPart {
 		r.diags.Errorf(n.Pos, "use mesh file=model.glb or indent a tagged geometry block", "mesh needs a geometry source")
 		return nil
 	}
+	path = r.assetPath(n, path)
 	if parts := r.models[path]; parts != nil {
 		return parts
 	}

@@ -56,7 +56,7 @@ Commands:
   skill install [DIR]
                 Install the skill for an agent (default ~/.claude/skills/reel).
   ref           Print the built-in kinds, steps and properties.
-  ref 3d        Show 3D shapes, inline geometry, model imports and motion presets.
+  ref 3d        Show 3D parts, component imports, lofts, meshes and motion presets.
   import [-o OUT.glb] FILE.blend
                 Export visible meshes from a Blender project using installed Blender.
   themes        List the built-in theme packs.
@@ -213,7 +213,7 @@ func ref() {
 	sec := func(title string, items []string) {
 		fmt.Printf("%s\n  %s\n\n", title, strings.Join(items, " "))
 	}
-	fmt.Println("3D scenes: world holds shapes, meshes, a camera and physics presets. Run reel ref 3d for syntax.")
+	fmt.Println("3D scenes can import reusable parts, build hulls from cross-sections, and animate meshes. Run reel ref 3d for syntax.")
 	fmt.Println("Kinds and what they take (every element also takes state= enter= exit= hidden= w= h=)")
 	for _, group := range [][]string{c.Primitives, c.Layouts, c.Blocks} {
 		for _, k := range group {

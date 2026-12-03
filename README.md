@@ -21,7 +21,7 @@ with no account and no internet connection.
 
 ## Render a 3D model
 
-[Nereid 07](examples/submersible.reel) is a research submersible built entirely in Reel. Its portholes and hatch use scaled primitives. Inline vertices and faces describe the tapered hull, swept fins and spinning five-blade propeller.
+[Nereid 07](examples/submersible.reel) imports a research submersible built entirely in Reel. Its [assembly](examples/submersible/nereid.reel) places one [porthole](examples/submersible/porthole.reel) on both sides. Twelve [hull cross-sections](examples/submersible/hull.reel) set the silhouette, and five instances of one blade turn inside the propeller guard.
 
 [Reel 35](examples/model-turntable.reel) is a rotating camera exported from Blender. Its meshes, materials and leather texture live inside one `gltf` block in the script. Agents can also write vertices and faces in a `three` or `obj` block, embed a base64 `glb`, or reference an external model file.
 
@@ -44,7 +44,7 @@ Measured on an Apple M5 laptop (10 cores), 1920×1080 at 30 fps:
 | Same video, rendered again | 2 min 33 s | lines reused | 9 s |
 | Data structures demo, 5 scenes | 58 s | 8 lines, reused | 3.2 s |
 | Code review example | 19 s | none | 1.3 s |
-| Nereid 07, 360° orbit with a spinning propeller | 9 s | none | 2.02 s (median of three exports after one warmup) |
+| Nereid 07 from imported parts, 360° orbit with a spinning propeller | 9 s | none | 1.83 s (median of three exports after one warmup) |
 
 Video renders at about 17 times real time, and speech adds about 3 seconds
 per minute of narration the first time. A re-render only speaks the lines

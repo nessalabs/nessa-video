@@ -311,7 +311,7 @@ focus = { stroke = <span class="s">"line2"</span>, fill = <span class="s">"hi/4%
 <tr><td>components inside components</td><td>a definition can use any other definition, primitive or built-in component</td></tr>
 <tr><td>conditionals and lists</td><td><code>if</code> and <code>repeat</code> inside a definition</td></tr>
 <tr><td>encapsulation</td><td>inner ids are scoped: <code>#q/slot</code> from outside, plain <code>#slot</code> inside</td></tr>
-<tr><td>imports</td><td><code>import "parts/queue.reel"</code>, or put it in a theme pack</td></tr>
+<tr><td>imports</td><td><code>import queue from "./parts/queue.reel"</code> or <code>import { queue as requests, worker } from "./parts.reel"</code>. Modules export their top-level <code>define</code>, <code>part</code> and <code>sequence</code> declarations.</td></tr>
 </tbody></table></div>
 <pre><span class="k">define</span> queue items=3 label=<span class="s">""</span> enter=fade stagger=0.08s
   col gap=8

@@ -33,6 +33,17 @@ Every line is `kind #id .class "text" key=value`. Indented lines belong to
 the line above. `# ` starts a comment. In quoted text, `\"` is a quote and
 `\n` a new line; on `math` lines backslashes are left for TeX.
 
+## Import components from another file
+
+Place a reusable 3D `part`, 2D `define`, or `sequence` at the top of a local `.reel` module. Import the names you need at file scope. The path is relative to the importing file. A component can use its file's own helpers and imports, and its asset paths are relative to its file. Keep the video and scenes in the entry script.
+
+```text
+import porthole from "./parts/porthole.reel"
+import { observation-dome, searchlight as lamp } from "./parts/bow.reel"
+```
+
+Instantiate a 3D component with `use lamp` inside a world or part. A 2D component or sequence is called by its imported name.
+
 ## Elements
 
 | Kind | Notes |

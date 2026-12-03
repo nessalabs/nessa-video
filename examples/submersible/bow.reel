@@ -1,0 +1,71 @@
+part observation-dome
+  # The observation dome flange, gasket and glass share one centreline.
+  cylinder scale=1.47,0.16,1.38 rotate=90,0,0 color=#EEDDB8
+  cylinder at=0,0,0.088 scale=1.29,0.044,1.21 rotate=90,0,0 color=#233B44
+  sphere at=0,0,0.105 scale=1.16,1.08,0.7 color=#175B71
+  # Brass screws around the forward flange.
+  cylinder at=0.6491,0.1636,0.091 scale=0.061,0.035,0.061 rotate=90,0,0 color=#8C622F
+  cylinder at=0.4752,0.4469,0.091 scale=0.061,0.035,0.061 rotate=90,0,0 color=#8C622F
+  cylinder at=0.1739,0.6105,0.091 scale=0.061,0.035,0.061 rotate=90,0,0 color=#8C622F
+  cylinder at=-0.1739,0.6105,0.091 scale=0.061,0.035,0.061 rotate=90,0,0 color=#8C622F
+  cylinder at=-0.4752,0.4469,0.091 scale=0.061,0.035,0.061 rotate=90,0,0 color=#8C622F
+  cylinder at=-0.6491,0.1636,0.091 scale=0.061,0.035,0.061 rotate=90,0,0 color=#8C622F
+  cylinder at=-0.6491,-0.1636,0.091 scale=0.061,0.035,0.061 rotate=90,0,0 color=#8C622F
+  cylinder at=-0.4752,-0.4469,0.091 scale=0.061,0.035,0.061 rotate=90,0,0 color=#8C622F
+  cylinder at=-0.1739,-0.6105,0.091 scale=0.061,0.035,0.061 rotate=90,0,0 color=#8C622F
+  cylinder at=0.1739,-0.6105,0.091 scale=0.061,0.035,0.061 rotate=90,0,0 color=#8C622F
+  cylinder at=0.4752,-0.4469,0.091 scale=0.061,0.035,0.061 rotate=90,0,0 color=#8C622F
+  cylinder at=0.6491,-0.1636,0.091 scale=0.061,0.035,0.061 rotate=90,0,0 color=#8C622F
+  # The blue sky and glints follow the curve of the opaque glass.
+  lathe at=0,0,0.105 scale=0.589,0.549,0.359 rotate=0,0,2.45 sides=24 angle=-84.225,84.225 color=#327D8C
+    point 0.9922 0.12467
+    point 0.96561 0.25998
+    point 0.92067 0.39034
+    point 0.85822 0.51328
+    point 0.77946 0.62646
+    point 0.68587 0.72773
+    point 0.57924 0.81516
+    point 0.4616 0.88709
+    point 0.33518 0.94215
+    point 0.20239 0.97931
+    point 0.06575 0.99784
+  lathe at=0,0,0.105 scale=0.597,0.557,0.367 sides=4 angle=5.157,17.762 color=#8BCDD0
+    point 0.99969 0.025
+    point 0.99204 0.12591
+    point 0.97423 0.22554
+    point 0.94645 0.32286
+    point 0.90897 0.41687
+    point 0.86217 0.50661
+    point 0.80655 0.59116
+    point 0.74267 0.66966
+    point 0.67118 0.7413
+  lathe at=0,0,0.105 scale=0.597,0.557,0.367 sides=4 angle=21.199,26.356 color=#8BCDD0
+    point 0.99969 0.025
+    point 0.99204 0.12591
+    point 0.97423 0.22554
+    point 0.94645 0.32286
+    point 0.90897 0.41687
+    point 0.86217 0.50661
+    point 0.80655 0.59116
+    point 0.74267 0.66966
+    point 0.67118 0.7413
+
+part searchlight
+  mesh at=-0.096,0.044,-0.134 color=#324B53
+    ```obj
+      v -0.12 -0.12 -0.16
+      v -0.12 0.16 -0.16
+      v -0.12 -0.12 0.18
+      v 0.12 -0.12 -0.16
+      v 0.12 0.16 -0.16
+      v 0.12 -0.12 0.18
+      f 3 2 1
+      f 4 5 6
+      f 1 2 5 4
+      f 2 3 6 5
+      f 3 1 4 6
+    ```
+  sphere scale=0.358,0.346,0.524 color=#E9DABA
+  cylinder at=0,0,0.165 scale=0.338,0.192,0.338 rotate=90,0,0 color=#283F47
+  cylinder at=0,0,0.262 scale=0.328,0.045,0.328 rotate=90,0,0 color=#C59955
+  sphere at=0,0,0.29 scale=0.247,0.247,0.09 color=#FFE8A2
