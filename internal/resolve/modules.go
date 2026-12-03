@@ -18,16 +18,17 @@ var standardModules embed.FS
 // Each file has its own namespace. A binding points back to the original
 // declaration, so expanding a component sees its dependencies and source file.
 type reelModule struct {
-	names map[string]*script.Node
-	parts map[string]*script.Node
-	defs  map[string]*def
-	seqs  map[string]*seq
+	names   map[string]*script.Node
+	parts   map[string]*script.Node
+	actions map[string]*script.Node
+	defs    map[string]*def
+	seqs    map[string]*seq
 }
 
 func newModule(themes map[string]*def) *reelModule {
 	m := &reelModule{
 		names: map[string]*script.Node{}, parts: map[string]*script.Node{},
-		defs: map[string]*def{}, seqs: map[string]*seq{},
+		defs: map[string]*def{}, seqs: map[string]*seq{}, actions: map[string]*script.Node{},
 	}
 	maps.Copy(m.defs, themes)
 	return m
@@ -73,6 +74,10 @@ func (r *resolver) collectModule(m *reelModule, nodes []*script.Node, chain []st
 			if name != "" && r.bind(m, name, n) {
 				m.parts[name] = n
 			}
+		case "action":
+			if name := r.actionName(n); name != "" && r.bind(m, name, n) {
+				m.actions[name] = n
+			}
 		case "define", "sequence":
 			if len(n.Args) > 0 && !n.Args[0].Quoted && !r.bind(m, n.Args[0].Text, n) {
 				continue
@@ -84,7 +89,7 @@ func (r *resolver) collectModule(m *reelModule, nodes []*script.Node, chain []st
 			}
 		default:
 			if len(chain) > 0 {
-				r.diags.Errorf(n.Pos, "put scenes in the entry script and reusable parts, definitions and sequences in modules", "unexpected %q in component module", n.Kind)
+				r.diags.Errorf(n.Pos, "put scenes in the entry script and reusable parts, actions, definitions and sequences in modules", "unexpected %q in component module", n.Kind)
 			}
 		}
 	}
@@ -175,10 +180,10 @@ func (r *resolver) importComponent(m *reelModule, n *script.Node, chain []string
 	for _, name := range names {
 		decl := other.names[name.exported]
 		if decl == nil || decl.Kind == "import" {
-			r.diags.Errorf(n.Pos, "name a top-level part, define or sequence declared in that file", "%s does not declare %q", path, name.exported)
+			r.diags.Errorf(n.Pos, "name a top-level part, action, define or sequence declared in that file", "%s does not declare %q", path, name.exported)
 			continue
 		}
-		if decl.Kind != "part" && (c.IsBuiltinKind(name.local) || c.IsVerb(name.local) || name.local == "world") {
+		if (decl.Kind == "define" || decl.Kind == "sequence") && (c.IsBuiltinKind(name.local) || c.IsVerb(name.local) || name.local == "world") {
 			r.diags.Errorf(n.Pos, "choose a distinct local name with as", "%q is a built-in kind and cannot be rebound", name.local)
 			continue
 		}
@@ -188,6 +193,8 @@ func (r *resolver) importComponent(m *reelModule, n *script.Node, chain []string
 		switch decl.Kind {
 		case "part":
 			m.parts[name.local] = other.parts[name.exported]
+		case "action":
+			m.actions[name.local] = other.actions[name.exported]
 		case "define":
 			m.defs[name.local] = other.defs[name.exported]
 		case "sequence":
@@ -209,7 +216,7 @@ func (r *resolver) readModule(n *script.Node, path string, chain []string) *reel
 	if name, builtin := strings.CutPrefix(path, "std:"); builtin && filepath.Ext(path) == "" {
 		data, err = standardModules.ReadFile("stdlib/" + name + ".reel")
 		if err != nil {
-			r.diags.Errorf(n.Pos, "built-in modules: std:markers, std:instruments", "unknown standard module %q", path)
+			r.diags.Errorf(n.Pos, "built-in modules: std:markers, std:instruments, std:actions, std:people", "unknown standard module %q", path)
 			return nil
 		}
 	} else if r.opt.ReadFile == nil {

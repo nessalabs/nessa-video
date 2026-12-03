@@ -1,0 +1,54 @@
+part detector
+  # A gold foil bus with two folded sapphire solar-array wings.
+  box at=0,.14,0 scale=.30,.28,.29 color=#E7A951
+  cylinder at=0,.30,0 scale=.195,.055,.195 color=#D2C6A1
+  cone at=0,.373,0 scale=.15,.105,.15 color=#FADE9C
+  box at=0,.148,0 scale=.96,.048,.06 color=#B1BBB5
+  box at=-.37,.159,0 scale=.38,.041,.25 color=#688CAA
+  box at=.37,.159,0 scale=.38,.041,.25 color=#688CAA
+  box at=-.37,.184,0 scale=.023,.013,.25 color=#E2CCA2
+  box at=.37,.184,0 scale=.023,.013,.25 color=#E2CCA2
+
+part clamp
+  landmark bed at=0,.12,0
+  cylinder at=0,.029,0 scale=.85,.12,.85 color=#53677B
+  cylinder at=0,.098,0 scale=.65,.044,.65 color=#B58B58
+  radial count=4 axis=y
+    box at=.40,.11,0 scale=.079,.14,.10 color=#ACC6C4
+
+part girder
+  box at=0,.03,0 scale=1.15,.12,.075 color=#879CA3
+  box at=0,-.235,0 scale=1.15,.092,.075 color=#657E8A
+  box at=-.35,-.11,0 rotate=0,0,-51 scale=.086,.41,.056 color=#A1AEAD
+  box at=.0,-.11,0 rotate=0,0,51 scale=.086,.41,.056 color=#94A7A7
+  box at=.35,-.11,0 rotate=0,0,-51 scale=.086,.41,.056 color=#94A7A7
+
+part carrier
+  landmark bed at=0,.21,0
+  cylinder at=0,.133,0 scale=.68,.15,.68 color=#B4BDB3
+  box at=0,-.06,0 scale=1.06,.27,.61 color=#64818D
+  cylinder at=-.54,-.06,0 rotate=0,0,90 scale=.39,.14,.39 color=#BBB69C
+  cylinder at=.55,-.06,0 rotate=0,0,90 scale=.37,.17,.37 color=#C58B55
+  box at=-.25,-.065,.321 scale=.14,.086,.028 color=#8AE1E5
+  box at=-.04,-.065,.321 scale=.14,.086,.028 color=#8AE1E5
+
+part station
+  sphere at=0,0,0 scale=.98 color=#90A4A7
+  cylinder at=0,0,0 rotate=90,0,0 scale=.84,.94,.84 color=#AEBAB6
+  ring at=0,0,.5 rotate=90,0,0 scale=.76,.18,.76 color=#D3A367
+  cylinder at=0,0,.489 rotate=90,0,0 scale=.42,.12,.42 color=#507E8D
+  use girder at=-.96,-.10,0
+  use girder at=.96,-.10,0
+  box at=.97,-.06,0 scale=.93,.07,.94 color=#547996
+  box at=-.97,-.06,0 scale=.93,.07,.94 color=#547996
+
+part background
+  sphere at=1.65,-5.84,-6.7 scale=13.3,12.0,12.7 color=#637D91
+  ring at=1.65,-5.85,-6.7 rotate=10,0,-13 scale=17.4,.20,15.5 color=#B69C83
+  sphere at=-3.8,1.73,-7.1 scale=.61 color=#D0CCAF
+  sphere at=-2.7,1.1,-5 scale=.051 color=#DCDBC4
+  sphere at=-.86,2.73,-6 scale=.055 color=#D5DADB
+  sphere at=.47,2.27,-7 scale=.033 color=#CFD8CC
+  sphere at=2.81,1.73,-8 scale=.046 color=#DCDCCD
+  sphere at=4.7,2.86,-6 scale=.048 color=#DCDCCD
+  use station at=-2.57,.65,-2.3 rotate=3,-18,-4 scale=.79

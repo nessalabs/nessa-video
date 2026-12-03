@@ -1,0 +1,85 @@
+# Plate coordinates are local. The raised middle ring forms a genuine beveled rim.
+part plate size=1,1,1 enamel=#A73736
+  mesh scale={size} color={enamel}
+    ```obj
+    v -.37 .50 0
+    v -.50 .34 0
+    v -.42 -.24 0
+    v -.19 -.48 0
+    v 0 -.53 0
+    v .19 -.48 0
+    v .42 -.24 0
+    v .50 .34 0
+    v .37 .50 0
+    v -.333 .45 .06
+    v -.45 .302 .06
+    v -.37 -.219 .06
+    v -.166 -.426 .06
+    v 0 -.472 .06
+    v .166 -.426 .06
+    v .37 -.219 .06
+    v .45 .302 .06
+    v .333 .45 .06
+    v 0 .18 .14
+    v 0 -.15 .12
+    f 1 2 11 10
+    f 2 3 12 11
+    f 3 4 13 12
+    f 4 5 14 13
+    f 5 6 15 14
+    f 6 7 16 15
+    f 7 8 17 16
+    f 8 9 18 17
+    f 9 1 10 18
+    f 10 11 19
+    f 11 12 20 19
+    f 12 13 14 20
+    f 14 15 16 20
+    f 16 17 19 20
+    f 17 18 19
+    f 18 10 19
+    f 9 8 7 6 5 4 3 2 1
+    ```
+
+part fastener
+  cylinder rotate=90,0,0 scale=.048,.015,.048 color=#9B8C76
+  box at=0,0,.011 rotate=0,0,37 scale=.029,.008,.008 color=#39363A
+
+part bearing
+  cylinder rotate=0,0,90 scale=.25,.24,.25 color=#232B32
+  cylinder at=.123,0,0 rotate=0,0,90 scale=.186,.023,.186 color=#988674
+  cylinder at=.140,0,0 rotate=0,0,90 scale=.119,.018,.119 color=#484349
+  cylinder at=.153,0,0 rotate=0,0,90 scale=.063,.020,.063 color=#C49A66
+
+part reservoir
+  cylinder scale=.152,.41,.152 color=#B3AAA0
+  sphere at=0,.202,0 scale=.152,.11,.152 color=#817B74
+  sphere at=0,-.204,0 scale=.152,.11,.152 color=#817B74
+  cylinder at=0,.108,0 scale=.16,.042,.16 color=#44454A
+  cylinder at=0,-.109,0 scale=.16,.042,.16 color=#44454A
+
+part hinge
+  sphere scale=.226,.215,.23 color=#2B3137
+  use bearing scale=.76
+
+part glove
+  use plate size=.205,.193,.188 enamel=#852F33 at=.012,-.031,.071
+  sphere at=0,-.04,0 scale=.208,.215,.172 color=#343A3F
+  use finger at=-.058,-.12,.012 scale=.93
+  use finger at=-.015,-.127,.017
+  use finger at=.031,-.123,.014 scale=.94
+  use finger at=.075,-.109,0 scale=.79
+  use finger at=-.108,-.065,.044 rotate=-26,-15,-32 scale=.81
+
+part finger
+  sphere at=0,-.034,.017 rotate=-12,0,0 scale=.054,.090,.063 color=#9A423C
+  sphere at=0,-.087,.034 rotate=-23,0,0 scale=.052,.064,.051 color=#34373B
+  sphere at=0,-.12,.055 rotate=-41,0,0 scale=.048,.052,.049 color=#6E4A42
+
+part shell-band width=.3 depth=.22 length=.32 enamel=#9D3939
+  loft rotate=-90,0,0 scale={width},{depth},{length} sides=16 color={enamel}
+    section -.50 .65 .67
+    section -.38 .94 .93
+    section .24 1 1
+    section .43 .93 .93
+    section .50 .71 .76

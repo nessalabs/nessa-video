@@ -1,0 +1,64 @@
+import { walking-body, limb } from "std:people"
+import carrying-arms from "./carrying-arms.reel"
+
+# A turned and slip-banded olive-oil jug. Its origin is the sole of the vessel.
+part jug
+  lathe sides=32 color=#F1A52C inspect="Honey glaze"
+    point 0 0
+    point .134 0
+    point .15 .038
+    point .227 .17
+    point .221 .30
+    point .173 .365
+    point .09 .398
+    point .083 .456
+    point .10 .462
+    point .10 .485
+    point .071 .485
+    point .07 .428
+  cylinder at=0,.472,0 scale=.133,.051,.133 color=#9C5032
+  cylinder at=0,.255,0 scale=.455,.035,.455 color=#F9D879
+  cylinder at=0,.222,0 scale=.454,.017,.454 color=#8A522E
+  ring at=-.195,.282,0 rotate=90,0,0 scale=.217,.10,.257 color=#DEA044
+  landmark grip at=-.277,.285,.018
+
+part counter
+  landmark seat on=top bounds=.5,1,.5
+  box at=0,.550,0 scale=.72,.135,.62 color=#AE7853
+  box name=top at=0,.609,0 scale=.75,.022,.66 color=#F0D298
+  box at=.21,.25,-.19 scale=.105,.51,.105 color=#845841
+  box at=.21,.25,.19 scale=.105,.51,.105 color=#845841
+  box at=-.21,.25,-.19 scale=.105,.51,.105 color=#845841
+  box at=-.21,.25,.19 scale=.105,.51,.105 color=#845841
+  box at=0,.19,0 scale=.49,.066,.44 color=#C8955F
+
+part wheel
+  cylinder rotate=90,0,0 scale=.395,.073,.395 color=#3F4448
+  cylinder at=0,0,.003 rotate=90,0,0 scale=.305,.084,.305 color=#AD8057
+  cylinder rotate=90,0,0 scale=.09,.107,.09 color=#D4C2A2
+
+part handcart
+  landmark seat on=deck bounds=.5,1,.5
+  box at=0,.515,0 scale=1.07,.20,.66 color=#33697B
+  box name=deck at=0,.606,0 scale=1.075,.028,.68 color=#CBD9BC
+  box at=0,.513,.34 scale=.98,.044,.024 color=#D1A461
+  use wheel at=-.33,.203,.293
+  use wheel at=.33,.203,.293
+  use wheel at=-.33,.203,-.293
+  use wheel at=.33,.203,-.293
+  box at=.64,.45,-.14 scale=.46,.054,.060 rotate=0,0,15 color=#775B41
+  box at=.64,.45,.14 scale=.46,.054,.060 rotate=0,0,15 color=#775B41
+
+part reaching-arms period=.77s start=0s stop=never
+  use limb at=-.55,.118,-.148 sleeve=#355D77 skin=#B97853 rotate=0,0,12
+    oscillate rotate=0,0,17 period={period} start={start} stop={stop}
+  # Bent elbow runs outside the chest and turns up towards the jug's handle.
+  sphere at=-.507,.100,.138 rotate=0,0,52 scale=.12,.19,.12 color=#355D77
+  sphere at=-.390,.155,.105 rotate=0,0,-48 scale=.094,.22,.101 color=#B97853
+  sphere at=-.303,.244,.059 scale=.108,.115,.104 color=#B97853
+
+# The hand reaches the jug handle. The foot frame is offset from the jug's base.
+part porter period=.77s start=0s stop=never arms=reaching-arms
+  use walking-body at=-.55,-.62,0 coat=#355D77 skin=#B97853 hat=#A64437 period={period} start={start} stop={stop}
+  use {arms} period={period} start={start} stop={stop}
+  landmark hand at=-.277,.285,.018

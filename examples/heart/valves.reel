@@ -73,24 +73,25 @@ part inlet-eject
   use tendons-eject at=0,0,0.026
   sphere at=.085,-.82,-.090 scale=.118,.215,.385 rotate=-40,0,0 color=#A57C7C inspect="Papillary muscle"
 
-part outlet-eject
-  use leaflet at=-0.2,0,0 scale=.51
-    pose 0s rotate=0,0,-5
-    pose 0.48s rotate=0,0,-5
-    pose 1s rotate=0,0,77
-    pose 8.7s rotate=0,0,77
-    pose 9.35s rotate=0,0,-5
-  use leaflet at=0.2,0,0 scale=.51 mirror=x
+part ejecting-cusp
+  use leaflet
     pose 0s rotate=0,0,-5
     pose 0.48s rotate=0,0,-5
     pose 1s rotate=0,0,77
     pose 8.7s rotate=0,0,77
     pose 9.35s rotate=0,0,-5
 
+part outlet-eject
+  use ejecting-cusp at=-.2,0,0 scale=.51
+  use ejecting-cusp at=.2,0,0 scale=.51 mirror=x
+
 part valves-eject
+  use remaining-ejecting-valves
+  use outlet-eject at=-.25,.42,.622 rotate=0,0,-11 scale=.88
+
+part remaining-ejecting-valves
   use inlet-eject at=-1.19,0.17,.405 scale=.95
   use inlet-eject at=-0.43,0.17,.405 scale=.95 mirror=x
   use inlet-eject at=0.4,0.2,.405 scale=.95
   use inlet-eject at=1.16,0.2,.405 scale=.95 mirror=x
-  use outlet-eject at=-.25,.42,.622 rotate=0,0,-11 scale=.88
   use outlet-eject at=.26,.45,.615 rotate=0,0,15 scale=.83

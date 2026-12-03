@@ -1,3 +1,6 @@
+import right-pulmonary-branch from "./surfaces.reel"
+import ejecting-cusp from "./valves.reel"
+
 # A biconcave cell is enlarged and color-coded as a tracer. Its two faces
 # stay readable when the model is rotated in the desktop viewer.
 part tracer tint=#68DFF5
@@ -19,17 +22,26 @@ part blood-cell tint=#EE724A
     point 0.032 0.0295
     point 0.053 0.0335
 
-# Longitudinal section from the pulmonary valve, through the trunk and
-# into the left pulmonary artery. Its left branch appears on the viewer's right.
-part pulmonary-flow bendY=1.92 endY=2.07 endZ=0.16 tint=#EE724A transit=3.9s stagger=0.85s
+# The continuous cut wall rises out of the ventricular lining. The valve and
+# other branch attach to interior knots; distal edits do not shift their seats.
+part pulmonary-flow bendY=1.94 endY=2.07 endZ=0.02 tint=#EE724A transit=3.9s stagger=0.85s
   path outflow
-    point -0.25 0.42 0.84
-    point -0.14 1.06 0.92
-    point 0.12 1.46 0.76
-    point 0.52 1.77 0.64
-    point 1.27 {bendY} 0.50
-    point 2.05 {endY} {endZ}
+    point -0.56 -0.45 -0.36
+    point -0.41 -0.02 0.35
+    point -0.25 0.42 0.622
+    point -0.13 0.92 0.78
+    point 0.08 1.38 0.67
+    point 0.48 1.76 0.46
+    point 0.88 1.87 0.40
+    point 1.38 {bendY} 0.17
+    point 1.97 {endY} {endZ}
   tube name=artery path=outflow radius=0.235 sides=48 opening=172 color=#4288A1 inspect="Pulmonary artery cutaway"
+  landmark left-hinge on=artery knot=3 angle=274
+  landmark right-hinge on=artery knot=3 angle=86
+  landmark fork on=artery knot=6 angle=180
+  use right-pulmonary-branch snap=fork pin=inlet
+  use ejecting-cusp snap=left-hinge rotate=0,0,-11 scale=.58
+  use ejecting-cusp snap=right-hinge rotate=0,0,-11 scale=.58 mirror=x
   landmark rim on=artery end=end angle=274
   callout "Pulmonary artery rim" target=rim offset=56,-80
   use blood-cell follow=outflow duration={transit} tint={tint}

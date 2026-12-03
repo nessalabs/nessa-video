@@ -52,6 +52,19 @@ On macOS, play the same file as a transparent model over your desktop with synch
 
 Drag to orbit, scroll to zoom, and Option-drag to move the model. With the model focused, Space pauses the animation and voice together, F shows controls, and Esc dismisses the window and stops the audio. The window closes when playback ends. An optional timeout starts when the window opens and keeps counting while paused.
 
+### Direct an action or check a joint
+
+The village courier uses an imported `place` action. The author chooses the route, timing and camera. A second version uses directly authored motion. The walking rig turns along its path and paces its legs by distance traveled. [Action source](examples/village-place.reel) · [Direct source](examples/village-direct.reel)
+
+A named landmark can sit on a real mesh edge, a triangle, a tube or the intersection of two segments. `snap=table.center pin=hole aim=tip toward=table.edge` seats one point and aligns a direction. Inspect the gaps in world coordinates while the shot plays. [Tilting jig](examples/align-joints.reel) · [Repaired heart](examples/heart-references.reel) · [Design and experiment results](docs/world-authoring.md)
+
+```sh
+reel 3d help align
+reel 3d help place
+reel 3d help walk
+reel inspect --summary --measure needle.hole,table.center,needle.tip,table.edge examples/align-joints.reel
+```
+
 ### Follow blood through the heart
 
 The heart lesson follows blood from the body through the right side of the heart to the lungs, then back through the left side and out to the body. The diagram uses blue for oxygen-poor blood and red for oxygen-rich blood. In the body, both are shades of red. The cutaway faces you, so the heart's right side appears on your left. [Lesson script](examples/human-heart.reel) · [Heart model](examples/heart/anatomy.reel) · [NHLBI guide to blood flow](https://www.nhlbi.nih.gov/health/heart/blood-flow)

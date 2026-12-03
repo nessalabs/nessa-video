@@ -79,22 +79,30 @@ A fixed side view shows how far a subject travels. Follow the subject for a clos
 On a 2D stage, camera follow=#parcel zoom=1.4 follows the current layout box.
 For a joint, use pointer snap=mount pin=hole, then add rotation-only pose keys.
 Import pointer from "std:instruments". Set tipY to change reach without scaling the pivot.
-Try examples/heart-references.reel and examples/references/{signal-cable,instrument-pointer}.reel.
+Use reel 3d help align for centers, mesh edges and aligned joints.
+Use reel 3d help place for a moving handoff, or reel 3d help walk for a crowd.
+Try examples/heart-references.reel and examples/village-place.reel.
 
 For a browser preview, run make web in the repository and serve web/
 over HTTP. Open the studio to orbit, cut, pick parts and edit the source.
 `
 
 func threeDHelp(args []string, out, errs io.Writer) int {
+	if len(args) == 2 && (args[0] == "help" || args[0] == "--help") {
+		if topic, ok := guide3DTopics[args[1]]; ok {
+			fmt.Fprint(out, topic)
+			return 0
+		}
+	}
 	if len(args) > 1 || (len(args) == 1 && args[0] != "--help" && args[0] != "-h" && args[0] != "help") {
-		fmt.Fprintln(errs, "usage: reel 3d --help")
+		fmt.Fprintln(errs, "usage: reel 3d --help | reel 3d help align|place|walk")
 		return 2
 	}
 	fmt.Fprint(out, guide3D)
 	return 0
 }
 
-const inspectUsage = `usage: reel inspect [--at SEC | --from SEC --to SEC --every-frames N] [--summary] [--ascii] [--width COLS] [--bounds] [--focus NAME|PATH] [--exclude ID] [--position] [--guides LIST] [--crop square|W:H] [--overlaps] [--json] [--sheet PATH.png] [--thumb-width PX] FILE
+const inspectUsage = `usage: reel inspect [--at SEC | --from SEC --to SEC --every-frames N] [--summary] [--ascii] [--width COLS] [--bounds] [--focus NAME|PATH] [--exclude ID] [--position] [--measure PIN,SEAT[,TIP,TOWARD]] [--guides LIST] [--crop square|W:H] [--overlaps] [--json] [--sheet PATH.png] [--thumb-width PX] FILE
 
 Times are seconds on the full video timeline. Each time selects the zero-based
 output frame displayed then. At the end of the video, inspect the final frame.
@@ -116,6 +124,8 @@ boxes ignore occlusion. Use reel still to verify materials and pixel coverage.
 a child path to narrow the next query. Counts include occluded/offscreen parts.
 For a 2D stage element use its camera reference (--focus '#parcel') or full 2d/... ID.
 For ranges, a frame may have zero matches; the command fails if all frames miss.
+--measure pin,seat measures the world-space gap in metres. Add tip,toward to
+measure both directions in degrees. --summary reports their worst sampled frames.
 --position adds screen aspect, axes, pixel boxes and centers (on with --focus).
 --guides center,thirds,golden,square,safe,diagonals draws the selected guides on
 the ASCII map and sheet, and lists guide locations in text or JSON. Square is
@@ -152,6 +162,7 @@ func inspect(args []string, out, errs io.Writer) int {
 	asJSON := fs.Bool("json", false, "machine-readable bounds")
 	asASCII := fs.Bool("ascii", true, "draw a bounding-box diagram")
 	bounds := fs.Bool("bounds", false, "print numeric bounds")
+	measure := fs.String("measure", "", "measure a pair of 3D contact points and optionally a direction pair")
 	focus := fs.String("focus", "", "select a 2D #id or a 3D component name, inspect label, or instance path")
 	position := fs.Bool("position", false, "include pixel bounds, centers and screen axes")
 	guideList := fs.String("guides", "", "comma-separated composition guides")
@@ -268,6 +279,18 @@ func inspect(args []string, out, errs io.Writer) int {
 		return min(in.FrameCount-1, int(math.Floor(t*float64(in.FPS)+1e-9)))
 	}
 	first, last := frameAt(start), frameAt(end)
+	if seen["measure"] {
+		for _, flag := range []string{"focus", "guides", "crop", "sheet", "exclude", "overlaps", "ascii", "bounds", "width", "position"} {
+			if seen[flag] {
+				fmt.Fprintf(errs, "reel inspect: --%s describes layout, use --measure with time options, --summary or --json\n", flag)
+				return 2
+			}
+		}
+		if *summary {
+			stride = 1
+		}
+		return runMeasure(in, *measure, first, last, stride, *summary, *asJSON, out, errs)
+	}
 	sample := func(seconds float64) (app.InspectionFrame, error) {
 		f, err := in.AtComponent(seconds, *focus)
 		if len(excluded) > 0 {

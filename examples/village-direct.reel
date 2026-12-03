@@ -1,0 +1,67 @@
+import square from "./village/square.reel"
+import { counter, handcart, jug, porter } from "./village/delivery.reel"
+
+video "An olive-oil delivery"
+  size 1280x720 fps 30
+
+# The same roll carries both the cart frame and its load after the hand opens.
+part roll-away load=jug
+  use {load} as=load
+    pose 6.42s at=0,0,0
+    pose 6.65s at=.07,0,.006
+    pose 6.94s at=.35,0,.034
+    pose 7.24s at=.87,0,.082
+    pose 8s at=4.12,0,.34
+
+# Bending the porter about the grip keeps his palm against the handle.
+part porter-at-grip
+  use porter at=.277,-.285,-.018 period=.72s start=1.55s stop=5.15s
+
+part delivery
+  use roll-away as=oil
+  use porter-at-grip as=courier at=-.277,.285,.018 scale=1.17
+    pose .24s at=-.38,.131,0 rotate=0,0,0
+    pose .62s at=-.205,.089,0 rotate=0,0,-8
+    pose .98s at=0,0,0 rotate=0,0,-18
+    pose 1.15s at=0,0,0 rotate=0,0,-18
+    pose 1.58s rotate=0,0,0
+    pose 5.15s rotate=0,0,0
+    pose 5.72s rotate=0,0,-18
+    pose 5.94s rotate=0,0,-18
+    pose 6.38s at=-.32,.131,0 rotate=0,0,0
+
+part crossing
+  use delivery as=delivery
+    pose 1.15s at=0,.62,0
+    pose 1.58s at=-.287,.773,.035
+    pose 5.15s at=-.287,.773,.035
+    pose 5.72s at=0,.62,0
+
+part framing
+  landmark aim at=0,0,0
+
+scene market 8s
+  world style=clay bg=#D8E6DC light=-.62,1,.68 shadows=9
+    use square as=village
+    use counter at=-2.80,0,.75
+    use roll-away load=handcart as=cart at=2.05,0,.55
+
+    path market-lane
+      point -2.80 0 .75
+      point -2.70 0 1.23
+      point -1.91 0 1.71
+      point -.64 0 1.81
+      point .81 0 1.42
+      point 1.66 0 .78
+      point 2.05 0 .55
+    use crossing as=trip follow=market-lane delay=1.58s duration=3.57s
+
+    use framing as=frame
+      pose 1.20s at=-2.46,.95,.56
+      pose 1.88s at=-2.39,.94,.59
+      pose 2.55s at=-2.05,.91,.72
+      pose 3.50s at=-.98,.91,.88
+      pose 4.50s at=.28,.91,.87
+      pose 5.42s at=1.28,.91,.67
+      pose 5.90s at=1.50,.91,.60
+    camera follow=frame.aim eye=.32,1.52,5.80 target=0,.54,0 fov=40

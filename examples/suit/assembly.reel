@@ -1,0 +1,42 @@
+import { frame, lower-armor, thigh-armor, shoulder-cap, gauntlet } from "./chassis.reel"
+import { core-shell, cuirass } from "./torso.reel"
+import { crown, visor } from "./helmet.reel"
+import place from "std:actions"
+
+# Stage a pair of side panels. Its final origin is the chassis datum.
+action close-shell wait finish offset turn=0,0,0
+  pose {wait} at={offset} rotate={turn}
+  pose {finish} at=0,0,0
+
+part side-kit
+  use lower-armor as=greave
+    do close-shell wait=.35s finish=1.53s offset=.78,.07,.08 turn=0,14,-4
+  use thigh-armor as=cuisses
+    do close-shell wait=1.10s finish=2.58s offset=.86,.08,.04 turn=0,12,-6
+  use shoulder-cap as=pauldron
+    do close-shell wait=3.30s finish=4.62s offset=.78,.18,.08 turn=0,18,-12
+  use gauntlet as=cuff
+    do close-shell wait=4.28s finish=5.50s offset=.80,.08,.03 turn=0,14,-5
+
+part rescue-suit
+  use frame as=liner
+  use side-kit as=starboard
+  use side-kit as=port mirror=x
+  use core-shell
+    do close-shell wait=1.90s finish=3.10s offset=0,0,.58 turn=-7,0,0
+
+  # The front breastplate and face shield leave separate service racks.
+  # Their local origins are the mating datums, one in the chest and one on the head.
+  landmark chestDatum at=0,0,0
+  landmark chestRack at=0,.26,1.43
+  use cuirass as=chest
+    do place from=chestRack to=chestDatum via="0,.21,.82 0,.045,.25" delay=2.70s duration=1.47s
+
+  landmark helmetDatum at=0,3.056,0
+  landmark crownRack at=0,3.65,-.34
+  use crown as=helmet
+    do place from=crownRack to=helmetDatum via="0,3.55,-.21 0,3.31,-.04" delay=4.90s duration=1.20s
+
+  landmark shieldRack at=0,3.43,.93
+  use visor as=shield
+    do place from=shieldRack to=helmetDatum via="0,3.38,.65 0,3.20,.20" pin=socket delay=6.12s duration=1.18s

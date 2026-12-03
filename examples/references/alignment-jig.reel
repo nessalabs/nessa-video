@@ -1,0 +1,92 @@
+# Table coordinates run across X and up Y. The machined face is at Z=.09.
+part screw
+  cylinder at=0,0,.012 rotate=90,0,0 scale=.116,.024,.116 color=#193A3E
+  cylinder at=0,0,.030 rotate=90,0,0 scale=.085,.022,.085 color=#CBA970
+  box at=0,0,.042 scale=.061,.012,.006 rotate=0,0,35 color=#5D503B
+
+part bearing
+  cylinder at=0,0,.038 rotate=90,0,0 scale=.120,.076,.120 color=#253E43
+  cylinder at=0,0,.084 rotate=90,0,0 scale=.094,.024,.094 color=#F4D288 inspect="Axle head"
+  box at=0,0,.098 rotate=0,0,-32 scale=.050,.011,.006 color=#856343
+
+part sight
+  ring at=0,0,.014 rotate=90,0,0 scale=.250,.048,.250 color=#F6C870
+  cylinder at=0,0,.018 rotate=90,0,0 scale=.061,.030,.061 color=#FFE1A0 inspect="Edge sight"
+
+part deck width=1.73 height=1.12 indexAt=.82
+  # The front quad is first, so its four vertices retain these indices.
+  mesh name=plate scale={width},{height},1 color=#34797D inspect="Enamel plate"
+    ```obj
+    v -1 -.70 .09
+    v 1 -.70 .09
+    v .76 .70 .09
+    v -.88 .70 .09
+    v -1.025 -.726 .055
+    v 1.025 -.726 .055
+    v .781 .726 .055
+    v -.901 .726 .055
+    v -1.025 -.726 -.09
+    v 1.025 -.726 -.09
+    v .781 .726 -.09
+    v -.901 .726 -.09
+    f 1 2 3 4
+    f 1 5 6 2
+    f 2 6 7 3
+    f 3 7 8 4
+    f 4 8 5 1
+    f 5 9 10 6
+    f 6 10 11 7
+    f 7 11 12 8
+    f 8 12 9 5
+    f 9 12 11 10
+    ```
+  # Two engraved stripes through the diagonally opposite corners of that face.
+  mesh scale={width},{height},1 color=#91BBAC inspect="Construction diagonals"
+    ```obj
+    v -.997 -.704 .092
+    v .763 .696 .092
+    v .757 .704 .092
+    v -1.003 -.696 .092
+    v 1.003 -.696 .092
+    v -.877 .704 .092
+    v -.883 .696 .092
+    v .997 -.704 .092
+    f 1 2 3 4
+    f 5 6 7 8
+    ```
+  landmark bl on=plate vertex=1
+  landmark br on=plate vertex=2
+  landmark tr on=plate vertex=3
+  landmark tl on=plate vertex=4
+  landmark center intersect=tl,br and=tr,bl
+  landmark edge on=plate edge=2,3 fraction={indexAt}
+  landmark boltA between=bl,center fraction=.11
+  landmark boltB between=br,center fraction=.11
+  landmark boltC between=tr,center fraction=.11
+  landmark boltD between=tl,center fraction=.11
+  use screw snap=boltA
+  use screw snap=boltB
+  use screw snap=boltC
+  use screw snap=boltD
+  use sight snap=edge
+
+part pointer
+  # The tip is vertex 1. The gold bushing is below the center of the blade.
+  ring name=bushing at=0,-.30,.035 rotate=90,0,0 scale=.29,.082,.29 color=#D4AE66 inspect="Bushing"
+  mesh name=blade at=0,0,.035 color=#E36E48 inspect="Knife edge"
+    ```obj
+    v 0 .99 0
+    v -.112 .52 0
+    v -.068 -.20 0
+    v .068 -.20 0
+    v .112 .52 0
+    v 0 .46 .045
+    v 0 -.22 .032
+    f 1 2 6
+    f 1 6 5
+    f 6 2 3 7
+    f 6 7 4 5
+    f 2 1 5 4 3
+    ```
+  landmark hole on=bushing bounds=center
+  landmark tip on=blade vertex=1

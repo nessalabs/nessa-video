@@ -157,3 +157,9 @@ func (i *Inspector) clip(r layout.Rect) (InspectionBounds, string) {
 	}
 	return i.percent(x, y, right-x, bottom-y), status
 }
+
+// WorldAt gives inspectors the evaluated shot's world and scene-local seconds.
+func (i *Inspector) WorldAt(seconds float64) (*scene3d.World, float64) {
+	sp, t := i.plan.At(seconds)
+	return sp.Scene.World, t
+}

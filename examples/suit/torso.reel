@@ -1,0 +1,71 @@
+import {plate, fastener, shell-band} from "./components.reel"
+
+part ab-rib w=.52 y=2.02 enamel=#93413C
+  use plate at=0,{y},.170 size={w},.169,.260 enamel={enamel}
+part belt-latch
+  box at=.225,1.929,.186 rotate=0,21,-9 scale=.109,.057,.026 color=#443C39
+  box at=.225,1.932,.203 rotate=0,21,-9 scale=.077,.030,.022 color=#CAA775
+
+part core-shell
+  use belt-latch
+  use belt-latch mirror=x
+  use shell-band width=.337 depth=.205 length=.239 at=0,1.827,-.003 enamel=#7B3437
+  use plate at=0,1.751,.180 size=.369,.252,.303 enamel=#9D443D
+  use ab-rib y=1.901 w=.43 enamel=#9E6650
+  use ab-rib y=2.013 w=.47 enamel=#91413D
+  use ab-rib y=2.129 w=.54 enamel=#9E4A40
+  use ab-rib y=2.241 w=.58 enamel=#A95545
+
+part breast
+  # The raised keel, collar edge and underside form one asymmetric outer casting.
+  mesh color=#AE413B
+    ```obj
+    v .047 2.591 .196
+    v .259 2.663 .148
+    v .438 2.598 .112
+    v .481 2.500 .064
+    v .427 2.383 .129
+    v .309 2.282 .188
+    v .124 2.269 .198
+    v .060 2.359 .259
+    v .145 2.480 .306
+    v .334 2.495 .260
+    v .253 2.611 .226
+    f 1 8 9
+    f 1 9 11 2
+    f 2 11 10 3
+    f 3 10 5 4
+    f 5 10 9 6
+    f 6 9 8 7
+    f 9 10 11
+    ```
+  mesh color=#C49A62
+    ```obj
+    v .051 2.582 .202
+    v .255 2.649 .161
+    v .393 2.604 .151
+    v .372 2.580 .179
+    v .252 2.622 .201
+    v .068 2.561 .222
+    f 1 6 5 2
+    f 2 5 4 3
+    ```
+  # A recessed heat exhaust and three metallic louvers follow the pectoral edge.
+  box at=.306,2.387,.226 rotate=-19,20,12 scale=.141,.067,.018 color=#493D3D
+  box at=.305,2.369,.234 rotate=-19,20,12 scale=.123,.008,.021 color=#BA8A64
+  box at=.307,2.385,.239 rotate=-19,20,12 scale=.124,.008,.021 color=#BA8A64
+  box at=.311,2.402,.244 rotate=-19,20,12 scale=.123,.008,.021 color=#BA8A64
+  use fastener at=.285,2.577,.244 rotate=-12,16,0 scale=.78
+part beacon
+  cylinder at=0,0,.208 rotate=90,0,0 scale=.286,.111,.286 color=#534A42
+  cylinder at=0,0,.274 rotate=90,0,0 scale=.214,.041,.214 color=#CBAB73
+  cylinder at=0,0,.305 rotate=90,0,0 scale=.161,.038,.161 color=#244A4A
+  cylinder at=0,0,.334 rotate=90,0,0 scale=.128,.023,.128 color=#A1ECDC
+  radial count=8 axis=z
+    cylinder at=0,.116,.305 rotate=90,0,0 scale=.014,.008,.014 color=#D3B98F
+
+part cuirass
+  use breast
+  use breast mirror=x
+  use beacon at=0,2.411,0
+  use plate at=0,2.620,.136 rotate=-18,0,0 size=.21,.134,.134 enamel=#8C3A37

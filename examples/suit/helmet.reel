@@ -1,0 +1,110 @@
+import {plate, fastener} from "./components.reel"
+
+# +Z faces forward. Faceplate seams and lens split into separate material meshes.
+part lens glass=#18383D
+  mesh color={glass}
+    ```obj
+    v -.282 .085 .166
+    v -.205 .106 .255
+    v 0 .076 .323
+    v .205 .106 .255
+    v .282 .085 .166
+    v .261 -.026 .188
+    v .183 -.083 .257
+    v 0 -.102 .312
+    v -.183 -.083 .257
+    v -.261 -.026 .188
+    f 1 10 9 2
+    f 2 9 8 3
+    f 3 8 7 4
+    f 4 7 6 5
+    ```
+part eye
+  mesh color=#9DE6D8
+    ```obj
+    v .018 .038 .326
+    v .121 .050 .298
+    v .216 .080 .250
+    v .198 .031 .258
+    v .125 .008 .299
+    v .051 -.004 .322
+    f 1 6 5 2
+    f 2 5 4 3
+    ```
+part crown
+  loft at=0,.008,-.015 rotate=-90,0,0 sides=16 color=#9F3636
+    section -.235 .125 .125
+    section -.16 .245 .175
+    section -.04 .285 .229
+    section .13 .294 .230
+    section .221 .247 .209
+    section .277 .162 .156
+    section .285 .099 .104
+  use plate size=.135,.19,.19 at=0,.172,.197 rotate=-34,0,0 enamel=#B44B42
+  cylinder at=.261,-.012,-.018 rotate=0,0,90 scale=.200,.058,.200 color=#22282E
+  cylinder at=.297,-.012,-.018 rotate=0,0,90 scale=.142,.030,.142 color=#A98156
+  cylinder at=-.261,-.012,-.018 rotate=0,0,90 scale=.200,.058,.200 color=#22282E
+  cylinder at=-.297,-.012,-.018 rotate=0,0,90 scale=.142,.030,.142 color=#A98156
+
+part cheek
+  mesh color=#B98D55
+    ```obj
+    v .277 .090 .170
+    v .266 -.050 .181
+    v .185 -.116 .252
+    v .122 -.205 .229
+    v .175 -.214 .145
+    v .270 -.127 .101
+    v .286 -.006 .089
+    v .239 -.105 .194
+    f 1 7 6 8
+    f 1 8 3 2
+    f 3 8 5 4
+    f 8 6 5
+    ```
+  use fastener at=.244,-.102,.193 rotate=0,43,0 scale=.64
+part visor
+  landmark socket at=0,0,0
+  use lens
+  use eye
+  use eye mirror=x
+  use cheek
+  use cheek mirror=x
+  mesh color=#D4AE74
+    ```obj
+    v -.279 .088 .169
+    v -.185 .170 .205
+    v -.058 .145 .273
+    v 0 .132 .283
+    v .058 .145 .273
+    v .185 .170 .205
+    v .279 .088 .169
+    v .205 .104 .257
+    v 0 .074 .326
+    v -.205 .104 .257
+    f 1 10 3 2
+    f 10 9 4 3
+    f 9 8 5 4
+    f 8 7 6 5
+    ```
+  use plate at=0,-.152,.222 size=.266,.19,.194 enamel=#9D6D43
+  box at=0,-.143,.257 scale=.109,.013,.011 color=#39383A
+  box at=0,-.170,.251 scale=.099,.013,.012 color=#39383A
+  # A faceted bridge splits the sealed optical hood and overhangs the chin guard.
+  mesh color=#C7A071
+    ```obj
+    v -.033 .076 .321
+    v .033 .076 .321
+    v .026 -.007 .324
+    v .062 -.083 .290
+    v 0 -.126 .286
+    v -.062 -.083 .290
+    v -.026 -.007 .324
+    v 0 -.051 .345
+    f 1 7 8 2
+    f 2 8 4 3
+    f 4 8 5
+    f 5 8 6
+    f 6 8 7
+    ```
+  use plate at=0,-.204,.176 rotate=19,0,0 size=.215,.094,.125 enamel=#AD453E

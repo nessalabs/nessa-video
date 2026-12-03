@@ -2,6 +2,7 @@ package resolve
 
 import (
 	"math"
+	"strconv"
 	"strings"
 
 	"github.com/nessalabs/nessa-video/internal/script"
@@ -12,9 +13,11 @@ import (
 // body. Resolve their fixed dependencies (path -> tube -> rim) before looking
 // up consumers, so rearranging declarations never changes a binding.
 type localReferences struct {
+	instance  func(string) (namedInstance, bool)
 	names     map[string]*script.Node
 	paths     map[*script.Node]*scene3d.Path
 	tubes     map[*script.Node]resolvedTube
+	surfaces  map[*script.Node][]scene3d.Object
 	landmarks map[string]scene3d.Vec
 }
 
@@ -38,21 +41,27 @@ func (r *resolver) localReferences(children []*script.Node) localReferences {
 				continue
 			}
 			name = n.Args[0].Text
-		case "tube":
-			if id, ok := n.Prop("name"); ok {
+		default:
+			id, named := n.Prop("name")
+			if n.Kind != "tube" {
+				if !named || !surfaceKind(n.Kind) {
+					continue
+				}
+				p.uniqueProps()
+			}
+			if named {
 				if !identifierRE.MatchString(id) {
 					p.bad("name", "give an identifier such as lumen")
 				} else {
 					name = id
 				}
 			}
-		default:
-			continue
 		}
 		if refs.names == nil {
 			refs.names = make(map[string]*script.Node)
 			refs.paths = make(map[*script.Node]*scene3d.Path)
 			refs.tubes = make(map[*script.Node]resolvedTube)
+			refs.surfaces = make(map[*script.Node][]scene3d.Object)
 			refs.landmarks = make(map[string]scene3d.Vec)
 		}
 		if name != "" {
@@ -71,18 +80,17 @@ func (r *resolver) localReferences(children []*script.Node) localReferences {
 			tubes = append(tubes, n)
 		case "landmark":
 			landmarks = append(landmarks, n)
+		default:
+			refs.surfaces[n] = r.worldObject(n)
 		}
 	}
 	for _, n := range tubes {
 		if tube, ok := (worldProps{n, r}).resolveTube(refs); ok {
 			refs.tubes[n] = tube
+			refs.surfaces[n] = []scene3d.Object{tube.object}
 		}
 	}
-	for _, n := range landmarks {
-		if point, ok := (worldProps{n, r}).resolveLandmark(refs); ok {
-			refs.landmarks[n.Args[0].Text] = point
-		}
-	}
+	refs.resolveLandmarks(r, landmarks)
 	return refs
 }
 
@@ -146,6 +154,16 @@ func (p worldProps) resolveTube(refs localReferences) (resolvedTube, bool) {
 	return resolvedTube{path, object, sides, radius, opening}, true
 }
 
+func (p worldProps) knotFraction(path *scene3d.Path, raw string) (float64, bool) {
+	index, err := strconv.Atoi(raw)
+	fraction, ok := path.KnotFraction(index)
+	if err != nil || !ok {
+		p.bad("knot", "choose a one-based index of a point declared on this path")
+		return 0, false
+	}
+	return fraction, true
+}
+
 func (p worldProps) resolveLandmark(refs localReferences) (scene3d.Vec, bool) {
 	p.uniqueProps()
 	p.noChildren()
@@ -154,24 +172,54 @@ func (p worldProps) resolveLandmark(refs localReferences) (scene3d.Vec, bool) {
 		return p.vec("at", scene3d.Vec{}), true
 	}
 	if _, ok := p.Prop("along"); ok {
-		p.propertyKeys("along fraction")
+		p.propertyKeys("along fraction knot")
 		path := refs.paths[refs.lookup(p, "along", "path")]
 		if path == nil {
 			return scene3d.Vec{}, false
 		}
+		if raw, ok := p.Prop("knot"); ok {
+			if _, both := p.Prop("fraction"); both {
+				p.bad("knot", "choose either an authored knot or a distance fraction")
+				return scene3d.Vec{}, false
+			}
+			fraction, ok := p.knotFraction(path, raw)
+			if !ok {
+				return scene3d.Vec{}, false
+			}
+			return path.Point(fraction), true
+		}
 		if _, ok := p.Prop("fraction"); !ok {
-			p.r.diags.Errorf(p.Pos, "use fraction=0 for the start or fraction=1 for the end", "path landmark needs a distance fraction")
+			p.r.diags.Errorf(p.Pos, "use fraction=0 for the start or knot=2 for the second authored point", "path landmark needs a distance fraction or knot")
 			return scene3d.Vec{}, false
 		}
 		return path.Point(p.number("fraction", 0, 0, 1)), true
 	}
-	p.propertyKeys("on end angle")
-	tube, ok := refs.tubes[refs.lookup(p, "on", "tube")]
+	name, _ := p.Prop("on")
+	shape := refs.names[name]
+	if objects, found := refs.surfaces[shape]; found && (shape.Kind != "tube" || p.hasSurfaceSelector()) {
+		return p.surfaceLandmark(objects)
+	}
+	tube, ok := refs.tubes[shape]
 	if !ok {
+		if _, found := p.Prop("on"); found {
+			p.bad("on", "reference a named surface or tube in the same body")
+		} else {
+			p.r.diags.Errorf(p.Pos, "choose at=, along= or on=", "landmark needs a position or reference")
+		}
 		return scene3d.Vec{}, false
 	}
+	p.propertyKeys("on end knot angle")
 	fraction := 1.0
-	if end, ok := p.Prop("end"); ok {
+	if raw, ok := p.Prop("knot"); ok {
+		if _, both := p.Prop("end"); both {
+			p.bad("knot", "choose either an authored knot or an end")
+			return scene3d.Vec{}, false
+		}
+		fraction, ok = p.knotFraction(tube.path, raw)
+		if !ok {
+			return scene3d.Vec{}, false
+		}
+	} else if end, ok := p.Prop("end"); ok {
 		switch end {
 		case "start":
 			fraction = 0
@@ -246,24 +294,11 @@ func (p worldProps) withFollow(placement *scene3d.Placement, refs localReference
 	if path == nil {
 		return nil
 	}
-	raw, ok := p.Prop("duration")
-	if !ok {
-		p.r.diags.Errorf(p.Pos, "give the travel time, such as duration=4s", "follow needs duration")
-		return nil
-	}
-	duration, ok := p.r.duration(raw, p.Pos, false)
+	duration, delay, ok := p.travelTiming("follow")
 	if !ok {
 		return nil
 	}
-	delay := 0.
-	if raw, ok := p.Prop("delay"); ok {
-		t, ok := p.r.duration(raw, p.Pos, false)
-		if !ok {
-			return nil
-		}
-		delay = t.Seconds()
-	}
-	result, err := placement.WithFollow(path, duration.Seconds(), delay)
+	result, err := placement.WithFollow(path, duration, delay)
 	if err != nil {
 		p.r.diags.Errorf(p.Pos, "use a positive duration and nonnegative delay", "invalid path follower: %v", err)
 		return nil
@@ -271,13 +306,23 @@ func (p worldProps) withFollow(placement *scene3d.Placement, refs localReference
 	return result
 }
 
-func (refs localReferences) namedLandmark(p worldProps, key string) (scene3d.Vec, bool) {
-	decl := refs.lookup(p, key, "landmark")
-	if decl == nil {
-		return scene3d.Vec{}, false
+// Paths and transfers interpret their travel interval on the same scene clock.
+func (p worldProps) travelTiming(driver string) (duration, delay float64, ok bool) {
+	raw, found := p.Prop("duration")
+	if !found {
+		p.r.diags.Errorf(p.Pos, "give the travel time, such as duration=4s", "%s needs duration", driver)
+		return 0, 0, false
 	}
-	point, ok := refs.landmarks[decl.Args[0].Text]
-	return point, ok
+	t, ok := p.r.duration(raw, p.Pos, false)
+	if !ok {
+		return 0, 0, false
+	}
+	duration = t.Seconds()
+	if raw, found := p.Prop("delay"); found {
+		t, ok = p.r.duration(raw, p.Pos, false)
+		delay = t.Seconds()
+	}
+	return duration, delay, ok
 }
 
 // A property already exported by the part keeps its original meaning. A legacy
@@ -297,9 +342,33 @@ func (p worldProps) instanceMotion(placement *scene3d.Placement, refs localRefer
 		allowed += " follow duration delay"
 	}
 	if snaps {
-		allowed += " snap pin"
+		allowed += " snap pin aim toward"
 	}
 	p.propertyKeys(allowed)
+	if len(p.Children) > 0 && p.Children[0].Kind == "do" {
+		if len(p.Children) != 1 {
+			p.r.diags.Errorf(p.Pos, "put one action or one pose track under this use", "mixed placement motions")
+			return nil
+		}
+		body := p.r.expandAction(p.Children[0])
+		if len(body) == 0 {
+			return nil
+		}
+		use := *p.Node
+		use.Children = body
+		p.Node = &use
+	}
+	if len(p.Children) > 0 && (p.Children[0].Kind == "transfer" || p.Children[0].Kind == "locomote") {
+		driver := worldProps{p.Children[0], p.r}
+		if len(p.Children) != 1 || snaps || follows {
+			p.r.diags.Errorf(p.Pos, "put the motion on its own under use", "%s cannot share a placement with another motion", driver.Kind)
+			return nil
+		}
+		if driver.Kind == "locomote" {
+			return driver.locomote(placement, refs)
+		}
+		return driver.withTransfer(placement, refs, pins)
+	}
 	if snaps {
 		if follows {
 			p.r.diags.Errorf(p.Pos, "use one placement driver per instance", "snap cannot be combined with follow")
@@ -309,25 +378,7 @@ func (p worldProps) instanceMotion(placement *scene3d.Placement, refs localRefer
 		if placement == nil {
 			return nil
 		}
-		target, ok := refs.namedLandmark(p, "snap")
-		if !ok {
-			return nil
-		}
-		pin := scene3d.Vec{}
-		if modifier("pin") {
-			name, _ := p.Prop("pin")
-			pin, ok = pins[name]
-			if !ok {
-				p.bad("pin", "choose a landmark declared directly in part "+def.Args[0].Text)
-				return nil
-			}
-		}
-		result, err := placement.Snap(target, pin)
-		if err != nil {
-			p.r.diags.Errorf(p.Pos, "check the snapped transform", "cannot snap part: %v", err)
-			return nil
-		}
-		return result
+		return p.withSnap(placement, refs, pins, modifier("pin"), modifier("aim"), modifier("toward"))
 	}
 	if follows {
 		for _, key := range []string{"duration", "delay"} {

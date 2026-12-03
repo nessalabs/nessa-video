@@ -1,0 +1,22 @@
+import {deck, pointer, bearing} from "./references/alignment-jig.reel"
+
+video "Aligning a tilting jig"
+  size 760x610 fps 30
+
+scene wide 4s
+  world style=clay bg=#EAE6DB light=-.45,.62,1
+    camera eye=.20,.30,6.2 target=0,0,0 fov=30
+    use deck as=table width=1.73 height=1.12 indexAt=.82
+      pose 0s rotate=-5,-11,-5
+      pose 4s rotate=8,12,4
+    use pointer as=needle snap=table.center pin=hole aim=tip toward=table.edge
+    use bearing snap=table.center
+
+scene tall 4s
+  world style=clay bg=#EAE6DB light=-.45,.62,1
+    camera eye=1.45,.90,5.95 target=0,0,0 fov=31 orbit=-1.1
+    use deck as=table width=1.30 height=1.67 indexAt=.19
+      pose 0s rotate=10,11,5
+      pose 4s rotate=-8,-14,-5
+    use pointer as=needle snap=table.center pin=hole aim=tip toward=table.edge
+    use bearing snap=table.center

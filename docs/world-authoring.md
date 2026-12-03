@@ -1,0 +1,38 @@
+# Building editable worlds in Reel
+
+A joint, a handoff and a camera can all address the same named point on a part. Changing the part should move its dependents. Three decisions stay with the author: which features must meet, which path an object travels, and what the viewer should see. The renderer evaluates the result at a requested time, so a preview, an export and a text measurement can seek independently.
+
+## Choosing a point
+
+| Author's intent | Reference | How to check it |
+|---|---|---|
+| Center an item on a box lid | Local bounds at `.5,1,.5` | Inspect the gap between the item and the lid |
+| Put a screw on a real mesh edge | Two connected vertex indices and a fraction | Reject indices that do not form a triangle edge |
+| Put a valve hinge on a curved wall | The tube, its authored knot and the wall angle | Test contact with the actual emitted wall and valve triangles |
+| Mount a pointer at crossing diagonals | Intersection of two finite 3D segments | Reject a pair that crosses only in camera projection |
+| Seat and orient a keyed part | One pin pair for position, a second point in each frame for direction | Inspect the largest gap and angular error through the whole shot |
+| Carry a jug to a moving cart | An action with source, destination, travel time and optional bends | Check contact before pickup and after landing; watch the hands separately |
+
+Blender exposes vertices, edge centers and faces as distinct snap choices. Three.js gives box extents and triangle positions separate geometric meanings. Onshape’s mate connectors distinguish the joint origin from its axes. Reel uses one `landmark` declaration to name a feature and one `snap` operation for both point registration and optional axis alignment. One aligned axis leaves roll under author control. [Blender snapping](https://docs.blender.org/manual/en/4.5/editors/3dview/controls/snapping.html) · [Three.js Box3](https://threejs.org/docs/pages/Box3.html) · [Three.js Triangle](https://threejs.org/docs/pages/Triangle.html) · [Onshape mate connectors](https://cad.onshape.com/help/Content/Assembly/assembly_mate_connector.htm)
+
+## Keep the scene and its rendering separate
+
+Reel files and imports resolve into shared meshes, part placements, procedural motion and a camera. A stock walk wraps a path driver that supplies both the ground-facing direction and distance per stride. A stock place wraps a timed change of contact. Authors can combine these with handmade keyframes and can direct the camera separately. The same evaluated scene feeds layout inspection, CPU drawing, browser 3D preview and video encoding. In the suit experiment, an offline snapshot carried the actual triangles to another renderer for a single material and lighting study. [Action definitions](../internal/resolve/stdlib/actions.reel) · [Walker](../internal/resolve/stdlib/people.reel) · [Runtime frame evaluation](../scene3d/render.go)
+
+Different representations solve different input problems. Gaussian splatting optimizes a viewable scene from calibrated photographs. Fast3R reconstructs structure from many input images. Either could supply scenery for an imported environment. An editable socket or valve still needs a stable identity and geometry against which to test contact. The procedural examples here start with authored geometry and have no photographic training set. [3D Gaussian Splatting](https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/) · [Fast3R, CVPR 2025](https://openaccess.thecvf.com/content/CVPR2025/html/Yang_Fast3R_Towards_3D_Reconstruction_of_1000_Images_in_One_Forward_CVPR_2025_paper.html)
+
+Material response and light transport are another choice. The native clay look needs a small shading calculation. Measured reflectance, roughness, metal response and environment reflections materially change the appearance of the same armor. Disney’s principled model gives useful artistic controls for a high-quality backend. ReSTIR addresses sampling many competing lights; a single-sun scene has a different cost profile. [Physically Based Shading at Disney](https://www.disneyanimation.com/publications/physically-based-shading-at-disney/) · [ReSTIR research](https://research.nvidia.com/publication/2020-07_spatiotemporal-reservoir-resampling-real-time-ray-tracing-dynamic-direct)
+
+## What the experiments decide
+
+- A tube built correctly in isolation can still float above another mesh. Keep a geometric contact check and an image check for joins that matter. For a hollow fork, intersecting surfaces prove contact; a watertight connected lumen requires a topology check. [Heart model](../examples/heart/pulmonary-flow.reel)
+- A shorter action can support a more ambitious shot. Count the payload instructions and the whole authored file separately. In the blind village comparison the action author spent extra code on the camera and a second person pulling the cart. The judge preferred that handoff and found the bend easier to read in the direct shot. Neither source length nor contact error measured how heavy the jug looked. [Action scene](../examples/village-place.reel) · [Direct scene](../examples/village-direct.reel)
+- A clean 720p CPU workload with 292 placed mesh objects and repeated geometry delivered 7,200 individually distinct frames in about 23 seconds on one 10-core M5. One worker took about 15.5 ms per scene draw at sampled times; parallel export used several workers. Triangle rasterization accounted for roughly 77% of the sampled draw CPU in this workload. More texture samples, overlapping geometry, shadows or additional lights change that budget. [Clockwork shot](../examples/five-minute-clockwork.reel) · [Mechanism model](../examples/worlds/clockwork.reel)
+- The breastplate, helmet and visor on one suit each repeated their two contact positions as path endpoints. Keeping just the interior bends cut the assembly module from 713 to 605 tokens with identical decoded frames over the 12-second film. The native CPU export took 1.53 s wall time at 1280 × 800. At 8.22 s, an offline Cycles study reused all 119,865 suit triangles and the original set. Its 1280 × 1600 still took 14.80 s with a warm M5 Metal cache and separately authored lighting, camera and material finishes. [Assembly](../examples/suit/assembly.reel) · [Camera and set](../examples/suit-assembly.reel)
+
+## Next experiment gates
+
+1. Give fresh authors a held-out assembly with contacts, moving recipients and a camera cut. Compare first render success, authored tokens including new helper modules, edit count, all-frame contact error and blinded viewer judgments. Preserve losing submissions.
+2. If a new scene needs planted feet on uneven ground, evaluate foot slip and penetration against actual terrain before introducing foot contacts or two-bone IK. The current walking cycle assumes a level route. Motion matching becomes relevant when captured motions and transitions are available. [Motion Matching, GDC](https://www.gdcvault.com/play/1023280/Motion-Matching-and-The-Road)
+3. Compare render backends on the same evaluated triangles and time samples. Benchmark geometry-heavy, fill-heavy, textured and shadowed shots separately. Test an offline still before expanding a material contract. Choose a GPU backend when upload, drawing and readback together meet a real preview or export target.
+4. Review the words that appear in authored files and the arithmetic authors duplicate. Move a repeated recipe into an importable part or action first. Add an engine operation when a recipe needs information or motion that Reel cannot express, and measure the savings in a real scene. [Repeatable vocabulary audit](language-audit.md)

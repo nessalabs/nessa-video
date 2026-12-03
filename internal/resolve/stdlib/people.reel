@@ -1,0 +1,43 @@
+# +X is forward; the sole of each shoe rests at Y=0 in the assembled figure.
+part shin
+  cylinder at=0,-.105,0 scale=.11,.21,.11 color=#354853
+  sphere at=.042,-.205,0 scale=.23,.085,.135 color=#392E30
+
+part leg period=.78s phase=0 knee=-18 start=0s stop=never
+  cylinder at=0,-.105,0 scale=.15,.22,.15 color=#455864
+  use shin at=0,-.205,0
+    oscillate clock=travel rotate=0,0,{knee} period={period} phase={phase} start={start} stop={stop}
+
+part limb sleeve=#3F8582 skin=#AF7148
+  sphere at=0,-.12,0 scale=.145,.30,.15 color={sleeve}
+  sphere at=.026,-.275,0 scale=.107,.16,.116 rotate=0,0,16 color={skin}
+
+# Body and gait can also be used with a custom set of arms or a different prop.
+part walking-body coat=#337E7B skin=#AD704E hat=#E2B356 period=.78s phase=0 swing=29 start=0s stop=never
+  use leg as=left at=0,.45,.09 period={period} phase={phase} knee=-18 start={start} stop={stop}
+    oscillate clock=travel rotate=0,0,{swing} period={period} phase={phase} start={start} stop={stop}
+  use leg as=right at=0,.45,-.09 period={period} phase={phase} knee=18 start={start} stop={stop}
+    oscillate clock=travel rotate=0,0,-{swing} period={period} phase={phase} start={start} stop={stop}
+  lathe at=0,.45,0 scale=1,1,.88 color={coat} sides=12
+    point .14 0
+    point .189 .05
+    point .164 .30
+    point .13 .34
+  cylinder at=.009,.82,0 scale=.13,.12,.14 color={skin}
+  sphere at=.013,.959,0 scale=.30,.33,.28 color={skin}
+  sphere at=.143,.95,.033 scale=.089,.073,.087 color={skin}
+  sphere at=.108,.983,.095 scale=.032,.033,.028 color=#342F34
+  cylinder at=-.005,1.064,0 scale=.37,.032,.33 color={hat}
+  sphere at=-.027,1.103,0 scale=.292,.155,.28 color={hat}
+
+part walker coat=#337E7B skin=#AD704E hat=#E2B356 period=.78s phase=0 swing=29 start=0s stop=never
+  use walking-body coat={coat} skin={skin} hat={hat} period={period} phase={phase} swing={swing} start={start} stop={stop}
+  use limb at=0,.745,.152 sleeve={coat} skin={skin}
+    oscillate clock=travel rotate=0,0,-18 period={period} phase={phase} start={start} stop={stop}
+  use limb at=0,.745,-.152 sleeve={coat} skin={skin}
+    oscillate clock=travel rotate=0,0,18 period={period} phase={phase} start={start} stop={stop}
+
+
+# Follow a ground route facing along travel. One complete gait covers stride metres.
+action walk via duration stride=.8 delay=0s
+  locomote via={via} duration={duration} stride={stride} delay={delay}

@@ -1,0 +1,68 @@
+# The far hand hooks the handle. The nearer palm takes the jug's weight at its heel.
+let coat = #355D77
+let skin = #B97853
+
+part handle-forearm
+  path wrist
+    point 0 0 0
+    point .080 .122 .074
+    point .155 .236 .137
+  tube path=wrist radius=.045 sides=12 color=${skin}
+  sphere at=.171,.249,.151 scale=.103,.129,.108 color=${skin}
+  sphere at=.201,.273,.170 rotate=0,0,-28 scale=.052,.075,.055 color=${skin}
+
+part handle-arm
+  sphere at=.038,-.064,-.002 rotate=0,0,33 scale=.137,.217,.141 color=${coat}
+  use handle-forearm at=.088,-.119,-.009
+    pose 0s rotate=0,0,-105
+    pose .35s rotate=0,0,-97
+    pose .68s rotate=0,0,-27
+    pose .89s rotate=0,0,0
+    pose 5.16s rotate=0,0,0
+    pose 5.36s rotate=0,0,-23
+    pose 5.67s rotate=0,0,-88
+    pose 5.89s rotate=0,0,-105
+
+part cupped-forearm
+  path wrist
+    point 0 0 0
+    point .105 .047 -.009
+    point .204 .084 -.037
+  tube path=wrist radius=.048 sides=12 color=${skin}
+  sphere at=.233,.098,-.052 rotate=0,0,13 scale=.160,.068,.112 color=${skin}
+  sphere at=.231,.117,-.020 rotate=0,0,34 scale=.089,.047,.049 color=${skin}
+
+part supporting-arm
+  sphere at=.078,-.100,.005 rotate=0,0,39 scale=.136,.296,.137 color=${coat}
+  use cupped-forearm at=.165,-.200,.015
+    pose 0s rotate=0,0,-60
+    pose .70s rotate=0,0,-55
+    pose 1s rotate=0,0,-55
+    pose 1.30s rotate=0,0,0
+    pose 4.52s rotate=0,0,0
+    pose 4.93s rotate=0,0,-55
+    pose 5.20s rotate=0,0,-55
+    pose 5.51s rotate=0,0,-31
+    pose 5.68s rotate=0,0,-18
+    pose 5.90s rotate=0,0,-60
+
+part carrying-arms period=.66s start=0s stop=never
+  use handle-arm at=-.536,.135,-.135
+    pose 0s rotate=0,0,-30
+    pose .38s rotate=0,0,-25
+    pose .84s rotate=0,0,0
+    pose 5.19s rotate=0,0,0
+    pose 5.60s rotate=0,0,-24
+    pose 5.88s rotate=0,0,-30
+  use supporting-arm at=-.530,.131,.150
+    pose 0s rotate=0,0,-39
+    pose .25s rotate=0,0,-35
+    pose .70s rotate=0,0,37
+    pose 1s rotate=0,0,37
+    pose 1.30s rotate=0,0,0
+    pose 4.52s rotate=0,0,0
+    pose 4.93s rotate=0,0,37
+    pose 5.29s rotate=0,0,37
+    pose 5.54s rotate=0,-25,30
+    pose 5.66s rotate=0,-30,2
+    pose 5.83s rotate=0,0,-39

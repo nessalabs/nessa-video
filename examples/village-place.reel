@@ -1,0 +1,83 @@
+import square from "./village/square.reel"
+import { counter, handcart, jug, porter } from "./village/delivery.reel"
+import { walking-body, limb } from "std:people"
+import place from "std:actions"
+
+video "Oil for the market"
+  size 1280x720 fps 30
+
+# Pivot the courier at his hand so he can lean down to the handle, then straighten.
+part hand-on-handle
+  landmark pivot at=0,0,0
+  use porter as=porter snap=pivot pin=hand scale=1.08 period=.66s stop=5.94s arms=carrying-arms
+
+part courier
+  use hand-on-handle as=figure
+    pose 0s at=-.92,0,.12 rotate=0,0,-11
+    pose .62s at=-.18,0,.025 rotate=0,0,-11
+    pose .84s rotate=0,0,-11
+    pose 1s rotate=0,0,-11
+    pose 1.25s rotate=0,0,0
+    pose 4.66s rotate=0,0,0
+    pose 5s rotate=0,0,-11
+    pose 5.27s rotate=0,0,-11
+    pose 5.62s rotate=0,-4,0
+    pose 5.94s rotate=0,-8,0
+
+part carter
+  use walking-body at=1.07,0,0 coat=#727D57 hat=#DFB171 skin=#986548 period=.61s start=5.95s
+  use limb at=1.07,.745,.15 sleeve=#727D57 skin=#986548 rotate=0,0,-44
+  use limb at=1.07,.745,-.15 sleeve=#727D57 skin=#986548 rotate=0,0,-44
+
+part dolly
+  landmark lens at=0,0,0
+
+scene well-to-market 8s
+  world style=clay bg=#DAE5DD light=-.65,1,.85 shadows=10
+    use square
+    use counter as=pickup at=-2.8,0,.75
+
+    path lane
+      point -2.80 .62 .75
+      point -2.75 .69 1.03
+      point -2.33 .695 1.47
+      point -1.17 .695 1.67
+      point .28 .695 1.54
+      point 1.52 .695 1.15
+      point 1.96 .69 .79
+      point 2.05 .62 .55
+
+    use jug as=cargo
+      do place from=pickup.seat to=cart.seat via=lane duration=4s delay=1s
+    # His hand follows the actual handle until he lets go and steps back.
+    path withdraw
+      point 1.77 .91 .57
+      point 1.59 .94 .65
+      point 1.34 .98 .71
+    landmark waiting along=withdraw fraction=1
+    use courier as=courier
+      do place from=cargo.grip to=waiting via=withdraw duration=.71s delay=5.23s
+
+    path departure
+      point 2.05 0 .55
+      point 3.00 0 .51
+      point 4.06 0 .42
+      point 5.84 0 .28
+    use handcart as=cart follow=departure duration=2.05s delay=5.95s
+    use carter follow=departure duration=2.05s delay=5.95s
+
+    use dolly as=tripod
+      pose 0s at=-2.60,.35,1.73
+      pose .23s at=-2.62,.32,1.63
+      pose .88s at=-2.83,.05,.68
+      pose 1.10s at=-2.85,.01,.54
+      pose 1.45s at=-2.74,0,.62
+      pose 2.35s at=-1.69,0,1.01
+      pose 3.60s at=.04,0,1.03
+      pose 4.62s at=1.54,0,.66
+      pose 5.08s at=1.96,0,.52
+      pose 5.48s at=2.04,0,.51
+      pose 5.95s at=2.04,0,.51
+      pose 7.18s at=2.41,0,.43
+      pose 8s at=2.49,0,.41
+    camera follow=tripod.lens eye=.33,1.74,4.52 target=0,.86,0 fov=34

@@ -1,0 +1,4 @@
+# Before pickup the pin stays on from. After landing it stays on to.
+# Via accepts a named guide or its interior X,Y,Z bends. Omit for straight travel.
+action place from to duration via="" delay=0s pin=""
+  transfer from={from} to={to} via={via} duration={duration} delay={delay} pin={pin}

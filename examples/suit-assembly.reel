@@ -1,0 +1,56 @@
+import rescue-suit from "./suit/assembly.reel"
+
+video "Redshift / EVA rescue shell"
+  size 1280x800 fps 30
+
+part turntable
+  cylinder at=0,-.075,0 scale=3.62,.18,3.15 color=#333B43
+  cylinder at=0,.023,0 scale=3.48,.018,3.02 color=#58616A
+  radial count=48 axis=y
+    box at=0,.034,1.379 scale=.021,.008,.083 color=#968878
+  radial count=8 axis=y
+    box at=0,.035,1.376 scale=.040,.010,.116 color=#D1AD77
+
+part cove
+  # Curved studio sweep keeps the floor continuous in the close view.
+  mesh color=#48535E
+    ```obj
+    v -20 -.18 13
+    v 20 -.18 13
+    v -20 -.18 -2.5
+    v 20 -.18 -2.5
+    v -20 -.08 -3.25
+    v 20 -.08 -3.25
+    v -20 .20 -3.8
+    v 20 .20 -3.8
+    v -20 .72 -4.18
+    v 20 .72 -4.18
+    v -20 1.48 -4.30
+    v 20 1.48 -4.30
+    v -20 11 -4.31
+    v 20 11 -4.31
+    f 1 2 4 3
+    f 3 4 6 5
+    f 5 6 8 7
+    f 7 8 10 9
+    f 9 10 12 11
+    f 11 12 14 13
+    ```
+
+part dolly
+  landmark framing at=0,0,0
+
+scene fitting 12s
+  world style=clay bg=#727D84 light=-.35,.62,1 shadows=6
+    use cove
+    use turntable
+    use rescue-suit as=suit
+    use dolly as=shot
+      pose 0s at=0,1.92,0
+      pose 3s at=0,1.86,-.095
+      pose 6.12s at=0,1.81,-.065
+      pose 7.5s at=0,1.77,-.04
+      pose 8.25s at=0,1.77,-.04
+      pose 10.75s at=-1.05,2.30,-3.57
+      pose 12s at=-1.05,2.30,-3.57
+    camera follow=shot.framing eye=-1.63,.69,6.93 target=0,0,0 orbit=2.5 fov=34

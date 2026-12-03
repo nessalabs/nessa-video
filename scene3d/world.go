@@ -87,6 +87,8 @@ func (c Camera) OrbitView(yaw, pitch, zoom float64) Camera {
 }
 
 type World struct {
+	// LookupAnchor resolves explicitly named instances and landmarks for text inspection.
+	LookupAnchor func(string) (*Object, error)
 	Camera       Camera
 	CameraAnchor *Object // optional target frame; Eye and Target are offsets in world axes
 	Light        Vec     // direction from the surface towards the sun

@@ -88,14 +88,14 @@ func ScriptWith(src string, opt Options) Result {
 	r.checkModuleParts()
 	for _, n := range nodes {
 		switch n.Kind {
-		case "video", "define", "sequence", "part", "import", "let":
+		case "video", "define", "sequence", "part", "action", "import", "let":
 		case "tokens":
 			r.tokens(n, v.Tokens)
 		case "style":
 			r.style(n, c.LayerScriptRule)
 		case "scene":
 		default:
-			r.diags.Errorf(n.Pos, hintFor(n.Kind, []string{"video", "tokens", "style", "define", "sequence", "part", "scene", "import", "let"}),
+			r.diags.Errorf(n.Pos, hintFor(n.Kind, []string{"video", "tokens", "style", "define", "sequence", "part", "action", "scene", "import", "let"}),
 				"%q cannot be at the top level", n.Kind)
 		}
 	}

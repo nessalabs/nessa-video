@@ -1,5 +1,5 @@
-import { myocardium, great-vessels, aorta-and-cavae, surrounding-vessels } from "./surfaces.reel"
-import { valves-fill, valves-eject } from "./valves.reel"
+import { myocardium, great-vessels, aorta-and-cavae, surrounding-vessels, right-ventricular-outflow } from "./surfaces.reel"
+import { valves-fill, valves-eject, remaining-ejecting-valves } from "./valves.reel"
 
 # +Z faces the removed anterior wall. In this view the subject's right
 # appears on the left. The cool/warm lining identifies each blood circuit.
@@ -17,14 +17,15 @@ part ejecting-heart
   use cutaway
   use valves-eject
 
-# Same tissue and valve state as ejecting-heart, with the trunk and left
-# pulmonary artery removed so a longitudinal section can replace them.
+# The open flow component supplies both pulmonary artery branches and the
+# pulmonary valve. Keep the ventricular tract underneath its cut wall.
 part pulmonary-cutaway
   use myocardium
   use aorta-and-cavae
   use surrounding-vessels
+  use right-ventricular-outflow
   use muscle-fibers
-  use valves-eject
+  use remaining-ejecting-valves
 
 part muscle-fibers
   sphere at=1.53,-0.15,0.481 scale=0.19,0.019,0.015 rotate=0,0,60 color=#DB8B7D inspect="Cut muscle fibers"

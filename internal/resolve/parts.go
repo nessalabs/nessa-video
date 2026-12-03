@@ -171,10 +171,7 @@ func (p *worldParts) inScope(ch *script.Node, scope map[string]*script.Node, ref
 	case "path", "landmark", "callout":
 		return partGeometry{} // declarations were resolved before consuming siblings
 	case "tube":
-		if tube, ok := refs.tubes[ch]; ok {
-			return partGeometry{objects: []scene3d.Object{tube.object}}
-		}
-		return partGeometry{}
+		return partGeometry{objects: refs.surfaces[ch]}
 	case "use":
 		return p.use(ch, scope, refs)
 	case "radial":
@@ -183,6 +180,9 @@ func (p *worldParts) inScope(ch *script.Node, scope map[string]*script.Node, ref
 		p.r.diags.Errorf(ch.Pos, "put this declaration directly under world", "%s cannot be nested in a part or radial", ch.Kind)
 		return partGeometry{}
 	default:
+		if objects, resolved := refs.surfaces[ch]; resolved {
+			return partGeometry{objects: objects}
+		}
 		return partGeometry{objects: p.r.worldObject(ch)}
 	}
 }
@@ -216,10 +216,11 @@ func (p *worldParts) children(n *script.Node, scope map[string]*script.Node, var
 			children[i] = p.bindPartBody(child, vars)
 		}
 	}
-	refs := p.r.localReferences(children)
+	body := p.siblings(children, scope)
+	refs := body.refs
 	g := partGeometry{pins: refs.landmarks}
 	for _, child := range children {
-		childGeometry := p.inScope(child, scope, refs)
+		childGeometry := body.geometry(child)
 		refs.collectInstances(p.r, child, &g.instances, childGeometry.instances)
 		g.callouts = append(g.callouts, childGeometry.callouts...)
 		if len(childGeometry.objects) != 0 {
@@ -252,6 +253,9 @@ func (p *worldParts) reserve(n *script.Node, count, width int) bool {
 func (p worldProps) withPoses(placement *scene3d.Placement) *scene3d.Placement {
 	if len(p.Children) == 0 {
 		return placement
+	}
+	if len(p.Children) == 1 && p.Children[0].Kind == "oscillate" {
+		return (worldProps{p.Children[0], p.r}).oscillate(placement)
 	}
 	keys := make([]scene3d.PoseKey, 0, len(p.Children))
 	for _, child := range p.Children {

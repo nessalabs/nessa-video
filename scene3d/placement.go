@@ -10,35 +10,48 @@ import (
 // Placement composes an instance frame and optional pose track outside an object's local motion.
 // A uniform scale and an orthogonal basis preserve surface normal directions.
 type Placement struct {
-	origin Vec
-	axes   basis
-	scale  float64
-	keys   []PoseKey
-	follow *pathFollow
-	pin    *Vec
-	inner  *Placement
+	origin      Vec
+	axes        basis
+	scale       float64
+	keys        []PoseKey
+	follow      *pathFollow
+	oscillation *Oscillation
+	clock       *pathFollow // enclosing walk for a distance-paced oscillation
+	receiver    *Object
+	pin         *Vec
+	inner       *Placement
 }
 
 type pathFollow struct {
 	path            *Path
 	duration, delay float64
+	contacts        *transferContacts
+	walk            *walkTrack
 }
 
 // WithFollow moves the instance origin along a path in its parent's coordinates.
 // The object's own scale and rotation affect its geometry, not the path.
 func (p *Placement) WithFollow(path *Path, duration, delay float64) (*Placement, error) {
-	if p == nil || path == nil || len(path.stations) < 2 || len(p.keys) > 0 || p.follow != nil || p.pin != nil || !(duration > 0) || delay < 0 || !representable(duration) || !representable(delay) {
+	if path == nil || len(path.stations) < 2 {
+		return nil, fmt.Errorf("follow needs a valid path")
+	}
+	return p.timedFollow(path, duration, delay)
+}
+
+// A transfer may fill the route after sampling its two live endpoints.
+func (p *Placement) timedFollow(path *Path, duration, delay float64) (*Placement, error) {
+	if p == nil || p.scale <= 0 || len(p.keys) > 0 || p.follow != nil || p.pin != nil || p.oscillation != nil || !(duration > 0) || delay < 0 || !representable(duration) || !representable(delay) {
 		return nil, fmt.Errorf("follow needs an unused placement, a path, a positive duration and a nonnegative delay")
 	}
 	copy := *p
-	copy.follow = &pathFollow{path, duration, delay}
+	copy.follow = &pathFollow{path: path, duration: duration, delay: delay}
 	return &copy, nil
 }
 
 // Snap aligns a point in the unplaced child with a point in the parent.
 // An authored translation is an additional offset in the parent's coordinates.
 func (p *Placement) Snap(target, pin Vec) (*Placement, error) {
-	if p == nil || p.inner != nil || p.pin != nil || p.follow != nil || !target.valid() || !pin.valid() {
+	if p == nil || p.inner != nil || p.pin != nil || p.follow != nil || p.oscillation != nil || !target.valid() || !pin.valid() {
 		return nil, fmt.Errorf("snap needs finite points and an instance without a path")
 	}
 	result := *p
@@ -64,7 +77,7 @@ type PoseKey struct {
 // WithPoses adds a local track to this instance. Translation and unwrapped
 // Euler angles interpolate linearly. The first and last poses are held.
 func (p *Placement) WithPoses(keys []PoseKey) (*Placement, error) {
-	if p == nil || p.follow != nil || len(keys) == 0 {
+	if p == nil || p.follow != nil || p.oscillation != nil || len(keys) == 0 {
 		return nil, fmt.Errorf("pose track needs a placement and at least one key")
 	}
 	for i, k := range keys {
@@ -99,11 +112,23 @@ func (p *Placement) pose(t float64, at Vec, orient basis) (Vec, basis) {
 		r := rotation(key.Rotate)
 		at, orient = key.At.add(r.apply(at)), r.compose(orient)
 	}
-	at = p.origin.add(p.axes.apply(at.mul(p.scale)))
-	if f := p.follow; f != nil {
-		at = at.add(f.path.Point((t - f.delay) / f.duration))
+	if p.oscillation != nil {
+		at, orient = p.oscillation.apply(t, at, orient, p.clock)
 	}
-	return at, p.axes.compose(orient)
+	at, orient = p.axes.apply(at.mul(p.scale)), p.axes.compose(orient)
+	if f := p.follow; f != nil && f.walk != nil {
+		position, facing := f.walkFrame(t)
+		return p.origin.add(position).add(facing.apply(at)), facing.compose(orient)
+	}
+	at = p.origin.add(at)
+	if receiver := p.receiver; receiver != nil {
+		position, frame := receiver.pose(t, 0)
+		return position.add(frame.apply(at)), frame.compose(orient)
+	}
+	if f := p.follow; f != nil {
+		at = at.add(f.position(t))
+	}
+	return at, orient
 }
 
 // NewPlacement creates a frame that first scales and mirrors local coordinates,
@@ -137,20 +162,29 @@ func (p *Placement) Apply(o Object) (Object, error) {
 	if p == nil || p.scale <= 0 {
 		return Object{}, fmt.Errorf("placement needs a positive scale")
 	}
+	if p.follow != nil && p.follow.walk != nil && o.placement != nil {
+		inner, err := o.placement.bindWalk(p.follow, make(map[*Placement]*Placement))
+		if err != nil {
+			return Object{}, err
+		}
+		o.placement = inner
+	}
 	o.Scale = o.Scale.mul(p.scale)
-	if inner := o.placement; inner != nil && (len(p.keys) != 0 || p.follow != nil || inner.follow != nil || p.pin != nil) {
+	if inner := o.placement; inner != nil && (len(p.keys) != 0 || p.oscillation != nil || p.follow != nil || inner.follow != nil || inner.receiver != nil || p.pin != nil) {
 		// Preserve each path in its declaring frame, and outer tracks around the child.
 		copy := *p
 		copy.inner = inner
 		p = &copy
 	} else if inner != nil {
 		p = &Placement{
-			origin: p.origin.add(p.axes.apply(inner.origin.mul(p.scale))),
-			axes:   p.axes.compose(inner.axes),
-			scale:  p.scale * inner.scale,
-			keys:   inner.keys,
-			pin:    inner.pin,
-			inner:  inner.inner,
+			origin:      p.origin.add(p.axes.apply(inner.origin.mul(p.scale))),
+			axes:        p.axes.compose(inner.axes),
+			scale:       p.scale * inner.scale,
+			keys:        inner.keys,
+			oscillation: inner.oscillation,
+			clock:       inner.clock,
+			pin:         inner.pin,
+			inner:       inner.inner,
 		}
 	}
 	// Matrix multiplication can leave components below the float32 minimum

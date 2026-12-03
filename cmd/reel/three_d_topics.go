@@ -1,0 +1,57 @@
+package main
+
+var guide3DTopics = map[string]string{
+	"align": `Name points in the object's own frame. One-based indices address emitted geometry.
+  box name=deck scale=2,.15,1
+  landmark center on=deck bounds=center
+  landmark pin on=deck bounds=.5,1,.5
+  landmark rim on=deck bounds=1,1,.5
+  landmark mid between=pin,rim fraction=.5
+  landmark crossing intersect=nw,se and=ne,sw
+
+For an actual mesh edge use on=shape edge=1,2 fraction=.5. For a triangle
+use on=shape triangle=1 weights=.2,.3,.5. On multipart meshes select surface=N.
+Bounds are local extents. A bounds point on a curved object may be in empty space.
+Use a path knot or a tube rim to keep a joint tied to an authored feature.
+
+  use pointer snap=rig.pin pin=hole aim=tip toward=rig.rim
+
+The child pin meets rig.pin. Its hole-to-tip axis points toward rig.rim.
+Both receiver points live in the same rigid frame. Omit aim/toward for a
+free pivot. The receiver's rotation carries the child. Scale stays authored.
+Check both constraints over the whole shot without rendering a frame:
+  reel inspect --summary --measure needle.hole,table.center,needle.tip,table.edge FILE
+`,
+	"place": `Import place from "std:actions" at the top. In a world or a part:
+  use jug as=cargo
+    do place from=pickup.seat to=cart.seat via=lane duration=4s delay=1s
+
+Use via=lane to share a named path. Its interior knots set the route.
+For a one-off curve write via="0,.21,.82 0,.045,.25" (interior bends only).
+Omit via for straight travel. The source at pickup and the destination at
+landing always supply the ends. The child origin (or pin=localName) stays
+on the source first, then rides the destination.
+Place preserves the child's authored orientation. Set your own world camera:
+  camera follow=cargo eye=.4,1,4 target=0,.25,0 fov=34
+Use a fixed eye/target for an overview. See examples/village-place.reel.
+
+An action can wrap another action, a procedural driver or an ordinary pose track:
+  action deliver via
+    do place from=counter.seat to=cart.seat via={via} duration=3s
+`,
+	"walk": `Import { walker, walk } from "std:people". In a world or a part:
+  path lane
+    point -2 0 0
+    point 0 0 .8
+    point 2 0 0
+  use walker as=neighbor coat=#627F55 hat=#BB9659
+    do walk via=lane duration=5s stride=.74
+
+Walk turns local +X along the ground route. Stride is metres traveled per full
+gait cycle. Give walkers different colors, phases, routes or stride lengths.
+For your own joint, indent this under use:
+  oscillate clock=travel rotate=0,0,25 period=.8s phase=.5
+With walk, travel distance sets the phase. Else period sets a time-based cycle.
+Use the scene clock (omit clock=travel) for independent machine or waving motion.
+`,
+}

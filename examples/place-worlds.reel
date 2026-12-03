@@ -1,0 +1,48 @@
+import place from "std:actions"
+import { sea, landing, lantern, buoy, hoist } from "./worlds/harbor.reel"
+import { detector, background, clamp, carrier } from "./worlds/orbital.reel"
+
+video "Two deliveries"
+  size 1280x720 fps 30
+
+part harbor-lift
+  # The outer assembly stays on the grip. Its child approaches and withdraws.
+  use hoist
+    pose 0s at=-.56,.56,-.13
+    pose .76s at=0,0,0
+    pose 4.42s at=0,0,0
+    pose 6s at=.74,.78,-.35
+
+scene harbor 6s
+  world style=clay bg=#D8E3D7 light=-.36,.82,.70 shadows=8
+    camera eye=1.5,2.38,7.18 target=0,1.02,-.07 fov=29
+    use sea
+    use landing as=pier at=-1.56,0,.57
+    use buoy as=marker at=1.40,0,.29
+      oscillate at=.09,.072,.025 period=2.7s phase=.14
+    path crane
+      point -1.56 .89 .57
+      point -1.22 1.60 .70
+      point .18 1.82 .43
+      point 1.12 1.37 .30
+      point 1.40 .56 .29
+    use harbor-lift snap=lamp.hook
+    use lantern as=lamp
+      do place from=pier.berth to=marker.berth via=crane delay=.85s duration=3.5s
+
+scene orbital 6s
+  world style=clay bg=#29354A light=-.68,.77,1
+    camera follow=probe eye=1.28,1.28,5.08 target=0,.18,0 orbit=-2.1 fov=35
+    use background
+    use clamp as=launch at=-1.39,.49,.55
+    use carrier as=tender
+      pose 0s at=.85,.36,.06
+      pose 6s at=1.97,.75,-.33
+    path outbound
+      point -1.39 .6 .55
+      point -1.28 1.18 .54
+      point -.42 1.67 .28
+      point .62 1.45 -.30
+      point 1.38 .85 -.2
+    use detector as=probe rotate=0,-14,0
+      do place from=launch.bed to=tender.bed via=outbound delay=.7s duration=3.65s

@@ -1,0 +1,20 @@
+import instrument from "./worlds/clockwork.reel"
+
+video "Five minutes at the clockmaker's"
+  size 1280x720 fps 24
+
+part dolly
+  landmark center at=0,0,0
+
+scene workshop 300s
+  world style=clay bg=#E6DECA light=-.52,.73,.92
+    use instrument as=clock
+    use dolly as=view
+      pose 0s at=0,0,0
+      pose 43s at=-.71,.23,.05
+      pose 96s at=-.82,-.57,.12
+      pose 153s at=.36,-.23,.06
+      pose 215s at=.85,.55,.05
+      pose 270s at=.40,.19,0
+      pose 300s at=0,0,0
+    camera follow=view.center eye=.33,.39,7.5 target=0,0,0 fov=32 orbit=.026

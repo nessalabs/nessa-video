@@ -1,0 +1,85 @@
+import { plate, fastener, hinge, shell-band, reservoir, glove } from "./components.reel"
+
+part inner-leg
+  use shell-band at=.242,1.395,-.006 width=.178 depth=.163 length=.64 enamel=#393D43
+  use hinge at=.253,1.025,.015 scale=1.37
+  use shell-band at=.259,.695,-.029 width=.129 depth=.111 length=.53 enamel=#373E43
+  use reservoir at=.304,.713,-.117 scale=.83
+  use hinge at=.269,.360,.003 scale=.82
+  use shell-band at=.263,.228,.073 width=.168 depth=.225 length=.224 enamel=#33383B
+
+part inner-arm
+  use hinge at=.534,2.566,-.013 scale=1.42
+  use shell-band at=.612,2.329,-.032 rotate=0,0,13 width=.130 depth=.117 length=.34 enamel=#41484C
+  use hinge at=.680,2.093,-.038
+  use shell-band at=.693,1.918,.053 rotate=-22,0,2 width=.104 depth=.096 length=.31 enamel=#3A4246
+  use glove at=.704,1.704,.095 rotate=-17,0,3
+
+part frame
+  use inner-leg
+  use inner-leg mirror=x
+  use inner-arm
+  use inner-arm mirror=x
+  use shell-band width=.396 depth=.242 length=.359 at=0,1.765,-.02 enamel=#373B41
+  use shell-band width=.309 depth=.189 length=.403 at=0,2.024,-.01 enamel=#42464B
+  use shell-band width=.455 depth=.220 length=.47 at=0,2.408,-.02 enamel=#3E4145
+  loft at=0,2.694,0 rotate=-90,0,0 sides=24 color=#655451
+    section -.066 .338 .196
+    section -.020 .307 .191
+    section .053 .200 .142
+    section .081 .165 .132
+  cylinder at=0,2.738,-.004 scale=.376,.036,.311 color=#AA8A66
+  cylinder at=0,2.766,-.004 scale=.341,.021,.292 color=#424448
+  cylinder at=0,2.797,-.009 scale=.255,.247,.241 color=#35393D
+  cylinder at=0,2.865,-.009 scale=.264,.035,.249 color=#767777
+  cylinder at=0,2.817,-.009 scale=.271,.027,.251 color=#776F61
+  sphere at=0,3.068,-.008 scale=.49,.450,.390 color=#373B40
+  use reservoir at=.211,2.350,-.239 scale=1.42
+  use reservoir at=-.211,2.350,-.239 scale=1.42
+  box at=0,2.39,-.25 scale=.234,.36,.167 color=#9A7255
+  box at=0,2.385,-.341 scale=.152,.076,.018 color=#A8CCC2
+
+part lower-armor
+  # A boot with an asymmetric instep and a separate replaceable toe guard.
+  loft at=.263,.170,.057 sides=14 color=#6D3438
+    section -.246 .132 .098
+    section -.19 .164 .126
+    section .019 .178 .164
+    section .183 .190 .109
+    section .306 .163 .076
+    section .346 .104 .050
+  box at=.263,.074,.099 scale=.322,.064,.543 color=#30353A
+  use plate at=.266,.165,.290 rotate=-52,0,0 size=.282,.235,.170 enamel=#A54942
+  use plate at=.260,.680,.104 rotate=-3,0,-1 size=.270,.496,.515 enamel=#A53B39
+  use plate at=.260,.572,.172 rotate=-4,0,0 size=.113,.291,.19 enamel=#AE895B
+  use plate at=.252,1.015,.129 rotate=8,0,0 size=.356,.262,.44 enamel=#AA783F
+  box at=.262,.731,.192 rotate=-3,0,0 scale=.121,.019,.024 color=#433B3B
+  box at=.262,.699,.194 rotate=-3,0,0 scale=.101,.013,.023 color=#493E3E
+  use fastener at=.373,.826,.139 scale=.59
+  use fastener at=.154,.826,.139 scale=.59
+  use shell-band at=.261,.766,-.011 width=.150 depth=.119 length=.393 enamel=#71363A
+  use shell-band at=.262,.451,.014 width=.135 depth=.129 length=.100 enamel=#595B57
+
+part thigh-armor
+  use shell-band at=.242,1.417,-.020 width=.193 depth=.168 length=.518 enamel=#7D3034
+  use plate at=.240,1.424,.107 rotate=-5,0,-2 size=.32,.493,.475 enamel=#B34840
+  use plate at=.383,1.487,.023 rotate=0,56,4 size=.166,.330,.33 enamel=#B48D59
+  use fastener at=.349,1.524,.158 scale=.65
+  use fastener at=.154,1.526,.152 scale=.63
+  use plate at=.345,1.738,.074 rotate=0,26,14 size=.225,.272,.331 enamel=#8B3336
+
+part shoulder-cap
+  use shell-band at=.530,2.498,-.010 rotate=0,0,12 width=.180 depth=.202 length=.294 enamel=#973E39
+  use plate at=.573,2.559,.117 rotate=-9,17,12 size=.36,.318,.334 enamel=#BA5143
+  use plate at=.639,2.526,.125 rotate=1,35,16 size=.133,.208,.10 enamel=#C4995C
+  box at=.563,2.549,.177 rotate=-9,17,9 scale=.121,.016,.012 color=#E1CDA3
+  use fastener at=.612,2.641,.155 rotate=0,22,0 scale=.70
+  use plate at=.621,2.317,.089 rotate=0,0,12 size=.203,.205,.228 enamel=#93534A
+
+part gauntlet
+  use shell-band at=.699,1.908,.053 rotate=-21,0,2 width=.139 depth=.129 length=.325 enamel=#833539
+  use plate at=.699,1.929,.163 rotate=16,0,1 size=.238,.303,.351 enamel=#B5483F
+  use plate at=.699,1.944,.211 rotate=16,0,1 size=.113,.171,.100 enamel=#B79B6C
+  box at=.699,1.968,.229 rotate=16,0,1 scale=.076,.052,.019 color=#314446
+  box at=.698,1.968,.242 rotate=16,0,1 scale=.055,.020,.009 color=#9DDCC9
+  use fastener at=.782,1.994,.195 scale=.50

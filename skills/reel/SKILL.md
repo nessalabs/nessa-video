@@ -121,6 +121,10 @@ for every built-in kind, step, and property.
   environment or `.env`, never hardcoded). Set `size 1080x1920` for phone
   videos.
 
+## When a scene exposes a gap in the language
+
+If you're working in the Reel source checkout, keep the agent's first script and render before simplifying its choreography. Run `go run ./scripts/language-audit` on the examples and standard library. To trace a suspected overlap, use `go run ./scripts/language-audit -sites 'use snap='` or pass individual scene files. Compare the repeated calculation across scenes, try the existing verb or a library action on a copy, and check that the contact or timing survives an edit. Record the result in `docs/language-audit.md`. The original shot remains available for a blind viewing comparison.
+
 ## Check, look, render
 
 ```sh

@@ -750,6 +750,7 @@ part myocardium
 part great-vessels
   use aorta-and-cavae
   use intact-pulmonary-artery
+  use right-pulmonary-branch
   use surrounding-vessels
   use right-ventricular-outflow
 
@@ -1500,7 +1501,8 @@ part intact-pulmonary-artery
     ]}
     ```
 
-part surrounding-vessels
+part right-pulmonary-branch
+  landmark inlet at=.48,1.76,.14
   mesh inspect="Right pulmonary artery" color=#4388A5
     ```three
     {"attributes":{"position":[
@@ -1544,8 +1546,7 @@ part surrounding-vessels
       -1.744,1.823,-0.407,-1.769,1.777,-0.442,-1.784,1.716,-0.449,-1.787,1.657,-0.426,
       -1.775,1.615,-0.379,-1.753,1.603,-0.321,-1.725,1.623,-0.268,-1.7,1.67,-0.233
     ]},"index":[
-      0,2,1,0,3,2,0,4,3,0,5,4,0,6,5,0,7,6,0,8,7,
-      0,9,8,0,10,9,0,11,10,0,1,13,0,13,12,1,2,14,1,14,13,
+      0,1,13,0,13,12,1,2,14,1,14,13,
       2,3,15,2,15,14,3,4,16,3,16,15,4,5,17,4,17,16,5,6,18,
       5,18,17,6,7,19,6,19,18,7,8,20,7,20,19,8,9,21,8,21,20,
       9,10,22,9,22,21,10,11,23,10,23,22,11,0,12,11,12,23,12,13,25,
@@ -1600,6 +1601,21 @@ part surrounding-vessels
       0,8,9,0,9,10,0,10,11
     ]}
     ```
+
+# Each short sleeve crosses the posterior atrial lining and overlaps the
+# corresponding vein. The left and right pairs enter at separate ostia.
+part vein-root wallX=.82 wallY=.74 rootX=.84 rootY=.68 rootZ=-.55 overlapX=1.02 name="Left pulmonary vein 1 root"
+  path junction
+    point {wallX} {wallY} -0.16
+    point {rootX} {rootY} {rootZ}
+    point {overlapX} {rootY} {rootZ}
+  tube path=junction radius=.117 sides=20 color=#D77274 inspect={name}
+
+part surrounding-vessels
+  use vein-root
+  use vein-root wallX=.94 wallY=1.08 rootY=1.02 name="Left pulmonary vein 2 root"
+  use vein-root wallX=.59 wallY=.70 rootX=.6 rootY=.74 rootZ=-.64 overlapX=.38 name="Right pulmonary vein 1 root"
+  use vein-root wallX=.61 wallY=.99 rootX=.6 rootY=1.08 rootZ=-.64 overlapX=.38 name="Right pulmonary vein 2 root"
   mesh inspect="Left pulmonary vein 1" color=#D77274
     ```three
     {"attributes":{"position":[

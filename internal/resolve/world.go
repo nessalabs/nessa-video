@@ -138,7 +138,8 @@ func (r *resolver) world(n *script.Node) *scene3d.World {
 		}
 	}
 	parts := r.worldParts(n)
-	refs := r.localReferences(n.Children)
+	body := parts.siblings(n.Children, parts.visible)
+	refs := body.refs
 	var cameraNode *script.Node
 	var instances map[string]namedInstance
 	groupCounts := map[string]int{}
@@ -147,7 +148,7 @@ func (r *resolver) world(n *script.Node) *scene3d.World {
 			continue
 		}
 		if ch.Kind != "camera" {
-			geometry := parts.inScope(ch, parts.visible, refs)
+			geometry := body.geometry(ch)
 			refs.collectInstances(r, ch, &instances, geometry.instances)
 			w.Callouts = append(w.Callouts, geometry.callouts...)
 			if len(geometry.objects) > 0 {
@@ -190,6 +191,10 @@ func (r *resolver) world(n *script.Node) *scene3d.World {
 		}
 	}
 	w.Callouts = append(w.Callouts, r.callouts(n.Children, refs, instances)...)
+	// Retain just the reference graph. Inspection must not keep the resolver,
+	// the input file loader or intermediate mesh caches alive with each world.
+	points := localReferences{landmarks: refs.landmarks}
+	w.LookupAnchor = func(name string) (*scene3d.Object, error) { return points.anchor(name, instances) }
 	return w
 }
 
@@ -230,7 +235,7 @@ func (r *resolver) worldObject(ch *script.Node) []scene3d.Object {
 		return pair
 	}
 
-	keys := "at scale rotate spin bounce color texture release trail inspect description"
+	keys := "name at scale rotate spin bounce color texture release trail inspect description"
 	var parts []scene3d.ModelPart
 	if ch.Kind == "mesh" {
 		keys += " file"

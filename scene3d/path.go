@@ -3,6 +3,7 @@ package scene3d
 import (
 	"fmt"
 	"math"
+	"slices"
 	"sort"
 )
 
@@ -10,6 +11,7 @@ import (
 // Its stations pass through every authored point. Tubes and followers share the
 // same sampled curve, including the straight segments between successive rings.
 type Path struct {
+	points   []Vec // interpolation controls, including the two endpoints
 	stations []pathStation
 }
 
@@ -18,14 +20,15 @@ type pathStation struct {
 	distance            float64
 }
 
+const pathSubdivisions = 16 // chords per authored span; each knot has a station
+
 // NewPath interpolates the given points with a centripetal Catmull-Rom spline.
 // It samples 16 chords per span, and orients consecutive rings by parallel
 // transport. At the start, the front faces projected +Z (or +Y near the Z axis).
 func NewPath(points []Vec) (*Path, error) {
-	const subdivisions = 16
 	const maxStations = 1 << 18
-	if len(points) < 2 || len(points)-1 > (maxStations-1)/subdivisions {
-		return nil, fmt.Errorf("a path needs between 2 and %d points", 1+(maxStations-1)/subdivisions)
+	if len(points) < 2 || len(points)-1 > (maxStations-1)/pathSubdivisions {
+		return nil, fmt.Errorf("a path needs between 2 and %d points", 1+(maxStations-1)/pathSubdivisions)
 	}
 	// Use sqrt(chord length) for knot time. Centripetal interpolation avoids
 	// loops inside individual spans when adjacent chords have different lengths.
@@ -58,7 +61,7 @@ func NewPath(points []Vec) (*Path, error) {
 		velocities[i] = velocity
 	}
 
-	p := &Path{stations: make([]pathStation, 0, 1+len(times)*subdivisions)}
+	p := &Path{points: slices.Clone(points), stations: make([]pathStation, 0, 1+len(times)*pathSubdivisions)}
 	var previousTangent Vec
 	for i, h := range times {
 		start, end := points[i], points[i+1]
@@ -71,10 +74,10 @@ func NewPath(points []Vec) (*Path, error) {
 		if i == 0 {
 			first = 0
 		}
-		for j := first; j <= subdivisions; j++ {
-			t := float64(j) / subdivisions
+		for j := first; j <= pathSubdivisions; j++ {
+			t := float64(j) / pathSubdivisions
 			center := start.add(m0.add(a.add(b.mul(t)).mul(t)).mul(t))
-			if j == subdivisions {
+			if j == pathSubdivisions {
 				center = end
 			}
 			tangent := m0.add(a.mul(2 * t)).add(b.mul(3 * t * t)).unit()
@@ -132,6 +135,15 @@ func pathLerp(a, b Vec, f float64) Vec {
 func (p *Path) Point(fraction float64) Vec {
 	i, f := p.span(fraction)
 	return pathLerp(p.stations[i].center, p.stations[i+1].center, f)
+}
+
+// KnotFraction returns the distance fraction of a one-based authored control
+// point. Both centerline and tube-surface attachments can use the same station.
+func (p *Path) KnotFraction(index int) (float64, bool) {
+	if p == nil || index < 1 || index > len(p.points) {
+		return 0, false
+	}
+	return p.stations[(index-1)*pathSubdivisions].distance / p.stations[len(p.stations)-1].distance, true
 }
 
 func (s pathStation) radial(degrees float64) Vec {

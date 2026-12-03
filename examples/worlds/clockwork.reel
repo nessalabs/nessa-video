@@ -1,0 +1,119 @@
+# All turns use a continuous five-minute clock. The hand and teeth are geometry.
+action turn degrees
+  pose 0s rotate=0,0,0
+  pose 300s rotate=0,0,{degrees}
+
+part screw
+  cylinder rotate=90,0,0 scale=.118,.065,.118 color=#CFAF77
+  box at=0,0,.035 rotate=0,0,30 scale=.062,.018,.009 color=#5C5141
+
+part wheel teeth=24 brass=#BE9254
+  radial count={teeth} axis=z
+    box at=0,.912,0 scale=.108,.155,.13 color={brass}
+  ring rotate=90,0,0 scale=1.81,.68,1.81 color={brass}
+  radial count=6 axis=z
+    box at=0,.48,0 scale=.107,.87,.113 rotate=0,0,-9 color={brass}
+  cylinder rotate=90,0,0 scale=.36,.16,.36 color={brass}
+  use screw at=0,0,.085
+
+part balance
+  ring rotate=90,0,0 scale=.58,.18,.58 color=#D49D63
+  radial count=3 axis=z
+    box at=0,.135,0 scale=.039,.25,.06 color=#D49D63
+  cylinder rotate=90,0,0 scale=.092,.12,.092 color=#5B645F
+
+part bob
+  box at=0,-.61,0 scale=.052,1.23,.055 color=#CAA566
+  lathe at=0,-1.23,0 rotate=90,0,0 color=#D6A964 sides=24
+    point 0 -.059
+    point .205 -.035
+    point .245 .012
+    point .228 .047
+    point 0 .07
+
+part axle
+  cylinder rotate=90,0,0 scale=.051,.19,.051 color=#333F43
+  use screw at=0,0,.105 scale=.72
+
+part minute-hand
+  box at=0,.286,.02 rotate=0,0,-2 scale=.042,.688,.039 color=#314951
+  sphere at=0,.578,.034 scale=.065,.12,.023 color=#314951
+
+part second-hand
+  box at=0,.26,.047 scale=.020,.78,.016 color=#BF5437
+  cylinder at=0,-.094,.056 rotate=90,0,0 scale=.071,.016,.071 color=#BF5437
+
+part face
+  cylinder rotate=90,0,0 scale=1.57,.12,1.57 color=#BC965C
+  cylinder at=0,0,.074 rotate=90,0,0 scale=1.44,.035,1.44 color=#DCD6B4
+  radial count=60 axis=z
+    box at=0,.66,.099 scale=.015,.047,.008 color=#828576
+  radial count=12 axis=z
+    box at=0,.628,.108 scale=.04,.114,.014 color=#40575B
+  use minute-hand at=0,0,.11 rotate=0,0,-66
+    do turn degrees=-30
+  use second-hand at=0,0,.12
+    do turn degrees=-1800
+  use screw at=0,0,.203
+
+part orbit
+  ring rotate=90,0,0 scale=1.17,.06,1.17 color=#607D7A
+  box at=.28,0,.022 scale=.56,.037,.035 color=#C39758
+  sphere at=.55,0,.035 scale=.196 color=#A3634D
+  cylinder at=0,0,.03 rotate=90,0,0 scale=.098,.084,.098 color=#D7AA70
+
+part lunar
+  box at=.147,0,0 scale=.294,.023,.026 color=#9B8D64
+  sphere at=.29,0,.02 scale=.085 color=#DDD1A7
+
+part universe
+  cylinder rotate=90,0,0 scale=1.64,.13,1.64 color=#58706E
+  cylinder at=0,0,.074 rotate=90,0,0 scale=1.55,.032,1.55 color=#314F55
+  radial count=28 axis=z
+    sphere at=0,.70,.104 scale=.035,.035,.021 color=#BAA374
+  use orbit at=0,0,.155
+    do turn degrees=1370
+  use planet-moon at=0,0,.195
+    do turn degrees=-687
+  sphere at=0,0,.23 scale=.19 color=#E7BA68
+
+part planet-moon
+  box at=-.19,0,0 scale=.38,.033,.038 color=#638C8E
+  sphere at=-.38,0,0 scale=.143 color=#8EBCB7
+  use lunar at=-.38,0,.03
+    do turn degrees=4500
+
+part escapement
+  use wheel as=drive at=-1.88,.26,.12 scale=.86 teeth=24 brass=#C0925B
+    do turn degrees=-900
+  use wheel as=idler at=-.64,.26,.135 scale=.49 teeth=14 brass=#BA7153
+    do turn degrees=1542.857
+  use wheel as=third at=.39,.26,.135 scale=.62 teeth=18 brass=#D0AD6D
+    do turn degrees=-1200
+  use wheel as=fourth at=1.66,.26,.12 scale=.76 teeth=22 brass=#AF8266
+    do turn degrees=981.818
+  use wheel as=pinion at=-.88,-.52,.24 scale=.40 teeth=12 brass=#C1A15C
+    do turn degrees=-1800
+  use balance at=.12,-.64,.23 scale=1.5
+    oscillate rotate=0,0,43 period=1.07s
+  use bob as=pendulum at=-2.02,.0,.45
+    oscillate rotate=0,0,17 period=1.82s
+  use axle at=-1.88,.26,.26
+  use axle at=-.64,.26,.28
+  use axle at=.39,.26,.28
+  use axle at=1.66,.26,.28
+
+part instrument
+  box at=0,0,-.25 scale=5.54,3.98,.25 color=#655747
+  box at=0,.01,-.08 scale=5.36,3.81,.14 color=#304E51
+  box at=0,1.82,.018 scale=5.19,.028,.025 color=#BF985F
+  box at=0,-1.81,.018 scale=5.19,.028,.025 color=#BF985F
+  box at=-2.60,.01,.018 scale=.028,3.66,.025 color=#BF985F
+  box at=2.60,.01,.018 scale=.028,3.66,.025 color=#BF985F
+  use face as=dial at=-1.45,.97,.36 scale=.90
+  use universe as=planetarium at=1.31,1.0,.35 scale=.97
+  use escapement as=train at=0,-.42,.0
+  use screw at=-2.46,1.70,.04
+  use screw at=2.46,1.70,.04
+  use screw at=-2.46,-1.70,.04
+  use screw at=2.46,-1.70,.04
