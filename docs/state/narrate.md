@@ -94,7 +94,9 @@ always spoken the same way, so cached and fresh renders match. Phonon
 reports no word timings, so subtitles follow estimated ones. On an Apple
 laptop CPU a three-minute walkthrough speaks in about ten seconds.
 
-A build without Rust (`go build`) has no local voice and says so.
+The fast development build (`make dev`) can render previously cached speech.
+Use `make build` to synthesize new lines. Run `reel ref audio` for a short
+example and the render commands.
 
 ## The API key
 

@@ -58,9 +58,10 @@ Commands:
                 Install the skill for an agent (default ~/.claude/skills/reel).
   ref           Print the built-in kinds, steps and properties.
   ref 3d        Show 3D parts, component imports, lofts, meshes and motion presets.
+  ref audio     Set up local narration, time speech to a scene and export audio.
   ref web       Build and embed an interactive WebAssembly viewer in a chat host.
   3d --help     Quick guide to authoring, inspecting, previewing and exporting 3D.
-  inspect [--at SEC | --from SEC --to SEC --every-frames N] [--focus NAME|PATH]
+  inspect [--at SEC | --from SEC --to SEC --every-frames N] [--summary] [--focus NAME|PATH]
           [--position] [--guides LIST] [--crop square|W:H] [--overlaps]
           [--bounds] [--ascii] [--json] FILE
                 Locate objects, count a component's geometry and check framing.
@@ -140,7 +141,7 @@ func main() {
 	case "theme":
 		os.Exit(themeCmd(os.Args[2:]))
 	case "ref":
-		if len(os.Args) == 3 && (os.Args[2] == "3d" || os.Args[2] == "web") {
+		if len(os.Args) == 3 && (os.Args[2] == "3d" || os.Args[2] == "web" || os.Args[2] == "audio") {
 			b, err := skill.Files.ReadFile("references/" + os.Args[2] + ".md")
 			if err != nil {
 				fmt.Fprintln(os.Stderr, err)
@@ -150,7 +151,7 @@ func main() {
 		} else if len(os.Args) == 2 {
 			ref()
 		} else {
-			fmt.Fprintln(os.Stderr, "usage: reel ref [3d|web]")
+			fmt.Fprintln(os.Stderr, "usage: reel ref [3d|web|audio]")
 			os.Exit(2)
 		}
 	case "skill":
@@ -438,7 +439,7 @@ func renderCmd(args []string) int {
 				}
 				return voice.Cached{Voice: el, Dir: voice.CacheDir()}, nil
 			case "phonon":
-				return localVoice(spec)
+				return localVoice(spec), nil
 			case "silent":
 				return voice.Silent{}, nil
 			}
@@ -583,12 +584,9 @@ func offlineVoice(spec *c.VoiceSpec) voice.Voice {
 // localVoice loads the Phonon model, fetching the pinned checkpoint and the
 // voice into the cache first unless model= names a folder of its own. The
 // model loads only when a line is not in the voice cache.
-func localVoice(spec *c.VoiceSpec) (voice.Voice, error) {
-	if !phonon.Available {
-		return nil, phonon.ErrNotBuilt
-	}
+func localVoice(spec *c.VoiceSpec) voice.Cached {
 	key := phonon.KeyFor(spec.Model, spec.ID, spec.Tune)
-	return voice.Cached{Voice: &lazyPhonon{spec: spec, key: key}, Dir: voice.CacheDir()}, nil
+	return voice.Cached{Voice: &lazyPhonon{spec: spec, key: key}, Dir: voice.CacheDir()}
 }
 
 // lazyPhonon loads the model on the first line that needs speaking.
@@ -603,6 +601,9 @@ type lazyPhonon struct {
 func (l *lazyPhonon) Key() string { return l.key }
 
 func (l *lazyPhonon) Speak(ctx context.Context, text string) (voice.Spoken, error) {
+	if !phonon.Available {
+		return voice.Spoken{}, phonon.ErrNotBuilt
+	}
 	l.once.Do(func() {
 		dir, name := l.spec.Model, l.spec.ID
 		if dir == "" {
