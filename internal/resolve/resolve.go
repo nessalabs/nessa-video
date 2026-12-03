@@ -44,20 +44,21 @@ func ScriptWith(src string, opt Options) Result {
 	r := &resolver{entry: newModule(nil), modules: map[string]*reelModule{}, opt: opt}
 	nodes, pd := script.Parse(src)
 	r.diags = append(r.diags, pd...)
+	r.resolveVariables(nodes)
 	v := &c.Video{Width: 1920, Height: 1080, FPS: 30, Theme: theme.Default}
 
 	var video *script.Node
 	for _, n := range nodes {
 		if n.Kind == "video" {
 			if video != nil {
-				r.diags.Errorf(n.Pos, "keep one video block at the top", "second video block")
+				r.diags.Errorf(n.Pos, "keep one video block after any imports", "second video block")
 				continue
 			}
 			video = n
 		}
 	}
 	if video == nil {
-		r.diags.Warnf(diag.Pos{Line: 1, Col: 1}, `start with: video "Title"`, "no video block; using 1920x1080, 30 fps, hairline theme")
+		r.diags.Warnf(diag.Pos{Line: 1, Col: 1}, `add video "Title" after any imports`, "no video block; using 1920x1080, 30 fps, hairline theme")
 	} else {
 		r.video(v, video)
 	}
@@ -87,14 +88,14 @@ func ScriptWith(src string, opt Options) Result {
 	r.checkModuleParts()
 	for _, n := range nodes {
 		switch n.Kind {
-		case "video", "define", "sequence", "part", "import":
+		case "video", "define", "sequence", "part", "import", "let":
 		case "tokens":
 			r.tokens(n, v.Tokens)
 		case "style":
 			r.style(n, c.LayerScriptRule)
 		case "scene":
 		default:
-			r.diags.Errorf(n.Pos, hintFor(n.Kind, []string{"video", "tokens", "style", "define", "sequence", "part", "scene", "import"}),
+			r.diags.Errorf(n.Pos, hintFor(n.Kind, []string{"video", "tokens", "style", "define", "sequence", "part", "scene", "import", "let"}),
 				"%q cannot be at the top level", n.Kind)
 		}
 	}
@@ -137,7 +138,7 @@ type seq struct {
 
 type resolver struct {
 	generatedInstances int
-	partObjects        map[*script.Node][]scene3d.Object
+	partObjects        map[partVariant][]scene3d.Object
 	models             map[string][]scene3d.ModelPart
 	diags              diag.List
 	entry              *reelModule
@@ -477,7 +478,7 @@ func (r *resolver) scene(n *script.Node, prev *c.Element) *c.Scene {
 // a part address or an element.
 func (r *resolver) sceneChild(s *c.Scene, n *script.Node, vars map[string]string) {
 	if vars != nil {
-		n = subst(n, vars, &r.diags)
+		n = subst(n, vars, &r.diags, true)
 	}
 	switch {
 	case n.Kind == "world":
@@ -714,7 +715,7 @@ func (r *resolver) step(n *script.Node) c.Step {
 // owner is the instance and `#name` names a part rather than a global id.
 func (r *resolver) element(parent *c.Element, n *script.Node, inst *instance) {
 	if inst != nil {
-		n = subst(n, inst.vars, &r.diags)
+		n = subst(n, inst.vars, &r.diags, true)
 	}
 	if n.Kind == "edge" {
 		r.edge(parent, n, inst)
@@ -1157,7 +1158,7 @@ var varRe = regexp.MustCompile(`\{([A-Za-z_][A-Za-z0-9_-]*)\}`)
 
 // subst returns a copy of n with {name} replaced in args and prop values.
 // Children are substituted when they are expanded, so a repeat can add {i}.
-func subst(n *script.Node, vars map[string]string, diags *diag.List) *script.Node {
+func subst(n *script.Node, vars map[string]string, diags *diag.List, deferRepeatIndex bool) *script.Node {
 	cp := *n
 	rep := func(s string, pos diag.Pos) string {
 		return varRe.ReplaceAllStringFunc(s, func(m string) string {
@@ -1165,7 +1166,7 @@ func subst(n *script.Node, vars map[string]string, diags *diag.List) *script.Nod
 			if v, ok := vars[k]; ok {
 				return v
 			}
-			if k == "i" { // filled in by an enclosing repeat
+			if deferRepeatIndex && k == "i" { // filled in by an enclosing repeat
 				return m
 			}
 			diags.Errorf(pos, "parameters: "+strings.Join(keys(vars), ", "), "unknown parameter {%s}", k)

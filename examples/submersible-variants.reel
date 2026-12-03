@@ -1,0 +1,42 @@
+import nereid from "./submersible/nereid.reel"
+import porthole from "./submersible/porthole.reel"
+
+let orange = #EF702A
+let blue = #198AAA
+let orangeBolts = 4
+let blueBolts = 12
+
+video "Nereid 07 · two hulls"
+  size 1920x1080 fps 30
+
+tokens
+  ink-2 #24424B
+  hi #24424B
+  size-heading 36
+
+# A swatch of hull enamel frames the same porthole used on each vessel.
+part inspection-port hullColor=#EF702A boltCount=8
+  cylinder at=-0.06,0,0 scale=0.88,0.09,0.88 rotate=0,0,90 color={hullColor}
+  use porthole boltCount={boltCount}
+
+scene lineup 4s
+  world style=clay bg=#C8D8D6 light=0.45,1,0.72 shadows=12
+    camera eye=-0.5,3.5,13.5 target=0,1.40,0 fov=23 orbit=1.8
+    use nereid at=-2.35,0,0 rotate=0,-52,0 hullColor=${orange} boltCount=${orangeBolts}
+    use nereid at=2.35,0,0 rotate=0,-52,0 hullColor=${blue} boltCount=${blueBolts}
+    plane at=0,0.057,0 scale=80,1,80 color=#CEE1DE
+  say "Nereid 07"
+
+scene side-portholes 3s
+  world style=clay bg=#C8D8D6 light=0.45,1,0.72
+    camera eye=0,0,10 target=0,0,0 fov=23
+    use inspection-port at=-1.78,0,0 rotate=0,-90,0 scale=3.40 hullColor=${orange} boltCount=${orangeBolts}
+    use inspection-port at=1.78,0,0 rotate=0,-90,0 scale=3.40 hullColor=${blue} boltCount=${blueBolts}
+  say "Orange hull (${orangeBolts} bolts)      Blue hull (${blueBolts} bolts)"
+
+scene stern 3s
+  world style=clay bg=#C8D8D6 light=0.45,1,0.72 shadows=12
+    camera eye=0.65,3.5,13.5 target=0,1.40,0 fov=24.5 orbit=-2.4
+    use nereid at=-2.35,0,0 rotate=0,-128,0 hullColor=${orange} boltCount=${orangeBolts}
+    use nereid at=2.35,0,0 rotate=0,-128,0 hullColor=${blue} boltCount=${blueBolts}
+    plane at=0,0.057,0 scale=80,1,80 color=#CEE1DE

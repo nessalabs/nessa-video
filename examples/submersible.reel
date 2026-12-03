@@ -1,7 +1,7 @@
+import nereid from "./submersible/nereid.reel"
+
 video "Nereid 07"
   size 1920x1080 fps 30
-
-import nereid from "./submersible/nereid.reel"
 
 scene dive-survey 9s
   world style=clay bg=#C8D8D6 light=0.45,1,0.72 shadows=6

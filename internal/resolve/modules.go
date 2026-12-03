@@ -50,16 +50,23 @@ func (r *resolver) assetPath(n *script.Node, path string) string {
 }
 
 func (r *resolver) collectModule(m *reelModule, nodes []*script.Node, chain []string) {
+	seenDeclaration := false
 	for _, n := range nodes {
+		if n.Kind == "import" {
+			if seenDeclaration {
+				r.diags.Errorf(n.Pos, "move this import to the top of its file", "imports must precede all other declarations")
+			} else {
+				r.importComponent(m, n, chain)
+			}
+			continue
+		}
+		seenDeclaration = true
 		switch n.Kind {
+		case "let": // already evaluated within its own file
 		case "part":
 			props := worldProps{n, r}
-			name := props.partName()
-			props.propertyKeys("")
+			name := props.declaredPartName()
 			if name != "" && r.bind(m, name, n) {
-				if len(n.Children) == 0 {
-					r.diags.Errorf(n.Pos, "indent the objects belonging to this part", "empty part %q", name)
-				}
 				m.parts[name] = n
 			}
 		case "define", "sequence":
@@ -71,8 +78,6 @@ func (r *resolver) collectModule(m *reelModule, nodes []*script.Node, chain []st
 			} else {
 				r.sequence(m, n)
 			}
-		case "import":
-			r.importComponent(m, n, chain)
 		default:
 			if len(chain) > 0 {
 				r.diags.Errorf(n.Pos, "put scenes in the entry script and reusable parts, definitions and sequences in modules", "unexpected %q in component module", n.Kind)
@@ -97,7 +102,7 @@ type importName struct {
 // The line grammar keeps punctuation in bare words. Normalize just the
 // named-import list so both "{a, b}" and "{ a as local, b }" work.
 func importNames(args []script.Arg) ([]importName, bool) {
-	if len(args) == 1 && !args[0].Quoted && partNameRE.MatchString(args[0].Text) {
+	if len(args) == 1 && !args[0].Quoted && identifierRE.MatchString(args[0].Text) {
 		return []importName{{args[0].Text, args[0].Text}}, true
 	}
 	var words []string
@@ -122,7 +127,7 @@ func importNames(args []script.Arg) ([]importName, bool) {
 			return nil, false
 		}
 		name := importName{fields[0], fields[len(fields)-1]}
-		if !partNameRE.MatchString(name.exported) || !partNameRE.MatchString(name.local) {
+		if !identifierRE.MatchString(name.exported) || !identifierRE.MatchString(name.local) {
 			return nil, false
 		}
 		names = append(names, name)
@@ -144,6 +149,10 @@ func (r *resolver) importComponent(m *reelModule, n *script.Node, chain []string
 		return
 	}
 	path := args[last].Text
+	if strings.Contains(path, "${") {
+		r.diags.Errorf(args[last].Pos, "write a literal module path", "imports cannot reference variables")
+		return
+	}
 	if filepath.Ext(path) != ".reel" || strings.Contains(path, "://") {
 		r.diags.Errorf(args[last].Pos, `use a local .reel file path, such as "./parts.reel"`, "invalid module path %q", path)
 		return
@@ -200,6 +209,7 @@ func (r *resolver) readModule(n *script.Node, path string, chain []string) *reel
 		d.Pos.File = path
 		r.diags = append(r.diags, d)
 	}
+	r.resolveVariables(nodes)
 	m := newModule(r.themeDefs)
 	r.modules[path] = m
 	r.collectModule(m, nodes, append(chain, path))

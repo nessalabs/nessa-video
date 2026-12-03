@@ -6,19 +6,58 @@ import (
 	"regexp"
 	"slices"
 	"strconv"
+	"strings"
 
 	"github.com/nessalabs/nessa-video/internal/script"
 	"github.com/nessalabs/nessa-video/scene3d"
 )
 
-var partNameRE = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_-]*$`)
+var identifierRE = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_-]*$`)
 
 func (p worldProps) partName() string {
-	if p.With || len(p.Args) != 1 || p.Args[0].Quoted || !partNameRE.MatchString(p.Args[0].Text) {
+	if p.With || len(p.Args) != 1 || p.Args[0].Quoted || !identifierRE.MatchString(p.Args[0].Text) {
 		p.r.diags.Errorf(p.Pos, "use a single unquoted name such as porthole", "%s needs a part name", p.Kind)
 		return ""
 	}
 	return p.Args[0].Text
+}
+
+const placementProps = "at rotate scale mirror"
+
+func (p worldProps) declaredPartName() string {
+	name := p.partName()
+	if len(p.Children) == 0 && name != "" {
+		p.r.diags.Errorf(p.Pos, "indent the objects belonging to this part", "empty part %q", name)
+	}
+	p.uniqueProps()
+	for _, prop := range p.Props {
+		switch {
+		case !identifierRE.MatchString(prop.Key):
+			p.r.diags.Errorf(prop.Pos, "use a name such as hullColor or boltCount", "invalid part prop %q", prop.Key)
+		case strings.Contains(" "+placementProps+" ", " "+prop.Key+" "):
+			p.r.diags.Errorf(prop.Pos, "choose a name distinct from instance placement properties", "part prop %q is reserved", prop.Key)
+		case varRe.MatchString(prop.Value):
+			p.r.diags.Errorf(prop.Pos, "give the prop a literal default and forward values on use", "part prop %q needs a literal default", prop.Key)
+		}
+	}
+	return name
+}
+
+func (p worldProps) uniqueProps() {
+	seen := make(map[string]bool, len(p.Props))
+	for _, prop := range p.Props {
+		if seen[prop.Key] {
+			p.r.diags.Errorf(prop.Pos, "give each property once", "duplicate %s property %q", p.Kind, prop.Key)
+		}
+		seen[prop.Key] = true
+	}
+}
+
+// A declaration can compile to different colors, object counts or meshes.
+// Instance transforms are applied afterwards and do not identify a variant.
+type partVariant struct {
+	decl   *script.Node
+	values string
 }
 
 // Definitions retain their lexical scope. A nested use in an imported part
@@ -27,24 +66,24 @@ type worldParts struct {
 	r       *resolver
 	visible map[string]*script.Node
 	local   map[*script.Node]bool
-	cache   map[*script.Node][]scene3d.Object
+	cache   map[partVariant][]scene3d.Object
 	active  map[*script.Node]bool
 }
 
 // Compile entry declarations and named imports once for all scenes. Private
 // module helpers are reached through their declaring module's own bindings.
 func (r *resolver) checkModuleParts() {
-	parts := &worldParts{r: r, cache: map[*script.Node][]scene3d.Object{}, active: map[*script.Node]bool{}}
+	r.partObjects = make(map[partVariant][]scene3d.Object)
+	parts := &worldParts{r: r, active: map[*script.Node]bool{}}
 	for _, name := range slices.Sorted(maps.Keys(r.entry.parts)) {
-		parts.definition(r.entry.parts[name])
+		parts.definition(r.entry.parts[name], nil)
 	}
-	r.partObjects = parts.cache
 }
 
 func (r *resolver) worldParts(world *script.Node) *worldParts {
 	p := &worldParts{
 		r: r, visible: map[string]*script.Node{}, local: map[*script.Node]bool{},
-		cache: map[*script.Node][]scene3d.Object{}, active: map[*script.Node]bool{},
+		cache: map[partVariant][]scene3d.Object{}, active: map[*script.Node]bool{},
 	}
 	maps.Copy(p.visible, r.partScope(world))
 	for _, n := range world.Children {
@@ -52,17 +91,13 @@ func (r *resolver) worldParts(world *script.Node) *worldParts {
 			continue
 		}
 		props := worldProps{n, r}
-		name := props.partName()
-		props.propertyKeys("")
+		name := props.declaredPartName()
 		if name == "" {
 			continue
 		}
 		if p.local[p.visible[name]] {
 			r.diags.Errorf(n.Pos, "choose a distinct name for each part in a world", "duplicate part %q", name)
 			continue
-		}
-		if len(n.Children) == 0 {
-			r.diags.Errorf(n.Pos, "indent the objects belonging to this part", "empty part %q", name)
 		}
 		p.visible[name] = n
 		p.local[n] = true
@@ -71,28 +106,58 @@ func (r *resolver) worldParts(world *script.Node) *worldParts {
 	// definition rather than waiting for an agent to place its first instance.
 	for _, n := range world.Children {
 		if p.local[n] {
-			p.definition(n)
+			p.definition(n, nil)
 		}
 	}
 	return p
 }
 
-func (p *worldParts) definition(n *script.Node) []scene3d.Object {
-	if objects, ok := p.r.partObjects[n]; ok {
-		return objects
+func (p *worldParts) definition(n, call *script.Node) []scene3d.Object {
+	// Quote values in declaration order so embedded separators, override order,
+	// and explicitly passing a default cannot produce conflicting cache keys.
+	var signature strings.Builder
+	vars := make(map[string]string, len(n.Props))
+	for _, prop := range n.Props {
+		value := prop.Value
+		if call != nil {
+			if override, ok := call.Prop(prop.Key); ok {
+				value = override
+			}
+		}
+		vars[prop.Key] = value
+		signature.WriteString(strconv.Quote(value))
 	}
-	if objects, ok := p.cache[n]; ok {
-		return objects
-	}
-	scope := p.visible
+	key := partVariant{n, signature.String()}
+	scope, cache := p.visible, p.cache
 	if !p.local[n] {
-		scope = p.r.partScope(n)
+		scope, cache = p.r.partScope(n), p.r.partObjects
+	}
+	if objects, ok := cache[key]; ok {
+		return objects
 	}
 	p.active[n] = true
-	objects := p.children(n, scope)
+	var objects []scene3d.Object
+	for _, child := range n.Children {
+		bound := p.bindPartBody(child, vars)
+		objects = append(objects, p.inScope(bound, scope)...)
+	}
 	delete(p.active, n)
-	p.cache[n] = objects
+	cache[key] = objects
 	return objects
+}
+
+// Substitute DSL values once in the declaring part's lexical environment.
+// Raw geometry, including arbitrary glTF JSON strings, stays byte-for-byte literal.
+func (p *worldParts) bindPartBody(n *script.Node, vars map[string]string) *script.Node {
+	if n.Kind == "fence" {
+		return n
+	}
+	copy := subst(n, vars, &p.r.diags, false)
+	copy.Children = make([]*script.Node, len(n.Children))
+	for i, ch := range n.Children {
+		copy.Children[i] = p.bindPartBody(ch, vars)
+	}
+	return copy
 }
 
 func (p *worldParts) objects(ch *script.Node) []scene3d.Object {
@@ -142,7 +207,7 @@ func (p *worldParts) reserve(n *script.Node, count, width int) bool {
 func (p *worldParts) use(ch *script.Node, scope map[string]*script.Node) []scene3d.Object {
 	props := worldProps{ch, p.r}
 	name := props.partName()
-	props.propertyKeys("at rotate scale mirror")
+	props.uniqueProps()
 	props.noChildren()
 	at := props.vec("at", scene3d.Vec{})
 	rotate := props.vec("rotate", scene3d.Vec{})
@@ -169,11 +234,16 @@ func (p *worldParts) use(ch *script.Node, scope map[string]*script.Node) []scene
 		p.r.diags.Errorf(ch.Args[0].Pos, "define or import this part before rendering", "unknown part %q", name)
 		return nil
 	}
+	allowed := placementProps
+	for _, param := range def.Props {
+		allowed += " " + param.Key
+	}
+	props.propertyKeys(allowed)
 	if p.active[def] {
 		p.r.diags.Errorf(ch.Pos, "remove a use that refers back to an enclosing part", "cyclic use of part %q", name)
 		return nil
 	}
-	children := p.definition(def)
+	children := p.definition(def, ch)
 	if !p.reserve(ch, 1, len(children)) {
 		return nil
 	}

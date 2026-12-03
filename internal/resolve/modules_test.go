@@ -21,16 +21,19 @@ func moduleFiles(files map[string]string, calls map[string]int) Options {
 }
 
 func TestModulePartsKeepTheirDeclarationsAndAssetDirectories(t *testing.T) {
-	src := `video "voyage"
+	src := `# Imports can be separated by comments and blank lines.
+import cabin from "./a/cabin.reel"
+
+# Both modules use their own helper.
+import port from "./b/port.reel"
+video "voyage"
 scene orbit
   world
     use boat
     use cabin
     use port
 part boat
-  use cabin
-import cabin from "./a/cabin.reel"
-import port from "./b/port.reel"`
+  use cabin`
 	files := map[string]string{
 		"a/cabin.reel":     "import {lens as glass} from \"../shared/lens.reel\"\npart cabin\n  use helper\n  use glass\npart helper\n  mesh file=piece.obj",
 		"b/port.reel":      "import lens from \"../shared/./lens.reel\"\npart port\n  use helper\n  use lens\npart helper\n  mesh file=piece.obj",
@@ -55,8 +58,8 @@ import port from "./b/port.reel"`
 }
 
 func TestModuleNamed2DComponentsAndSequences(t *testing.T) {
-	src := `video "lesson"
-import { statuschip as readoutChip, pause as waitBriefly } from "./ui/elements.reel"
+	src := `import { statuschip as readoutChip, pause as waitBriefly } from "./ui/elements.reel"
+video "lesson"
 define helper
   label "entry helper"
 scene demo
@@ -89,14 +92,14 @@ func TestModuleDiagnostics(t *testing.T) {
 		message, file        string
 		line                 int
 	}{
-		{"reader", "import x from \"m.reel\"", "world", nil, "cannot be read here", "", 2},
-		{"malformed", "import \"m.reel\"", "world", nil, "invalid component import", "", 2},
-		{"missingExport", "import x from \"m.reel\"", "world", map[string]string{"m.reel": "part y\n  box"}, "does not declare", "", 2},
-		{"missingFile", "import x from \"m.reel\"", "world", map[string]string{}, "cannot read module", "", 2},
+		{"reader", "import x from \"m.reel\"", "world", nil, "cannot be read here", "", 1},
+		{"malformed", "import \"m.reel\"", "world", nil, "invalid component import", "", 1},
+		{"missingExport", "import x from \"m.reel\"", "world", map[string]string{"m.reel": "part y\n  box"}, "does not declare", "", 1},
+		{"missingFile", "import x from \"m.reel\"", "world", map[string]string{}, "cannot read module", "", 1},
 		{"cycle", "import x from \"a.reel\"", "world", map[string]string{"a.reel": "import y from \"dir/b.reel\"\npart x\n  use y", "dir/b.reel": "import x from \"../a.reel\"\npart y\n  use x"}, "import cycle", "dir/b.reel", 1},
 		{"noModuleSideEffects", "import x from \"m.reel\"", "world", map[string]string{"m.reel": "part x\n  box\nscene side"}, "unexpected \"scene\"", "m.reel", 3},
-		{"duplicate", "part x\n  sphere\nimport x from \"m.reel\"", "world", map[string]string{"m.reel": "part x\n  box"}, "defined twice", "", 4},
-		{"lexical", "part helper\n  sphere\nimport x from \"m.reel\"", "world\n    use x", map[string]string{"m.reel": "part x\n  use helper"}, "unknown part", "m.reel", 2},
+		{"duplicate", "import x from \"m.reel\"\npart x\n  sphere", "world", map[string]string{"m.reel": "part x\n  box"}, "defined twice", "", 2},
+		{"lexical", "import x from \"m.reel\"\npart helper\n  sphere", "world\n    use x", map[string]string{"m.reel": "part x\n  use helper"}, "unknown part", "m.reel", 2},
 		{"private", "import x from \"m.reel\"", "world\n    use y", map[string]string{"m.reel": "part x\n  box\npart y\n  sphere"}, "unknown part", "", 5},
 		{"badImportBody", "import x from \"m.reel\"", "world\n    use x", map[string]string{"m.reel": "part x\n  box scale=bad"}, "invalid scale", "m.reel", 2},
 	}
@@ -106,7 +109,7 @@ func TestModuleDiagnostics(t *testing.T) {
 			if tc.files != nil {
 				opt = moduleFiles(tc.files, nil)
 			}
-			res := ScriptWith("video \"t\"\n"+tc.imports+"\nscene s\n  "+tc.scene, opt)
+			res := ScriptWith(tc.imports+"\nvideo \"t\"\nscene s\n  "+tc.scene, opt)
 			for _, d := range res.Diags {
 				if d.Severity == diag.Error && strings.Contains(d.Msg, tc.message) && d.Pos.File == tc.file && d.Pos.Line == tc.line {
 					return
@@ -121,10 +124,38 @@ func TestModuleImportListValidation(t *testing.T) {
 	files := moduleFiles(map[string]string{"parts.reel": "part lamp\n  sphere\npart lens\n  box"}, nil)
 	for _, list := range []string{"{}", "{lamp,}", "{,lamp}", "{lamp lens}", "{lamp as}", "{lamp as x y}", "{lamp} x", "{lamp,,lens}", "{lamp as lens,lens}", "{lamp, missing}"} {
 		t.Run(list, func(t *testing.T) {
-			result := ScriptWith("video \"v\"\nimport "+list+" from \"parts.reel\"\nscene s\n  world", files)
+			result := ScriptWith("import "+list+" from \"parts.reel\"\nvideo \"v\"\nscene s\n  world", files)
 			if !result.Diags.HasErrors() {
 				t.Fatalf("accepted invalid or conflicting import list %q", list)
 			}
+		})
+	}
+}
+
+func TestLateImportPointsToDeclaringFile(t *testing.T) {
+	const afterVideo = "video \"voyage\"\nimport bolt from \"late.reel\"\nscene s\n  world"
+	const afterVariable = "let bolts = 6\nimport bolt from \"late.reel\"\nvideo \"voyage\"\nscene s\n  world"
+	const afterPart = "part hull\n  sphere\nimport bolt from \"late.reel\""
+	for _, tc := range []struct {
+		name, src, file string
+		line            int
+	}{
+		{"entry", afterVideo, "", 2},
+		{"entryVariable", afterVariable, "", 2},
+		{"module", "import hull from \"hull.reel\"\nvideo \"voyage\"\nscene s\n  world\n    use hull", "hull.reel", 3},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			calls := map[string]int{}
+			r := ScriptWith(tc.src, moduleFiles(map[string]string{"hull.reel": afterPart, "late.reel": "part bolt\n  box"}, calls))
+			if calls["late.reel"] != 0 {
+				t.Fatal("read a module for a misplaced import")
+			}
+			for _, d := range r.Diags {
+				if d.Severity == diag.Error && d.Pos.File == tc.file && d.Pos.Line == tc.line && strings.Contains(d.Msg, "imports must precede") {
+					return
+				}
+			}
+			t.Fatalf("missing misplaced-import diagnostic at %s:%d: %v", tc.file, tc.line, r.Diags)
 		})
 	}
 }

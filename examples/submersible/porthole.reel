@@ -1,7 +1,7 @@
-part porthole
+part porthole boltCount=8
   cylinder scale=0.71,0.112,0.71 rotate=0,0,90 color=#ECE0C4
   cylinder at=0.064,0,0 scale=0.584,0.046,0.584 rotate=0,0,90 color=#263E48
   sphere at=0.08,0,0 scale=0.16,0.503,0.503 color=#28738A
-  radial count=8 axis=x start=22.5
+  radial count={boltCount} axis=x start=22.5
     cylinder at=0.066,0.322,0 scale=0.038,0.025,0.038 rotate=0,0,90 color=#806543
   sphere at=0.144,0.095,0.05 scale=0.024,0.034,0.165 rotate=16,0,0 color=#ACE4DA

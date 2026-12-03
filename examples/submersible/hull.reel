@@ -1,6 +1,6 @@
-part pressure-hull
+part pressure-hull hullColor=#EF702A
   # Stations give distance along Z, horizontal radius and vertical radius in metres.
-  loft sides=32 color=#EF702A
+  loft sides=32 color={hullColor}
     section -1.98 0.15  0.15
     section -1.82 0.29  0.27
     section -1.52 0.51  0.48
