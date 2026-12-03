@@ -36,6 +36,13 @@ make dev
 
 [The swing race](examples/pendulums.reel) shows two pendulums with fading motion trails and live round-trip counters. The short pendulum swings twice while the long one swings once. [Two drops](examples/free-fall.reel) uses clay shading and stop-motion timing to compare falling balls. The [3D reference](skills/reel/references/3d.md) covers authoring, import and animation. The [renderer design](docs/state/render-3d.md) includes measurements.
 
+The four-stroke engine example animates a piston, connecting rod, crankshaft and valves through one cycle. Reel speaks each explanation as the corresponding stroke begins. [Engine source](examples/four-stroke-engine.reel) · [Narration reference](skills/reel/references/audio.md)
+
+```sh
+make build
+./bin/reel render -o engine.mp4 examples/four-stroke-engine.reel
+```
+
 ## Preview before exporting
 
 Use text bounds to check framing and motion across scenes. Inspect one draft image for occlusion and materials, then export at the authored resolution.
