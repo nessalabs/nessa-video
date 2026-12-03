@@ -1,0 +1,10 @@
+video "Following a moving layout"
+  size 960x540 fps 30
+scene delivery 4s
+  row #queue flow=live gap=18
+    box #arrival "Queued" w=200 h=80
+    box #parcel "Parcel" w=120 h=80
+    box #dispatch "Dispatch" w=160 h=80
+  camera follow=#parcel zoom=1.4 for=.45s at=0s
+  show #arrival for=.75s at=1s
+  leave #dispatch for=.7s at=2.3s

@@ -87,16 +87,18 @@ func (c Camera) OrbitView(yaw, pitch, zoom float64) Camera {
 }
 
 type World struct {
-	Camera     Camera
-	Light      Vec // direction from the surface towards the sun
-	Background color.RGBA
-	Style      Style
-	Cadence    Cadence
-	FreezeAt   *float64 // optional scene-local time at which the entire 3D pose is held
-	ShadowSpan float64  // width of the sun shadow map in metres, centred on Camera.Target; zero disables it
-	Gravity    float64
-	Objects    []Object
-	Layout     []LayoutNode // authored hierarchy in draw order, when available
+	Camera       Camera
+	CameraAnchor *Object // optional target frame; Eye and Target are offsets in world axes
+	Light        Vec     // direction from the surface towards the sun
+	Background   color.RGBA
+	Style        Style
+	Cadence      Cadence
+	FreezeAt     *float64 // optional scene-local time at which the entire 3D pose is held
+	ShadowSpan   float64  // width of the sun shadow map in metres, centred on Camera.Target; zero disables it
+	Gravity      float64
+	Callouts     []Callout
+	Objects      []Object
+	Layout       []LayoutNode // authored hierarchy in draw order, when available
 }
 
 // Float32 depth and shadow buffers define the coordinate range of the renderer.

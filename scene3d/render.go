@@ -27,6 +27,7 @@ type Renderer struct {
 	trailCoverage         []uint8   // reused for the visible bounds of one trail
 	shadow                shadowMap
 	vertices              []corner
+	labels                calloutPainter
 }
 
 // ObjectAt returns the index in World.Objects of the nearest mesh surface at
@@ -71,8 +72,18 @@ func (v view) project(a cameraVertex) sample {
 	return sample{v.cx + a.p.X*v.focal*q, v.cy - a.p.Y*v.focal*q, q, a.light, a.u * q, a.v * q}
 }
 
-func (w *World) view(width, height int, t float64) view {
+// cameraAt uses the pose clock for both the tracked instance and the orbit.
+func (w *World) cameraAt(t float64) Camera {
 	c := w.Camera
+	if anchor := w.CameraAnchor; anchor != nil {
+		at, _ := anchor.pose(t, w.Gravity)
+		c.Eye, c.Target = c.Eye.add(at), c.Target.add(at)
+	}
+	return c
+}
+
+func (w *World) view(width, height int, t float64) view {
+	c := w.cameraAt(t)
 	eye := c.Target.add(rotation(Vec{Y: c.Orbit * t}).apply(c.Eye.sub(c.Target)))
 	f := c.Target.sub(eye).unit()
 	right := f.cross(Vec{Y: 1}).unit()
@@ -119,7 +130,7 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 	v := w.view(width, height, seconds)
 	if w.ShadowSpan > 0 {
 		r.illumination = slices.Grow(r.illumination[:0], width*height)[:width*height]
-		r.shadow.begin(w.Camera.Target, v.sun, w.ShadowSpan)
+		r.shadow.begin(w.cameraAt(seconds).Target, v.sun, w.ShadowSpan)
 	} else {
 		r.illumination = r.illumination[:0]
 	}
@@ -180,6 +191,14 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 		o := &w.Objects[i]
 		if o.Trail > 0 && seconds > o.Release {
 			r.drawTrail(dst, w, v, o, seconds)
+		}
+	}
+	for _, label := range w.Callouts {
+		x, y, ok := label.project(v, seconds, w.Gravity, width, height, r.CutX)
+		if ok {
+			if err := r.labels.draw(dst, label, x, y); err != nil {
+				return err
+			}
 		}
 	}
 	return nil

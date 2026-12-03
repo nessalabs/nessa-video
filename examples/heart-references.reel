@@ -1,0 +1,17 @@
+import pulmonary-cutaway from "./heart/anatomy.reel"
+import pulmonary-flow from "./heart/pulmonary-flow.reel"
+
+video "Following the pulmonary artery"
+  size 1080x900 fps 30
+
+scene baseline 5s
+  world style=clay bg=#F5F1E9 light=-0.35,0.65,0.95
+    camera eye=0.55,1.18,11.2 target=0.55,0.62,0 fov=32
+    use pulmonary-cutaway
+    use pulmonary-flow
+
+scene revision 5s
+  world style=clay bg=#F5F1E9 light=-0.35,0.65,0.95
+    camera eye=3.55,2.25,10.6 target=0.55,0.62,0 fov=32 orbit=1.5
+    use pulmonary-cutaway
+    use pulmonary-flow bendY=2.72 endY=1.72 endZ=0.82

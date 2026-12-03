@@ -265,3 +265,46 @@ scene one
 		t.Fatal("move with no destination should bring it home")
 	}
 }
+
+func TestFollowCameraTracksAnElementAcrossLiveLayoutChanges(t *testing.T) {
+	s, p, sc := liveScene(t, `video "focus"
+scene one
+  row #rack flow=live gap=12
+    box #added "Incoming" w=240 h=50
+    box #tracked "Tracked" w=55 h=50
+  camera follow=#tracked for=0.1s
+  wait 0.2s
+  show #added for=0.5s
+  wait 0.2s`)
+	lay := s.Layouts(p)[sc]
+	target := byID(sc, "tracked")
+	tl := p.Scenes[0].Timeline()
+	before, after := tl[0].Start+tl[0].Dur+.01, p.Scenes[0].Dur-.01
+	if lay.At(before).Boxes[target].CX() == lay.At(after).Boxes[target].CX() {
+		t.Fatal("fixture did not move the target")
+	}
+	var center float64
+	for i, at := range []float64{before, after} {
+		m := p.Scenes[0].At(at)
+		_, to, mix := m.Camera()
+		if to != target || mix != 1 {
+			t.Fatalf("camera did not hold target at %g: %v %g", at, to, mix)
+		}
+		rows := s.Inspect2D(sc, lay, m)
+		found := false
+		for _, row := range rows {
+			if row.Element != target {
+				continue
+			}
+			if i == 0 {
+				center = row.Rect.CX()
+			} else if d := row.Rect.CX() - center; d < -.001 || d > .001 {
+				t.Fatalf("tracked element shifted on screen by %g", d)
+			}
+			found = true
+		}
+		if !found {
+			t.Fatal("tracked element missing from projected layout")
+		}
+	}
+}

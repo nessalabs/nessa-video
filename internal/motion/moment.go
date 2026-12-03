@@ -1,7 +1,9 @@
 package motion
 
 import (
+	"iter"
 	"math"
+	"sort"
 
 	c "github.com/nessalabs/nessa-video/internal/composition"
 	"github.com/nessalabs/nessa-video/internal/source"
@@ -109,22 +111,53 @@ func (m Moment) Look(e *c.Element) Appearance {
 	return ap
 }
 
-// Camera returns the camera move in effect: from and to targets (nil is
-// the whole stage) and progress between them.
-func (m Moment) Camera() (from, to *c.Element, mix float64) {
-	sp := m.plan
-	from, to, mix = sp.camInit, sp.camInit, 1
-	for _, mv := range sp.camera {
-		if m.T < mv.Start {
-			break
-		}
-		from, to = mv.From, mv.To
-		mix = 1
-		if mv.Dur > 0 {
-			mix = Ease((m.T - mv.Start) / mv.Dur)
-		}
+func (m Moment) cameraIndex() int {
+	moves := m.plan.camera
+	return sort.Search(len(moves), func(i int) bool { return moves[i].Start > m.T }) - 1
+}
+
+func (mv CameraMove) progress(t float64) float64 {
+	if mv.Dur <= 0 {
+		return 1
 	}
-	return
+	return Ease((t - mv.Start) / mv.Dur)
+}
+
+// Camera identifies the preceding and current target, and progress towards the
+// current target. An interrupted shot can blend more than two evaluated views.
+func (m Moment) Camera() (from, to *c.Element, mix float64) {
+	i := m.cameraIndex()
+	prev := m.plan.camInit
+	if i < 0 {
+		return prev.Target, prev.Target, 1
+	}
+	if i > 0 {
+		prev = m.plan.camera[i-1].To
+	}
+	mv := m.plan.camera[i]
+	return prev.Target, mv.To.Target, mv.progress(m.T)
+}
+
+// CameraWeights gives the contributions of live layout targets to the camera.
+// If a move starts early, its source is the blend reached when it started.
+// Work stops at the first completed move; arbitrary seeks need no prior frame.
+func (m Moment) CameraWeights() iter.Seq2[CameraView, float64] {
+	return func(yield func(CameraView, float64) bool) {
+		t, remaining := m.T, 1.
+		for i := m.cameraIndex(); i >= 0; i-- {
+			mv := m.plan.camera[i]
+			progress := mv.progress(t)
+			if progress > 0 && !yield(mv.To, remaining*progress) {
+				return
+			}
+			remaining *= 1 - progress
+			if remaining == 0 {
+				return
+			}
+			t = mv.Start
+		}
+		yield(m.plan.camInit, remaining)
+	}
 }
 
 // Spoken returns the current caption's word timings and how long it has been

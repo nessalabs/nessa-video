@@ -63,8 +63,11 @@ type partVariant struct {
 // The child ranges follow draw order. A cached part shares both its meshes
 // and its nested component descriptions across transformed placements.
 type partGeometry struct {
-	objects  []scene3d.Object
-	children []scene3d.LayoutNode
+	objects   []scene3d.Object
+	callouts  []scene3d.Callout
+	instances map[string]namedInstance
+	pins      map[string]scene3d.Vec // landmarks declared directly in this component variant
+	children  []scene3d.LayoutNode
 }
 
 // Definitions retain their lexical scope. A nested use in an imported part
@@ -163,10 +166,17 @@ func (p *worldParts) bindPartBody(n *script.Node, vars map[string]string) *scrip
 	return copy
 }
 
-func (p *worldParts) inScope(ch *script.Node, scope map[string]*script.Node) partGeometry {
+func (p *worldParts) inScope(ch *script.Node, scope map[string]*script.Node, refs localReferences) partGeometry {
 	switch ch.Kind {
+	case "path", "landmark", "callout":
+		return partGeometry{} // declarations were resolved before consuming siblings
+	case "tube":
+		if tube, ok := refs.tubes[ch]; ok {
+			return partGeometry{objects: []scene3d.Object{tube.object}}
+		}
+		return partGeometry{}
 	case "use":
-		return p.use(ch, scope)
+		return p.use(ch, scope, refs)
 	case "radial":
 		return p.radial(ch, scope)
 	case "part", "camera":
@@ -179,28 +189,45 @@ func (p *worldParts) inScope(ch *script.Node, scope map[string]*script.Node) par
 
 func (g partGeometry) node(ch *script.Node) scene3d.LayoutNode {
 	name, kind := ch.Kind, ch.Kind
+	var alias string
 	if ch.Kind == "use" {
 		name, kind = ch.Args[0].Text, "part"
+		// The resolver has already distinguished an instance name from a
+		// legacy component prop named "as".
+		if value, ok := ch.Prop("as"); ok {
+			if _, exported := g.instances[value]; exported {
+				alias = value
+			}
+		}
 	}
 	label := name
 	if inspect, ok := ch.Prop("inspect"); ok && inspect != "" {
 		label = inspect
 	}
-	return scene3d.LayoutNode{Name: name, Kind: kind, Label: label, ObjectCount: len(g.objects), Children: g.children}
+	return scene3d.LayoutNode{Name: name, Kind: kind, Label: label, Alias: alias, ObjectCount: len(g.objects), Children: g.children}
 }
 
 func (p *worldParts) children(n *script.Node, scope map[string]*script.Node, vars map[string]string) partGeometry {
-	var g partGeometry
-	for _, child := range n.Children {
-		if vars != nil {
-			child = p.bindPartBody(child, vars)
+	children := n.Children
+	if vars != nil {
+		// Even a parameterless part must diagnose unbound {placeholders}.
+		children = make([]*script.Node, len(n.Children))
+		for i, child := range n.Children {
+			children[i] = p.bindPartBody(child, vars)
 		}
-		childGeometry := p.inScope(child, scope)
+	}
+	refs := p.r.localReferences(children)
+	g := partGeometry{pins: refs.landmarks}
+	for _, child := range children {
+		childGeometry := p.inScope(child, scope, refs)
+		refs.collectInstances(p.r, child, &g.instances, childGeometry.instances)
+		g.callouts = append(g.callouts, childGeometry.callouts...)
 		if len(childGeometry.objects) != 0 {
 			g.objects = append(g.objects, childGeometry.objects...)
 			g.children = append(g.children, childGeometry.node(child))
 		}
 	}
+	g.callouts = append(g.callouts, p.r.callouts(children, refs, g.instances)...)
 	return g
 }
 
@@ -257,7 +284,7 @@ func (p worldProps) withPoses(placement *scene3d.Placement) *scene3d.Placement {
 	return result
 }
 
-func (p *worldParts) use(ch *script.Node, scope map[string]*script.Node) partGeometry {
+func (p *worldParts) use(ch *script.Node, scope map[string]*script.Node, refs localReferences) partGeometry {
 	props := worldProps{ch, p.r}
 	name := props.partName()
 	props.uniqueProps()
@@ -278,10 +305,6 @@ func (p *worldParts) use(ch *script.Node, scope map[string]*script.Node) partGeo
 		props.bad("mirror", err.Error())
 		return partGeometry{}
 	}
-	placement = props.withPoses(placement)
-	if placement == nil {
-		return partGeometry{}
-	}
 	if name == "" {
 		return partGeometry{}
 	}
@@ -290,33 +313,59 @@ func (p *worldParts) use(ch *script.Node, scope map[string]*script.Node) partGeo
 		p.r.diags.Errorf(ch.Args[0].Pos, "define or import this part before rendering", "unknown part %q", name)
 		return partGeometry{}
 	}
-	allowed := placementProps
-	for _, param := range def.Props {
-		allowed += " " + param.Key
-	}
-	props.propertyKeys(allowed)
 	if p.active[def] {
 		p.r.diags.Errorf(ch.Pos, "remove a use that refers back to an enclosing part", "cyclic use of part %q", name)
 		return partGeometry{}
 	}
 	children := p.definition(def, ch)
-	if !p.reserve(ch, 1, len(children.objects)) {
+	placement = props.instanceMotion(placement, refs, def, children.pins)
+	if placement == nil {
 		return partGeometry{}
 	}
-	return partGeometry{objects: p.appendPlaced(nil, children.objects, placement, ch), children: children.children}
+	g := partGeometry{children: children.children}
+	if alias, set := ch.Prop("as"); set {
+		if _, shadows := def.Prop("as"); !shadows {
+			if !identifierRE.MatchString(alias) {
+				props.bad("as", "choose an unquoted instance identifier, such as carrier")
+				return partGeometry{}
+			}
+			g.instances = map[string]namedInstance{alias: {placement, children.pins, children.instances}}
+		}
+	}
+	width := len(children.objects) + len(children.callouts)
+	if width == 0 {
+		return g
+	}
+	if !p.reserve(ch, 1, width) {
+		return partGeometry{}
+	}
+	if !p.appendPlaced(&g, children, placement, ch) {
+		return partGeometry{}
+	}
+	return g
 }
 
-func (p *worldParts) appendPlaced(dst, children []scene3d.Object, placement *scene3d.Placement, n *script.Node) []scene3d.Object {
-	dst = slices.Grow(dst, len(children))
-	for _, child := range children {
+func (p *worldParts) appendPlaced(dst *partGeometry, src partGeometry, placement *scene3d.Placement, n *script.Node) bool {
+	dst.objects = slices.Grow(dst.objects, len(src.objects))
+	dst.callouts = slices.Grow(dst.callouts, len(src.callouts))
+	for _, child := range src.objects {
 		placed, err := placement.Apply(child)
 		if err != nil {
 			p.r.diags.Errorf(n.Pos, "reduce the size or displacement of nested instances", "cannot place %s: %v", n.Kind, err)
-			return nil
+			return false
 		}
-		dst = append(dst, placed)
+		dst.objects = append(dst.objects, placed)
 	}
-	return dst
+	for _, callout := range src.callouts {
+		placed, err := placement.Apply(callout.Anchor)
+		if err != nil {
+			p.r.diags.Errorf(n.Pos, "reduce the size or displacement of nested instances", "cannot place callout: %v", err)
+			return false
+		}
+		callout.Anchor = placed
+		dst.callouts = append(dst.callouts, callout)
+	}
+	return true
 }
 
 func (p *worldParts) radial(ch *script.Node, scope map[string]*script.Node) partGeometry {
@@ -348,11 +397,12 @@ func (p *worldParts) radial(ch *script.Node, scope map[string]*script.Node) part
 	at := props.vec("at", scene3d.Vec{})
 	start := math.Mod(props.number("start", 0, -math.MaxFloat32, math.MaxFloat32), 360)
 	children := p.children(ch, scope, nil)
-	if !p.reserve(ch, count, len(children.objects)) {
+	if !p.reserve(ch, count, len(children.objects)+len(children.callouts)) {
 		return partGeometry{}
 	}
 	geometry := partGeometry{
 		objects:  make([]scene3d.Object, 0, count*len(children.objects)),
+		callouts: make([]scene3d.Callout, 0, count*len(children.callouts)),
 		children: make([]scene3d.LayoutNode, 0, count*len(children.children)),
 	}
 	for i := 0; i < count; i++ {
@@ -363,8 +413,7 @@ func (p *worldParts) radial(ch *script.Node, scope map[string]*script.Node) part
 			p.r.diags.Errorf(ch.Pos, "check the radial transform", "cannot place radial: %v", err)
 			return partGeometry{}
 		}
-		geometry.objects = p.appendPlaced(geometry.objects, children.objects, frame, ch)
-		if geometry.objects == nil {
+		if !p.appendPlaced(&geometry, children, frame, ch) {
 			return partGeometry{}
 		}
 		geometry.children = append(geometry.children, children.children...)

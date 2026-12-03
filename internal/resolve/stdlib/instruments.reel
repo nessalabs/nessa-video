@@ -1,0 +1,16 @@
+import eyelet from "std:markers"
+
+# The cone ends at its local origin so the tip landmark is the reading point.
+part nib
+  cone at=0,-.045,0 scale=.051,.09,.044 color=#333D43
+
+# tipY sets the reading point along +Y. The pivot stays at Y=-.36.
+part pointer tint=#D55A36 tipY=.86
+  landmark hole at=0,-0.36,0
+  landmark tip at=0,{tipY},0
+  use eyelet snap=hole scale=.32 tint=#415D69
+  loft rotate=-90,0,0 sides=8 color={tint}
+    section -.25 .065 .024
+    section -.13 .092 .032
+    section {tipY} .002 .002
+  use nib snap=tip

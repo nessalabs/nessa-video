@@ -94,3 +94,13 @@ func TestNestedPoseTracksAnimateInInstanceSpace(t *testing.T) {
 		}
 	}
 }
+
+func TestFollowRejectsUninitializedPath(t *testing.T) {
+	placement, err := NewPlacement(Vec{}, Vec{}, 1, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = placement.WithFollow(&Path{}, 1, 0); err == nil {
+		t.Fatal("empty path accepted for drawing")
+	}
+}

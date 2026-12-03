@@ -1,4 +1,4 @@
-import { myocardium, great-vessels } from "./surfaces.reel"
+import { myocardium, great-vessels, aorta-and-cavae, surrounding-vessels } from "./surfaces.reel"
 import { valves-fill, valves-eject } from "./valves.reel"
 
 # +Z faces the removed anterior wall. In this view the subject's right
@@ -15,6 +15,15 @@ part heart
 
 part ejecting-heart
   use cutaway
+  use valves-eject
+
+# Same tissue and valve state as ejecting-heart, with the trunk and left
+# pulmonary artery removed so a longitudinal section can replace them.
+part pulmonary-cutaway
+  use myocardium
+  use aorta-and-cavae
+  use surrounding-vessels
+  use muscle-fibers
   use valves-eject
 
 part muscle-fibers

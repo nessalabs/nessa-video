@@ -138,14 +138,18 @@ func (r *resolver) world(n *script.Node) *scene3d.World {
 		}
 	}
 	parts := r.worldParts(n)
-	seenCamera := false
+	refs := r.localReferences(n.Children)
+	var cameraNode *script.Node
+	var instances map[string]namedInstance
 	groupCounts := map[string]int{}
 	for _, ch := range n.Children {
 		if ch.Kind == "part" {
 			continue
 		}
 		if ch.Kind != "camera" {
-			geometry := parts.inScope(ch, parts.visible)
+			geometry := parts.inScope(ch, parts.visible, refs)
+			refs.collectInstances(r, ch, &instances, geometry.instances)
+			w.Callouts = append(w.Callouts, geometry.callouts...)
 			if len(geometry.objects) > 0 {
 				node := geometry.node(ch)
 				groupCounts[node.Name]++
@@ -160,12 +164,13 @@ func (r *resolver) world(n *script.Node) *scene3d.World {
 		}
 		p := worldProps{ch, r}
 		p.noChildren()
-		p.keys("eye target fov orbit")
-		if seenCamera {
+		p.keys("eye target fov orbit follow")
+		p.uniqueProps()
+		if cameraNode != nil {
 			r.diags.Errorf(ch.Pos, "keep one camera per world", "second 3D camera")
 			continue
 		}
-		seenCamera = true
+		cameraNode = ch
 		c := &w.Camera
 		c.Eye, c.Target = p.vec("eye", c.Eye), p.vec("target", c.Target)
 		if c.Eye == c.Target {
@@ -174,6 +179,17 @@ func (r *resolver) world(n *script.Node) *scene3d.World {
 		c.FOV = p.number("fov", c.FOV, 1, 175)
 		c.Orbit = p.number("orbit", 0, -36000, 36000)
 	}
+	if cameraNode != nil {
+		if target, ok := cameraNode.Prop("follow"); ok {
+			anchor, err := refs.anchor(target, instances)
+			if err != nil {
+				(worldProps{cameraNode, r}).bad("follow", err.Error())
+			} else {
+				w.CameraAnchor = anchor
+			}
+		}
+	}
+	w.Callouts = append(w.Callouts, r.callouts(n.Children, refs, instances)...)
 	return w
 }
 

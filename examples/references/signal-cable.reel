@@ -1,0 +1,50 @@
+import bead from "std:markers"
+
+video "Signal cable"
+  size 720x480 fps 30
+
+part sender
+  box at=0,0,-.25 scale=.86,.96,.30 color=#245DA2
+  box at=0,0,-.11 scale=.72,.82,.08 color=#3687CA
+  cylinder at=0,0,-.04 rotate=90,0,0 scale=.49,.09,.49 color=#163951
+  cylinder rotate=90,0,0 scale=.33,.05,.33 color=#68BCEB
+  box at=0,-.32,-.05 scale=.38,.04,.05 color=#99D7FF
+
+part socket
+  cylinder at=0,0,-.24 rotate=90,0,0 scale=.97,.28,.97 color=#536978
+  cylinder at=0,0,-.12 rotate=90,0,0 scale=.79,.10,.79 color=#193042
+  lathe rotate=90,0,0 color=#BCD6D9
+    point .34 -.12
+    point .34 0
+    point .24 .03
+    point .21 0
+    point .21 -.12
+    point .34 -.12
+  landmark lip at=0,-.34,0
+
+part cable bend=.85 rise=-.62 depth=.2
+  path signal
+    point -2.28 0 0
+    point -1.68 0 0
+    point -.92 {bend} {depth}
+    point -.18 {bend} {depth}
+    point .85 {rise} .13
+    point 1.4 {rise} .13
+    point 2.28 0 0
+  tube path=signal radius=.091 sides=24 color=#6095A3
+  landmark inlet along=signal fraction=0
+  landmark outlet along=signal fraction=1
+  use sender snap=inlet
+  use socket as=receiver snap=outlet
+  callout "Receiving socket" target=receiver.lip offset=-90,130
+  use bead follow=signal delay=.26s duration=2.55s scale=.43 tint=#FFBB24
+
+scene before 3.5s
+  world style=clay bg=#132834 light=-.35,.65,1
+    camera eye=0,.22,7.25 fov=34
+    use cable
+
+scene after 3.5s
+  world style=clay bg=#132834 light=-.35,.65,1
+    camera eye=2.1,2.45,6.45 target=.05,-.05,0 fov=34
+    use cable bend=-1.12 rise=.94 depth=.68

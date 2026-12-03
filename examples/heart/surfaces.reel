@@ -745,7 +745,15 @@ part myocardium
     ]}
     ```
 
+# Keep the intact artery in general views. Its longitudinal section takes
+# its place in the pulmonary flow view.
 part great-vessels
+  use aorta-and-cavae
+  use intact-pulmonary-artery
+  use surrounding-vessels
+  use right-ventricular-outflow
+
+part aorta-and-cavae
   mesh inspect="Superior vena cava" color=#457D9D
     ```three
     {"attributes":{"position":[
@@ -1313,6 +1321,8 @@ part great-vessels
       0,8,9,0,9,10,0,10,11
     ]}
     ```
+
+part intact-pulmonary-artery
   mesh inspect="Pulmonary trunk" color=#4388A5
     ```three
     {"attributes":{"position":[
@@ -1489,6 +1499,8 @@ part great-vessels
       0,8,9,0,9,10,0,10,11
     ]}
     ```
+
+part surrounding-vessels
   mesh inspect="Right pulmonary artery" color=#4388A5
     ```three
     {"attributes":{"position":[
@@ -1977,6 +1989,10 @@ part great-vessels
       122,123,130,122,130,129,123,124,131,123,131,130,124,125,132,124,132,131
     ]}
     ```
+
+# This anterior surface overlaps the trunk up to the bifurcation. The open
+# vessel view uses the swept wall there so the lumen remains exposed.
+part right-ventricular-outflow
   mesh inspect="Right ventricular outflow tract" color=#458AA1
     ```three
     {"attributes":{"position":[

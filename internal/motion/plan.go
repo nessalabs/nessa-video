@@ -8,6 +8,7 @@ import (
 	"github.com/nessalabs/nessa-video/internal/markup"
 	"github.com/nessalabs/nessa-video/internal/selector"
 	"math"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -54,9 +55,15 @@ type StateChange struct {
 	Dur      float64
 }
 
-// CameraMove frames a target (nil for the whole stage).
+// CameraView centers a target at an optional absolute stage scale.
+// A nil target frames the stage. Zero Zoom automatically fits the target.
+type CameraView struct {
+	Target *c.Element
+	Zoom   float64
+}
+
 type CameraMove struct {
-	From, To   *c.Element
+	To         CameraView
 	Start, Dur float64
 }
 
@@ -175,7 +182,7 @@ type ScenePlan struct {
 	initial    map[*c.Element]string
 	changes    map[*c.Element][]StateChange
 	camera     []CameraMove
-	camInit    *c.Element
+	camInit    CameraView
 	captions   []Caption
 	sends      []Send
 	timeline   []StepTime
@@ -192,7 +199,7 @@ type ScenePlan struct {
 	orders     []OrderChange            // move #x first|last
 	lanes      map[*c.Element]bool      // connectors with a reply lane
 	endState   map[*c.Element]string    // by identity
-	endCam     *c.Element               // identity
+	endCam     CameraView               // target by identity
 	closeAt    float64                  // when exits for the next scene's clear begin; 0 if none
 	stepsEnd   float64                  // when the last step finishes
 
@@ -307,8 +314,10 @@ func planScene(sc *c.Scene, prev *ScenePlan, tm Timings) *ScenePlan {
 			}
 		}
 	})
-	if prev != nil && prev.endCam != nil {
-		sp.camInit = byIdentity[prev.endCam]
+	if prev != nil && prev.endCam.Target != nil {
+		if carried := byIdentity[prev.endCam.Target]; carried != nil {
+			sp.camInit = CameraView{Target: carried, Zoom: prev.endCam.Zoom}
+		}
 	}
 
 	// elements a show step names wait for it instead of entering now
@@ -458,7 +467,6 @@ func planScene(sc *c.Scene, prev *ScenePlan, tm Timings) *ScenePlan {
 		}
 		return prop(e, "state", "rest")
 	}
-	cam := sp.camInit
 	t := enterEnd
 	if t > 0 {
 		t += 0.15
@@ -646,8 +654,8 @@ func planScene(sc *c.Scene, prev *ScenePlan, tm Timings) *ScenePlan {
 					to = targets[0]
 				}
 			}
-			sp.camera = append(sp.camera, CameraMove{From: cam, To: to, Start: start, Dur: dur})
-			cam = to
+			shot := CameraView{Target: to, Zoom: st.CameraZoom}
+			sp.camera = append(sp.camera, CameraMove{To: shot, Start: start, Dur: dur})
 		case "send", "ping":
 			var to *selector.Selector
 			if v, ok := st.Lookup("to"); ok {
@@ -1001,8 +1009,13 @@ func planScene(sc *c.Scene, prev *ScenePlan, tm Timings) *ScenePlan {
 
 	// end state, keyed by identity, for the next scene
 	sc.Root.Walk(func(e *c.Element) { sp.endState[e.Identity()] = state(e) })
-	if cam != nil {
-		sp.endCam = cam.Identity()
+	cam := sp.camInit
+	if len(sp.camera) > 0 {
+		sort.SliceStable(sp.camera, func(i, j int) bool { return sp.camera[i].Start < sp.camera[j].Start })
+		cam = sp.camera[len(sp.camera)-1].To
+	}
+	if cam.Target != nil {
+		sp.endCam = CameraView{Target: cam.Target.Identity(), Zoom: cam.Zoom}
 	}
 	return sp
 }

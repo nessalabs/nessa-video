@@ -1,4 +1,5 @@
-import { heart, ejecting-heart } from "./heart/anatomy.reel"
+import { heart, ejecting-heart, pulmonary-cutaway } from "./heart/anatomy.reel"
+import { pulmonary-flow, tracer } from "./heart/pulmonary-flow.reel"
 
 let cool = #68DFF5
 let warm = #FFAC78
@@ -22,8 +23,8 @@ tokens
 style
   * exit=none
 
-# Leaders use the same fixed anterior camera in each scene. The colored
-# surfaces and tracers are part of the model, so they also work in reel float.
+# The external chamber labels below use a fixed anterior view. The pulmonary
+# flow view binds its moving cells and projected rim label inside the model.
 define landmarks left="" right="" leftLabelX=90 rightLabelX=876 leftY=140 rightY=240 leftX=484 leftTip=163 rightX=652 rightTip=235
   place w=1140 h=472
     p #left "{left}" x={leftLabelX} y={leftY} font=sans-500
@@ -34,19 +35,6 @@ define landmarks left="" right="" leftLabelX=90 rightLabelX=876 leftY=140 rightY
     #right -- #r
     label "BLUE · OXYGEN-POOR" x=90 y=411 font=sans-500 size=14 color=#275D79
     label "RED · OXYGEN-RICH" x=876 y=411 font=sans-500 size=14 color=#A04045
-
-# A biconcave cell is enlarged and color-coded as a tracer. Its two faces
-# stay readable when the model is rotated in the desktop viewer.
-part tracer tint=#68DFF5
-  lathe sides=24 rotate=72,0,-17 color={tint} inspect="Flow tracer"
-    point 0 -0.022
-    point 0.063 -0.034
-    point 0.098 -0.041
-    point 0.119 -0.015
-    point 0.119 0.015
-    point 0.098 0.041
-    point 0.063 0.034
-    point 0 0.022
 
 # One set of scene-local keys per route. Z lifts each tracer to the cut plane.
 part from-body
@@ -99,9 +87,10 @@ scene pulmonary-circuit 11s
   clear
   world style=clay bg=${paper} light=-0.35,0.65,0.95
     camera eye=0,1.3,14 target=0,0.60,0 fov=30
-    use ejecting-heart
-    use to-lungs
-  landmarks #labels left="Right ventricle" right="Pulmonary artery" leftY=311 rightY=86 leftX=500 leftTip=343 rightX=708 rightTip=98
+    use pulmonary-cutaway
+    use pulmonary-flow tint=${cool} transit=8s stagger=1.35s
+    landmark chamber at=-0.67,-0.62,0.40
+    callout "Right ventricle" target=chamber offset=-145,68
   say "A trip to the lungs" speak="The right ventricle squeezes. Blood flows through the pulmonary valve and into the pulmonary arteries. In the lungs, it releases carbon dioxide and picks up oxygen." at=0s
 
 scene left-heart 10s

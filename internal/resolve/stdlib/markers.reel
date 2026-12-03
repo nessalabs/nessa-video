@@ -1,0 +1,8 @@
+# A flow marker with its origin at the center. Scale on use controls diameter.
+part bead tint=#F7B654
+  sphere scale=1 color={tint} inspect="Marker"
+
+# A mounting ring in the XY plane. Its center is available for camera tracking.
+part eyelet tint=#657C85
+  landmark center at=0,0,0
+  ring rotate=90,0,0 color={tint} inspect="Mounting hole"

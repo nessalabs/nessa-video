@@ -61,6 +61,26 @@ A part declares props with defaults. A use supplies values and a placement.
 
 Use {propName} inside a part. Create ellipses with loft/section,
 round profiles with lathe/point, and repeated objects with radial.
+For a vessel, cable or rail, share one route between its surface and travelers:
+
+  path route
+    point -1 0 0
+    point 0 0.6 0
+    point 1 0 0
+  tube name=wall path=route radius=.16 sides=24 opening=160
+  landmark lip on=wall end=end angle=80
+  callout "Outlet" target=lip offset=72,-42
+  use bead as=pulse follow=route duration=3s scale=.14
+
+These lines go inside a world or part. Import bead from "std:markers" at the top.
+Use camera follow=pulse eye=0,1,4 target=0,0,0 fov=32 inside the world to
+track the pulse. Set your own lens, orbit and angle for any component.
+A fixed side view shows how far a subject travels. Follow the subject for a close-up.
+On a 2D stage, camera follow=#parcel zoom=1.4 follows the current layout box.
+For a joint, use pointer snap=mount pin=hole, then add rotation-only pose keys.
+Import pointer from "std:instruments". Set tipY to change reach without scaling the pivot.
+Try examples/heart-references.reel and examples/references/{signal-cable,instrument-pointer}.reel.
+
 For a browser preview, run make web in the repository and serve web/
 over HTTP. Open the studio to orbit, cut, pick parts and edit the source.
 `
@@ -357,6 +377,11 @@ func inspect(args []string, out, errs io.Writer) int {
 			}
 			if *bounds || *position || *focus != "" || !draw {
 				writeInspectObjects(out, frame.Objects, screen, *bounds, *position)
+				if *position {
+					for _, tip := range frame.Callouts {
+						fmt.Fprintf(out, "  callout %q  tip=(%.1f, %.1f) px\n", tip.Label, tip.X, tip.Y)
+					}
+				}
 			}
 			writeInspectCrops(out, composition.Crops)
 			if *overlaps {

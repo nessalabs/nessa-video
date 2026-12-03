@@ -1,6 +1,7 @@
 package resolve
 
 import (
+	"embed"
 	"fmt"
 	"maps"
 	"path/filepath"
@@ -10,6 +11,9 @@ import (
 	c "github.com/nessalabs/nessa-video/internal/composition"
 	"github.com/nessalabs/nessa-video/internal/script"
 )
+
+//go:embed stdlib/*.reel
+var standardModules embed.FS
 
 // Each file has its own namespace. A binding points back to the original
 // declaration, so expanding a component sees its dependencies and source file.
@@ -153,11 +157,17 @@ func (r *resolver) importComponent(m *reelModule, n *script.Node, chain []string
 		r.diags.Errorf(args[last].Pos, "write a literal module path", "imports cannot reference variables")
 		return
 	}
-	if filepath.Ext(path) != ".reel" || strings.Contains(path, "://") {
+	if name, builtin := strings.CutPrefix(path, "std:"); builtin {
+		if !identifierRE.MatchString(name) {
+			r.diags.Errorf(args[last].Pos, "use a built-in module such as std:markers", "invalid standard module %q", path)
+			return
+		}
+	} else if filepath.Ext(path) != ".reel" || strings.Contains(path, "://") {
 		r.diags.Errorf(args[last].Pos, `use a local .reel file path, such as "./parts.reel"`, "invalid module path %q", path)
 		return
+	} else {
+		path = r.assetPath(n, path)
 	}
-	path = r.assetPath(n, path)
 	other := r.readModule(n, path, chain)
 	if other == nil {
 		return
@@ -194,11 +204,20 @@ func (r *resolver) readModule(n *script.Node, path string, chain []string) *reel
 	if m, seen := r.modules[path]; seen {
 		return m
 	}
-	if r.opt.ReadFile == nil {
+	var data []byte
+	var err error
+	if name, builtin := strings.CutPrefix(path, "std:"); builtin && filepath.Ext(path) == "" {
+		data, err = standardModules.ReadFile("stdlib/" + name + ".reel")
+		if err != nil {
+			r.diags.Errorf(n.Pos, "built-in modules: std:markers, std:instruments", "unknown standard module %q", path)
+			return nil
+		}
+	} else if r.opt.ReadFile == nil {
 		r.diags.Errorf(n.Pos, "provide a script directory or declare the component in this script", "module %q cannot be read here", path)
 		return nil
+	} else {
+		data, err = r.opt.ReadFile(path)
 	}
-	data, err := r.opt.ReadFile(path)
 	if err != nil {
 		r.diags.Errorf(n.Pos, "module paths are relative to the file containing the import", "cannot read module %q: %v", path, err)
 		return nil

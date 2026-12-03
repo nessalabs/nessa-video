@@ -165,3 +165,61 @@ func TestInspectFocusGuidedSheetAndMissingFrames(t *testing.T) {
 		t.Fatal("unmatched focus replaced the existing preview", err)
 	}
 }
+
+func TestInspectFocusUsesInstanceReferencesAndPreservesLayoutIDs(t *testing.T) {
+	file := filepath.Join(t.TempDir(), "alias.reel")
+	source := `video "Gauges"
+part needle
+  sphere
+part gauge
+  use needle as=hand
+part legacy as=default
+  box
+scene demo 1s
+  world
+    use gauge as=left
+    use gauge as=right
+    use gauge
+    use legacy as=plain
+    camera follow=right.hand`
+	if err := os.WriteFile(file, []byte(source), 0600); err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		selector string
+		ids      []string
+	}{
+		{"right", []string{"3d/gauge-2"}},
+		{"right.hand", []string{"3d/gauge-2/needle-1"}},
+		{"left.hand", []string{"3d/gauge-1/needle-1"}},
+		{"needle", []string{"3d/gauge-1/needle-1", "3d/gauge-2/needle-1", "3d/gauge-3/needle-1"}},
+		{"3d/gauge-3/needle-1", []string{"3d/gauge-3/needle-1"}},
+		{"hand", nil}, {"plain", nil}, {"left.", nil},
+	} {
+		t.Run(tc.selector, func(t *testing.T) {
+			var out, errs bytes.Buffer
+			status := inspect([]string{"--at", "0", "--focus", tc.selector, "--json", file}, &out, &errs)
+			if len(tc.ids) == 0 {
+				if status != 1 || !strings.Contains(errs.String(), "no 3D instance matches") {
+					t.Fatalf("expected no match, got %d: %s", status, &errs)
+				}
+				return
+			}
+			if status != 0 {
+				t.Fatalf("status %d: %s", status, &errs)
+			}
+			var report focusTestReport
+			if err := json.Unmarshal(out.Bytes(), &report); err != nil {
+				t.Fatal(err)
+			}
+			if len(report.Frames) != 1 || len(report.Frames[0].Objects) != len(tc.ids) {
+				t.Fatalf("unexpected frames: %+v", report.Frames)
+			}
+			for i, obj := range report.Frames[0].Objects {
+				if obj.ID != tc.ids[i] || (obj.Label != "gauge" && obj.Label != "needle") {
+					t.Errorf("unexpected group %q with label %q", obj.ID, obj.Label)
+				}
+			}
+		})
+	}
+}

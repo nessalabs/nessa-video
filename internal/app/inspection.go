@@ -32,12 +32,13 @@ type InspectionObject struct {
 }
 
 type InspectionFrame struct {
-	CameraFOV  float64            `json:"-"` // vertical field of view for 3D framing suggestions
-	Time       float64            `json:"time"`
-	SceneTime  float64            `json:"scene_time"`
-	SceneStart float64            `json:"-"` // timeline identity even when two shots share a name
-	Scene      string             `json:"scene"`
-	Objects    []InspectionObject `json:"objects"`
+	Callouts   []scene3d.CalloutTip `json:"callouts,omitempty"`
+	CameraFOV  float64              `json:"-"` // vertical field of view for 3D framing suggestions
+	Time       float64              `json:"time"`
+	SceneTime  float64              `json:"scene_time"`
+	SceneStart float64              `json:"-"` // timeline identity even when two shots share a name
+	Scene      string               `json:"scene"`
+	Objects    []InspectionObject   `json:"objects"`
 }
 
 // Inspector samples a resolved plan without drawing images or encoding video.
@@ -96,6 +97,7 @@ func (i *Inspector) AtComponent(seconds float64, selector string) (InspectionFra
 		var rows []scene3d.ProjectedGroup
 		var err error
 		if selector == "" {
+			out.Callouts = w.CalloutTips(i.Width, i.Height, t)
 			rows, err = i.projector.Project(w, i.Width, i.Height, t)
 		} else {
 			rows, err = i.projector.ProjectComponent(w, i.Width, i.Height, t, selector)

@@ -1,0 +1,36 @@
+# A biconcave cell is enlarged and color-coded as a tracer. Its two faces
+# stay readable when the model is rotated in the desktop viewer.
+part tracer tint=#68DFF5
+  lathe sides=24 rotate=72,0,-17 color={tint} inspect="Flow tracer"
+    point 0 -0.022
+    point 0.063 -0.034
+    point 0.098 -0.041
+    point 0.119 -0.015
+    point 0.119 0.015
+    point 0.098 0.041
+    point 0.063 0.034
+    point 0 0.022
+
+# A lighter centre marks the thin middle of each enlarged biconcave disc.
+part blood-cell tint=#EE724A
+  use tracer tint={tint}
+  lathe sides=20 rotate=72,0,-17 color=#FFDDC3 inspect="Flow tracer"
+    point 0 0.023
+    point 0.032 0.0295
+    point 0.053 0.0335
+
+# Longitudinal section from the pulmonary valve, through the trunk and
+# into the left pulmonary artery. Its left branch appears on the viewer's right.
+part pulmonary-flow bendY=1.92 endY=2.07 endZ=0.16 tint=#EE724A transit=3.9s stagger=0.85s
+  path outflow
+    point -0.25 0.42 0.84
+    point -0.14 1.06 0.92
+    point 0.12 1.46 0.76
+    point 0.52 1.77 0.64
+    point 1.27 {bendY} 0.50
+    point 2.05 {endY} {endZ}
+  tube name=artery path=outflow radius=0.235 sides=48 opening=172 color=#4288A1 inspect="Pulmonary artery cutaway"
+  landmark rim on=artery end=end angle=274
+  callout "Pulmonary artery rim" target=rim offset=56,-80
+  use blood-cell follow=outflow duration={transit} tint={tint}
+  use blood-cell follow=outflow duration={transit} delay={stagger} tint={tint}

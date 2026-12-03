@@ -14,7 +14,45 @@ type Placement struct {
 	axes   basis
 	scale  float64
 	keys   []PoseKey
+	follow *pathFollow
+	pin    *Vec
 	inner  *Placement
+}
+
+type pathFollow struct {
+	path            *Path
+	duration, delay float64
+}
+
+// WithFollow moves the instance origin along a path in its parent's coordinates.
+// The object's own scale and rotation affect its geometry, not the path.
+func (p *Placement) WithFollow(path *Path, duration, delay float64) (*Placement, error) {
+	if p == nil || path == nil || len(path.stations) < 2 || len(p.keys) > 0 || p.follow != nil || p.pin != nil || !(duration > 0) || delay < 0 || !representable(duration) || !representable(delay) {
+		return nil, fmt.Errorf("follow needs an unused placement, a path, a positive duration and a nonnegative delay")
+	}
+	copy := *p
+	copy.follow = &pathFollow{path, duration, delay}
+	return &copy, nil
+}
+
+// Snap aligns a point in the unplaced child with a point in the parent.
+// An authored translation is an additional offset in the parent's coordinates.
+func (p *Placement) Snap(target, pin Vec) (*Placement, error) {
+	if p == nil || p.inner != nil || p.pin != nil || p.follow != nil || !target.valid() || !pin.valid() {
+		return nil, fmt.Errorf("snap needs finite points and an instance without a path")
+	}
+	result := *p
+	for _, key := range p.keys {
+		if key.At != (Vec{}) {
+			return nil, fmt.Errorf("snap supports rotation-only pose keys; a translation would detach the pin")
+		}
+	}
+	result.pin = &pin
+	result.origin = p.origin.add(target)
+	if !result.origin.valid() {
+		return nil, fmt.Errorf("snapped placement exceeds the renderer's coordinate range")
+	}
+	return &result, nil
 }
 
 // PoseKey is a rigid transform in the instance's local axes at a scene time.
@@ -26,10 +64,13 @@ type PoseKey struct {
 // WithPoses adds a local track to this instance. Translation and unwrapped
 // Euler angles interpolate linearly. The first and last poses are held.
 func (p *Placement) WithPoses(keys []PoseKey) (*Placement, error) {
-	if p == nil || len(keys) == 0 {
+	if p == nil || p.follow != nil || len(keys) == 0 {
 		return nil, fmt.Errorf("pose track needs a placement and at least one key")
 	}
 	for i, k := range keys {
+		if p.pin != nil && k.At != (Vec{}) {
+			return nil, fmt.Errorf("snap supports rotation-only pose keys; a translation would detach the pin")
+		}
 		if !(k.Seconds >= 0) || !representable(k.Seconds) || !k.At.valid() || !k.Rotate.valid() || i > 0 && k.Seconds <= keys[i-1].Seconds {
 			return nil, fmt.Errorf("pose keys need finite transforms and increasing nonnegative times")
 		}
@@ -43,6 +84,9 @@ func (p *Placement) pose(t float64, at Vec, orient basis) (Vec, basis) {
 	if p.inner != nil {
 		at, orient = p.inner.pose(t, at, orient)
 	}
+	if p.pin != nil {
+		at = at.sub(*p.pin)
+	}
 	if keys := p.keys; len(keys) != 0 {
 		i := sort.Search(len(keys), func(i int) bool { return keys[i].Seconds >= t })
 		key := keys[min(i, len(keys)-1)]
@@ -55,7 +99,11 @@ func (p *Placement) pose(t float64, at Vec, orient basis) (Vec, basis) {
 		r := rotation(key.Rotate)
 		at, orient = key.At.add(r.apply(at)), r.compose(orient)
 	}
-	return p.origin.add(p.axes.apply(at.mul(p.scale))), p.axes.compose(orient)
+	at = p.origin.add(p.axes.apply(at.mul(p.scale)))
+	if f := p.follow; f != nil {
+		at = at.add(f.path.Point((t - f.delay) / f.duration))
+	}
+	return at, p.axes.compose(orient)
 }
 
 // NewPlacement creates a frame that first scales and mirrors local coordinates,
@@ -90,8 +138,8 @@ func (p *Placement) Apply(o Object) (Object, error) {
 		return Object{}, fmt.Errorf("placement needs a positive scale")
 	}
 	o.Scale = o.Scale.mul(p.scale)
-	if inner := o.placement; inner != nil && len(p.keys) != 0 {
-		// The outer track rotates and translates the already placed child.
+	if inner := o.placement; inner != nil && (len(p.keys) != 0 || p.follow != nil || inner.follow != nil || p.pin != nil) {
+		// Preserve each path in its declaring frame, and outer tracks around the child.
 		copy := *p
 		copy.inner = inner
 		p = &copy
@@ -101,6 +149,7 @@ func (p *Placement) Apply(o Object) (Object, error) {
 			axes:   p.axes.compose(inner.axes),
 			scale:  p.scale * inner.scale,
 			keys:   inner.keys,
+			pin:    inner.pin,
 			inner:  inner.inner,
 		}
 	}

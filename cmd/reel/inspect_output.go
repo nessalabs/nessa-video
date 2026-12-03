@@ -32,6 +32,10 @@ func writeInspectFrameJSON(enc *json.Encoder, index int, frame app.InspectionFra
 		b.X, b.Y = roundPercent(b.X), roundPercent(b.Y)
 		b.W, b.H = roundPercent(b.W), roundPercent(b.H)
 	}
+	for j := range frame.Callouts {
+		tip := &frame.Callouts[j]
+		tip.X, tip.Y = math.Round(tip.X*10)/10, math.Round(tip.Y*10)/10
+	}
 	frame.Time = math.Round(frame.Time*1e6) / 1e6
 	frame.SceneTime = math.Round(frame.SceneTime*1e6) / 1e6
 	record := struct {

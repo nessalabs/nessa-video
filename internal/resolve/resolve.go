@@ -561,6 +561,9 @@ func (r *resolver) step(n *script.Node) c.Step {
 	st := c.Step{Verb: n.Kind, With: n.With, Pos: n.Pos}
 	args := joinGroups(n.Args)
 	for _, p := range n.Props {
+		if n.Kind == "camera" && (p.Key == "follow" || p.Key == "zoom") {
+			continue // camera-specific properties are resolved together below
+		}
 		st.Decls = append(st.Decls, c.Decl{Key: p.Key, Value: p.Value, Pos: p.Pos})
 		// ptr takes pointer names as keys, and set on a chart row labels
 		if n.Kind != "ptr" && (n.Kind != "set" || c.IsProp(p.Key)) {
@@ -684,6 +687,24 @@ func (r *resolver) step(n *script.Node) c.Step {
 			r.diags.Errorf(n.Pos, "e.g. mark #diff lines=+12..+14, mark #a cells=2..4, mark #chart row=/checkout or mark #tl span=orders", "mark needs lines=, cells=, row= or span=")
 		}
 	case "camera":
+		props := worldProps{n, r}
+		props.uniqueProps()
+		if raw, ok := n.Prop("zoom"); ok {
+			z, valid := geometryNumber(raw)
+			if !valid || z < .25 || z > 5 {
+				props.bad("zoom", "use an absolute 2D camera scale from 0.25 to 5")
+			} else {
+				st.CameraZoom = z
+			}
+		}
+		if target, ok := n.Prop("follow"); ok {
+			if len(args) != 0 {
+				r.diags.Errorf(n.Pos, "use camera follow=#id on its own", "conflicting camera actions")
+			}
+			st.Target = r.parseSel(target, n.Pos)
+			st.Args = []string{"zoom"} // use the existing time-sampled layout camera
+			return st
+		}
 		if len(args) == 0 {
 			r.diags.Errorf(n.Pos, "camera zoom #x, camera pan #x or camera reset", "camera needs an action")
 			return st
@@ -692,6 +713,9 @@ func (r *resolver) step(n *script.Node) c.Step {
 		r.oneOf(act, args[0].Pos, []string{"zoom", "pan", "reset"}, "camera action")
 		st.Args = []string{act}
 		if act == "reset" {
+			if _, ok := n.Prop("zoom"); ok {
+				props.bad("zoom", "reset restores the stage fit; set zoom on a targeted camera shot")
+			}
 			return st
 		}
 		targetAt = 1

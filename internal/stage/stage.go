@@ -112,9 +112,9 @@ func (s *Stage) Layouts(p *motion.Plan) map[*c.Scene]layout.Result {
 		lay := s.liveLayout(sp)
 		if i > 0 {
 			prev := p.Scenes[i-1]
-			plast := out[prev.Scene]
-			_, cam, _ := prev.End().Camera()
-			z, cx, cy := s.view(plast, cam)
+			end := prev.End()
+			plast := out[prev.Scene].At(end.T)
+			z, cx, cy := s.cameraAt(plast, end)
 			was := map[*c.Element]layout.Rect{}
 			prev.Scene.Root.Walk(func(e *c.Element) {
 				if r, ok := plast.Boxes[e]; ok {
@@ -234,21 +234,34 @@ func (s *Stage) Layout(sc *c.Scene) layout.Result {
 }
 
 // view returns the camera transform that frames target (nil for the stage).
-func (s *Stage) view(lay layout.Result, target *c.Element) (z, cx, cy float64) {
+func (s *Stage) view(lay layout.Result, shot motion.CameraView) (z, cx, cy float64) {
 	area := s.Area()
 	z, cx, cy = lay.Fit, area.CX(), area.CY()
 	if z == 0 {
 		z = 1
 	}
-	if target == nil {
+	if shot.Target == nil {
 		return
 	}
-	r, ok := lay.Boxes[target]
+	r, ok := lay.Boxes[shot.Target]
 	if !ok || r.W == 0 {
 		return
 	}
-	z = math.Max(1, math.Min(math.Min(area.W/(r.W+96), area.H/(r.H+96)), 2.5))
+	z = shot.Zoom
+	if z == 0 {
+		z = math.Max(1, math.Min(math.Min(area.W/(r.W+96), area.H/(r.H+96)), 2.5))
+	}
 	return z, r.CX(), r.CY()
+}
+
+func (s *Stage) cameraAt(lay layout.Result, m motion.Moment) (z, cx, cy float64) {
+	for shot, weight := range m.CameraWeights() {
+		scale, x, y := s.view(lay, shot)
+		z += weight * scale
+		cx += weight * x
+		cy += weight * y
+	}
+	return
 }
 
 // Frame returns the display list for one moment of a scene.
@@ -264,11 +277,7 @@ func (s *Stage) frame(sc *c.Scene, lay layout.Result, m motion.Moment, inspect *
 	area := s.Area()
 
 	base := render.Affine{scale, 0, 0, scale, 0, 0}
-	from, to, mix := m.Camera()
-	z0, x0, y0 := s.view(lay, from)
-	z1, x1, y1 := s.view(lay, to)
-	lerp := func(a, b float64) float64 { return a + (b-a)*mix }
-	z, cx, cy := lerp(z0, z1), lerp(x0, x1), lerp(y0, y1)
+	z, cx, cy := s.cameraAt(lay, m)
 	view := base.Mul(render.Translate(area.CX(), area.CY())).
 		Mul(render.Affine{z, 0, 0, z, 0, 0}).
 		Mul(render.Translate(-cx, -cy))

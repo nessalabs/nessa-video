@@ -159,3 +159,29 @@ func TestLateImportPointsToDeclaringFile(t *testing.T) {
 		})
 	}
 }
+
+func TestEmbeddedStandardComponentsComposeInImportedFiles(t *testing.T) {
+	src := `import gauge from "./components/gauge.reel"
+video "dial"
+scene s
+  world
+    use gauge as=unit
+    camera follow=unit.needle.tip eye=0,0,4`
+	calls := map[string]int{}
+	r := ScriptWith(src, moduleFiles(map[string]string{"components/gauge.reel": `import pointer from "std:instruments"
+part gauge
+  landmark mount at=.5,.1,0
+  use pointer as=needle snap=mount pin=hole scale=2
+    pose 0s rotate=0,0,-30
+    pose 2s rotate=0,0,70`}, calls))
+	if r.Diags.HasErrors() {
+		t.Fatal(r.Diags)
+	}
+	if len(calls) != 1 || calls["components/gauge.reel"] != 1 || len(r.Video.Scenes[0].World.Objects) != 3 || r.Video.Scenes[0].World.CameraAnchor == nil {
+		t.Fatalf("standard import, named pin or nested camera target failed: %v", calls)
+	}
+	bad := Script("import typo from \"std:missing\"\nvideo \"t\"\nscene one")
+	if !bad.Diags.HasErrors() {
+		t.Fatal("unknown standard module accepted")
+	}
+}

@@ -55,6 +55,9 @@ type Step struct {
 	// outline=), not the element's text.
 	NoText bool
 
+	// CameraZoom is an absolute design-space scale. Zero uses automatic framing.
+	CameraZoom float64
+
 	// Speech is the narration length in seconds for a say step, filled in
 	// once the voice has spoken it; 0 means it is estimated from the words.
 	Speech float64

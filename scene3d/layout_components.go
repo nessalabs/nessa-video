@@ -13,6 +13,7 @@ import (
 // child descriptions with other uses of the same variant.
 type LayoutNode struct {
 	Name, Kind, Label string
+	Alias             string // optional reference name, independent of the numbered layout path
 	ObjectCount       int
 	Children          []LayoutNode
 }
@@ -78,7 +79,8 @@ func (n *LayoutNode) contents() []InstanceCount {
 }
 
 // ProjectComponent inspects only matching placements. A selector is an exact
-// 3d/... instance path, a name used in the scene, or an authored inspect label.
+// 3d/... instance path, a part name, an authored inspect label, or a
+// world-relative chain of named instances such as "rig.needle".
 // Counts include offscreen placements. Boxes use the same clipped, conservative
 // projection as Project. A selector absent from this world returns zero rows.
 func (p *LayoutProjector) ProjectComponent(w *World, width, height int, seconds float64, selector string) ([]ProjectedGroup, error) {
@@ -88,15 +90,17 @@ func (p *LayoutProjector) ProjectComponent(w *World, width, height int, seconds 
 	}
 	var rows []ProjectedGroup
 	exact := strings.HasPrefix(selector, "3d/")
-	var visit func([]LayoutNode, string, []Object) error
-	visit = func(nodes []LayoutNode, parent string, objects []Object) error {
+	var visit func([]LayoutNode, string, []Object, string) error
+	visit = func(nodes []LayoutNode, parent string, objects []Object, aliasPath string) error {
+		head, tail, hasChild := strings.Cut(aliasPath, ".")
 		for slot := range layoutSlots(nodes, parent) {
 			n, meta, first := slot.node, slot.meta, slot.first
 			if first < 0 || first > len(objects) || n.ObjectCount < 0 || n.ObjectCount > len(objects)-first {
 				return fmt.Errorf("layout %s has an invalid draw range", meta.ID)
 			}
 			placed := objects[first : first+n.ObjectCount]
-			matches := selector == meta.ID || !exact && (selector == n.Name || selector == n.Label)
+			aliasMatch := n.Alias != "" && n.Alias == head
+			matches := selector == meta.ID || !exact && (selector == n.Name || selector == n.Label || aliasMatch && !hasChild)
 			if matches {
 				bounds := projectedBounds{bounds: emptyBox2()}
 				for i := range placed {
@@ -114,13 +118,17 @@ func (p *LayoutProjector) ProjectComponent(w *World, width, height int, seconds 
 				rows = append(rows, row)
 			}
 			if len(n.Children) > 0 && (!exact || strings.HasPrefix(selector, meta.ID+"/")) {
-				if err := visit(n.Children, meta.ID, placed); err != nil {
+				childPath := ""
+				if aliasMatch {
+					childPath = tail
+				}
+				if err := visit(n.Children, meta.ID, placed, childPath); err != nil {
 					return err
 				}
 			}
 		}
 		return nil
 	}
-	err = visit(w.Layout, "3d", w.Objects)
+	err = visit(w.Layout, "3d", w.Objects, selector)
 	return rows, err
 }
