@@ -3,6 +3,7 @@ package app
 import (
 	"fmt"
 	"math"
+	"strings"
 
 	c "github.com/nessalabs/nessa-video/internal/composition"
 	"github.com/nessalabs/nessa-video/internal/layout"
@@ -84,15 +85,19 @@ func (i *Inspector) At(seconds float64) (InspectionFrame, error) {
 	return i.AtComponent(seconds, "")
 }
 
-// AtComponent selects placed instances by name or full path within the current
-// scene. An empty selector returns the usual top-level scene layout.
+// AtComponent selects a 3D instance or a 2D layout ID within the current scene.
+// An empty selector returns the usual top-level scene layout.
 func (i *Inspector) AtComponent(seconds float64, selector string) (InspectionFrame, error) {
 	if math.IsNaN(seconds) || seconds < 0 || seconds > i.Duration {
 		return InspectionFrame{}, fmt.Errorf("time %g is outside the video (0 to %gs)", seconds, i.Duration)
 	}
 	sp, t := i.plan.At(seconds)
 	out := InspectionFrame{Time: seconds, SceneTime: t, SceneStart: sp.Start, Scene: sp.Scene.Name, Objects: []InspectionObject{}}
-	if w := sp.Scene.World; w != nil {
+	if strings.HasPrefix(selector, "#") {
+		selector = "2d/" + selector
+	}
+	stageID := strings.HasPrefix(selector, "2d/")
+	if w := sp.Scene.World; w != nil && !stageID {
 		out.CameraFOV = w.Camera.FOV
 		var rows []scene3d.ProjectedGroup
 		var err error
@@ -109,7 +114,7 @@ func (i *Inspector) AtComponent(seconds float64, selector string) (InspectionFra
 			out.Objects = append(out.Objects, InspectionObject{ID: row.ID, Kind: row.Kind, Layer: "3d", Label: row.Label, Visibility: row.Visibility, Bounds: i.percent(row.X, row.Y, row.W, row.H), Contents: row.Contents, Children: row.Children})
 		}
 	}
-	if selector != "" {
+	if selector != "" && !stageID {
 		return out, nil
 	}
 	for _, el := range i.stage.Inspect2D(sp.Scene, i.layouts[sp.Scene], sp.At(t)) {
@@ -122,6 +127,9 @@ func (i *Inspector) AtComponent(seconds float64, selector string) (InspectionFra
 			if label == "" {
 				label = e.Label()
 			}
+		}
+		if stageID && id != selector {
+			continue
 		}
 		bounds, visibility := i.clip(el.Rect)
 		if el.Hidden {

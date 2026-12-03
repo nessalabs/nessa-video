@@ -90,7 +90,7 @@ func runInspectSummary(in *app.Inspector, raster render.Rasterizer, sample func(
 		report.writeText(out)
 	}
 	if !matched && opts.focus != "" {
-		fmt.Fprintf(errs, "reel inspect: no 3D instance matches %q after exclusions in the selected frames\n", opts.focus)
+		fmt.Fprintf(errs, "reel inspect: no scene object matches %q after exclusions in the selected frames\n", opts.focus)
 		return 1
 	}
 	return 0

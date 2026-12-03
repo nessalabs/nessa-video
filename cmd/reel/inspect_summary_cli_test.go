@@ -85,7 +85,7 @@ func TestInspectSummaryCleanUnknownFocusAndSparseRequests(t *testing.T) {
 		t.Fatalf("expected a clean single frame without a preview: %+v", r)
 	}
 	miss, diagnostic := inspectSummaryJSON(t, 1, file, "--from", "4", "--to", "4.1", "--crop", "square", "--focus", "missing", "--sheet", sheet)
-	if miss.Checked != 4 || miss.IssueFrames != 0 || !strings.Contains(diagnostic, "no 3D instance") {
+	if miss.Checked != 4 || miss.IssueFrames != 0 || !strings.Contains(diagnostic, "no scene object") {
 		t.Fatalf("unmatched selector: %+v (%s)", miss, diagnostic)
 	}
 	var out, errs bytes.Buffer

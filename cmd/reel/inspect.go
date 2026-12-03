@@ -114,6 +114,7 @@ boxes ignore occlusion. Use reel still to verify materials and pixel coverage.
 --focus selects placed 3D components by name, primitive inspect label, or exact
 3d/... path. Read each match's geometry counts and child assembly paths. Copy
 a child path to narrow the next query. Counts include occluded/offscreen parts.
+For a 2D stage element use its camera reference (--focus '#parcel') or full 2d/... ID.
 For ranges, a frame may have zero matches; the command fails if all frames miss.
 --position adds screen aspect, axes, pixel boxes and centers (on with --focus).
 --guides center,thirds,golden,square,safe,diagonals draws the selected guides on
@@ -151,7 +152,7 @@ func inspect(args []string, out, errs io.Writer) int {
 	asJSON := fs.Bool("json", false, "machine-readable bounds")
 	asASCII := fs.Bool("ascii", true, "draw a bounding-box diagram")
 	bounds := fs.Bool("bounds", false, "print numeric bounds")
-	focus := fs.String("focus", "", "select a 3D component name, inspect label, or full instance path")
+	focus := fs.String("focus", "", "select a 2D #id or a 3D component name, inspect label, or instance path")
 	position := fs.Bool("position", false, "include pixel bounds, centers and screen axes")
 	guideList := fs.String("guides", "", "comma-separated composition guides")
 	crop := fs.String("crop", "", "measure a centered square or W:H crop")
@@ -180,7 +181,7 @@ func inspect(args []string, out, errs io.Writer) int {
 	fs.Visit(func(f *flag.Flag) { seen[f.Name] = true })
 	*focus = strings.TrimSpace(*focus)
 	if seen["focus"] && *focus == "" {
-		fmt.Fprintln(errs, "reel inspect: --focus needs a 3D component name, inspect label, or instance path")
+		fmt.Fprintln(errs, "reel inspect: --focus needs a 2D #id or a 3D component name, inspect label, or instance path")
 		return 2
 	}
 	if *focus != "" && !seen["position"] {
@@ -399,7 +400,7 @@ func inspect(args []string, out, errs io.Writer) int {
 		fmt.Fprintln(out, "]}")
 	}
 	if *focus != "" && !matched {
-		fmt.Fprintf(errs, "reel inspect: no 3D instance matches %q in the sampled frames; inspect without --focus to see top-level IDs\n", *focus)
+		fmt.Fprintf(errs, "reel inspect: no scene object matches %q in the sampled frames; inspect without --focus to see top-level IDs\n", *focus)
 		return 1
 	}
 	if sheetImage != nil {

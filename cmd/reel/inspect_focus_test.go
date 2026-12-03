@@ -39,7 +39,7 @@ func inspectSubDemo(t *testing.T, wantStatus int, args ...string) focusTestRepor
 	if status := inspect(args, &output, &errs); status != wantStatus {
 		t.Fatalf("%v: status %d, wanted %d: %s", args, status, wantStatus, errs.String())
 	}
-	if wantStatus == 1 && !strings.Contains(errs.String(), "no 3D instance") {
+	if wantStatus == 1 && !strings.Contains(errs.String(), "no scene object") {
 		t.Fatalf("wrong failure: %s", errs.String())
 	}
 	var report focusTestReport
@@ -200,7 +200,7 @@ scene demo 1s
 			var out, errs bytes.Buffer
 			status := inspect([]string{"--at", "0", "--focus", tc.selector, "--json", file}, &out, &errs)
 			if len(tc.ids) == 0 {
-				if status != 1 || !strings.Contains(errs.String(), "no 3D instance matches") {
+				if status != 1 || !strings.Contains(errs.String(), "no scene object matches") {
 					t.Fatalf("expected no match, got %d: %s", status, &errs)
 				}
 				return
@@ -221,5 +221,29 @@ scene demo 1s
 				}
 			}
 		})
+	}
+}
+
+func TestInspectFocusAcceptsLiveStageCameraTarget(t *testing.T) {
+	file := filepath.Join("..", "..", "examples", "references", "layout-follow.reel")
+	for _, focus := range []string{"#parcel", "2d/#parcel"} {
+		var out, errs bytes.Buffer
+		status := inspect([]string{"--from", "1", "--to", "3", "--every-frames", "15", "--focus", focus, "--json", file}, &out, &errs)
+		if status != 0 {
+			t.Fatalf("focus %s: %s", focus, &errs)
+		}
+		var report focusTestReport
+		if err := json.Unmarshal(out.Bytes(), &report); err != nil || len(report.Frames) != 5 {
+			t.Fatalf("invalid samples: %v", err)
+		}
+		for _, frame := range report.Frames {
+			if len(frame.Objects) != 1 || frame.Objects[0].ID != "2d/#parcel" {
+				t.Fatalf("frame %d selected %+v", frame.Frame, frame.Objects)
+			}
+			b := frame.Objects[0].Bounds
+			if math.Abs(b.X+b.W/2-50) > .01 {
+				t.Fatalf("frame %d parcel drifted horizontally: %+v", frame.Frame, b)
+			}
+		}
 	}
 }
