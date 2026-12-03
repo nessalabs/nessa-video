@@ -18,9 +18,12 @@ scene intake 8s
 
 ```sh
 reel render -o engine.mp4 examples/four-stroke-engine.reel
+reel float examples/four-stroke-engine.reel
 reel check --timeline examples/four-stroke-engine.reel
 ```
 
 The first render stores the speech by voice, settings, and text. After rendering, `reel check --timeline` reads exact line lengths from that cache. Changing the camera, materials, or geometry reuses the recorded lines.
+
+On macOS, `reel float` plays the 3D worlds and their narration in a transparent window. Space pauses both. Esc dismisses the window and stops the voice. Playback closes at the end of the timeline. Use `--timeout 12s` to set an earlier deadline, including while paused, or `--mute` for a silent preview.
 
 In a source checkout, run `make build` to synthesize new lines with the bundled voice. Prefix commands with `./bin/` to use that build. The faster `make dev` build can export speech already in the cache. Use `reel render --mute` for a silent edit.

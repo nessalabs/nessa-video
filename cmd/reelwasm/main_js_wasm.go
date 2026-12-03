@@ -127,26 +127,6 @@ func number(args []js.Value, i int, fallback float64) float64 {
 
 func finite(n float64) bool { return !math.IsNaN(n) && !math.IsInf(n, 0) }
 
-// Move a copy of the authored camera. The world's own orbit and animation clock
-// are still sampled by the production renderer, including freeze/stop-motion.
-func orbit(c scene3d.Camera, yaw, pitch, zoom float64) scene3d.Camera {
-	if yaw == 0 && pitch == 0 && zoom == 1 {
-		return c
-	}
-	x, y, z := c.Eye.X-c.Target.X, c.Eye.Y-c.Target.Y, c.Eye.Z-c.Target.Z
-	horizontal := math.Hypot(x, z)
-	radius := math.Hypot(horizontal, y) / zoom
-	const deg = math.Pi / 180
-	azimuth := math.Atan2(x, z) + math.Mod(yaw, 360)*deg
-	elevation := math.Atan2(y, horizontal)
-	if pitch != 0 {
-		elevation = min(89.9*deg, max(-89.9*deg, elevation+pitch*deg))
-	}
-	horizontal = radius * math.Cos(elevation)
-	c.Eye = scene3d.Vec{X: c.Target.X + horizontal*math.Sin(azimuth), Y: c.Target.Y + radius*math.Sin(elevation), Z: c.Target.Z + horizontal*math.Cos(azimuth)}
-	return c
-}
-
 func (p *preview) frame(_ js.Value, args []js.Value) any {
 	fail := func(text string) any { return map[string]any{"error": text} }
 	index := number(args, 0, math.NaN())
@@ -176,7 +156,7 @@ func (p *preview) frame(_ js.Value, args []js.Value) any {
 		p.renderer.CutX = &cut
 	}
 	view := *world
-	view.Camera = orbit(world.Camera, yaw, pitch, zoom)
+	view.Camera = world.Camera.OrbitView(yaw, pitch, zoom)
 	bounds := image.Rect(0, 0, int(w), int(h))
 	if p.canvas == nil || bounds != p.canvas.Bounds() {
 		p.canvas = image.NewRGBA(bounds)

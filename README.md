@@ -43,6 +43,15 @@ make build
 ./bin/reel render -o engine.mp4 examples/four-stroke-engine.reel
 ```
 
+On macOS, play the same file as a transparent model over your desktop with synchronized narration.
+
+```sh
+./bin/reel float examples/four-stroke-engine.reel
+./bin/reel float --timeout 12s examples/four-stroke-engine.reel
+```
+
+Drag to orbit, scroll to zoom, and Option-drag to move the model. With the model focused, Space pauses the animation and voice together, F shows controls, and Esc dismisses the window and stops the audio. The window closes when playback ends. An optional timeout starts when the window opens and keeps counting while paused.
+
 ## Preview before exporting
 
 Use text bounds to check framing and motion across scenes. Inspect one draft image for occlusion and materials, then export at the authored resolution.
