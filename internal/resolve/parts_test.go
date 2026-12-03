@@ -144,3 +144,71 @@ func TestRadialDiagnosticsAndExpansionBudget(t *testing.T) {
 		}
 	}
 }
+
+// Compare the scoped layout with the actual placed objects. The pendulum emits
+// two draw meshes but represents one authored leaf in each assembly.
+func TestInspectComponentCountsPlacedInstancesAndKeepsTheirPaths(t *testing.T) {
+	result := Script(partWorldHeader + `    part mount count=2
+      pendulum inspect="weight" length=0.2
+      radial axis=z count={count}
+        cylinder inspect="bolt" at=0,0.3,0 scale=0.1
+    part housing count=2
+      use mount count={count}
+    use housing at=-1.5,0,0 count=4
+    use housing at=1.5,0,0 count=12 mirror=x
+    box inspect="ballast"
+`)
+	if result.Diags.HasErrors() {
+		t.Fatal(result.Diags)
+	}
+	w := result.Video.Scenes[0].World
+	p := new(scene3d.LayoutProjector)
+	focus := func(selector string) []scene3d.ProjectedGroup {
+		t.Helper()
+		rows, err := p.ProjectComponent(w, 640, 360, 0.5, selector)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return rows
+	}
+	roots, err := p.Project(w, 640, 360, 0.5)
+	if err != nil || len(roots) != 3 {
+		t.Fatalf("bad overview: %+v, %v", roots, err)
+	}
+	mounts := focus("mount")
+	if len(mounts) != 2 || mounts[0].X >= mounts[1].X {
+		t.Fatalf("wrong filtered rows: %+v", mounts)
+	}
+	for i, bolts := range []int{4, 12} {
+		mount := mounts[i]
+		path := fmt.Sprintf("3d/housing-%d/mount-1", i+1)
+		if mount.ID != path || mount.X != roots[i].X || mount.W != roots[i].W || mount.Visibility != "in-frame" {
+			t.Fatalf("wrong instance placement: %+v", mount)
+		}
+		if len(mount.Children) != 1 || mount.Children[0].ID != path+"/radial-1" {
+			t.Fatalf("unexpected immediate assembly paths: %+v", mount.Children)
+		}
+		wantBolts := scene3d.InstanceCount{Kind: "cylinder", Label: "bolt", Count: bolts}
+		wantWeight := scene3d.InstanceCount{Kind: "pendulum", Label: "weight", Count: 1}
+		if len(mount.Contents) != 2 || mount.Contents[0] != wantWeight || mount.Contents[1] != wantBolts {
+			t.Fatalf("wrong leaf tally for %s: %+v", mount.ID, mount.Contents)
+		}
+		selected := focus(mount.Children[0].ID)
+		if len(selected) != 1 || len(selected[0].Contents) != 1 || selected[0].Contents[0] != wantBolts {
+			t.Fatalf("wrong radial selection: %+v", selected)
+		}
+	}
+	allBolts := focus("bolt")
+	if len(allBolts) != 16 || allBolts[15].ID != "3d/housing-2/mount-1/radial-1/cylinder-12" {
+		t.Fatalf("wrong number or identity of bolt placements: %+v", allBolts)
+	}
+	for _, bolt := range allBolts {
+		single := focus(bolt.ID)
+		if len(single) != 1 || single[0].X != bolt.X || single[0].Y != bolt.Y || single[0].ID != bolt.ID {
+			t.Fatalf("path did not select the same placement: %+v and %+v", single, bolt)
+		}
+	}
+	if rows := focus("3d/housing-1/mount-2"); len(rows) != 0 {
+		t.Fatalf("unexpected rows for an absent instance: %+v", rows)
+	}
+}

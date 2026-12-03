@@ -21,12 +21,14 @@ type InspectionBounds struct {
 }
 
 type InspectionObject struct {
-	ID         string           `json:"id"`
-	Kind       string           `json:"kind"`
-	Label      string           `json:"label"`
-	Layer      string           `json:"layer"`
-	Visibility string           `json:"visibility"`
-	Bounds     InspectionBounds `json:"bounds"`
+	ID         string                  `json:"id"`
+	Kind       string                  `json:"kind"`
+	Label      string                  `json:"label"`
+	Layer      string                  `json:"layer"`
+	Visibility string                  `json:"visibility"`
+	Bounds     InspectionBounds        `json:"bounds"`
+	Contents   []scene3d.InstanceCount `json:"contents,omitempty"`
+	Children   []scene3d.LayoutGroup   `json:"children,omitempty"`
 }
 
 type InspectionFrame struct {
@@ -76,19 +78,34 @@ func NewInspector(rep CheckReport, measure layout.Measurer) (*Inspector, error) 
 }
 
 func (i *Inspector) At(seconds float64) (InspectionFrame, error) {
+	return i.AtComponent(seconds, "")
+}
+
+// AtComponent selects placed instances by name or full path within the current
+// scene. An empty selector returns the usual top-level scene layout.
+func (i *Inspector) AtComponent(seconds float64, selector string) (InspectionFrame, error) {
 	if math.IsNaN(seconds) || seconds < 0 || seconds > i.Duration {
 		return InspectionFrame{}, fmt.Errorf("time %g is outside the video (0 to %gs)", seconds, i.Duration)
 	}
 	sp, t := i.plan.At(seconds)
 	out := InspectionFrame{Time: seconds, SceneTime: t, Scene: sp.Scene.Name, Objects: []InspectionObject{}}
 	if w := sp.Scene.World; w != nil {
-		rows, err := i.projector.Project(w, i.Width, i.Height, t)
+		var rows []scene3d.ProjectedGroup
+		var err error
+		if selector == "" {
+			rows, err = i.projector.Project(w, i.Width, i.Height, t)
+		} else {
+			rows, err = i.projector.ProjectComponent(w, i.Width, i.Height, t, selector)
+		}
 		if err != nil {
 			return InspectionFrame{}, err
 		}
 		for _, row := range rows {
-			out.Objects = append(out.Objects, InspectionObject{ID: row.ID, Kind: row.Kind, Layer: "3d", Label: row.Label, Visibility: row.Visibility, Bounds: i.percent(row.X, row.Y, row.W, row.H)})
+			out.Objects = append(out.Objects, InspectionObject{ID: row.ID, Kind: row.Kind, Layer: "3d", Label: row.Label, Visibility: row.Visibility, Bounds: i.percent(row.X, row.Y, row.W, row.H), Contents: row.Contents, Children: row.Children})
 		}
+	}
+	if selector != "" {
+		return out, nil
 	}
 	for _, el := range i.stage.Inspect2D(sp.Scene, i.layouts[sp.Scene], sp.At(t)) {
 		id, kind, label := el.ID, el.Kind, el.Label

@@ -43,6 +43,8 @@ Use text bounds to check framing and motion across scenes. Inspect one draft ima
 ```sh
 ./bin/reel 3d --help
 ./bin/reel inspect --at 1 --bounds examples/submersible-variants.reel
+./bin/reel inspect --at 4 --focus porthole --ascii=false examples/submersible-variants.reel
+./bin/reel inspect --at 4 --focus porthole --guides square,golden --sheet guides.png examples/submersible-variants.reel
 ./bin/reel inspect --from 3 --to 7 --every-frames 30 examples/submersible-variants.reel
 ./bin/reel inspect --from 0 --to 9 --every-frames 60 --sheet storyboard.png examples/submersible-variants.reel
 ./bin/reel still --at 1 --scale 0.25 -o draft.png examples/submersible-variants.reel

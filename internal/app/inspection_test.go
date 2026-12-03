@@ -2,6 +2,7 @@ package app
 
 import (
 	"math"
+	"reflect"
 	"testing"
 
 	"github.com/nessalabs/nessa-video/internal/render/canvas"
@@ -60,7 +61,7 @@ scene second 1s
 		t.Fatalf("bad scene boundary: %+v %v", later, err)
 	}
 	again, err := insp.At(1)
-	if err != nil || again.Objects[0] != a || again.Objects[1] != b {
+	if err != nil || !reflect.DeepEqual(again.Objects[0], a) || !reflect.DeepEqual(again.Objects[1], b) {
 		t.Fatal("random-access samples changed", again, err)
 	}
 	for _, bad := range []float64{-1, 3.01, math.NaN(), math.Inf(1)} {

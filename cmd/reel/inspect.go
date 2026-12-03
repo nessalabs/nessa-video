@@ -5,12 +5,12 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"image"
 	"io"
 	"math"
 	"os"
 	"path/filepath"
 	"slices"
-	"strconv"
 	"strings"
 
 	"github.com/nessalabs/nessa-video/internal/app"
@@ -26,6 +26,12 @@ const guide3D = `Build and inspect a Reel 3D scene
   reel inspect --from 0 --to 3 --every-frames 15 --bounds FILE
                                     Sample a range on the exported frame grid
   reel inspect --json --at 2 FILE   Read IDs and screen bounds as JSON
+  reel inspect --at 4 --focus porthole --ascii=false FILE
+                                    Count placed geometry and locate each instance
+  reel inspect --at 4 --focus 3d/inspection-port-1/porthole-1 FILE
+                                    Inspect one instance by its full path
+  reel inspect --at 4 --guides golden,square --sheet guides.png FILE
+                                    Check composition on the diagram and a draft
   reel inspect --sheet frames.png FILE
                                     See preview frames from the entire sequence
   reel still --scale 0.25 --at 1 -o draft.png FILE
@@ -63,7 +69,7 @@ func threeDHelp(args []string, out, errs io.Writer) int {
 	return 0
 }
 
-const inspectUsage = `usage: reel inspect [--at SEC | --from SEC --to SEC --every-frames N] [--ascii] [--width COLS] [--bounds] [--json] [--sheet PATH.png] [--thumb-width PX] FILE
+const inspectUsage = `usage: reel inspect [--at SEC | --from SEC --to SEC --every-frames N] [--ascii] [--width COLS] [--bounds] [--focus NAME|PATH] [--position] [--guides LIST] [--json] [--sheet PATH.png] [--thumb-width PX] FILE
 
 Times are seconds on the full video timeline. Each time selects the zero-based
 output frame displayed then. At the end of the video, inspect the final frame.
@@ -79,6 +85,16 @@ Use --ascii=false for the table alone. --width sets 12–160 columns (default 48
 --json returns detailed objects and bounds, and --json --ascii adds the map.
 Bounds use percentages of the viewport, with (0,0) at the top left. Projected
 boxes ignore occlusion. Use reel still to verify materials and pixel coverage.
+
+--focus selects placed 3D components by name, primitive inspect label, or exact
+3d/... path. Read each match's geometry counts and child assembly paths. Copy
+a child path to narrow the next query. Counts include occluded/offscreen parts.
+For ranges, a frame may have zero matches; the command fails if all frames miss.
+--position adds screen aspect, axes, pixel boxes and centers (on with --focus).
+--guides center,thirds,golden,square,safe,diagonals draws the selected guides on
+the ASCII map and sheet, and lists guide locations in text or JSON. Square is
+a centered 1:1 crop; safe uses 5% action and 10% title insets on each edge.
+With --sheet, cyan corner marks locate the focused objects on the full frame.
 `
 
 func inspect(args []string, out, errs io.Writer) int {
@@ -91,6 +107,9 @@ func inspect(args []string, out, errs io.Writer) int {
 	asJSON := fs.Bool("json", false, "machine-readable bounds")
 	asASCII := fs.Bool("ascii", true, "draw a bounding-box diagram")
 	bounds := fs.Bool("bounds", false, "print numeric bounds")
+	focus := fs.String("focus", "", "select a 3D component name, inspect label, or full instance path")
+	position := fs.Bool("position", false, "include pixel bounds, centers and screen axes")
+	guideList := fs.String("guides", "", "comma-separated composition guides")
 	width := fs.Int("width", 48, "ASCII columns")
 	sheet := fs.String("sheet", "", "write a PNG contact sheet of sampled frames")
 	thumbWidth := fs.Int("thumb-width", 240, "preview frame width in the contact sheet")
@@ -103,6 +122,14 @@ func inspect(args []string, out, errs io.Writer) int {
 	}
 	seen := map[string]bool{}
 	fs.Visit(func(f *flag.Flag) { seen[f.Name] = true })
+	*focus = strings.TrimSpace(*focus)
+	if seen["focus"] && *focus == "" {
+		fmt.Fprintln(errs, "reel inspect: --focus needs a 3D component name, inspect label, or instance path")
+		return 2
+	}
+	if *focus != "" && !seen["position"] {
+		*position = true
+	}
 	rangeMode := seen["from"] || seen["to"] || seen["every-frames"] || seen["sheet"] && !seen["at"]
 	if fs.NArg() != 1 || seen["at"] && rangeMode {
 		fs.Usage()
@@ -147,6 +174,12 @@ func inspect(args []string, out, errs io.Writer) int {
 		fmt.Fprintln(errs, "reel inspect:", err)
 		return 1
 	}
+	screen := inspectScreen(in.Width, in.Height)
+	guides, err := parseInspectGuides(*guideList, in.Width, in.Height)
+	if err != nil {
+		fmt.Fprintln(errs, "reel inspect:", err)
+		return 2
+	}
 	start, end := *at, *at
 	if rangeMode {
 		start, end = *from, in.Duration
@@ -166,11 +199,9 @@ func inspect(args []string, out, errs io.Writer) int {
 		return min(in.FrameCount-1, int(math.Floor(t*float64(in.FPS)+1e-9)))
 	}
 	first, last := frameAt(start), frameAt(end)
+	var sheetImage *image.RGBA
 	if seen["sheet"] {
-		img, err := in.ContactSheet(cv, first, last, stride, *thumbWidth)
-		if err == nil {
-			err = writeSheetPNG(*sheet, img)
-		}
+		sheetImage, err = in.ContactSheet(cv, first, last, stride, *thumbWidth, inspectSheetOverlay(in, *focus, guides))
 		if err != nil {
 			fmt.Fprintln(errs, "reel inspect:", err)
 			return 1
@@ -182,16 +213,31 @@ func inspect(args []string, out, errs io.Writer) int {
 	enc := json.NewEncoder(out)
 	enc.SetEscapeHTML(false)
 	if *asJSON {
-		fmt.Fprintf(out, `{"width":%d,"height":%d,"fps":%d,"duration":%g,"frame_count":%d,"bounds_unit":"percent","frames":[`, in.Width, in.Height, in.FPS, in.Duration, in.FrameCount)
+		fmt.Fprintf(out, `{"width":%d,"height":%d,"fps":%d,"duration":%g,"frame_count":%d,"bounds_unit":"percent"`, in.Width, in.Height, in.FPS, in.Duration, in.FrameCount)
+		if *position {
+			value, _ := json.Marshal(screen)
+			fmt.Fprintf(out, `,"screen":%s`, value)
+		}
+		if len(guides) > 0 {
+			value, _ := json.Marshal(guides)
+			fmt.Fprintf(out, `,"guides":%s`, value)
+		}
+		fmt.Fprint(out, `,"frames":[`)
 	} else {
 		fmt.Fprintf(out, "%dx%d  %d fps  %d frames  %.3fs  | projected bounds, viewport %%\n", in.Width, in.Height, in.FPS, in.FrameCount, in.Duration)
+		if *position {
+			fmt.Fprintln(out, screen)
+		}
+		guides.WriteText(out)
 	}
+	matched := false
 	for i := first; ; i += stride {
-		frame, err := in.At(float64(i) / float64(in.FPS))
+		frame, err := in.AtComponent(float64(i)/float64(in.FPS), *focus)
 		if err != nil {
 			fmt.Fprintln(errs, "reel inspect:", err)
 			return 1
 		}
+		matched = matched || len(frame.Objects) > 0
 		var rows []string
 		var legend []inspectMark
 		if draw {
@@ -200,28 +246,13 @@ func inspect(args []string, out, errs io.Writer) int {
 				sceneName, lastLegend = frame.Scene, ""
 			}
 			height := min(80, max(3, int(math.Round(float64(*width*in.Height)/float64(2*in.Width)))))
-			rows, legend = inspectDiagram(frame, symbols, *width, height)
+			rows, legend = inspectDiagram(frame, symbols, *width, height, guides)
 		}
 		if *asJSON {
 			if i != first {
 				fmt.Fprint(out, ",")
 			}
-			// A hundredth of a viewport percent is under one pixel even at 4K.
-			// Trim floating-point tails so a range stays readable in agent context.
-			for j := range frame.Objects {
-				b := &frame.Objects[j].Bounds
-				b.X, b.Y = roundPercent(b.X), roundPercent(b.Y)
-				b.W, b.H = roundPercent(b.W), roundPercent(b.H)
-			}
-			frame.Time = math.Round(frame.Time*1e6) / 1e6
-			frame.SceneTime = math.Round(frame.SceneTime*1e6) / 1e6
-			record := struct {
-				Frame int `json:"frame"`
-				app.InspectionFrame
-				ASCII  []string      `json:"ascii,omitempty"`
-				Legend []inspectMark `json:"legend,omitempty"`
-			}{i, frame, rows, legend}
-			if err := enc.Encode(record); err != nil {
+			if err := writeInspectFrameJSON(enc, i, frame, rows, legend, screen, *position); err != nil {
 				fmt.Fprintln(errs, err)
 				return 1
 			}
@@ -249,17 +280,11 @@ func inspect(args []string, out, errs io.Writer) int {
 					lastLegend = text
 				}
 			}
-			if *bounds || !draw {
-				for _, object := range frame.Objects {
-					label := object.Label
-					if label != "" && label != object.Kind && label != object.ID {
-						label = " " + strconv.Quote(label)
-					} else {
-						label = ""
-					}
-					fmt.Fprintf(out, "  %s%s  %s  x=%.1f y=%.1f w=%.1f h=%.1f\n",
-						object.ID, label, object.Visibility, object.Bounds.X, object.Bounds.Y, object.Bounds.W, object.Bounds.H)
-				}
+			if *bounds || *position || *focus != "" || !draw {
+				writeInspectObjects(out, frame.Objects, screen, *bounds, *position)
+			}
+			if *focus != "" && len(frame.Objects) == 0 {
+				fmt.Fprintf(out, "  no matches for %q in this frame\n", *focus)
 			}
 		}
 		if last-i < stride {
@@ -268,6 +293,16 @@ func inspect(args []string, out, errs io.Writer) int {
 	}
 	if *asJSON {
 		fmt.Fprintln(out, "]}")
+	}
+	if *focus != "" && !matched {
+		fmt.Fprintf(errs, "reel inspect: no 3D instance matches %q in the sampled frames; inspect without --focus to see top-level IDs\n", *focus)
+		return 1
+	}
+	if sheetImage != nil {
+		if err := writeSheetPNG(*sheet, sheetImage); err != nil {
+			fmt.Fprintln(errs, "reel inspect:", err)
+			return 1
+		}
 	}
 	return 0
 }
@@ -282,12 +317,13 @@ type inspectMark struct {
 
 // Use viewport boxes, with large ones underneath the details they contain.
 // Room coordinates and depth cannot be inferred from this ASCII projection.
-func inspectDiagram(frame app.InspectionFrame, symbols map[string]int, width, height int) ([]string, []inspectMark) {
+func inspectDiagram(frame app.InspectionFrame, symbols map[string]int, width, height int, guides inspectGuides) ([]string, []inspectMark) {
 	const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
 	grid := make([][]byte, height)
 	for y := range grid {
 		grid[y] = []byte(strings.Repeat(" ", width))
 	}
+	guides.DrawASCII(grid)
 	type box struct {
 		left, top, right, bottom int
 		mark                     byte

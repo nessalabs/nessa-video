@@ -60,20 +60,27 @@ type partVariant struct {
 	values string
 }
 
+// The child ranges follow draw order. A cached part shares both its meshes
+// and its nested component descriptions across transformed placements.
+type partGeometry struct {
+	objects  []scene3d.Object
+	children []scene3d.LayoutNode
+}
+
 // Definitions retain their lexical scope. A nested use in an imported part
 // sees the names in its own module, even if the caller defines the same names.
 type worldParts struct {
 	r       *resolver
 	visible map[string]*script.Node
 	local   map[*script.Node]bool
-	cache   map[partVariant][]scene3d.Object
+	cache   map[partVariant]partGeometry
 	active  map[*script.Node]bool
 }
 
 // Compile entry declarations and named imports once for all scenes. Private
 // module helpers are reached through their declaring module's own bindings.
 func (r *resolver) checkModuleParts() {
-	r.partObjects = make(map[partVariant][]scene3d.Object)
+	r.partObjects = make(map[partVariant]partGeometry)
 	parts := &worldParts{r: r, active: map[*script.Node]bool{}}
 	for _, name := range slices.Sorted(maps.Keys(r.entry.parts)) {
 		parts.definition(r.entry.parts[name], nil)
@@ -83,7 +90,7 @@ func (r *resolver) checkModuleParts() {
 func (r *resolver) worldParts(world *script.Node) *worldParts {
 	p := &worldParts{
 		r: r, visible: map[string]*script.Node{}, local: map[*script.Node]bool{},
-		cache: map[partVariant][]scene3d.Object{}, active: map[*script.Node]bool{},
+		cache: map[partVariant]partGeometry{}, active: map[*script.Node]bool{},
 	}
 	maps.Copy(p.visible, r.partScope(world))
 	for _, n := range world.Children {
@@ -112,7 +119,7 @@ func (r *resolver) worldParts(world *script.Node) *worldParts {
 	return p
 }
 
-func (p *worldParts) definition(n, call *script.Node) []scene3d.Object {
+func (p *worldParts) definition(n, call *script.Node) partGeometry {
 	// Quote values in declaration order so embedded separators, override order,
 	// and explicitly passing a default cannot produce conflicting cache keys.
 	var signature strings.Builder
@@ -136,14 +143,10 @@ func (p *worldParts) definition(n, call *script.Node) []scene3d.Object {
 		return objects
 	}
 	p.active[n] = true
-	var objects []scene3d.Object
-	for _, child := range n.Children {
-		bound := p.bindPartBody(child, vars)
-		objects = append(objects, p.inScope(bound, scope)...)
-	}
+	geometry := p.children(n, scope, vars)
 	delete(p.active, n)
-	cache[key] = objects
-	return objects
+	cache[key] = geometry
+	return geometry
 }
 
 // Substitute DSL values once in the declaring part's lexical environment.
@@ -160,11 +163,7 @@ func (p *worldParts) bindPartBody(n *script.Node, vars map[string]string) *scrip
 	return copy
 }
 
-func (p *worldParts) objects(ch *script.Node) []scene3d.Object {
-	return p.inScope(ch, p.visible)
-}
-
-func (p *worldParts) inScope(ch *script.Node, scope map[string]*script.Node) []scene3d.Object {
+func (p *worldParts) inScope(ch *script.Node, scope map[string]*script.Node) partGeometry {
 	switch ch.Kind {
 	case "use":
 		return p.use(ch, scope)
@@ -172,18 +171,37 @@ func (p *worldParts) inScope(ch *script.Node, scope map[string]*script.Node) []s
 		return p.radial(ch, scope)
 	case "part", "camera":
 		p.r.diags.Errorf(ch.Pos, "put this declaration directly under world", "%s cannot be nested in a part or radial", ch.Kind)
-		return nil
+		return partGeometry{}
 	default:
-		return p.r.worldObject(ch)
+		return partGeometry{objects: p.r.worldObject(ch)}
 	}
 }
 
-func (p *worldParts) children(n *script.Node, scope map[string]*script.Node) []scene3d.Object {
-	var objects []scene3d.Object
-	for _, child := range n.Children {
-		objects = append(objects, p.inScope(child, scope)...)
+func (g partGeometry) node(ch *script.Node) scene3d.LayoutNode {
+	name, kind := ch.Kind, ch.Kind
+	if ch.Kind == "use" {
+		name, kind = ch.Args[0].Text, "part"
 	}
-	return objects
+	label := name
+	if inspect, ok := ch.Prop("inspect"); ok && inspect != "" {
+		label = inspect
+	}
+	return scene3d.LayoutNode{Name: name, Kind: kind, Label: label, ObjectCount: len(g.objects), Children: g.children}
+}
+
+func (p *worldParts) children(n *script.Node, scope map[string]*script.Node, vars map[string]string) partGeometry {
+	var g partGeometry
+	for _, child := range n.Children {
+		if vars != nil {
+			child = p.bindPartBody(child, vars)
+		}
+		childGeometry := p.inScope(child, scope)
+		if len(childGeometry.objects) != 0 {
+			g.objects = append(g.objects, childGeometry.objects...)
+			g.children = append(g.children, childGeometry.node(child))
+		}
+	}
+	return g
 }
 
 // Count generated placements for the whole resolution, including intermediate
@@ -204,7 +222,7 @@ func (p *worldParts) reserve(n *script.Node, count, width int) bool {
 	return true
 }
 
-func (p *worldParts) use(ch *script.Node, scope map[string]*script.Node) []scene3d.Object {
+func (p *worldParts) use(ch *script.Node, scope map[string]*script.Node) partGeometry {
 	props := worldProps{ch, p.r}
 	name := props.partName()
 	props.uniqueProps()
@@ -214,25 +232,25 @@ func (p *worldParts) use(ch *script.Node, scope map[string]*script.Node) []scene
 	scale := props.vec("scale", scene3d.Vec{X: 1, Y: 1, Z: 1})
 	if scale.X != scale.Y || scale.X != scale.Z {
 		props.bad("scale", "use one positive uniform scale for a part instance")
-		return nil
+		return partGeometry{}
 	}
 	mirror, hasMirror := props.Prop("mirror")
 	if hasMirror && mirror == "" {
 		props.bad("mirror", "use x, y or z")
-		return nil
+		return partGeometry{}
 	}
 	placement, err := scene3d.NewPlacement(at, rotate, scale.X, mirror)
 	if err != nil {
 		props.bad("mirror", err.Error())
-		return nil
+		return partGeometry{}
 	}
 	if name == "" {
-		return nil
+		return partGeometry{}
 	}
 	def := scope[name]
 	if def == nil {
 		p.r.diags.Errorf(ch.Args[0].Pos, "define or import this part before rendering", "unknown part %q", name)
-		return nil
+		return partGeometry{}
 	}
 	allowed := placementProps
 	for _, param := range def.Props {
@@ -241,13 +259,13 @@ func (p *worldParts) use(ch *script.Node, scope map[string]*script.Node) []scene
 	props.propertyKeys(allowed)
 	if p.active[def] {
 		p.r.diags.Errorf(ch.Pos, "remove a use that refers back to an enclosing part", "cyclic use of part %q", name)
-		return nil
+		return partGeometry{}
 	}
 	children := p.definition(def, ch)
-	if !p.reserve(ch, 1, len(children)) {
-		return nil
+	if !p.reserve(ch, 1, len(children.objects)) {
+		return partGeometry{}
 	}
-	return p.appendPlaced(nil, children, placement, ch)
+	return partGeometry{objects: p.appendPlaced(nil, children.objects, placement, ch), children: children.children}
 }
 
 func (p *worldParts) appendPlaced(dst, children []scene3d.Object, placement *scene3d.Placement, n *script.Node) []scene3d.Object {
@@ -263,14 +281,14 @@ func (p *worldParts) appendPlaced(dst, children []scene3d.Object, placement *sce
 	return dst
 }
 
-func (p *worldParts) radial(ch *script.Node, scope map[string]*script.Node) []scene3d.Object {
+func (p *worldParts) radial(ch *script.Node, scope map[string]*script.Node) partGeometry {
 	props := worldProps{ch, p.r}
 	props.keys("count axis start at")
 	raw, hasCount := props.Prop("count")
 	count, err := strconv.Atoi(raw)
 	if !hasCount || err != nil || count < 1 {
 		p.r.diags.Errorf(ch.Pos, "use a positive whole number such as count=8", "radial needs a valid count")
-		return nil
+		return partGeometry{}
 	}
 	axis := scene3d.Vec{Y: 1}
 	if name, ok := props.Prop("axis"); ok {
@@ -282,32 +300,36 @@ func (p *worldParts) radial(ch *script.Node, scope map[string]*script.Node) []sc
 			axis = scene3d.Vec{Z: 1}
 		default:
 			props.bad("axis", "use x, y or z")
-			return nil
+			return partGeometry{}
 		}
 	}
 	if len(ch.Children) == 0 {
 		p.r.diags.Errorf(ch.Pos, "indent the objects to arrange around the axis", "empty radial")
-		return nil
+		return partGeometry{}
 	}
 	at := props.vec("at", scene3d.Vec{})
 	start := math.Mod(props.number("start", 0, -math.MaxFloat32, math.MaxFloat32), 360)
-	children := p.children(ch, scope)
-	if !p.reserve(ch, count, len(children)) {
-		return nil
+	children := p.children(ch, scope, nil)
+	if !p.reserve(ch, count, len(children.objects)) {
+		return partGeometry{}
 	}
-	objects := make([]scene3d.Object, 0, count*len(children))
+	geometry := partGeometry{
+		objects:  make([]scene3d.Object, 0, count*len(children.objects)),
+		children: make([]scene3d.LayoutNode, 0, count*len(children.children)),
+	}
 	for i := 0; i < count; i++ {
 		angle := start + 360*float64(i)/float64(count)
 		rotate := scene3d.Vec{X: axis.X * angle, Y: axis.Y * angle, Z: axis.Z * angle}
 		frame, err := scene3d.NewPlacement(at, rotate, 1, "")
 		if err != nil {
 			p.r.diags.Errorf(ch.Pos, "check the radial transform", "cannot place radial: %v", err)
-			return nil
+			return partGeometry{}
 		}
-		objects = p.appendPlaced(objects, children, frame, ch)
-		if objects == nil {
-			return nil
+		geometry.objects = p.appendPlaced(geometry.objects, children.objects, frame, ch)
+		if geometry.objects == nil {
+			return partGeometry{}
 		}
+		geometry.children = append(geometry.children, children.children...)
 	}
-	return objects
+	return geometry
 }

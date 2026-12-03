@@ -138,7 +138,7 @@ type seq struct {
 
 type resolver struct {
 	generatedInstances int
-	partObjects        map[partVariant][]scene3d.Object
+	partObjects        map[partVariant]partGeometry
 	models             map[string][]scene3d.ModelPart
 	diags              diag.List
 	entry              *reelModule

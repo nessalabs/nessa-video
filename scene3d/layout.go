@@ -8,7 +8,9 @@ import (
 // LayoutGroup identifies one authored object or assembly in a world.
 // All draw objects belonging to that assembly refer to the same group.
 type LayoutGroup struct {
-	ID, Kind, Label string
+	ID    string `json:"id"`
+	Kind  string `json:"kind"`
+	Label string `json:"label"`
 }
 
 // ProjectedGroup is the visible portion of a group's projected bounds, in
@@ -18,6 +20,8 @@ type ProjectedGroup struct {
 	LayoutGroup
 	X, Y, W, H float64
 	Visibility string
+	Contents   []InstanceCount // leaf placements, grouped when a component was requested
+	Children   []LayoutGroup   // immediate child assemblies available to inspect
 }
 
 // LayoutProjector caches immutable mesh bounds for repeated timeline samples.
@@ -59,24 +63,60 @@ func (b *box2) include(x, y float64) {
 }
 func (b box2) hasArea() bool { return b.right > b.left && b.bottom > b.top }
 
-// Project samples the same scene pose and camera as Draw. Each renderable
-// without an authored LayoutGroup is reported as an individual mesh.
-func (p *LayoutProjector) Project(w *World, width, height int, seconds float64) ([]ProjectedGroup, error) {
+type projectedBounds struct {
+	bounds  box2
+	clipped bool
+}
+
+func (p *LayoutProjector) view(w *World, width, height int, seconds float64) (view, float64, error) {
 	if width <= 0 || height <= 0 || !representable(seconds) || seconds < 0 {
-		return nil, fmt.Errorf("projection needs a positive viewport and a finite nonnegative time")
+		return view{}, 0, fmt.Errorf("projection needs a positive viewport and a finite nonnegative time")
 	}
 	if err := w.validate(); err != nil {
-		return nil, err
+		return view{}, 0, err
 	}
 	if p.local == nil {
 		p.local = make(map[*Mesh]box3)
 	}
 	t := w.PoseTime(seconds)
-	camera := w.view(width, height, t)
+	return w.view(width, height, t), t, nil
+}
+
+func (p *LayoutProjector) include(g *projectedBounds, o *Object, camera view, t, gravity float64, width, height int) {
+	if len(o.Mesh.faces) == 0 {
+		return
+	}
+	projected, nearClipped := p.localBox(o.Mesh).project(o, camera, t, gravity)
+	g.clipped = g.clipped || nearClipped || projected.left < 0 || projected.top < 0 || projected.right > float64(width) || projected.bottom > float64(height)
+	clipped := box2{max(0, projected.left), max(0, projected.top), min(float64(width), projected.right), min(float64(height), projected.bottom)}
+	if clipped.hasArea() {
+		g.bounds.include(clipped.left, clipped.top)
+		g.bounds.include(clipped.right, clipped.bottom)
+	}
+}
+
+func (g projectedBounds) row(meta LayoutGroup) ProjectedGroup {
+	row := ProjectedGroup{LayoutGroup: meta, Visibility: "offscreen"}
+	if b := g.bounds; b.hasArea() {
+		row.X, row.Y, row.W, row.H = b.left, b.top, b.right-b.left, b.bottom-b.top
+		row.Visibility = "in-frame"
+		if g.clipped {
+			row.Visibility = "partial"
+		}
+	}
+	return row
+}
+
+// Project samples the same scene pose and camera as Draw. Each renderable
+// without an authored LayoutGroup is reported as an individual mesh.
+func (p *LayoutProjector) Project(w *World, width, height int, seconds float64) ([]ProjectedGroup, error) {
+	camera, t, err := p.view(w, width, height, seconds)
+	if err != nil {
+		return nil, err
+	}
 	type group struct {
-		meta    LayoutGroup
-		bounds  box2
-		clipped bool
+		meta LayoutGroup
+		projectedBounds
 	}
 	var groups []group
 	indices := map[*LayoutGroup]int{}
@@ -95,31 +135,13 @@ func (p *LayoutProjector) Project(w *World, width, height int, seconds float64) 
 					meta.Label = "mesh"
 				}
 			}
-			groups = append(groups, group{meta: meta, bounds: emptyBox2()})
+			groups = append(groups, group{meta: meta, projectedBounds: projectedBounds{bounds: emptyBox2()}})
 		}
-		if len(o.Mesh.faces) == 0 {
-			continue
-		}
-		projected, nearClipped := p.localBox(o.Mesh).project(o, camera, t, w.Gravity)
-		g := &groups[index]
-		g.clipped = g.clipped || nearClipped || projected.left < 0 || projected.top < 0 || projected.right > float64(width) || projected.bottom > float64(height)
-		clipped := box2{max(0, projected.left), max(0, projected.top), min(float64(width), projected.right), min(float64(height), projected.bottom)}
-		if clipped.hasArea() {
-			g.bounds.include(clipped.left, clipped.top)
-			g.bounds.include(clipped.right, clipped.bottom)
-		}
+		p.include(&groups[index].projectedBounds, o, camera, t, w.Gravity, width, height)
 	}
 	out := make([]ProjectedGroup, 0, len(groups))
 	for _, g := range groups {
-		row := ProjectedGroup{LayoutGroup: g.meta, Visibility: "offscreen"}
-		if b := g.bounds; b.hasArea() {
-			row.X, row.Y, row.W, row.H = b.left, b.top, b.right-b.left, b.bottom-b.top
-			row.Visibility = "in-frame"
-			if g.clipped {
-				row.Visibility = "partial"
-			}
-		}
-		out = append(out, row)
+		out = append(out, g.row(g.meta))
 	}
 	return out, nil
 }

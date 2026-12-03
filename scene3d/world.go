@@ -76,6 +76,7 @@ type World struct {
 	ShadowSpan float64  // width of the sun shadow map in metres, centred on Camera.Target; zero disables it
 	Gravity    float64
 	Objects    []Object
+	Layout     []LayoutNode // authored hierarchy in draw order, when available
 }
 
 // Float32 depth and shadow buffers define the coordinate range of the renderer.

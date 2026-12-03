@@ -60,8 +60,9 @@ Commands:
   ref 3d        Show 3D parts, component imports, lofts, meshes and motion presets.
   ref web       Build and embed an interactive WebAssembly viewer in a chat host.
   3d --help     Quick guide to authoring, inspecting, previewing and exporting 3D.
-  inspect [--at SEC | --from SEC --to SEC --every-frames N] [--ascii] [--bounds] [--json] FILE
-                Inspect projected object bounds at one or more output frames.
+  inspect [--at SEC | --from SEC --to SEC --every-frames N] [--focus NAME|PATH]
+          [--position] [--guides LIST] [--bounds] [--ascii] [--json] FILE
+                Locate objects, count a component's geometry and check framing.
   import [-o OUT.glb] FILE.blend
                 Export visible meshes from a Blender project using installed Blender.
   themes        List the built-in theme packs.

@@ -13,7 +13,7 @@ import (
 
 // ContactSheet draws genuine preview frames in timeline order, each with its
 // video timestamp and frame index. first and last are inclusive export indices.
-func (i *Inspector) ContactSheet(raster render.Rasterizer, first, last, stride, width int) (*image.RGBA, error) {
+func (i *Inspector) ContactSheet(raster render.Rasterizer, first, last, stride, width int, overlay func(tile *image.RGBA, seconds float64) error) (*image.RGBA, error) {
 	if raster == nil || first < 0 || last >= i.FrameCount || first > last || stride <= 0 {
 		return nil, fmt.Errorf("invalid frame range for contact sheet")
 	}
@@ -53,6 +53,11 @@ func (i *Inspector) ContactSheet(raster render.Rasterizer, first, last, stride, 
 		sp, lt := i.plan.At(seconds)
 		if err := raster.Rasterize(st.Frame(sp.Scene, lays[sp.Scene], sp.At(lt)), tile); err != nil {
 			return nil, err
+		}
+		if overlay != nil {
+			if err := overlay(tile, seconds); err != nil {
+				return nil, err
+			}
 		}
 		x, y := gutter+(cell%cols)*(width+gutter), gutter+(cell/cols)*(height+captionHeight+gutter)
 		draw.Draw(out, tile.Bounds().Add(image.Pt(x, y)), tile, image.Point{}, draw.Src)

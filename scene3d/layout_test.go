@@ -77,3 +77,29 @@ func TestProjectedGroupFollowsMirroredAssemblyAndCamera(t *testing.T) {
 		t.Fatal("free-fall pose did not follow sample time")
 	}
 }
+
+func TestExactComponentProjectsOnlyItsDrawRange(t *testing.T) {
+	w := NewWorld()
+	target := NewObject(Primitive("sphere"))
+	other := NewObject(Primitive("box"))
+	w.Objects = []Object{other, target}
+	w.Layout = []LayoutNode{
+		{Name: "box", Kind: "box", Label: "large", ObjectCount: 1},
+		{Name: "sphere", Kind: "sphere", Label: "target", ObjectCount: 1},
+	}
+	p := new(LayoutProjector)
+	rows, err := p.ProjectComponent(w, 320, 180, 0, "3d/sphere-1")
+	if err != nil || len(rows) != 1 || rows[0].Visibility != "in-frame" {
+		t.Fatalf("unexpected projection: %+v, %v", rows, err)
+	}
+	if len(p.local) != 1 {
+		t.Fatal("projection read geometry outside the selected range")
+	}
+	if _, found := p.local[target.Mesh]; !found {
+		t.Fatal("projection missed the selected mesh")
+	}
+	w.Layout[1].ObjectCount = 2
+	if _, err := p.ProjectComponent(w, 320, 180, 0, "target"); err == nil {
+		t.Fatal("accepted an invalid public layout range")
+	}
+}

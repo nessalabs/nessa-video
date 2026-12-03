@@ -7,7 +7,27 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/nessalabs/nessa-video/internal/app"
 )
+
+func inspectSheetOverlay(in *app.Inspector, focus string, guides inspectGuides) func(*image.RGBA, float64) error {
+	if len(guides) == 0 && focus == "" {
+		return nil
+	}
+	return func(tile *image.RGBA, seconds float64) error {
+		guides.DrawImage(tile)
+		if focus == "" {
+			return nil
+		}
+		frame, err := in.AtComponent(seconds, focus)
+		if err != nil {
+			return err
+		}
+		drawInspectOutlines(tile, frame.Objects)
+		return nil
+	}
+}
 
 func checkSheetPath(src, path string) error {
 	if !strings.EqualFold(filepath.Ext(path), ".png") {

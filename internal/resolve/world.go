@@ -145,21 +145,17 @@ func (r *resolver) world(n *script.Node) *scene3d.World {
 			continue
 		}
 		if ch.Kind != "camera" {
-			objects := parts.objects(ch)
-			name, kind := ch.Kind, ch.Kind
-			if ch.Kind == "use" && len(ch.Args) > 0 {
-				name, kind = ch.Args[0].Text, "part"
+			geometry := parts.inScope(ch, parts.visible)
+			if len(geometry.objects) > 0 {
+				node := geometry.node(ch)
+				groupCounts[node.Name]++
+				group := node.Group("3d", groupCounts[node.Name])
+				for j := range geometry.objects {
+					geometry.objects[j].LayoutGroup = &group
+				}
+				w.Objects = append(w.Objects, geometry.objects...)
+				w.Layout = append(w.Layout, node)
 			}
-			label := name
-			if inspect, ok := ch.Prop("inspect"); ok && inspect != "" {
-				label = inspect
-			}
-			groupCounts[name]++
-			group := &scene3d.LayoutGroup{ID: fmt.Sprintf("3d/%s-%d", name, groupCounts[name]), Kind: kind, Label: label}
-			for j := range objects {
-				objects[j].LayoutGroup = group
-			}
-			w.Objects = append(w.Objects, objects...)
 			continue
 		}
 		p := worldProps{ch, r}
