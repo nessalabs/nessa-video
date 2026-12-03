@@ -32,10 +32,12 @@ type InspectionObject struct {
 }
 
 type InspectionFrame struct {
-	Time      float64            `json:"time"`
-	SceneTime float64            `json:"scene_time"`
-	Scene     string             `json:"scene"`
-	Objects   []InspectionObject `json:"objects"`
+	CameraFOV  float64            `json:"-"` // vertical field of view for 3D framing suggestions
+	Time       float64            `json:"time"`
+	SceneTime  float64            `json:"scene_time"`
+	SceneStart float64            `json:"-"` // timeline identity even when two shots share a name
+	Scene      string             `json:"scene"`
+	Objects    []InspectionObject `json:"objects"`
 }
 
 // Inspector samples a resolved plan without drawing images or encoding video.
@@ -88,8 +90,9 @@ func (i *Inspector) AtComponent(seconds float64, selector string) (InspectionFra
 		return InspectionFrame{}, fmt.Errorf("time %g is outside the video (0 to %gs)", seconds, i.Duration)
 	}
 	sp, t := i.plan.At(seconds)
-	out := InspectionFrame{Time: seconds, SceneTime: t, Scene: sp.Scene.Name, Objects: []InspectionObject{}}
+	out := InspectionFrame{Time: seconds, SceneTime: t, SceneStart: sp.Start, Scene: sp.Scene.Name, Objects: []InspectionObject{}}
 	if w := sp.Scene.World; w != nil {
+		out.CameraFOV = w.Camera.FOV
 		var rows []scene3d.ProjectedGroup
 		var err error
 		if selector == "" {

@@ -30,6 +30,8 @@ const guide3D = `Build and inspect a Reel 3D scene
                                     Count placed geometry and locate each instance
   reel inspect --at 4 --focus porthole --crop square --overlaps FILE
                                     Measure crop loss and pairwise box overlap
+  reel inspect --summary --crop square --sheet worst.png FILE
+                                    Scan every frame for issue ranges and fixes
   reel inspect --at 4 --focus 3d/inspection-port-1/porthole-1 FILE
                                     Inspect one instance by its full path
   reel inspect --at 4 --guides golden,square --sheet guides.png FILE
@@ -71,7 +73,7 @@ func threeDHelp(args []string, out, errs io.Writer) int {
 	return 0
 }
 
-const inspectUsage = `usage: reel inspect [--at SEC | --from SEC --to SEC --every-frames N] [--ascii] [--width COLS] [--bounds] [--focus NAME|PATH] [--position] [--guides LIST] [--crop square|W:H] [--overlaps] [--json] [--sheet PATH.png] [--thumb-width PX] FILE
+const inspectUsage = `usage: reel inspect [--at SEC | --from SEC --to SEC --every-frames N] [--summary] [--ascii] [--width COLS] [--bounds] [--focus NAME|PATH] [--exclude ID] [--position] [--guides LIST] [--crop square|W:H] [--overlaps] [--json] [--sheet PATH.png] [--thumb-width PX] FILE
 
 Times are seconds on the full video timeline. Each time selects the zero-based
 output frame displayed then. At the end of the video, inspect the final frame.
@@ -106,6 +108,16 @@ crop and safe-area measurements. Only positive-area on-screen boxes are measured
 authored pixels, and the fraction of each box shared. It marks the intersection
 with ! in ASCII and red hatching on a sheet. Touching edges and 3D parent/child
 pairs are excluded. These measurements describe layout, including occluded items.
+
+--summary scans every frame of the video (or selected time range) and returns
+contiguous problem ranges, their peaks, repair suggestions and the worst frame.
+It checks overlaps by default; add --crop square or another crop to check both.
+Use --overlaps=false for crops alone. A range ends when a frame is clean for
+that issue or the scene changes. End times are exclusive. Severity is the
+percentage of a box cut or the larger percentage in an overlapping pair; the
+earliest frame wins ties. --sheet saves only the worst frame and its guide.
+--exclude ID skips an exact instance ID (and its 3D descendants); repeat as
+needed, e.g. --exclude 3d/plane-1 for an intentionally overlapping ground plane.
 `
 
 func inspect(args []string, out, errs io.Writer) int {
@@ -123,6 +135,16 @@ func inspect(args []string, out, errs io.Writer) int {
 	guideList := fs.String("guides", "", "comma-separated composition guides")
 	crop := fs.String("crop", "", "measure a centered square or W:H crop")
 	overlaps := fs.Bool("overlaps", false, "report pairwise intersections of projected component boxes")
+	summary := fs.Bool("summary", false, "scan every frame and report issue ranges and fixes")
+	var excluded []string
+	fs.Func("exclude", "exclude an object ID, repeatable", func(s string) error {
+		s = strings.TrimSpace(s)
+		if s == "" {
+			return errors.New("use an object ID from the inspect report")
+		}
+		excluded = append(excluded, s)
+		return nil
+	})
 	width := fs.Int("width", 48, "ASCII columns")
 	sheet := fs.String("sheet", "", "write a PNG contact sheet of sampled frames")
 	thumbWidth := fs.Int("thumb-width", 240, "preview frame width in the contact sheet")
@@ -143,7 +165,7 @@ func inspect(args []string, out, errs io.Writer) int {
 	if *focus != "" && !seen["position"] {
 		*position = true
 	}
-	rangeMode := seen["from"] || seen["to"] || seen["every-frames"] || seen["sheet"] && !seen["at"]
+	rangeMode := seen["from"] || seen["to"] || seen["every-frames"] || (seen["sheet"] || *summary) && !seen["at"]
 	if fs.NArg() != 1 || seen["at"] && rangeMode {
 		fs.Usage()
 		return 2
@@ -151,6 +173,15 @@ func inspect(args []string, out, errs io.Writer) int {
 	if *width < 12 || *width > 160 || seen["every-frames"] && *every < 1 {
 		fmt.Fprintln(errs, "reel inspect: use 12–160 ASCII columns and a positive frame stride")
 		return 2
+	}
+	if *summary {
+		if seen["every-frames"] && *every != 1 {
+			fmt.Fprintln(errs, "reel inspect: --summary needs a frame stride of 1 for exact issue ranges")
+			return 2
+		}
+		if !seen["overlaps"] {
+			*overlaps = true
+		}
 	}
 	file := fs.Arg(0)
 	if seen["thumb-width"] && (!seen["sheet"] || *thumbWidth < 32 || *thumbWidth > 1024) {
@@ -215,9 +246,32 @@ func inspect(args []string, out, errs io.Writer) int {
 		return min(in.FrameCount-1, int(math.Floor(t*float64(in.FPS)+1e-9)))
 	}
 	first, last := frameAt(start), frameAt(end)
+	sample := func(seconds float64) (app.InspectionFrame, error) {
+		f, err := in.AtComponent(seconds, *focus)
+		if len(excluded) > 0 {
+			f.Objects = slices.DeleteFunc(f.Objects, func(o app.InspectionObject) bool {
+				for _, id := range excluded {
+					if id == o.ID || o.Layer == "3d" && strings.HasPrefix(o.ID, id+"/") {
+						return true
+					}
+				}
+				return false
+			})
+		}
+		return f, err
+	}
+	if *summary {
+		if !*overlaps && !slices.ContainsFunc(guides, func(g inspectGuide) bool { return len(g.Rectangles) > 0 }) {
+			fmt.Fprintln(errs, "reel inspect: --summary needs a crop rectangle or --overlaps")
+			return 2
+		}
+		opts := summaryOptions{first: first, last: last, guides: guides, overlaps: *overlaps,
+			focus: *focus, excluded: excluded, asJSON: *asJSON, sheet: *sheet, thumbWidth: *thumbWidth}
+		return runInspectSummary(in, cv, sample, opts, out, errs)
+	}
 	var sheetImage *image.RGBA
 	if seen["sheet"] {
-		sheetImage, err = in.ContactSheet(cv, first, last, stride, *thumbWidth, inspectSheetOverlay(in, *focus, guides, *overlaps))
+		sheetImage, err = in.ContactSheet(cv, first, last, stride, *thumbWidth, inspectSheetOverlay(sample, screen, *focus, guides, *overlaps))
 		if err != nil {
 			fmt.Fprintln(errs, "reel inspect:", err)
 			return 1
@@ -248,7 +302,7 @@ func inspect(args []string, out, errs io.Writer) int {
 	}
 	matched := false
 	for i := first; ; i += stride {
-		frame, err := in.AtComponent(float64(i)/float64(in.FPS), *focus)
+		frame, err := sample(float64(i) / float64(in.FPS))
 		if err != nil {
 			fmt.Fprintln(errs, "reel inspect:", err)
 			return 1

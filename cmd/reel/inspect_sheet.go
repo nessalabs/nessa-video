@@ -11,7 +11,7 @@ import (
 	"github.com/nessalabs/nessa-video/internal/app"
 )
 
-func inspectSheetOverlay(in *app.Inspector, focus string, guides inspectGuides, overlaps bool) func(*image.RGBA, float64) error {
+func inspectSheetOverlay(sample func(float64) (app.InspectionFrame, error), screen screenInfo, focus string, guides inspectGuides, overlaps bool) func(*image.RGBA, float64) error {
 	if len(guides) == 0 && focus == "" && !overlaps {
 		return nil
 	}
@@ -20,12 +20,11 @@ func inspectSheetOverlay(in *app.Inspector, focus string, guides inspectGuides, 
 		if focus == "" && !overlaps {
 			return nil
 		}
-		frame, err := in.AtComponent(seconds, focus)
+		frame, err := sample(seconds)
 		if err != nil {
 			return err
 		}
 		if overlaps {
-			screen := inspectScreen(in.Width, in.Height)
 			drawOverlapHatches(tile, findInspectOverlaps(frame.Objects, screen), screen)
 		}
 		if focus != "" {
