@@ -63,6 +63,8 @@ Use text bounds to check framing and motion across scenes. Inspect one draft ima
 
 The square framing example shows both portholes before and after widening the camera view. Inspect its first frame and its four-second mark to compare the box area lost to the crop, edge clearance, and pairwise overlaps. [Reel source](examples/porthole-square.reel)
 
+![Square crop before and after widening the camera from 23 to 39.5 degrees, bringing both portholes into frame](docs/images/porthole-square-before-after.png)
+
 To show a clickable 3D model next to an agent's question, run `make web` and serve `web/` over HTTP. The camera example opens in cross-section. Click a lens or the sensor to read its explanation. The chat host receives the selection and view as structured data. [Browser integration guide](skills/reel/references/web.md)
 
 ## How fast it is
