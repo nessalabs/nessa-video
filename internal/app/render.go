@@ -26,6 +26,7 @@ import (
 // Videos renders scripts to video. Its adapters are injected: a rasterizer
 // that is safe for concurrent use, a text measurer and an encoder factory.
 type Videos struct {
+	Scale      *float64 // nil keeps the dimensions authored in the script
 	Raster     render.Rasterizer
 	Measure    layout.Measurer
 	NewEncoder func(w io.Writer, o encode.Options) (encode.Encoder, error)
@@ -58,6 +59,9 @@ func (vs Videos) Render(src string, out io.Writer, progress func(done, total int
 	if !rep.OK {
 		return RenderStats{}, rep, errors.New("the script has errors; run reel check")
 	}
+	if err := rep.setOutputScale(vs.Scale); err != nil {
+		return RenderStats{}, rep, err
+	}
 	v := rep.video
 	st := &stage.Stage{Tokens: v.Tokens, Measure: vs.Measure, W: v.Width, H: v.Height}
 
@@ -78,10 +82,7 @@ func (vs Videos) Render(src string, out io.Writer, progress func(done, total int
 	plan := motion.New(v, motion.TimingsFrom(v.Tokens))
 	lays := st.Layouts(plan)
 
-	n := int(plan.Total*float64(v.FPS) + 0.5)
-	if n < 1 {
-		n = 1
-	}
+	n := frameCount(plan.Total, v.FPS)
 	enc, err := vs.NewEncoder(out, encode.Options{Width: v.Width, Height: v.Height, FPS: v.FPS, CRF: vs.CRF, Preset: vs.Preset})
 	if err != nil {
 		return RenderStats{}, rep, err
@@ -362,3 +363,5 @@ func toneWords(said []c.SaidWord, spoken string) {
 		}
 	}
 }
+
+func frameCount(seconds float64, fps int) int { return max(1, int(seconds*float64(fps)+0.5)) }

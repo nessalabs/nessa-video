@@ -1,5 +1,6 @@
 /bin/
 /out/
+/web/dist/
 /resvgshim/target/
 *.mp4
 .DS_Store

@@ -134,6 +134,7 @@ func NewWorld() *World {
 }
 
 type Object struct {
+	LayoutGroup             *LayoutGroup // optional authored assembly for layout inspection
 	BaseColorTexture        *image.NRGBA // optional top-left-origin base colour image, shared by all frames
 	WrapS, WrapT            TextureWrap
 	MinNearest, MagNearest  bool // use nearest texels under minification or magnification
@@ -145,6 +146,8 @@ type Object struct {
 	Bounce                  float64 // release height above At; an ideal elastic vertical bounce
 	Trail                   float64 // seconds of recent centre positions to draw, zero disables the trail
 	Counter                 string  // optional label for the pendulum's completed round trips
+	Inspect                 string  // optional authored label returned when this surface is picked
+	Description             string  // optional explanation that accompanies the label
 	placement               *Placement
 	swing                   *pendulum
 }

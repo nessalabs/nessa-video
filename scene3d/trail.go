@@ -28,18 +28,16 @@ func (r *Renderer) drawTrail(dst *image.RGBA, w *World, v view, o *Object, now f
 	for i := 0; i <= count; i++ {
 		t := start + span*float64(i)/float64(count)
 		at, _ := o.pose(w.PoseTime(t), w.Gravity)
-		relative := at.sub(v.eye)
-		p := Vec{v.right.dot(relative), v.up.dot(relative), v.forward.dot(relative)}
 		freshness := 1 - (now-t)/o.Trail
 		if i > 0 {
-			seg := v.trailSegment(previous, p, previousFresh, freshness, width, viewport)
+			seg := v.worldTrailSegment(previous, at, previousFresh, freshness, width, viewport, r.CutX)
 			if !seg.bounds.Empty() {
 				segments[used] = seg
 				used++
 				bounds = bounds.Union(seg.bounds)
 			}
 		}
-		previous, previousFresh = p, freshness
+		previous, previousFresh = at, freshness
 	}
 	if used == 0 {
 		return
@@ -72,6 +70,25 @@ type trailSegment struct {
 	a, b     sample
 	from, to float64 // freshness at the endpoints, 0 oldest to 1 newest
 	bounds   image.Rectangle
+}
+
+func (v view) worldTrailSegment(a, b Vec, from, to, width float64, viewport image.Rectangle, cutX *float64) trailSegment {
+	if cutX != nil {
+		if a.X > *cutX && b.X > *cutX {
+			return trailSegment{}
+		}
+		if a.X > *cutX || b.X > *cutX {
+			t := (*cutX - a.X) / (b.X - a.X)
+			end := a.add(b.sub(a).mul(t))
+			fresh := from + t*(to-from)
+			if a.X > *cutX {
+				a, from = end, fresh
+			} else {
+				b, to = end, fresh
+			}
+		}
+	}
+	return v.trailSegment(v.cameraPoint(a), v.cameraPoint(b), from, to, width, viewport)
 }
 
 func (v view) trailSegment(a, b Vec, from, to, width float64, viewport image.Rectangle) trailSegment {

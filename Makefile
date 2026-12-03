@@ -22,7 +22,7 @@ VOICES_REV    := da6c9ec0d47be8df5c87c730a3aa97187f3229c3
 BUNDLE_FILES  := config.json tokenizer.json model.q8.gguf default-voice.safetensors
 TAGS          := phonon$(if $(filter 1,$(BUNDLE)), phononbundle)
 
-.PHONY: build dev test test-phonon check-static phonon bundle
+.PHONY: build dev web test test-phonon check-static phonon bundle
 
 # phonon builds the Rust wrapper around the Phonon runtime as a static library
 phonon:
@@ -46,6 +46,13 @@ build: phonon $(if $(filter 1,$(BUNDLE)),bundle)
 # dev links x264 dynamically for faster rebuilds
 dev:
 	go build -o bin/reel ./cmd/reel
+
+# Browser preview uses the same pure-Go resolver and triangle renderer as the CLI.
+web:
+	mkdir -p web/dist
+	GOOS=js GOARCH=wasm CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o web/dist/reel.wasm ./cmd/reelwasm
+	cp "$$(go env GOROOT)/lib/wasm/wasm_exec.js" web/dist/
+	cp examples/camera-cutaway.reel assets/fonts/inter-latin-400-normal.ttf assets/fonts/inter-latin-600-normal.ttf web/dist/
 
 test:
 	go test ./...

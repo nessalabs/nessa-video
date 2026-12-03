@@ -127,7 +127,9 @@ for every built-in kind, step, and property.
 reel check video.reel                     # errors, warnings, and scene lengths
 reel check --timeline video.reel          # exact start/end time of every step
 reel still -o stills video.reel           # one PNG per scene, after its steps
-reel still --at 42.5 -o f.png video.reel  # inspect a single moment
+reel inspect --at 1 --bounds video.reel  # check placement as text
+reel inspect --from 0 --to 3 --every-frames 15 video.reel
+reel still --at 1 --scale 0.25 -o draft.png video.reel
 reel render -o video.mp4 video.reel
 ```
 

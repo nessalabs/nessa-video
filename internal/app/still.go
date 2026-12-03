@@ -16,6 +16,7 @@ import (
 // Stills renders the final state of scenes to images. The rasterizer and
 // text measurer are injected so the use case does not depend on a library.
 type Stills struct {
+	Scale   *float64 // nil keeps the dimensions authored in the script
 	Raster  render.Rasterizer
 	Measure layout.Measurer
 	Dir     string // where `file=` paths are read from; "" disables files
@@ -36,6 +37,9 @@ func (s Stills) Render(src, only string) ([]Still, CheckReport, error) {
 	rep := CheckWith(src, s.Dir, s.Voice)
 	if !rep.OK {
 		return nil, rep, fmt.Errorf("the script has errors; run reel check")
+	}
+	if err := rep.setOutputScale(s.Scale); err != nil {
+		return nil, rep, err
 	}
 	v := rep.video
 	st := &stage.Stage{Tokens: v.Tokens, Measure: s.Measure, W: v.Width, H: v.Height}
@@ -67,6 +71,9 @@ func (s Stills) RenderAt(src string, t float64) (*image.RGBA, CheckReport, error
 	rep := CheckWith(src, s.Dir, s.Voice)
 	if !rep.OK {
 		return nil, rep, fmt.Errorf("the script has errors; run reel check")
+	}
+	if err := rep.setOutputScale(s.Scale); err != nil {
+		return nil, rep, err
 	}
 	v := rep.video
 	if t < 0 || t > rep.plan.Total {

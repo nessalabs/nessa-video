@@ -1,0 +1,111 @@
+# Mirrorless camera. The optical axis runs along Z, from the front lens to the sensor.
+let enamel = #EFE4C9
+let wrap = #365B60
+let metal = #28414B
+let brass = #CB9150
+
+video "Inside a camera"
+  size 1280x720 fps 30
+
+part end-cap
+  cylinder at=0,0,-0.38 scale=0.51,1.30,0.88 color=${wrap} inspect="Body grip" description="The textured grip wraps around the right and left edges of the camera body."
+  cylinder at=0,0.72,-0.38 scale=0.51,0.15,0.88 color=${enamel} inspect="Top cover"
+  cylinder at=0,-0.72,-0.38 scale=0.51,0.13,0.88 color=${enamel} inspect="Base plate"
+
+# One quadrant fills the face between the rectangular case and the round lens opening.
+part mount-corner
+  mesh color=${wrap} inspect="Front cover"
+    ```obj
+      v 0.58 0 0.058
+      v 0.58 0.58 0.058
+      v 0 0.58 0.058
+      v 0.45 0 0.058
+      v 0.435 0.116 0.058
+      v 0.390 0.225 0.058
+      v 0.318 0.318 0.058
+      v 0.225 0.390 0.058
+      v 0.116 0.435 0.058
+      v 0 0.45 0.058
+      f 1 2 4
+      f 4 2 5
+      f 5 2 6
+      f 6 2 7
+      f 7 2 8
+      f 8 2 9
+      f 9 2 10
+      f 10 2 3
+    ```
+
+part housing
+  radial count=4 axis=z
+    use mount-corner
+  use end-cap at=-1.28,0,0
+  use end-cap at=1.28,0,0
+  box at=0,0.72,-0.38 scale=2.56,0.15,0.88 color=${enamel} inspect="Top cover"
+  box at=0,-0.72,-0.38 scale=2.56,0.13,0.88 color=${enamel} inspect="Base plate"
+  box at=0,0,-0.79 scale=2.57,1.30,0.07 color=${wrap} inspect="Rear cover"
+  # A square opening behind the round mount leaves the light path clear.
+  box at=-0.93,0,0.006 scale=0.72,1.31,0.105 color=${wrap} inspect="Front cover"
+  box at=0.93,0,0.006 scale=0.72,1.31,0.105 color=${wrap} inspect="Front cover"
+  box at=0,0.596,0.006 scale=1.16,0.12,0.105 color=${wrap} inspect="Front cover"
+  box at=0,-0.596,0.006 scale=1.16,0.12,0.105 color=${wrap} inspect="Front cover"
+  box at=-0.96,0.59,0.068 scale=0.41,0.19,0.055 color=${enamel} inspect="Viewfinder window"
+  box at=-0.96,0.59,0.103 scale=0.31,0.10,0.024 color=#2D6775 inspect="Viewfinder window"
+  cylinder at=0.97,0.846,-0.35 scale=0.48,0.15,0.48 color=${metal} inspect="Control dial"
+  cylinder at=0.97,0.93,-0.35 scale=0.43,0.046,0.43 color=${brass} inspect="Control dial"
+  box at=0.97,0.956,-0.22 scale=0.032,0.012,0.12 color=${metal} inspect="Dial index"
+  cylinder at=0.52,0.83,-0.10 scale=0.17,0.09,0.17 color=${brass} inspect="Shutter release"
+  box at=-0.34,0.817,-0.38 scale=0.42,0.05,0.38 color=${metal} inspect="Accessory shoe"
+
+part lens-barrel
+  # Closed profile of the wall of a hollow lens barrel.
+  lathe sides=48 rotate=90,0,0 color=${metal} inspect="Lens barrel" description="This hollow tube keeps the optical groups aligned and blocks stray light."
+    point 0.53 -0.04
+    point 0.59  0.07
+    point 0.59  0.19
+    point 0.55  0.25
+    point 0.55  0.78
+    point 0.62  0.87
+    point 0.62  1.22
+    point 0.58  1.27
+    point 0.51  1.27
+    point 0.51  0.91
+    point 0.45  0.78
+    point 0.45 -0.04
+    point 0.53 -0.04
+  ring at=0,0,0.12 rotate=90,0,0 scale=1.25,0.34,1.25 color=${brass} inspect="Lens mount"
+  lathe rotate=90,0,0 sides=48 color=${enamel} inspect="Filter thread"
+    point 0.623 1.204
+    point 0.623 1.249
+    point 0.596 1.274
+    point 0.539 1.274
+    point 0.539 1.204
+    point 0.623 1.204
+  radial count=40 axis=z at=0,0,0.56
+    box at=0,0.548,0 scale=0.042,0.033,0.39 color=#3B5962 inspect="Focus ring" description="The ridge gives your fingers purchase when adjusting focus."
+
+part optics
+  sphere at=0,0,1.13 scale=1.028,1.028,0.20 color=#358F9C inspect="Front element" description="The curved front surface refracts incoming light. Several elements work together to form the image."
+  sphere at=0,0,0.77 scale=0.92,0.92,0.16 color=#98D5CA inspect="Lens group" description="A second optical group works with the front and rear elements to correct the image."
+  # A flat annular diaphragm. The hole at its centre admits light.
+  lathe rotate=90,0,0 sides=48 color=${brass} inspect="Aperture" description="The diameter of this central opening controls the light admitted by the lens and affects depth of field."
+    point 0.475 0.43
+    point 0.475 0.49
+    point 0.135 0.49
+    point 0.135 0.43
+    point 0.475 0.43
+  sphere at=0,0,0.20 scale=0.83,0.83,0.18 color=#6CB9B1 inspect="Rear element" description="This lens group helps bring rays from each point in the scene together at the sensor plane."
+
+part sensor
+  box at=0,0,-0.626 scale=1.13,0.86,0.11 color=#263D47 inspect="Sensor carrier"
+  box at=0,0,-0.551 scale=0.99,0.72,0.045 color=${brass} inspect="Sensor package"
+  box at=0,0,-0.518 scale=0.86,0.585,0.025 color=#A789C8 texture=checker inspect="Image sensor" description="The photosites turn the focused image into electrical signals that can be read out as pixel values."
+  box at=0,0,-0.705 scale=1.36,0.98,0.046 color=#518E76 inspect="Readout board" description="The electronics behind the sensor read and process its electrical signals."
+
+scene camera 4s
+  world style=clay bg=#E7E3D7 light=0.75,1,0.56
+    camera eye=4.55,1.40,2.70 target=0,0,0.14 fov=28
+    use housing
+    use lens-barrel
+    use optics
+    use sensor

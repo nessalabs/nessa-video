@@ -38,7 +38,10 @@ func (s *shadowMap) project(p Vec) Vec {
 	return s.linear(p.sub(s.center)).add(Vec{shadowSize / 2, shadowSize / 2, 0})
 }
 func (s *shadowMap) cast(f face) {
-	a, b, c := s.vertices[f[0]], s.vertices[f[1]], s.vertices[f[2]]
+	s.castTriangle(s.vertices[f[0]], s.vertices[f[1]], s.vertices[f[2]])
+}
+
+func (s *shadowMap) castTriangle(a, b, c Vec) {
 	x0, x1 := pixelBounds(a.X, b.X, c.X, shadowSize)
 	y0, y1 := pixelBounds(a.Y, b.Y, c.Y, shadowSize)
 	if x0 > x1 || y0 > y1 {

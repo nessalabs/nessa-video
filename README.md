@@ -23,6 +23,8 @@ with no account and no internet connection.
 
 [Nereid 07](examples/submersible.reel) imports a research submersible built entirely in Reel. Its [assembly](examples/submersible/nereid.reel) places one [porthole](examples/submersible/porthole.reel) on both sides. Twelve [hull cross-sections](examples/submersible/hull.reel) set the silhouette, and five instances of one blade turn inside the propeller guard.
 
+Pass `hullColor` and `boltCount` on `use nereid` to change the hull paint and the number of bolts on each porthole. [Side-by-side variant scene](examples/submersible-variants.reel)
+
 [Reel 35](examples/model-turntable.reel) is a rotating camera exported from Blender. Its meshes, materials and leather texture live inside one `gltf` block in the script. Agents can also write vertices and faces in a `three` or `obj` block, embed a base64 `glb`, or reference an external model file.
 
 ```sh
@@ -33,6 +35,22 @@ make dev
 ```
 
 [The swing race](examples/pendulums.reel) shows two pendulums with fading motion trails and live round-trip counters. The short pendulum swings twice while the long one swings once. [Two drops](examples/free-fall.reel) uses clay shading and stop-motion timing to compare falling balls. The [3D reference](skills/reel/references/3d.md) covers authoring, import and animation. The [renderer design](docs/state/render-3d.md) includes measurements.
+
+## Preview before exporting
+
+Use text bounds to check framing and motion across scenes. Inspect one draft image for occlusion and materials, then export at the authored resolution.
+
+```sh
+./bin/reel 3d --help
+./bin/reel inspect --at 1 --bounds examples/submersible-variants.reel
+./bin/reel inspect --from 3 --to 7 --every-frames 30 examples/submersible-variants.reel
+./bin/reel inspect --from 0 --to 9 --every-frames 60 --sheet storyboard.png examples/submersible-variants.reel
+./bin/reel still --at 1 --scale 0.25 -o draft.png examples/submersible-variants.reel
+./bin/reel render --scale 0.25 -o draft.mp4 examples/submersible-variants.reel
+./bin/reel render -o final.mp4 examples/submersible-variants.reel
+```
+
+To show a clickable 3D model next to an agent's question, run `make web` and serve `web/` over HTTP. The camera example opens in cross-section. Click a lens or the sensor to read its explanation. The chat host receives the selection and view as structured data. [Browser integration guide](skills/reel/references/web.md)
 
 ## How fast it is
 

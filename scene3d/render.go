@@ -12,11 +12,32 @@ import (
 // Renderer owns scratch for one worker. Reuse it across frames. Different
 // renderers can draw the same world concurrently and in any time order.
 type Renderer struct {
+	// CutX retains mesh and trail geometry on the world X <= CutX side.
+	// The cut is open, exposing existing interior surfaces. Nil draws the whole world.
+	CutX *float64
+	// EnablePicking records the visible mesh object under each pixel for ObjectAt.
+	EnablePicking bool
+	pickBounds    image.Rectangle
+	pickIDs       []int // zero is background, otherwise one plus the index in World.Objects
+	currentID     int
 	depth         []float32 // reciprocal camera depth, zero for untouched pixels
 	illumination  []uint8   // direct light available for a cast shadow to remove
 	trailCoverage []uint8   // reused for the visible bounds of one trail
 	shadow        shadowMap
 	vertices      []corner
+}
+
+// ObjectAt returns the index in World.Objects of the nearest mesh surface at
+// image coordinates x,y for the last frame drawn with picking enabled.
+func (r *Renderer) ObjectAt(x, y int) (int, bool) {
+	if !r.EnablePicking || !image.Pt(x, y).In(r.pickBounds) {
+		return 0, false
+	}
+	id := r.pickIDs[(y-r.pickBounds.Min.Y)*r.pickBounds.Dx()+x-r.pickBounds.Min.X]
+	if id == 0 {
+		return 0, false
+	}
+	return id - 1, true
 }
 
 type view struct {
@@ -28,6 +49,7 @@ type cameraVertex struct {
 	light, u, v float64
 }
 type corner struct {
+	worldX float64
 	cameraVertex
 	screen sample
 }
@@ -36,6 +58,11 @@ type corner struct {
 type sample struct{ x, y, q, light, u, v float64 }
 
 const near = .05
+
+func (v view) cameraPoint(world Vec) Vec {
+	p := world.sub(v.eye)
+	return Vec{v.right.dot(p), v.up.dot(p), v.forward.dot(p)}
+}
 
 func (v view) project(a cameraVertex) sample {
 	q := 1 / a.p.Z
@@ -62,9 +89,20 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 	if dst == nil || !representable(seconds) || seconds < 0 {
 		return fmt.Errorf("draw needs an RGBA image and a finite, nonnegative time")
 	}
+	if r.CutX != nil && !representable(*r.CutX) {
+		return fmt.Errorf("CutX must be finite and representable")
+	}
 	seconds = w.PoseTime(seconds)
 	b := dst.Bounds()
 	width, height := b.Dx(), b.Dy()
+	if r.EnablePicking {
+		r.pickBounds = b
+		r.pickIDs = slices.Grow(r.pickIDs[:0], width*height)[:width*height]
+		clear(r.pickIDs)
+	} else {
+		r.pickBounds = image.Rectangle{}
+		r.pickIDs = nil
+	}
 	if width == 0 || height == 0 {
 		return nil
 	}
@@ -81,6 +119,7 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 		r.illumination = r.illumination[:0]
 	}
 	for i := range w.Objects {
+		r.currentID = i + 1
 		o := &w.Objects[i]
 		if o.Mesh == nil {
 			continue
@@ -99,9 +138,8 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 			if w.ShadowSpan > 0 {
 				r.shadow.vertices[j] = r.shadow.project(worldPos)
 			}
-			p := worldPos.sub(v.eye)
-			src := cameraVertex{Vec{v.right.dot(p), v.up.dot(p), v.forward.dot(p)}, (normal.apply(a.Normal).unit().dot(v.sun) + 1) * .5, a.U, a.V}
-			pt := corner{cameraVertex: src}
+			src := cameraVertex{v.cameraPoint(worldPos), (normal.apply(a.Normal).unit().dot(v.sun) + 1) * .5, a.U, a.V}
+			pt := corner{cameraVertex: src, worldX: worldPos.X}
 			if src.p.Z >= near {
 				pt.screen = v.project(src)
 			}
@@ -111,16 +149,20 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 		paint.imageMap.img, paint.imageMap.s, paint.imageMap.t, paint.imageMap.tint = o.BaseColorTexture, o.WrapS, o.WrapT, o.Color
 		paint.imageMap.minNearest, paint.imageMap.magNearest = o.MinNearest, o.MagNearest
 		for _, f := range mesh.faces {
+			a, b, c := &r.vertices[f[0]], &r.vertices[f[1]], &r.vertices[f[2]]
+			if r.CutX != nil {
+				x := *r.CutX
+				if a.worldX > x || b.worldX > x || c.worldX > x {
+					if a.worldX <= x || b.worldX <= x || c.worldX <= x {
+						r.cutTriangle(dst, &paint, v, f, x, w.ShadowSpan > 0)
+					}
+					continue
+				}
+			}
 			if w.ShadowSpan > 0 {
 				r.shadow.cast(f)
 			}
-			a, b, c := r.vertices[f[0]], r.vertices[f[1]], r.vertices[f[2]]
-			switch {
-			case a.p.Z >= near && b.p.Z >= near && c.p.Z >= near:
-				r.triangle(dst, &paint, a.screen, b.screen, c.screen)
-			case a.p.Z >= near || b.p.Z >= near || c.p.Z >= near:
-				r.clipped(dst, &paint, v, a.cameraVertex, b.cameraVertex, c.cameraVertex)
-			}
+			r.drawFace(dst, &paint, v, a, b, c)
 		}
 	}
 	if w.ShadowSpan > 0 {
@@ -138,6 +180,58 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 	return nil
 }
 
+func (r *Renderer) drawFace(dst *image.RGBA, paint *palette, v view, a, b, c *corner) {
+	switch {
+	case a.p.Z >= near && b.p.Z >= near && c.p.Z >= near:
+		r.triangle(dst, paint, a.screen, b.screen, c.screen)
+	case a.p.Z >= near || b.p.Z >= near || c.p.Z >= near:
+		r.clipped(dst, paint, v, a.cameraVertex, b.cameraVertex, c.cameraVertex)
+	}
+}
+
+func (from cameraVertex) lerp(to cameraVertex, t float64) cameraVertex {
+	return cameraVertex{from.p.add(to.p.sub(from.p).mul(t)), from.light + t*(to.light-from.light), from.u + t*(to.u-from.u), from.v + t*(to.v-from.v)}
+}
+
+// Slice a crossing triangle before projection. Both the shadow map and the
+// color pass receive the same polygon, including intersections behind the eye.
+func (r *Renderer) cutTriangle(dst *image.RGBA, paint *palette, v view, f face, x float64, shadows bool) {
+	var poly [4]corner
+	var shadowPoly [4]Vec
+	n := 0
+	prev := f[2]
+	for _, idx := range f {
+		a, b := &r.vertices[prev], &r.vertices[idx]
+		if (a.worldX < x && b.worldX > x) || (a.worldX > x && b.worldX < x) {
+			t := (x - a.worldX) / (b.worldX - a.worldX)
+			p := a.cameraVertex.lerp(b.cameraVertex, t)
+			poly[n] = corner{cameraVertex: p, worldX: x}
+			if p.p.Z >= near {
+				poly[n].screen = v.project(p)
+			}
+			if shadows {
+				start, end := r.shadow.vertices[prev], r.shadow.vertices[idx]
+				shadowPoly[n] = start.add(end.sub(start).mul(t))
+			}
+			n++
+		}
+		if b.worldX <= x {
+			poly[n] = *b
+			if shadows {
+				shadowPoly[n] = r.shadow.vertices[idx]
+			}
+			n++
+		}
+		prev = idx
+	}
+	for i := 2; i < n; i++ {
+		if shadows {
+			r.shadow.castTriangle(shadowPoly[0], shadowPoly[i-1], shadowPoly[i])
+		}
+		r.drawFace(dst, paint, v, &poly[0], &poly[i-1], &poly[i])
+	}
+}
+
 // Clip against the near plane before perspective division. A crossing
 // triangle becomes a triangle or a quad, including when the camera is inside.
 func (r *Renderer) clipped(dst *image.RGBA, paint *palette, v view, a, b, c cameraVertex) {
@@ -147,7 +241,7 @@ func (r *Renderer) clipped(dst *image.RGBA, paint *palette, v view, a, b, c came
 	for _, p := range [3]cameraVertex{a, b, c} {
 		if (p.p.Z >= near) != (prev.p.Z >= near) {
 			t := (near - prev.p.Z) / (p.p.Z - prev.p.Z)
-			edge := cameraVertex{prev.p.add(p.p.sub(prev.p).mul(t)), prev.light + t*(p.light-prev.light), prev.u + t*(p.u-prev.u), prev.v + t*(p.v-prev.v)}
+			edge := prev.lerp(p, t)
 			poly[n] = v.project(edge)
 			n++
 		}
@@ -235,6 +329,9 @@ func (r *Renderer) triangle(dst *image.RGBA, paint *palette, a, b, c sample) {
 				zi := y*width + x
 				if float32(q) > r.depth[zi] {
 					r.depth[zi] = float32(q)
+					if r.EnablePicking {
+						r.pickIDs[zi] = r.currentID
+					}
 					light := a.light + u*(b.light-a.light) + v*(c.light-a.light)
 					if len(r.illumination) > 0 {
 						r.illumination[zi] = uint8(min(255, max(0, (light-.5)*6*255)))

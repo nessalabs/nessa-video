@@ -139,12 +139,27 @@ func (r *resolver) world(n *script.Node) *scene3d.World {
 	}
 	parts := r.worldParts(n)
 	seenCamera := false
+	groupCounts := map[string]int{}
 	for _, ch := range n.Children {
 		if ch.Kind == "part" {
 			continue
 		}
 		if ch.Kind != "camera" {
-			w.Objects = append(w.Objects, parts.objects(ch)...)
+			objects := parts.objects(ch)
+			name, kind := ch.Kind, ch.Kind
+			if ch.Kind == "use" && len(ch.Args) > 0 {
+				name, kind = ch.Args[0].Text, "part"
+			}
+			label := name
+			if inspect, ok := ch.Prop("inspect"); ok && inspect != "" {
+				label = inspect
+			}
+			groupCounts[name]++
+			group := &scene3d.LayoutGroup{ID: fmt.Sprintf("3d/%s-%d", name, groupCounts[name]), Kind: kind, Label: label}
+			for j := range objects {
+				objects[j].LayoutGroup = group
+			}
+			w.Objects = append(w.Objects, objects...)
 			continue
 		}
 		p := worldProps{ch, r}
@@ -178,7 +193,7 @@ func (r *resolver) worldObject(ch *script.Node) []scene3d.Object {
 		p.noChildren()
 	}
 	if ch.Kind == "pendulum" {
-		p.keys("at length angle radius color texture release trail counter")
+		p.keys("at length angle radius color texture release trail counter inspect description")
 		pivot := p.vec("at", scene3d.Vec{})
 		length := p.number("length", 1, .001, 1e6)
 		angle := p.number("angle", 12, -179, 179)
@@ -197,11 +212,13 @@ func (r *resolver) worldObject(ch *script.Node) []scene3d.Object {
 		release := p.number("release", 0, 0, 1e9)
 		for i := range pair {
 			pair[i].Release = release
+			pair[i].Inspect, _ = ch.Prop("inspect")
+			pair[i].Description, _ = ch.Prop("description")
 		}
 		return pair
 	}
 
-	keys := "at scale rotate spin bounce color texture release trail"
+	keys := "at scale rotate spin bounce color texture release trail inspect description"
 	var parts []scene3d.ModelPart
 	if ch.Kind == "mesh" {
 		keys += " file"
@@ -225,6 +242,8 @@ func (r *resolver) worldObject(ch *script.Node) []scene3d.Object {
 	// Each primitive keeps its material. The authored transform and motion
 	// act around the common model origin, including for a multi-part asset.
 	o := scene3d.NewObject(parts[0].Mesh)
+	o.Inspect, _ = ch.Prop("inspect")
+	o.Description, _ = ch.Prop("description")
 	o.Release = p.number("release", 0, 0, 1e9)
 	o.At, o.Scale, o.Rotate, o.Spin = p.vec("at", o.At), p.vec("scale", o.Scale), p.vec("rotate", o.Rotate), p.vec("spin", o.Spin)
 	o.Bounce = p.number("bounce", 0, 0, 1e6)
