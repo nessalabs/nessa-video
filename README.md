@@ -1,8 +1,8 @@
 # reel
 
-reel makes short explainer videos about software from a plain text script.
-You, or an AI agent, describe each scene: the code, diagrams and boxes to
-show, and what to say about them. reel draws and animates it, reads the
+reel makes short explainer videos from a plain text script.
+You, or an AI agent, describe the 3D models, code, and diagrams in each
+scene and what to say about them. reel draws and animates it, reads the
 narration aloud and saves an MP4.
 
 A voice is built in and runs on your computer, so videos can be narrated
@@ -41,6 +41,26 @@ The four-stroke engine example animates a piston, connecting rod, crankshaft and
 ```sh
 make build
 ./bin/reel render -o engine.mp4 examples/four-stroke-engine.reel
+```
+
+On macOS, play the same file as a transparent model over your desktop with synchronized narration.
+
+```sh
+./bin/reel float examples/four-stroke-engine.reel
+./bin/reel float --timeout 12s examples/four-stroke-engine.reel
+```
+
+Drag to orbit, scroll to zoom, and Option-drag to move the model. With the model focused, Space pauses the animation and voice together, F shows controls, and Esc dismisses the window and stops the audio. The window closes when playback ends. An optional timeout starts when the window opens and keeps counting while paused.
+
+### Follow blood through the heart
+
+The heart lesson follows blood from the body through the right side of the heart to the lungs, then back through the left side and out to the body. The diagram uses blue for oxygen-poor blood and red for oxygen-rich blood. In the body, both are shades of red. The cutaway faces you, so the heart's right side appears on your left. [Lesson script](examples/human-heart.reel) · [Heart model](examples/heart/anatomy.reel) · [NHLBI guide to blood flow](https://www.nhlbi.nih.gov/health/heart/blood-flow)
+
+![Cutaway showing the right and left ventricles ejecting blood toward the lungs and body](docs/images/human-heart.png)
+
+```sh
+./bin/reel float examples/human-heart.reel
+./bin/reel render -o human-heart.mp4 examples/human-heart.reel
 ```
 
 ## Preview before exporting

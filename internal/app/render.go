@@ -65,21 +65,13 @@ func (vs Videos) Render(src string, out io.Writer, progress func(done, total int
 	v := rep.video
 	st := &stage.Stage{Tokens: v.Tokens, Measure: vs.Measure, W: v.Width, H: v.Height}
 
-	speech := map[[2]int]voice.Spoken{}
-	if v.Voice != nil && !vs.Mute {
-		if vs.NewVoice == nil || vs.EncodeAudio == nil {
-			return RenderStats{}, rep, errors.New("this build cannot narrate; render with --mute")
-		}
-		vo, err := vs.NewVoice(v.Voice)
-		if err != nil {
-			return RenderStats{}, rep, err
-		}
-		if speech, err = speakAll(context.Background(), v, vo, vs.Log); err != nil {
-			return RenderStats{}, rep, err
-		}
-		applySpeech(v, speech)
+	if v.Voice != nil && !vs.Mute && vs.EncodeAudio == nil {
+		return RenderStats{}, rep, errors.New("this build cannot narrate; render with --mute")
 	}
-	plan := motion.New(v, motion.TimingsFrom(v.Tokens))
+	plan, speech, err := rep.narratedPlan(context.Background(), vs.Mute, vs.NewVoice, vs.Log)
+	if err != nil {
+		return RenderStats{}, rep, err
+	}
 	lays := st.Layouts(plan)
 
 	n := frameCount(plan.Total, v.FPS)

@@ -21,6 +21,7 @@ const guide3D = `Build and inspect a Reel 3D scene
 
   reel ref 3d                       Full syntax and runnable examples
   reel ref web                      Browser preview, controls and file loading
+  reel float --timeout 12s FILE     Play a narrated desktop overlay on macOS
   reel check --json FILE            Check imports, variables, parts and geometry
   reel inspect --at 1 FILE          See object bounds and a legend at one second
   reel inspect --from 0 --to 3 --every-frames 15 --bounds FILE

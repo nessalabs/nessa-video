@@ -53,6 +53,8 @@ Commands:
                 Render how each scene looks once its steps have run, as PNG.
   render [-o OUT.mp4] [--scale FACTOR] [--crf N] [--preset NAME] [--mute] FILE
                 Render the whole video. --mute skips narration.
+  float [--timeout 12s] [--mute] FILE
+                Play a narrated 3D model over the macOS desktop. Esc dismisses it.
   skill         Print the reel skill: how to plan and write a good script.
   skill install [DIR]
                 Install the skill for an agent (default ~/.claude/skills/reel).
@@ -130,6 +132,8 @@ func main() {
 		os.Exit(still(os.Args[2:]))
 	case "render":
 		os.Exit(renderCmd(os.Args[2:]))
+	case "float":
+		os.Exit(floatCmd(os.Args[2:], os.Stdout, os.Stderr))
 	case "themes":
 		for _, n := range theme.Names() {
 			def := ""
@@ -430,21 +434,7 @@ func renderCmd(args []string) int {
 		Mute:        *mute,
 		EncodeAudio: aac.Encode,
 		Log:         func(m string) { fmt.Fprintln(os.Stderr, m) },
-		NewVoice: func(spec *c.VoiceSpec) (voice.Voice, error) {
-			switch spec.Engine {
-			case "elevenlabs":
-				el, err := elevenlabs.New(spec.ID, spec.Model, spec.Tune)
-				if err != nil {
-					return nil, err
-				}
-				return voice.Cached{Voice: el, Dir: voice.CacheDir()}, nil
-			case "phonon":
-				return localVoice(spec), nil
-			case "silent":
-				return voice.Silent{}, nil
-			}
-			return nil, fmt.Errorf("unknown voice engine %q", spec.Engine)
-		},
+		NewVoice:    narrationVoice,
 	}
 	last := -1
 	stats, rep, err := vs.Render(string(src), f, func(done, total int) {
@@ -476,6 +466,22 @@ func renderCmd(args []string) int {
 	fmt.Printf("%s: %d frames, %.1fs of video%s in %.2fs (%.1fx real time)\n",
 		*out, stats.Frames, stats.Duration.Seconds(), spoken, stats.Took.Seconds(), stats.Duration.Seconds()/stats.Took.Seconds())
 	return 0
+}
+
+func narrationVoice(spec *c.VoiceSpec) (voice.Voice, error) {
+	switch spec.Engine {
+	case "elevenlabs":
+		el, err := elevenlabs.New(spec.ID, spec.Model, spec.Tune)
+		if err != nil {
+			return nil, err
+		}
+		return voice.Cached{Voice: el, Dir: voice.CacheDir()}, nil
+	case "phonon":
+		return localVoice(spec), nil
+	case "silent":
+		return voice.Silent{}, nil
+	}
+	return nil, fmt.Errorf("unknown voice engine %q", spec.Engine)
 }
 
 func isTerminal() bool {

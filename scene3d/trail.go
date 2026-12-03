@@ -58,7 +58,7 @@ func (r *Renderer) drawTrail(dst *image.RGBA, w *World, v view, o *Object, now f
 			if a == 0 {
 				continue
 			}
-			for ch, col := range [3]uint8{o.Color.R, o.Color.G, o.Color.B} {
+			for ch, col := range [4]uint8{o.Color.R, o.Color.G, o.Color.B, 255} {
 				k := x*4 + ch
 				row[k] = uint8((uint32(col)*uint32(a) + uint32(row[k])*uint32(255-a) + 127) / 255)
 			}

@@ -73,3 +73,42 @@ func TestTrailOnlyDrawsItsVisibleCameraSpace(t *testing.T) {
 		t.Fatal("trail behind the camera was visible")
 	}
 }
+
+func TestTransparentWorldPreservesGeometryAndTrailAlpha(t *testing.T) {
+	w := NewWorld()
+	w.Camera = Camera{Eye: Vec{Z: 5}, FOV: 40}
+	ball := NewObject(Primitive("sphere"))
+	ball.Color = color.RGBA{255, 255, 255, 255}
+	ball.Scale = Vec{.4, .4, .4}
+	ball.Bounce = 1
+	ball.Trail = 1
+	w.Objects = []Object{ball}
+	landing := math.Sqrt(2 * ball.Bounce / w.Gravity)
+	opaque := picture(new(Renderer), w, landing)
+	// The center matches the background color exactly. Its geometry must remain.
+	w.Background = opaque.RGBAAt(80, 60)
+	opaque = picture(new(Renderer), w, landing)
+	layer := picture(&Renderer{TransparentBackground: true}, w, landing)
+	if layer.RGBAAt(80, 60) != w.Background || layer.RGBAAt(0, 0) != (color.RGBA{}) {
+		t.Fatal("background removal erased the model or left an opaque corner")
+	}
+	var trailPixels int
+	for i := 0; i < len(layer.Pix); i += 4 {
+		a := layer.Pix[i+3]
+		if a == 255 {
+			if !bytes.Equal(layer.Pix[i:i+4], opaque.Pix[i:i+4]) {
+				t.Fatal("mesh pixels differ between transparent and opaque renders")
+			}
+		} else if a > 0 {
+			trailPixels++
+			for _, ch := range layer.Pix[i : i+3] {
+				if ch > a {
+					t.Fatal("trail is not premultiplied")
+				}
+			}
+		}
+	}
+	if trailPixels == 0 {
+		t.Fatal("motion trail did not survive clear-background rendering")
+	}
+}

@@ -66,6 +66,26 @@ type Camera struct {
 	FOV, Orbit  float64
 }
 
+// OrbitView offsets the eye around Target in degrees and scales its distance
+// by 1/zoom. It leaves the authored camera's orbit speed and lens unchanged.
+// Pass finite angles and a positive finite zoom (1 for the original distance).
+func (c Camera) OrbitView(yaw, pitch, zoom float64) Camera {
+	if yaw == 0 && pitch == 0 && zoom == 1 {
+		return c
+	}
+	x, y, z := c.Eye.X-c.Target.X, c.Eye.Y-c.Target.Y, c.Eye.Z-c.Target.Z
+	horizontal := math.Hypot(x, z)
+	radius := math.Hypot(horizontal, y) / zoom
+	azimuth := math.Atan2(x, z) + math.Mod(yaw, 360)*radians
+	elevation := math.Atan2(y, horizontal)
+	if pitch != 0 {
+		elevation = min(89.9*radians, max(-89.9*radians, elevation+pitch*radians))
+	}
+	horizontal = radius * math.Cos(elevation)
+	c.Eye = Vec{X: c.Target.X + horizontal*math.Sin(azimuth), Y: c.Target.Y + radius*math.Sin(elevation), Z: c.Target.Z + horizontal*math.Cos(azimuth)}
+	return c
+}
+
 type World struct {
 	Camera     Camera
 	Light      Vec // direction from the surface towards the sun

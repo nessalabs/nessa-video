@@ -134,6 +134,7 @@ reel inspect --at 4 --focus porthole --crop square --overlaps video.reel  # meas
 reel inspect --summary --crop square --sheet worst.png video.reel  # scan every frame and report problem ranges
 reel inspect --from 0 --to 3 --every-frames 15 video.reel
 reel still --at 1 --scale 0.25 -o draft.png video.reel
+reel float --timeout 12s video.reel       # narrated 3D desktop preview on macOS
 reel render -o video.mp4 video.reel
 ```
 

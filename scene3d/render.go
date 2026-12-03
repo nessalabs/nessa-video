@@ -17,14 +17,16 @@ type Renderer struct {
 	CutX *float64
 	// EnablePicking records the visible mesh object under each pixel for ObjectAt.
 	EnablePicking bool
-	pickBounds    image.Rectangle
-	pickIDs       []int // zero is background, otherwise one plus the index in World.Objects
-	currentID     int
-	depth         []float32 // reciprocal camera depth, zero for untouched pixels
-	illumination  []uint8   // direct light available for a cast shadow to remove
-	trailCoverage []uint8   // reused for the visible bounds of one trail
-	shadow        shadowMap
-	vertices      []corner
+	// TransparentBackground leaves space around geometry clear for compositing.
+	TransparentBackground bool
+	pickBounds            image.Rectangle
+	pickIDs               []int // zero is background, otherwise one plus the index in World.Objects
+	currentID             int
+	depth                 []float32 // reciprocal camera depth, zero for untouched pixels
+	illumination          []uint8   // direct light available for a cast shadow to remove
+	trailCoverage         []uint8   // reused for the visible bounds of one trail
+	shadow                shadowMap
+	vertices              []corner
 }
 
 // ObjectAt returns the index in World.Objects of the nearest mesh surface at
@@ -81,7 +83,7 @@ func (w *World) view(width, height int, t float64) view {
 }
 
 // Draw fills dst with the world sampled at scene-local seconds, including its
-// opaque background. Use NewWorld and NewObject for defaults.
+// background unless TransparentBackground is enabled.
 func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 	if err := w.validate(); err != nil {
 		return err
@@ -108,6 +110,9 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 	}
 	bg := w.Background
 	bg.A = 255
+	if r.TransparentBackground {
+		bg = color.RGBA{}
+	}
 	draw.Draw(dst, b, image.NewUniform(bg), image.Point{}, draw.Src)
 	r.depth = slices.Grow(r.depth[:0], width*height)[:width*height]
 	clear(r.depth)
