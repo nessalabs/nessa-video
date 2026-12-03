@@ -1,0 +1,23 @@
+import inspection-port from "./submersible/porthole.reel"
+
+video "Nereid 07 · square framing"
+  size 1920x1080 fps 30
+
+tokens
+  ink-2 #24424B
+  hi #24424B
+  size-heading 36
+
+scene original 4s
+  world style=clay bg=#C8D8D6 light=0.45,1,0.72
+    camera eye=0,0,10 target=0,0,0 fov=23
+    use inspection-port at=-1.78,0,0 rotate=0,-90,0 scale=3.40 hullColor=#EF702A boltCount=4
+    use inspection-port at=1.78,0,0 rotate=0,-90,0 scale=3.40 hullColor=#198AAA boltCount=12
+  say "Orange hull (4 bolts)      Blue hull (12 bolts)"
+
+scene square-fit 3s
+  world style=clay bg=#C8D8D6 light=0.45,1,0.72
+    camera eye=0,0,10 target=0,0,0 fov=39.5
+    use inspection-port at=-1.78,0,0 rotate=0,-90,0 scale=3.40 hullColor=#EF702A boltCount=4
+    use inspection-port at=1.78,0,0 rotate=0,-90,0 scale=3.40 hullColor=#198AAA boltCount=12
+  say "Orange hull (4 bolts)      Blue hull (12 bolts)"

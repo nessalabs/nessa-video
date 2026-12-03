@@ -93,3 +93,28 @@ func TestInspectGuideInput(t *testing.T) {
 		}
 	}
 }
+
+func TestCenteredCropRatiosUseAuthoredPixelsAndShareEquivalentGuides(t *testing.T) {
+	for _, tc := range []struct {
+		w, h int
+		spec string
+		want inspectGuideRect
+	}{
+		{1920, 1080, "8:10", inspectGuideRect{"4:5", 27.5, 0, 72.5, 100}},
+		{1080, 1920, "5:4", inspectGuideRect{"5:4", 0, 27.5, 100, 72.5}},
+		{1920, 1080, "16:9", inspectGuideRect{"16:9", 0, 0, 100, 100}},
+	} {
+		got, err := inspectGuides(nil).withCrop(tc.spec, tc.w, tc.h)
+		if err != nil || len(got) != 1 || got[0].Rectangles[0] != tc.want {
+			t.Fatalf("crop %s in %dx%d: got %+v (%v)", tc.spec, tc.w, tc.h, got, err)
+		}
+	}
+	guides, err := parseInspectGuides("golden,square", 1280, 720)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := guides.withCrop("1080:1080", 1280, 720)
+	if err != nil || len(got) != 2 || got[1].Name != "square" {
+		t.Fatalf("duplicate square guide: %+v, %v", got, err)
+	}
+}

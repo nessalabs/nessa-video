@@ -10,7 +10,12 @@ import (
 	"github.com/nessalabs/nessa-video/internal/app"
 )
 
-func writeInspectFrameJSON(enc *json.Encoder, index int, frame app.InspectionFrame, rows []string, legend []inspectMark, screen screenInfo, withPosition bool) error {
+type inspectComposition struct {
+	Crops    []inspectCrop   `json:"crops,omitzero"`
+	Overlaps inspectOverlaps `json:"overlaps,omitzero"`
+}
+
+func writeInspectFrameJSON(enc *json.Encoder, index int, frame app.InspectionFrame, rows []string, legend []inspectMark, screen screenInfo, withPosition bool, composition inspectComposition) error {
 	// A hundredth of a viewport percent is under one pixel even at 4K.
 	// Trim floating-point tails so a range stays readable in agent context.
 	type reportObject struct {
@@ -32,10 +37,11 @@ func writeInspectFrameJSON(enc *json.Encoder, index int, frame app.InspectionFra
 	record := struct {
 		Frame int `json:"frame"`
 		app.InspectionFrame
+		inspectComposition
 		Objects []reportObject `json:"objects"`
 		ASCII   []string       `json:"ascii,omitempty"`
 		Legend  []inspectMark  `json:"legend,omitempty"`
-	}{index, frame, objects, rows, legend}
+	}{index, frame, composition, objects, rows, legend}
 	return enc.Encode(record)
 }
 

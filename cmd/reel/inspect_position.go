@@ -16,14 +16,18 @@ type screenInfo struct {
 	YAxis  string `json:"y_axis"`
 }
 
-// The inspector supplies the positive dimensions of the authored viewport.
-func inspectScreen(width, height int) screenInfo {
+func aspectRatio(width, height int) string {
 	divisor, remainder := width, height
 	for remainder != 0 {
 		divisor, remainder = remainder, divisor%remainder
 	}
+	return fmt.Sprintf("%d:%d", width/divisor, height/divisor)
+}
+
+// The inspector supplies the positive dimensions of the authored viewport.
+func inspectScreen(width, height int) screenInfo {
 	return screenInfo{
-		Width: width, Height: height, Aspect: fmt.Sprintf("%d:%d", width/divisor, height/divisor),
+		Width: width, Height: height, Aspect: aspectRatio(width, height),
 		Origin: "top-left", XAxis: "right", YAxis: "down",
 	}
 }

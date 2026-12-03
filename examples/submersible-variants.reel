@@ -1,5 +1,5 @@
 import nereid from "./submersible/nereid.reel"
-import porthole from "./submersible/porthole.reel"
+import inspection-port from "./submersible/porthole.reel"
 
 let orange = #EF702A
 let blue = #198AAA
@@ -13,11 +13,6 @@ tokens
   ink-2 #24424B
   hi #24424B
   size-heading 36
-
-# A swatch of hull enamel frames the same porthole used on each vessel.
-part inspection-port hullColor=#EF702A boltCount=8
-  cylinder at=-0.06,0,0 scale=0.88,0.09,0.88 rotate=0,0,90 color={hullColor}
-  use porthole boltCount={boltCount}
 
 scene lineup 4s
   world style=clay bg=#C8D8D6 light=0.45,1,0.72 shadows=12

@@ -61,7 +61,8 @@ Commands:
   ref web       Build and embed an interactive WebAssembly viewer in a chat host.
   3d --help     Quick guide to authoring, inspecting, previewing and exporting 3D.
   inspect [--at SEC | --from SEC --to SEC --every-frames N] [--focus NAME|PATH]
-          [--position] [--guides LIST] [--bounds] [--ascii] [--json] FILE
+          [--position] [--guides LIST] [--crop square|W:H] [--overlaps]
+          [--bounds] [--ascii] [--json] FILE
                 Locate objects, count a component's geometry and check framing.
   import [-o OUT.glb] FILE.blend
                 Export visible meshes from a Blender project using installed Blender.

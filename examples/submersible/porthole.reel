@@ -5,3 +5,8 @@ part porthole boltCount=8
   radial count={boltCount} axis=x start=22.5
     cylinder inspect="bolt" at=0.066,0.322,0 scale=0.038,0.025,0.038 rotate=0,0,90 color=#806543
   sphere at=0.144,0.095,0.05 scale=0.024,0.034,0.165 rotate=16,0,0 color=#ACE4DA
+
+# A swatch of hull enamel frames the same porthole used on each vessel.
+part inspection-port hullColor=#EF702A boltCount=8
+  cylinder at=-0.06,0,0 scale=0.88,0.09,0.88 rotate=0,0,90 color={hullColor}
+  use porthole boltCount={boltCount}

@@ -28,6 +28,8 @@ const guide3D = `Build and inspect a Reel 3D scene
   reel inspect --json --at 2 FILE   Read IDs and screen bounds as JSON
   reel inspect --at 4 --focus porthole --ascii=false FILE
                                     Count placed geometry and locate each instance
+  reel inspect --at 4 --focus porthole --crop square --overlaps FILE
+                                    Measure crop loss and pairwise box overlap
   reel inspect --at 4 --focus 3d/inspection-port-1/porthole-1 FILE
                                     Inspect one instance by its full path
   reel inspect --at 4 --guides golden,square --sheet guides.png FILE
@@ -69,7 +71,7 @@ func threeDHelp(args []string, out, errs io.Writer) int {
 	return 0
 }
 
-const inspectUsage = `usage: reel inspect [--at SEC | --from SEC --to SEC --every-frames N] [--ascii] [--width COLS] [--bounds] [--focus NAME|PATH] [--position] [--guides LIST] [--json] [--sheet PATH.png] [--thumb-width PX] FILE
+const inspectUsage = `usage: reel inspect [--at SEC | --from SEC --to SEC --every-frames N] [--ascii] [--width COLS] [--bounds] [--focus NAME|PATH] [--position] [--guides LIST] [--crop square|W:H] [--overlaps] [--json] [--sheet PATH.png] [--thumb-width PX] FILE
 
 Times are seconds on the full video timeline. Each time selects the zero-based
 output frame displayed then. At the end of the video, inspect the final frame.
@@ -95,6 +97,15 @@ For ranges, a frame may have zero matches; the command fails if all frames miss.
 the ASCII map and sheet, and lists guide locations in text or JSON. Square is
 a centered 1:1 crop; safe uses 5% action and 10% title insets on each edge.
 With --sheet, cyan corner marks locate the focused objects on the full frame.
+
+--crop square (or a centered aspect ratio such as 9:16) measures the percentage
+of each on-screen projected box kept and cut, and the pixels cut at each edge.
+Inside boxes include their minimum clearance. --guides square,safe also reports
+crop and safe-area measurements. Only positive-area on-screen boxes are measured.
+--overlaps reports intersecting boxes in this selection, the intersection in
+authored pixels, and the fraction of each box shared. It marks the intersection
+with ! in ASCII and red hatching on a sheet. Touching edges and 3D parent/child
+pairs are excluded. These measurements describe layout, including occluded items.
 `
 
 func inspect(args []string, out, errs io.Writer) int {
@@ -110,6 +121,8 @@ func inspect(args []string, out, errs io.Writer) int {
 	focus := fs.String("focus", "", "select a 3D component name, inspect label, or full instance path")
 	position := fs.Bool("position", false, "include pixel bounds, centers and screen axes")
 	guideList := fs.String("guides", "", "comma-separated composition guides")
+	crop := fs.String("crop", "", "measure a centered square or W:H crop")
+	overlaps := fs.Bool("overlaps", false, "report pairwise intersections of projected component boxes")
 	width := fs.Int("width", 48, "ASCII columns")
 	sheet := fs.String("sheet", "", "write a PNG contact sheet of sampled frames")
 	thumbWidth := fs.Int("thumb-width", 240, "preview frame width in the contact sheet")
@@ -176,6 +189,9 @@ func inspect(args []string, out, errs io.Writer) int {
 	}
 	screen := inspectScreen(in.Width, in.Height)
 	guides, err := parseInspectGuides(*guideList, in.Width, in.Height)
+	if err == nil && seen["crop"] {
+		guides, err = guides.withCrop(*crop, in.Width, in.Height)
+	}
 	if err != nil {
 		fmt.Fprintln(errs, "reel inspect:", err)
 		return 2
@@ -201,7 +217,7 @@ func inspect(args []string, out, errs io.Writer) int {
 	first, last := frameAt(start), frameAt(end)
 	var sheetImage *image.RGBA
 	if seen["sheet"] {
-		sheetImage, err = in.ContactSheet(cv, first, last, stride, *thumbWidth, inspectSheetOverlay(in, *focus, guides))
+		sheetImage, err = in.ContactSheet(cv, first, last, stride, *thumbWidth, inspectSheetOverlay(in, *focus, guides, *overlaps))
 		if err != nil {
 			fmt.Fprintln(errs, "reel inspect:", err)
 			return 1
@@ -238,6 +254,10 @@ func inspect(args []string, out, errs io.Writer) int {
 			return 1
 		}
 		matched = matched || len(frame.Objects) > 0
+		composition := inspectComposition{Crops: inspectCrops(frame.Objects, guides, screen)}
+		if *overlaps {
+			composition.Overlaps = findInspectOverlaps(frame.Objects, screen)
+		}
 		var rows []string
 		var legend []inspectMark
 		if draw {
@@ -246,13 +266,13 @@ func inspect(args []string, out, errs io.Writer) int {
 				sceneName, lastLegend = frame.Scene, ""
 			}
 			height := min(80, max(3, int(math.Round(float64(*width*in.Height)/float64(2*in.Width)))))
-			rows, legend = inspectDiagram(frame, symbols, *width, height, guides)
+			rows, legend = inspectDiagram(frame, symbols, *width, height, guides, composition.Overlaps, screen)
 		}
 		if *asJSON {
 			if i != first {
 				fmt.Fprint(out, ",")
 			}
-			if err := writeInspectFrameJSON(enc, i, frame, rows, legend, screen, *position); err != nil {
+			if err := writeInspectFrameJSON(enc, i, frame, rows, legend, screen, *position, composition); err != nil {
 				fmt.Fprintln(errs, err)
 				return 1
 			}
@@ -282,6 +302,10 @@ func inspect(args []string, out, errs io.Writer) int {
 			}
 			if *bounds || *position || *focus != "" || !draw {
 				writeInspectObjects(out, frame.Objects, screen, *bounds, *position)
+			}
+			writeInspectCrops(out, composition.Crops)
+			if *overlaps {
+				composition.Overlaps.WriteText(out)
 			}
 			if *focus != "" && len(frame.Objects) == 0 {
 				fmt.Fprintf(out, "  no matches for %q in this frame\n", *focus)
@@ -317,7 +341,7 @@ type inspectMark struct {
 
 // Use viewport boxes, with large ones underneath the details they contain.
 // Room coordinates and depth cannot be inferred from this ASCII projection.
-func inspectDiagram(frame app.InspectionFrame, symbols map[string]int, width, height int, guides inspectGuides) ([]string, []inspectMark) {
+func inspectDiagram(frame app.InspectionFrame, symbols map[string]int, width, height int, guides inspectGuides, overlaps inspectOverlaps, screen screenInfo) ([]string, []inspectMark) {
 	const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
 	grid := make([][]byte, height)
 	for y := range grid {
@@ -373,6 +397,7 @@ func inspectDiagram(frame app.InspectionFrame, symbols map[string]int, width, he
 		}
 		grid[b.top][b.left], grid[b.bottom][b.right] = b.mark, b.mark
 	}
+	markOverlapCells(grid, overlaps, screen)
 	rows := make([]string, len(grid))
 	for i, g := range grid {
 		rows[i] = "|" + string(g) + "|"

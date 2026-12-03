@@ -44,6 +44,7 @@ Use text bounds to check framing and motion across scenes. Inspect one draft ima
 ./bin/reel 3d --help
 ./bin/reel inspect --at 1 --bounds examples/submersible-variants.reel
 ./bin/reel inspect --at 4 --focus porthole --ascii=false examples/submersible-variants.reel
+./bin/reel inspect --at 4 --focus porthole --crop square --overlaps examples/submersible-variants.reel
 ./bin/reel inspect --at 4 --focus porthole --guides square,golden --sheet guides.png examples/submersible-variants.reel
 ./bin/reel inspect --from 3 --to 7 --every-frames 30 examples/submersible-variants.reel
 ./bin/reel inspect --from 0 --to 9 --every-frames 60 --sheet storyboard.png examples/submersible-variants.reel
@@ -51,6 +52,8 @@ Use text bounds to check framing and motion across scenes. Inspect one draft ima
 ./bin/reel render --scale 0.25 -o draft.mp4 examples/submersible-variants.reel
 ./bin/reel render -o final.mp4 examples/submersible-variants.reel
 ```
+
+The square framing example shows both portholes before and after widening the camera view. Inspect its first frame and its four-second mark to compare the box area lost to the crop, edge clearance, and pairwise overlaps. [Reel source](examples/porthole-square.reel)
 
 To show a clickable 3D model next to an agent's question, run `make web` and serve `web/` over HTTP. The camera example opens in cross-section. Click a lens or the sensor to read its explanation. The chat host receives the selection and view as structured data. [Browser integration guide](skills/reel/references/web.md)
 

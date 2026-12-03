@@ -32,6 +32,48 @@ type inspectGuide struct {
 
 type inspectGuides []inspectGuide
 
+// A crop uses the largest centered rectangle of the requested aspect ratio.
+// Its single set of edges drives measurement, the diagram and the preview.
+func centeredCrop(w, h, cropW, cropH int) inspectGuide {
+	ratio := float64(cropW) / float64(cropH)
+	width := min(float64(w), float64(h)*ratio)
+	height := min(float64(h), float64(w)/ratio)
+	x := 50 * (float64(w) - width) / float64(w)
+	y := 50 * (float64(h) - height) / float64(h)
+	aspect := aspectRatio(cropW, cropH)
+	name := aspect
+	if cropW == cropH {
+		name = "square"
+	}
+	return inspectGuide{Name: name, Mark: "#", ink: color.RGBA{248, 132, 223, 255},
+		Rectangles: []inspectGuideRect{{aspect, x, y, 100 - x, 100 - y}}}
+}
+
+func (guides inspectGuides) withCrop(spec string, w, h int) (inspectGuides, error) {
+	spec = strings.TrimSpace(spec)
+	cropW, cropH := 1, 1
+	if spec != "square" {
+		a, b, ok := strings.Cut(spec, ":")
+		var errW, errH error
+		cropW, errW = strconv.Atoi(a)
+		cropH, errH = strconv.Atoi(b)
+		if !ok || errW != nil || errH != nil || cropW < 1 || cropH < 1 {
+			return nil, fmt.Errorf("--crop needs square or a positive integer aspect ratio such as 4:5")
+		}
+	}
+	g := centeredCrop(w, h, cropW, cropH)
+	rect := g.Rectangles[0]
+	if rect.Left >= rect.Right || rect.Top >= rect.Bottom {
+		return nil, fmt.Errorf("crop ratio %q has no representable area in this viewport", spec)
+	}
+	for _, existing := range guides {
+		if existing.Name == g.Name {
+			return guides, nil
+		}
+	}
+	return append(guides, g), nil
+}
+
 func parseInspectGuides(spec string, w, h int) (inspectGuides, error) {
 	if strings.TrimSpace(spec) == "" {
 		return nil, nil
@@ -62,11 +104,7 @@ func parseInspectGuides(spec string, w, h int) (inspectGuides, error) {
 			g.X = []float64{100 - 100/math.Phi, 100 / math.Phi}
 			g.Y = g.X
 		case "square":
-			g.Mark, g.ink = "#", color.RGBA{248, 132, 223, 255}
-			side := min(w, h)
-			x := 50 * float64(w-side) / float64(w)
-			y := 50 * float64(h-side) / float64(h)
-			g.Rectangles = []inspectGuideRect{{"1:1", x, y, 100 - x, 100 - y}}
+			g = centeredCrop(w, h, 1, 1)
 		case "safe":
 			g.Mark, g.ink = "~", color.RGBA{144, 243, 157, 255}
 			g.Rectangles = []inspectGuideRect{
