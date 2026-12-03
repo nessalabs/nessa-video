@@ -8,6 +8,7 @@ import (
 
 	"github.com/nessalabs/nessa-video/internal/diag"
 	"github.com/nessalabs/nessa-video/internal/selector"
+	"github.com/nessalabs/nessa-video/scene3d"
 )
 
 // Video is the aggregate root: one script, its scenes and its style rules.
@@ -32,6 +33,7 @@ type VoiceSpec struct {
 // Scene is one shot. Root holds what is on screen, including elements
 // carried over from the previous scene. Steps say what happens, in order.
 type Scene struct {
+	World    *scene3d.World // scene-local 3D backdrop
 	Name     string
 	Duration time.Duration // 0 means automatic
 	Root     *Element

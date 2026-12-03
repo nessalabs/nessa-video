@@ -56,6 +56,7 @@ Commands:
   skill install [DIR]
                 Install the skill for an agent (default ~/.claude/skills/reel).
   ref           Print the built-in kinds, steps and properties.
+  ref 3d        Show 3D shapes, physics, textures and animation presets.
   themes        List the built-in theme packs.
   theme export NAME [DIR]
                 Copy a built-in pack to DIR (default themes/NAME) to edit it.
@@ -124,7 +125,19 @@ func main() {
 	case "theme":
 		os.Exit(themeCmd(os.Args[2:]))
 	case "ref":
-		ref()
+		if len(os.Args) == 3 && os.Args[2] == "3d" {
+			b, err := skill.Files.ReadFile("references/3d.md")
+			if err != nil {
+				fmt.Fprintln(os.Stderr, err)
+				os.Exit(1)
+			}
+			os.Stdout.Write(b)
+		} else if len(os.Args) == 2 {
+			ref()
+		} else {
+			fmt.Fprintln(os.Stderr, "usage: reel ref [3d]")
+			os.Exit(2)
+		}
 	case "skill":
 		os.Exit(skillCmd(os.Args[2:]))
 	case "version", "--version", "-v":
@@ -196,6 +209,7 @@ func ref() {
 	sec := func(title string, items []string) {
 		fmt.Printf("%s\n  %s\n\n", title, strings.Join(items, " "))
 	}
+	fmt.Println("3D scenes: world holds shapes, meshes, a camera and physics presets. Run reel ref 3d for syntax.")
 	fmt.Println("Kinds and what they take (every element also takes state= enter= exit= hidden= w= h=)")
 	for _, group := range [][]string{c.Primitives, c.Layouts, c.Blocks} {
 		for _, k := range group {

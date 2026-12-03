@@ -1,0 +1,29 @@
+video "The swing race"
+  size 1920x1080 fps 30
+
+tokens
+  ink-2 #33334B
+  hi #005F69
+  size-heading 38
+
+scene swing-race 10s
+  world style=cartoon bg=#FFF1D5 gravity=9.81 light=-0.45,1,0.45 shadows=7
+    camera eye=1.75,3.25,8.6 target=0,1.55,0 fov=29.5
+    # A tabletop experiment. Each scale is the full size in metres.
+    cylinder at=0,0.08,0 scale=5.55,0.16,2.75 color=#D39C70
+    cylinder at=0,0.19,0 scale=5.65,0.11,2.80 color=#F6CD91
+    box at=-2.12,1.69,-0.15 scale=0.17,2.92,0.17 color=#288C8E
+    box at=2.12,1.69,-0.15 scale=0.17,2.92,0.17 color=#288C8E
+    cylinder at=-2.12,0.34,-0.15 scale=0.45,0.21,0.45 color=#FFAD48
+    cylinder at=2.12,0.34,-0.15 scale=0.45,0.21,0.45 color=#FFAD48
+    box at=0,3.10,-0.15 scale=4.58,0.18,0.21 color=#4EBBB5
+    sphere at=-2.25,3.10,-0.15 scale=0.26 color=#FFAF4F
+    sphere at=2.25,3.10,-0.15 scale=0.26 color=#FFAF4F
+    cylinder at=-1.38,3.10,0.02 rotate=90,0,0 scale=0.22,0.42,0.22 color=#344B63
+    cylinder at=0.16,3.10,0.02 rotate=90,0,0 scale=0.22,0.42,0.22 color=#344B63
+    # Four times the length takes twice as long for one round trip.
+    pendulum at=-1.38,3.10,0.22 length=0.55 angle=38 radius=0.21 release=1.8 color=#FF934D texture=stripes
+    pendulum at=0.16,3.10,0.22 length=2.20 angle=38 radius=0.21 release=1.8 color=#4B9DED texture=checker
+  say "Which swing comes back ==first?=="
+  say "Watch the ==short orange swing==." at=3.5s
+  say "Orange swings ==twice== for each blue swing." at=6.5s

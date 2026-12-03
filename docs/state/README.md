@@ -60,6 +60,8 @@ defines the terms every page uses.
 
 ## What works today
 
+A scene can include a [3D world](render-3d.md) with cartoon or clay shading, textured shapes and physics presets.
+
 - `reel check FILE` parses and resolves a script and reports problems with
   line numbers and a fix hint. `--json` prints the same report for agents.
 - `reel check --explain SELECTOR FILE` shows where each property of the

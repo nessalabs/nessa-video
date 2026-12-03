@@ -19,6 +19,19 @@ with no account and no internet connection.
 - **Design notes and onboarding.** A short narrated tour of a system for
   someone new to it.
 
+## Render a silent 3D physics lesson
+
+The two pendulums in [The swing race](examples/pendulums.reel) start at the same angle. One is four times as long and takes twice as long to swing back. Change the lengths or gravity and render the experiment again. [Two drops](examples/free-fall.reel) uses clay shading and stop-motion timing to compare falling balls.
+
+```sh
+make dev
+./bin/reel ref 3d
+./bin/reel still --at 1 -o lesson.png examples/pendulums.reel
+./bin/reel render -o lesson.mp4 examples/pendulums.reel
+```
+
+Agents can assemble six built-in shapes, import OBJ geometry, or create indexed triangle meshes from Go. The [3D reference](skills/reel/references/3d.md) covers the available controls. The [renderer design and measurements](docs/state/render-3d.md) describe the physics, performance and next steps.
+
 ## How fast it is
 
 Measured on an Apple M5 laptop (10 cores), 1920×1080 at 30 fps:

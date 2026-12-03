@@ -19,6 +19,7 @@ import (
 	"github.com/nessalabs/nessa-video/internal/source"
 	"github.com/nessalabs/nessa-video/internal/source/syntax"
 	"github.com/nessalabs/nessa-video/internal/theme"
+	"github.com/nessalabs/nessa-video/scene3d"
 )
 
 // Result is a resolved video and every problem found on the way.
@@ -139,6 +140,7 @@ type seq struct {
 }
 
 type resolver struct {
+	meshes      map[string]*scene3d.Mesh
 	diags       diag.List
 	defs        map[string]*def
 	seqs        map[string]*seq
@@ -479,6 +481,12 @@ func (r *resolver) sceneChild(s *c.Scene, n *script.Node, vars map[string]string
 		n = subst(n, vars, &r.diags)
 	}
 	switch {
+	case n.Kind == "world":
+		if s.World != nil {
+			r.diags.Errorf(n.Pos, "keep one world per scene", "second world in scene %s", s.Name)
+			return
+		}
+		s.World = r.world(n)
 	case c.IsVerb(n.Kind):
 		s.Steps = append(s.Steps, r.step(n))
 		if len(n.Children) > 0 {

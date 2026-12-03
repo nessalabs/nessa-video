@@ -255,7 +255,7 @@ func (s *Stage) view(lay layout.Result, target *c.Element) (z, cx, cy float64) {
 func (s *Stage) Frame(sc *c.Scene, lay layout.Result, m motion.Moment) *render.List {
 	lay = lay.At(m.T) // live containers and set text move during the scene
 	dw, dh, scale := s.Design()
-	l := &render.List{W: s.W, H: s.H, BG: s.col("bg")}
+	l := &render.List{W: s.W, H: s.H, BG: s.col("bg"), World: sc.World, Seconds: m.T}
 	opt := s.Options()
 	area := s.Area()
 

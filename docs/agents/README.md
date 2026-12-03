@@ -45,6 +45,8 @@ and encodes an H.264 MP4 with an AAC track. It ships as one binary.
   Third-party fonts and libraries are listed in
   [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md); add any new one there.
 
+For 3D physics lessons, run `reel ref 3d` or start from [the pendulum example](../../examples/pendulums.reel). The [3D design](../state/render-3d.md) covers the renderer and its benchmarks.
+
 ## Writing scripts
 
 The [reel skill](../../skills/reel/SKILL.md) teaches script writing; it is

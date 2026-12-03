@@ -40,12 +40,13 @@ type CheckReport struct {
 
 // SceneInfo summarizes one scene.
 type SceneInfo struct {
-	Name     string  `json:"name"`
-	Elements int     `json:"elements"`
-	Steps    int     `json:"steps"`
-	Duration string  `json:"duration,omitempty"` // as written in the script
-	Start    float64 `json:"start"`              // seconds into the video
-	Seconds  float64 `json:"seconds"`            // how long it plays
+	Objects3D int     `json:"objects3d,omitempty"`
+	Name      string  `json:"name"`
+	Elements  int     `json:"elements"`
+	Steps     int     `json:"steps"`
+	Duration  string  `json:"duration,omitempty"` // as written in the script
+	Start     float64 `json:"start"`              // seconds into the video
+	Seconds   float64 `json:"seconds"`            // how long it plays
 }
 
 // Check resolves a script that reads no files.
@@ -97,6 +98,9 @@ func CheckWith(src, dir string, vo func(*c.VoiceSpec) voice.Voice) CheckReport {
 		n := 0
 		s.Root.Walk(func(*c.Element) { n++ })
 		info := SceneInfo{Name: s.Name, Elements: n - 1, Steps: len(s.Steps)}
+		if s.World != nil {
+			info.Objects3D = len(s.World.Objects)
+		}
 		if s.Duration > 0 {
 			info.Duration = s.Duration.String()
 		}
