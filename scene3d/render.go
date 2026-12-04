@@ -144,6 +144,7 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 	v := w.view(width, height, seconds)
 	if w.ShadowSpan > 0 {
 		r.illumination = slices.Grow(r.illumination[:0], width*height)[:width*height]
+		r.shadow.softness = w.ShadowSoftness
 		r.shadow.begin(w.cameraAt(seconds).Target, v.sun, w.ShadowSpan)
 	} else {
 		r.illumination = r.illumination[:0]

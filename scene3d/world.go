@@ -97,11 +97,13 @@ type World struct {
 	Style        Style
 	Cadence      Cadence
 	FreezeAt     *float64 // optional scene-local time at which the entire 3D pose is held
-	ShadowSpan   float64  // width of the sun shadow map in metres, centred on Camera.Target; zero disables it
 	Gravity      float64
 	Callouts     []Callout
 	Objects      []Object
 	Layout       []LayoutNode // authored hierarchy in draw order, when available
+
+	ShadowSpan     float64 // width of the sun shadow map in metres, centred on Camera.Target; zero disables it
+	ShadowSoftness float64 // tangent of the native light's angular half-width; zero uses the original shadow filter
 }
 
 // Float32 depth and shadow buffers define the coordinate range of the renderer.
@@ -124,6 +126,9 @@ func (w *World) validate() error {
 	}
 	if !representable(w.Gravity) || w.Gravity < 0 || !representable(w.ShadowSpan) || w.ShadowSpan < 0 {
 		return fmt.Errorf("gravity and shadow span must be finite and nonnegative")
+	}
+	if !representable(w.ShadowSoftness) || w.ShadowSoftness < 0 {
+		return fmt.Errorf("shadow softness must be finite and nonnegative")
 	}
 	if w.FreezeAt != nil && (!representable(*w.FreezeAt) || *w.FreezeAt < 0) {
 		return fmt.Errorf("freeze time must be finite and nonnegative")

@@ -11,6 +11,25 @@ import (
 	"github.com/nessalabs/nessa-video/internal/render/canvas"
 )
 
+func TestWorldShadowSoftnessInScript(t *testing.T) {
+	const start = "video \"Shadows\"\nscene box 1s\n  world style=studio shadows=6"
+	for _, tc := range []struct {
+		option string
+		want   float64
+	}{{"", 0}, {" shadow-softness=.45", .45}} {
+		rep := Check(start + tc.option + "\n    box\n")
+		if !rep.OK {
+			t.Fatal(rep.FormatText("test.reel"))
+		}
+		if got := rep.video.Scenes[0].World.ShadowSoftness; got != tc.want {
+			t.Errorf("shadow softness = %v, want %v", got, tc.want)
+		}
+	}
+	if rep := Check(start + " shadow-softness=-1\n    box\n"); rep.OK {
+		t.Fatal("negative shadow softness passed script validation")
+	}
+}
+
 func TestWorldUsesSceneTimeBehindRegularHeadings(t *testing.T) {
 	src := "video \"lesson\"\n  size 320x180\nscene shot 3s\n  world bg=#FFEEDD\n    camera eye=0,0,4\n    box spin=0,90,0 texture=checker\n"
 	cv, err := canvas.New()

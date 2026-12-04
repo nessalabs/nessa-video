@@ -73,6 +73,10 @@ The `.reel` file chooses each material's finish and sRGB tint. The blue scene se
 
 ![Matched brass drum close-ups with the native clay and studio styles](docs/images/music-box-native-studio.jpg)
 
+For soft cast shadows, set `shadows=6 shadow-softness=.28` on the world. The first value covers a six-metre region around the camera target. The second controls how quickly the edge spreads as a part rises above the table. A foot touching the table casts a tighter shadow than the raised crank. [Blue music box](examples/music-box-blue.reel)
+
+![The same view of the blue cabinet and crank with original and soft native shadows](docs/images/music-box-soft-shadows.jpg)
+
 A named landmark can sit on a real mesh edge, a triangle, a tube or the intersection of two segments. `snap=table.center pin=hole aim=tip toward=table.edge` seats one point and aligns a direction. Inspect the gaps in world coordinates while the shot plays. [Tilting jig](examples/align-joints.reel) · [Repaired heart](examples/heart-references.reel) · [Design and experiment results](docs/world-authoring.md)
 
 ```sh
