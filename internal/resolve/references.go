@@ -199,6 +199,12 @@ func (p worldProps) resolveLandmark(refs localReferences) (scene3d.Vec, bool) {
 	name, _ := p.Prop("on")
 	shape := refs.names[name]
 	if objects, found := refs.surfaces[shape]; found && (shape.Kind != "tube" || p.hasSurfaceSelector()) {
+		// Painted draw parts share the original authored mesh for every landmark.
+		if len(objects) > 0 && objects[0].Mesh.Unpainted() != objects[0].Mesh {
+			shape := objects[0]
+			shape.Mesh = shape.Mesh.Unpainted()
+			return p.surfaceLandmark([]scene3d.Object{shape})
+		}
 		return p.surfaceLandmark(objects)
 	}
 	tube, ok := refs.tubes[shape]

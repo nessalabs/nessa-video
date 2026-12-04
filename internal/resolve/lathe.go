@@ -1,11 +1,13 @@
 package resolve
 
 import (
+	"image/color"
+
 	"github.com/nessalabs/nessa-video/internal/script"
 	"github.com/nessalabs/nessa-video/scene3d"
 )
 
-func (r *resolver) latheParts(n *script.Node) []scene3d.ModelPart {
+func (r *resolver) latheParts(n *script.Node, base color.RGBA) []scene3d.ModelPart {
 	p := worldProps{n, r}
 	sides := p.sides()
 	if sides == 0 {
@@ -20,9 +22,21 @@ func (r *resolver) latheParts(n *script.Node) []scene3d.ModelPart {
 		}
 	}
 	profile := make([]scene3d.ProfilePoint, 0, len(n.Children))
+	var paints []scene3d.SurfacePaint
 	for _, ch := range n.Children {
+		if ch.Kind == "paint" {
+			child := worldProps{ch, r}
+			child.keys("y color")
+			child.uniqueProps()
+			band, ok := child.paintBand("lathe", "y", base)
+			if !ok {
+				return nil
+			}
+			paints = append(paints, band)
+			continue
+		}
 		if ch.Kind != "point" {
-			r.diags.Errorf(ch.Pos, "use point radius height", "unknown lathe row %q", ch.Kind)
+			r.diags.Errorf(ch.Pos, "use point radius height or paint y=FROM,TO color=#RRGGBB", "unknown lathe row %q", ch.Kind)
 			return nil
 		}
 		vals, ok := (worldProps{ch, r}).coordinates(2, "use point radius height")
@@ -36,5 +50,9 @@ func (r *resolver) latheParts(n *script.Node) []scene3d.ModelPart {
 		r.diags.Errorf(n.Pos, "check the lathe profile and sampling", "%v", err)
 		return nil
 	}
-	return []scene3d.ModelPart{{Mesh: mesh, Color: scene3d.NewObject(mesh).Color}}
+	parts, err := mesh.PaintHeight(base, paints)
+	if err != nil {
+		r.diags.Errorf(n.Pos, "check the paint ranges and surface complexity", "%v", err)
+	}
+	return parts
 }

@@ -256,7 +256,8 @@ func (r *resolver) worldObject(ch *script.Node) []scene3d.Object {
 		overrideColor = false // loftParts applies the base tint before painting individual surfaces.
 	} else if ch.Kind == "lathe" {
 		keys += " sides angle"
-		parts = r.latheParts(ch)
+		parts = r.latheParts(ch, surface.tint)
+		overrideColor = false
 	} else if m := scene3d.Primitive(ch.Kind); m != nil {
 		parts = []scene3d.ModelPart{{Mesh: m, Color: scene3d.NewObject(m).Color}}
 	} else {

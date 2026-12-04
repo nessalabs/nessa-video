@@ -62,6 +62,27 @@ func (p worldProps) interval(key string) (float64, float64, bool) {
 	return from, to, true
 }
 
+// Paint intervals use the same precedence and color syntax on both turned shapes.
+func (p worldProps) paintBand(shape, axis string, base color.RGBA) (scene3d.SurfacePaint, bool) {
+	if len(p.Children) != 0 {
+		p.r.diags.Errorf(p.Children[0].Pos, "place each paint directly under "+shape, "unexpected child of paint")
+		return scene3d.SurfacePaint{}, false
+	}
+	if _, ok := p.Prop("color"); !ok {
+		p.r.diags.Errorf(p.Pos, "give the band a color such as #FF8844", "%s paint needs color", shape)
+		return scene3d.SurfacePaint{}, false
+	}
+	from, to, ok := p.interval(axis)
+	if !ok {
+		return scene3d.SurfacePaint{}, false
+	}
+	if axis == "angle" && (from < 0 || to > 360) {
+		p.bad("angle", "use degrees in the range 0 to 360")
+		return scene3d.SurfacePaint{}, false
+	}
+	return scene3d.SurfacePaint{Axis: axis, From: from, To: to, Color: p.color("color", base)}, true
+}
+
 func (r *resolver) loftParts(n *script.Node, base color.RGBA) []scene3d.ModelPart {
 	p := worldProps{n, r}
 	sides := p.sides()
@@ -89,33 +110,21 @@ func (r *resolver) loftParts(n *script.Node, base color.RGBA) []scene3d.ModelPar
 			sections = append(sections, scene3d.LoftSection{Z: v[0], RadiusX: v[1], RadiusY: v[2]})
 		case "paint":
 			child.keys("z angle color")
-			if len(ch.Children) != 0 {
-				r.diags.Errorf(ch.Children[0].Pos, "place each paint directly under loft", "unexpected child of paint")
-				return nil
-			}
 			_, hasZ := ch.Prop("z")
 			_, hasAngle := ch.Prop("angle")
 			if hasZ == hasAngle {
 				r.diags.Errorf(ch.Pos, "use angle=FROM,TO or z=FROM,TO", "loft paint needs one range")
 				return nil
 			}
-			if _, ok := ch.Prop("color"); !ok {
-				r.diags.Errorf(ch.Pos, "give the band a color such as #FF8844", "loft paint needs color")
-				return nil
-			}
 			axis := "z"
 			if hasAngle {
 				axis = "angle"
 			}
-			from, to, ok := child.interval(axis)
+			band, ok := child.paintBand("loft", axis, base)
 			if !ok {
 				return nil
 			}
-			if hasAngle && (from < 0 || to > 360) {
-				child.bad("angle", "use degrees in the range 0 to 360")
-				return nil
-			}
-			paints = append(paints, scene3d.LoftPaint{Axis: axis, From: from, To: to, Color: child.color("color", base)})
+			paints = append(paints, band)
 		default:
 			r.diags.Errorf(ch.Pos, "use section or paint inside loft", "unknown loft child %q", ch.Kind)
 			return nil

@@ -13,13 +13,16 @@ type LoftSection struct {
 	Z, RadiusX, RadiusY float64
 }
 
-// LoftPaint colors a band of the curved surface. Axis is "angle" in degrees
-// or "z" in local metres. Later bands take precedence; caps keep the base color.
-type LoftPaint struct {
+// SurfacePaint colors a band in local metres or degrees around the shape's axis.
+// Later bands take precedence where ranges overlap.
+type SurfacePaint struct {
 	Axis     string
 	From, To float64
 	Color    color.RGBA
 }
+
+// LoftPaint supports angle and z ranges on a loft.
+type LoftPaint = SurfacePaint
 
 // NewLoft constructs a closed mesh with smooth sides, flat caps and one draw
 // part per visible color. Extra rings and meridians put paint edges at the
@@ -77,8 +80,8 @@ func NewLoft(sections []LoftSection, sides int, base color.RGBA, paints []LoftPa
 		a, b := sections[max(0, i-1)], sections[min(len(sections)-1, i+1)]
 		slopes[i] = LoftSection{RadiusX: (b.RadiusX - a.RadiusX) / (b.Z - a.Z), RadiusY: (b.RadiusY - a.RadiusY) / (b.Z - a.Z)}
 	}
-	angularPaint := loftBands(angles, "angle", paints)
-	axialPaint := loftBands(zs, "z", paints)
+	angularPaint := paintBands(angles, "angle", paints)
+	axialPaint := paintBands(zs, "z", paints)
 	materials := map[color.RGBA]*Mesh{}
 	var parts []ModelPart
 	meshFor := func(c color.RGBA) *Mesh {
@@ -130,7 +133,7 @@ func NewLoft(sections []LoftSection, sides int, base color.RGBA, paints []LoftPa
 
 // Sweep each axis independently. Record the last applicable paint by index so
 // crossing bands can choose the later color without scanning paints per face.
-func loftBands(cuts []float64, axis string, paints []LoftPaint) []int {
+func paintBands(cuts []float64, axis string, paints []SurfacePaint) []int {
 	ids := make([]int, len(cuts)-1)
 	// Visiting in reverse lets us skip intervals already assigned a later paint.
 	next := make([]int, len(cuts))

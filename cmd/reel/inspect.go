@@ -63,7 +63,9 @@ A part declares props with defaults. A use supplies values and a placement.
 
 Use {propName} inside a part. Create ellipses with loft/section,
 round profiles with lathe/point, straight rows with repeat 6 step=.2,0,0,
-and rings with radial. Read reel 3d help repeat for examples.
+and rings with radial. Inside a lathe use paint y=.4,.6 color=#267078 to tint
+a height band directly on the mesh. Later paint rows win where bands overlap.
+Read reel 3d help repeat for rows and rings.
 Give wood and metal the same tint with named materials. See reel 3d help material.
 Use world style=studio for native reflections on metal and varnished wood.
 For a vessel, cable or rail, share one route between its surface and travelers:
