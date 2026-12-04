@@ -37,6 +37,8 @@ part drum
     point .353 1.072
     point .298 1.11
     point 0 1.11
+  repeat 15 at=-.971,0,0 step=.13,0,0
+    use engraving
   cylinder rotate=0,0,90 scale=.121,2.95,.121 material=steel
   use endplate at=1.108,0,0
   use endplate at=-1.108,0,0 mirror=x
@@ -94,18 +96,20 @@ part comb-bridge
 part tooth-row angle=0 pluck=0s weight=.135
   use pin-sprocket rotate={angle},0,0
     do wind turn=120,0,0
-  use engraving at=-.061,0,0
   use tine at=0,-.098,.815 rotate=12.10,0,0 weight={weight}
     oscillate rotate=3.5,0,0 period=.124s start={pluck} duration=.32s
 
-# Hairlines separate the note tracks. The concentric geometry is stationary
-# under rotation about the cylinder's own axis.
+# The turned edges between tracks reflect in the same brass as the barrel.
+# Match its 96 sides and rotate them together so the fine edges stay seated.
 part engraving
-  lathe rotate=0,0,-90 material=antique-brass sides=80
-    point .3749 -.0022
-    point .3757 -.0008
-    point .3757 .0008
-    point .3749 .0022
+  lathe rotate=0,0,-90 material=drum-brass sides=96
+    point .37496 -.003
+    point .37516 -.00171
+    point .37527 -.0009
+    point .37532 0
+    point .37527 .0009
+    point .37516 .00171
+    point .37496 .003
 
 part pin
   cylinder at=0,.376,0 scale=.049,.006,.049 material=antique-brass

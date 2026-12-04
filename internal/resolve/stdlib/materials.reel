@@ -1,0 +1,10 @@
+# Import just the surfaces you use. An object's color= keeps its selected finish.
+material sandstone finish=stone color=#AC957E
+material slate finish=stone color=#5C6465
+material terracotta finish=stone color=#A96543
+material limewash finish=stone color=#EAE1CC
+material oak finish=wood color=#96724D
+material iron finish=metal color=#66696A
+material silver finish=metal color=#C7C6C1
+material copper finish=metal color=#B87B58
+material brass finish=brushed-metal color=#D4A653

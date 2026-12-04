@@ -181,7 +181,7 @@ type Object struct {
 	Color                   color.RGBA
 	MaterialName            string // declared name before import aliases; identifies the material together with MaterialFile
 	MaterialFile            string // declaring module, empty for the entry script; never an absolute host path
-	Finish                  string // optional surface finish ("wood", "metal" or "brushed-metal")
+	Finish                  string // optional surface finish (see SupportsFinish)
 	Texture                 Texture
 	Release                 float64 // hold the initial pose until this many scene-local seconds
 	Bounce                  float64 // release height above At; an ideal elastic vertical bounce

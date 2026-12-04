@@ -245,3 +245,23 @@ func TestAbsoluteMaterialImportsHavePortableIdentifiers(t *testing.T) {
 		t.Errorf("without entry dir: identifiers must be distinct, stable and portable: %q, %q", fa, fb)
 	}
 }
+
+func TestStandardMaterialPaletteWithoutFileAccess(t *testing.T) {
+	res := Script(`import { sandstone as rock, brass, oak } from "std:materials"
+video "Surfaces"
+scene samples
+  world style=studio
+    box material=rock color=#80786D
+    sphere material=brass
+    cylinder material=oak`)
+	if res.Diags.HasErrors() {
+		t.Fatal(res.Diags)
+	}
+	objects := res.Video.Scenes[0].World.Objects
+	assertMaterial(t, objects[0], "sandstone", "stone", color.RGBA{0x80, 0x78, 0x6D, 255})
+	assertMaterial(t, objects[1], "brass", "brushed-metal", color.RGBA{0xD4, 0xA6, 0x53, 255})
+	assertMaterial(t, objects[2], "oak", "wood", color.RGBA{0x96, 0x72, 0x4D, 255})
+	if objects[0].MaterialFile != "std:materials" {
+		t.Error(objects[0].MaterialFile)
+	}
+}

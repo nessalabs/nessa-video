@@ -26,18 +26,24 @@ def material(item):
     stretch = tree.nodes.new("ShaderNodeVectorMath")
     stretch.operation = "MULTIPLY"
     tree.links.new(coordinates.outputs["Object"], stretch.inputs[0])
-    if kind == "wood":
-        stretch.inputs[1].default_value = (.54, 7.4, 7.4)
-        fine_scale, roughness, bump_strength, bump_distance = 24.6, .34, .16, .00117
-        shader.inputs["Coat Weight"].default_value = .30
-        shader.inputs["Coat Roughness"].default_value = .19
+    if kind in ("wood", "stone"):
+        if kind == "stone":
+            stretch.inputs[1].default_value = (1, 1, 1)
+            fine_scale, roughness, bump_strength, bump_distance = 21.6, .84, .14, .001
+            coarse_scale, distortion, tone_range = 2.4, .12, (.76, 1.24)
+        else:
+            stretch.inputs[1].default_value = (.54, 7.4, 7.4)
+            fine_scale, roughness, bump_strength, bump_distance = 24.6, .34, .16, .00117
+            shader.inputs["Coat Weight"].default_value = .30
+            shader.inputs["Coat Roughness"].default_value = .19
+            coarse_scale, distortion, tone_range = 6.12, .65, (.43, 1.32)
         grain = tree.nodes.new("ShaderNodeTexNoise")
-        grain.inputs["Scale"].default_value = 6.12
+        grain.inputs["Scale"].default_value = coarse_scale
         grain.inputs["Detail"].default_value = 3.2
-        grain.inputs["Distortion"].default_value = .65
+        grain.inputs["Distortion"].default_value = distortion
         tree.links.new(stretch.outputs["Vector"], grain.inputs["Vector"])
         tones = tree.nodes.new("ShaderNodeValToRGB")
-        for element, position, gain in zip(tones.color_ramp.elements, (.22, .78), (.43, 1.32)):
+        for element, position, gain in zip(tones.color_ramp.elements, (.22, .78), tone_range):
             element.position = position
             element.color = tuple(min(1, v * gain) for v in tint[:3]) + (1,)
         tree.links.new(grain.outputs["Fac"], tones.inputs["Fac"])

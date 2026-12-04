@@ -127,6 +127,7 @@ func TestStudioFiltersUnresolvedSurfaceDetail(t *testing.T) {
 		closeDistance float64
 	}{
 		{"wood", Vec{Z: 1}, 1.5},
+		{"stone", Vec{Z: 1}, 1.5},
 		{"brushed-metal", Vec{.2, .5, 1}, .25},
 	} {
 		t.Run(tc.finish, func(t *testing.T) {

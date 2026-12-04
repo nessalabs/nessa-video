@@ -228,7 +228,7 @@ func (r *resolver) readModule(n *script.Node, path string, chain []string) *reel
 	if name, builtin := strings.CutPrefix(path, "std:"); builtin && filepath.Ext(path) == "" {
 		data, err = standardModules.ReadFile("stdlib/" + name + ".reel")
 		if err != nil {
-			r.diags.Errorf(n.Pos, "built-in modules: std:markers, std:instruments, std:actions, std:people", "unknown standard module %q", path)
+			r.diags.Errorf(n.Pos, "built-in modules: std:markers, std:instruments, std:actions, std:people, std:materials", "unknown standard module %q", path)
 			return nil
 		}
 	} else if r.opt.ReadFile == nil {

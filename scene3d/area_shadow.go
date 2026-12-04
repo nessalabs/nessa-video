@@ -18,7 +18,10 @@ type shadowDirection struct {
 	depth []float32
 }
 
-type areaShadow struct{ dirs [areaSamples]shadowDirection }
+type areaShadow struct {
+	dirs     [areaSamples]shadowDirection
+	vertices []shadowVertex
+}
 
 func (a *areaShadow) begin(softness, scale float64) {
 	for k := range a.dirs {
@@ -48,6 +51,45 @@ func (a *areaShadow) cast(v0, v1, v2 Vec) {
 	for i := range a.dirs {
 		d := &a.dirs[i]
 		drawShadowTriangle(d.depth, areaSize, d.point(v0), d.point(v1), d.point(v2))
+	}
+}
+
+type shadowVertex struct {
+	p                        Vec
+	left, right, top, bottom int16
+}
+
+// Cache each vertex's sample interval. Most fine bevel triangles touch no
+// shadow texel; integer bounds reject these without recomputing floors for
+// all three vertices of each incident face.
+func shadowInterval(p float64) (int16, int16) {
+	n := min(float64(areaSize), max(-1, p-.5))
+	return int16(max(0, math.Ceil(n))), int16(min(float64(areaSize-1), math.Floor(n)))
+}
+
+// Shared vertices need one shear per disk direction, independent of how
+// many mesh faces reference them. Walk one map at a time for locality.
+func (a *areaShadow) castMesh(vertices []Vec, faces []face) {
+	a.vertices = slices.Grow(a.vertices[:0], len(vertices))[:len(vertices)]
+	for i := range a.dirs {
+		d := &a.dirs[i]
+		for j, p := range vertices {
+			v := d.point(p)
+			lo, hi := shadowInterval(v.X)
+			top, bottom := shadowInterval(v.Y)
+			a.vertices[j] = shadowVertex{v, lo, hi, top, bottom}
+		}
+		for _, f := range faces {
+			p, q, r := &a.vertices[f[0]], &a.vertices[f[1]], &a.vertices[f[2]]
+			x0, x1 := min(p.left, q.left, r.left), max(p.right, q.right, r.right)
+			if x0 > x1 {
+				continue
+			}
+			y0, y1 := min(p.top, q.top, r.top), max(p.bottom, q.bottom, r.bottom)
+			if y0 <= y1 {
+				rasterShadowTriangle(d.depth, areaSize, p.p, q.p, r.p, int(x0), int(x1), int(y0), int(y1))
+			}
+		}
 	}
 }
 

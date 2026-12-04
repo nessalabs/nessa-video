@@ -8,7 +8,9 @@ import (
 func isMetalFinish(finish string) bool { return finish == "metal" || finish == "brushed-metal" }
 
 // SupportsFinish reports whether a material can explicitly select this finish.
-func SupportsFinish(finish string) bool { return finish == "wood" || isMetalFinish(finish) }
+func SupportsFinish(finish string) bool {
+	return finish == "wood" || finish == "stone" || isMetalFinish(finish)
+}
 
 // Project a camera ray onto a surface's local axis so the texture follows
 // the object even on meshes without UVs. Pixel coordinates refer to sample centres.

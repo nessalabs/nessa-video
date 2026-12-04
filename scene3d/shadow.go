@@ -52,6 +52,17 @@ func (s *shadowMap) cast(f face) {
 	s.castTriangle(s.vertices[f[0]], s.vertices[f[1]], s.vertices[f[2]])
 }
 
+func (s *shadowMap) castMesh(faces []face) {
+	if s.areaMix > 0 {
+		s.area.castMesh(s.vertices, faces)
+	}
+	if s.areaMix < 1 {
+		for _, f := range faces {
+			drawShadowTriangle(s.depth, shadowSize, s.vertices[f[0]], s.vertices[f[1]], s.vertices[f[2]])
+		}
+	}
+}
+
 func (s *shadowMap) castTriangle(a, b, c Vec) {
 	if s.areaMix > 0 {
 		s.area.cast(a, b, c)
@@ -64,10 +75,17 @@ func (s *shadowMap) castTriangle(a, b, c Vec) {
 
 func drawShadowTriangle(depth []float32, size int, a, b, c Vec) {
 	x0, x1 := pixelBounds(a.X, b.X, c.X, size)
-	y0, y1 := pixelBounds(a.Y, b.Y, c.Y, size)
-	if x0 > x1 || y0 > y1 {
+	if x0 > x1 {
 		return
 	}
+	y0, y1 := pixelBounds(a.Y, b.Y, c.Y, size)
+	if y0 > y1 {
+		return
+	}
+	rasterShadowTriangle(depth, size, a, b, c, x0, x1, y0, y1)
+}
+
+func rasterShadowTriangle(depth []float32, size int, a, b, c Vec, x0, x1, y0, y1 int) {
 	b, c = b.sub(a), c.sub(a)
 	det := b.X*c.Y - b.Y*c.X
 	if math.Abs(det) < 1e-9 {
@@ -129,30 +147,35 @@ func (s *shadowMap) shade(dst *image.RGBA, v view, depth []float32, illumination
 			i := y*w + x
 			if q := depth[i]; q > 0 && illumination[i] > 0 {
 				p := eye.add(ray.mul(1 / float64(q)))
-				sx, sy := p.X-.5, p.Y-.5
-				if sx >= 0 && sy >= 0 && sx < shadowSize-1 && sy < shadowSize-1 {
-					var point, disk float64
-					if s.areaMix < 1 {
-						point = .26 * s.pointCoverage(sx, sy, float32(p.Z)+pointBias) * float64(illumination[i]) / 255
-					}
-					if s.areaMix > 0 {
-						disk = .55 * s.area.coverage(p, diskBias) * float64(illumination[i]) / 255
-					}
-					if point > 0 || disk > 0 {
-						k := y*dst.Stride + x*4
-						for ch, ink := range [3]float64{57, 52, 89} {
-							base := float64(dst.Pix[k+ch])
-							// Keep the existing point-light ink at zero softness.
-							// An area light removes only its direct contribution.
-							hard := base + (ink-base)*point
-							soft := base * (1 - disk)
-							dst.Pix[k+ch] = uint8(hard*(1-s.areaMix) + soft*s.areaMix)
-						}
-					}
-				}
+				k := y*dst.Stride + 4*x
+				s.shadePixel(dst.Pix[k:k+4], p, illumination[i], pointBias, diskBias)
 			}
 			ray = ray.add(dx)
 		}
 		row = row.add(dy)
+	}
+}
+
+func (s *shadowMap) shadePixel(pix []uint8, p Vec, light uint8, pointBias, diskBias float32) {
+	sx, sy := p.X-.5, p.Y-.5
+	if sx >= 0 && sy >= 0 && sx < shadowSize-1 && sy < shadowSize-1 {
+		var point, disk float64
+		if s.areaMix < 1 {
+			point = .26 * s.pointCoverage(sx, sy, float32(p.Z)+pointBias) * float64(light) / 255
+		}
+		if s.areaMix > 0 {
+			disk = .55 * s.area.coverage(p, diskBias) * float64(light) / 255
+		}
+		if point > 0 || disk > 0 {
+
+			for ch, ink := range [3]float64{57, 52, 89} {
+				base := float64(pix[ch])
+				// Keep the existing point-light ink at zero softness.
+				// An area light removes only its direct contribution.
+				hard := base + (ink-base)*point
+				soft := base * (1 - disk)
+				pix[ch] = uint8(hard*(1-s.areaMix) + soft*s.areaMix)
+			}
+		}
 	}
 }

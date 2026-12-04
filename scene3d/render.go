@@ -28,6 +28,9 @@ type Renderer struct {
 	shadow                shadowMap
 	vertices              []corner
 	labels                calloutPainter
+	detail                coverageBuffer
+	poses                 []casterPose
+	staticShadows         casterCache
 }
 
 // ObjectAt returns the index in World.Objects of the nearest mesh surface at
@@ -142,10 +145,21 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 	r.depth = slices.Grow(r.depth[:0], width*height)[:width*height]
 	clear(r.depth)
 	v := w.view(width, height, seconds)
+	r.poses = slices.Grow(r.poses[:0], len(w.Objects))[:len(w.Objects)]
+	for i := range w.Objects {
+		o := &w.Objects[i]
+		at, axes := o.pose(seconds, w.Gravity)
+		r.poses[i] = casterPose{o.Mesh, at, o.Scale, axes}
+	}
+	r.detail.prepare(w, v, width, height, r.poses, bg)
+	var fixed []bool
 	if w.ShadowSpan > 0 {
 		r.illumination = slices.Grow(r.illumination[:0], width*height)[:width*height]
 		r.shadow.softness = w.ShadowSoftness
 		r.shadow.begin(w.cameraAt(seconds).Target, v.sun, w.ShadowSpan)
+		if r.CutX == nil {
+			fixed = r.staticShadows.prepare(&r.shadow, r.poses, w.Objects)
+		}
 	} else {
 		r.illumination = r.illumination[:0]
 	}
@@ -160,23 +174,27 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 	}
 	for i := range w.Objects {
 		r.currentID = i + 1
+		if len(r.detail.cells) > 0 {
+			r.detail.weight = float32(r.detail.weights[i])
+		}
 		o := &w.Objects[i]
 		if o.Mesh == nil {
 			continue
 		}
-		at, rot := o.pose(seconds, w.Gravity)
-		m := basis{rot.x.mul(o.Scale.X), rot.y.mul(o.Scale.Y), rot.z.mul(o.Scale.Z)}
+		pose := r.poses[i]
+		at, rot, m := pose.at, pose.axes, pose.transform()
+		casts := w.ShadowSpan > 0 && (fixed == nil || !fixed[i])
 		// Inverse transpose preserves normals under non-uniform scale.
 		normal := basis{rot.x.mul(1 / o.Scale.X), rot.y.mul(1 / o.Scale.Y), rot.z.mul(1 / o.Scale.Z)}
 		mesh := o.Mesh
 		r.vertices = slices.Grow(r.vertices[:0], len(mesh.vertices))[:len(mesh.vertices)]
-		if w.ShadowSpan > 0 {
+		if casts {
 			r.shadow.vertices = slices.Grow(r.shadow.vertices[:0], len(mesh.vertices))[:len(mesh.vertices)]
 		}
 		studioSurface := w.Style == Studio && (isMetalFinish(o.Finish) || o.Finish == "wood")
 		for j, a := range mesh.vertices {
 			worldPos := m.apply(a.Position).add(at)
-			if w.ShadowSpan > 0 {
+			if casts {
 				r.shadow.vertices[j] = r.shadow.project(worldPos)
 			}
 			n := normal.apply(a.Normal).unit()
@@ -199,6 +217,7 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 		}
 		paint := material(w.Style, o.Texture, o.Color)
 		paint.finish = o.Finish
+		paint.plain = o.Finish == "" && o.Texture == Solid && o.BaseColorTexture == nil
 		if isMetalFinish(o.Finish) {
 			paint.metalRig = rig
 		} else {
@@ -213,6 +232,12 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 				along:  v.grainAxis(at, rot.x.mul(15)),
 				across: v.grainAxis(at, rot.y.mul(141)), depth: v.grainAxis(at, rot.z.mul(141)),
 			}
+		}
+		if w.Style == Studio && paint.finish == "stone" {
+			paint.grain = surfaceNoise()
+			paint.along = v.grainAxis(at, rot.x.mul(2.4))
+			paint.across = v.grainAxis(at, rot.y.mul(2.4))
+			paint.grainZ = v.grainAxis(at, rot.z.mul(2.4))
 		}
 		if paint.finish == "wood" {
 			// Grain runs along local X; its cross-grain varies on both the top
@@ -231,6 +256,10 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 		}
 		paint.imageMap.img, paint.imageMap.s, paint.imageMap.t, paint.imageMap.tint = o.BaseColorTexture, o.WrapS, o.WrapT, o.Color
 		paint.imageMap.minNearest, paint.imageMap.magNearest = o.MinNearest, o.MagNearest
+		batchShadow := casts && r.CutX == nil
+		if batchShadow {
+			r.shadow.castMesh(mesh.faces)
+		}
 		for _, f := range mesh.faces {
 			a, b, c := &r.vertices[f[0]], &r.vertices[f[1]], &r.vertices[f[2]]
 			if r.CutX != nil {
@@ -242,15 +271,18 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 					continue
 				}
 			}
-			if w.ShadowSpan > 0 {
+			if casts && !batchShadow {
 				r.shadow.cast(f)
 			}
 			r.drawFace(dst, &paint, v, a, b, c)
 		}
 	}
+	var shadows *shadowMap
 	if w.ShadowSpan > 0 {
-		r.shadow.shade(dst, v, r.depth, r.illumination)
+		shadows = &r.shadow
+		shadows.shade(dst, v, r.depth, r.illumination)
 	}
+	r.detail.resolve(dst, v, shadows)
 	if w.Style == Cartoon {
 		r.ink(dst)
 	}
@@ -324,6 +356,13 @@ func (r *Renderer) cutTriangle(dst *image.RGBA, paint *palette, v view, f face, 
 // Clip against the near plane before perspective division. A crossing
 // triangle becomes a triangle or a quad, including when the camera is inside.
 func (r *Renderer) clipped(dst *image.RGBA, paint *palette, v view, a, b, c cameraVertex) {
+	poly, n := nearPolygon(v, a, b, c)
+	for i := 2; i < n; i++ {
+		r.triangle(dst, paint, poly[0], poly[i-1], poly[i])
+	}
+}
+
+func nearPolygon(v view, a, b, c cameraVertex) ([4]sample, int) {
 	var poly [4]sample
 	n := 0
 	prev := c
@@ -340,12 +379,11 @@ func (r *Renderer) clipped(dst *image.RGBA, paint *palette, v view, a, b, c came
 		}
 		prev = p
 	}
-	for i := 2; i < n; i++ {
-		r.triangle(dst, paint, poly[0], poly[i-1], poly[i])
-	}
+	return poly, n
 }
 
 type palette struct {
+	plain                 bool
 	imageMap              imageMap
 	texture               Texture
 	colors                [2][128]color.RGBA
@@ -395,7 +433,7 @@ func (r *Renderer) triangle(dst *image.RGBA, paint *palette, a, b, c sample) {
 	width, height := dst.Bounds().Dx(), dst.Bounds().Dy()
 	x0, x1 := pixelBounds(a.x, b.x, c.x, width)
 	y0, y1 := pixelBounds(a.y, b.y, c.y, height)
-	if x0 > x1 || y0 > y1 {
+	if (x0 > x1 || y0 > y1) && len(r.detail.cells) == 0 {
 		return
 	}
 	bx, by, cx, cy := b.x-a.x, b.y-a.y, c.x-a.x, c.y-a.y
@@ -420,10 +458,49 @@ func (r *Renderer) triangle(dst *image.RGBA, paint *palette, a, b, c sample) {
 		}
 	}
 	dnB, dnC := b.studioNormal.sub(a.studioNormal), c.studioNormal.sub(a.studioNormal)
+	shader := fragmentShader{paint, &a, &b, &c, du, dv, dq, dnB, dnC, ux, vx, mixedFilter}
+
+	// Flat faces can reuse their diffuse tint at every pixel. The
+	// studio exposure still varies with position over the surface.
+	flat := paint.plain && a.light == b.light && b.light == c.light
+	flatColor := paint.colors[0][int(min(127, max(0, a.light*127)))]
+	// Each barycentric edge bounds an interval on the scanline. Trim
+	// wide rows before visiting pixels outside the triangle. Narrow
+	// triangles are cheaper to step directly.
+	wide := x1-x0 >= 32
+	inverseEdges := [3]float64{}
+	if wide {
+		inverseEdges = [3]float64{1 / ux, 1 / vx, 1 / (-ux - vx)}
+	}
 	for y := y0; y <= y1; y++ {
-		u, v := rowU, rowV
+		left, right := x0, x1
+		if wide {
+			lo, hi := 0., float64(x1-x0)
+			for j, basis := range [3]float64{rowU, rowV, 1 - rowU - rowV} {
+				inv := inverseEdges[j]
+				if math.IsInf(inv, 0) {
+					if basis < -1e-10 {
+						hi = -1
+						break
+					}
+				} else if inv > 0 {
+					lo = max(lo, (-1e-10-basis)*inv)
+				} else {
+					hi = min(hi, (-1e-10-basis)*inv)
+				}
+			}
+			if hi < lo {
+				rowU += uy
+				rowV += vy
+				continue
+			}
+			left += int(math.Ceil(lo))
+			right = x0 + int(math.Floor(hi))
+		}
+		advance := float64(left - x0)
+		u, v := rowU+advance*ux, rowV+advance*vx
 		span := exposureSpan{end: -1}
-		for x := x0; x <= x1; x++ {
+		for x := left; x <= right; x++ {
 			if u >= -1e-10 && v >= -1e-10 && u+v <= 1+1e-10 {
 				q := a.q + u*(b.q-a.q) + v*(c.q-a.q)
 				zi := y*width + x
@@ -436,61 +513,14 @@ func (r *Renderer) triangle(dst *image.RGBA, paint *palette, a, b, c sample) {
 					if len(r.illumination) > 0 {
 						r.illumination[zi] = uint8(min(255, max(0, (light-.5)*6*255)))
 					}
-					variant := 0
-					if paint.texture != Solid {
-						tv := (a.v + u*(b.v-a.v) + v*(c.v-a.v)) / q
-						cell := int(math.Floor(tv * 6))
-						if paint.texture == Checker {
-							tu := (a.u + u*(b.u-a.u) + v*(c.u-a.u)) / q
-							cell += int(math.Floor(tu * 8))
-						}
-						variant = cell & 1
-					}
-					level := int(min(127, max(0, light*127)))
-					col := paint.colors[variant][level]
-					if paint.imageMap.img != nil {
-						tu := (a.u + u*(b.u-a.u) + v*(c.u-a.u)) / q
-						tv := (a.v + u*(b.v-a.v) + v*(c.v-a.v)) / q
-						tex := &paint.imageMap
-						nearest := tex.magNearest
-						if mixedFilter && tex.minifying(tu, tv, q, du, dv, dq) {
-							nearest = tex.minNearest
-						}
-						col = tex.sample(tu, tv, level, nearest)
-					}
-					if paint.grain != nil {
-						col = paint.studioGrainColor(col, x, y, 1/q, dq[0], dq[1])
-					} else if paint.finish == "wood" {
-						z := 1 / q
-						col = woodColor(col, paint.along.at(x, y, z), paint.across.at(x, y, z))
-					}
-					if rig := paint.rig; rig != nil {
+					col := flatColor
+					if !flat {
+						col = shader.shade(x, y, x1, u, v, q, light, &span)
+					} else if rig := paint.rig; rig != nil {
 						if x >= span.end {
 							span.reset(rig, x, y, x1, u, v, ux, vx, q, &a, &b, &c, dnB, dnC)
 						}
 						col = span.color(rig, col, x)
-					}
-					if s := paint.studio; s != nil {
-						n := a.studioNormal.add(dnB.mul(u)).add(dnC.mul(v))
-						eye := s.ray(x, y)
-						switch {
-						case paint.brush != nil:
-							n, lobe := paint.brush.sample(n, eye, x, y, 1/q, dq)
-							if paint.metalRig != nil {
-								col = paint.metalRig.metalReflection(col, n, eye, q, &lobe)
-							} else {
-								col = studioMetal(col, s.env.sample(n, eye))
-							}
-						case paint.metalRig != nil:
-							col = paint.metalRig.metal(col, n, eye, q)
-						case isMetalFinish(paint.finish):
-							col = studioMetal(col, s.env.sample(n, eye))
-						default:
-							col = studioWood(col, s.env.sample(n, eye))
-						}
-					} else if isMetalFinish(paint.finish) {
-						gloss := (a.gloss + u*(b.gloss-a.gloss) + v*(c.gloss-a.gloss)) / q
-						col = metalColor(col, gloss)
 					}
 					k := y*dst.Stride + x*4
 					copy(dst.Pix[k:k+4], []byte{col.R, col.G, col.B, 255})
@@ -501,6 +531,9 @@ func (r *Renderer) triangle(dst *image.RGBA, paint *palette, a, b, c sample) {
 		}
 		rowU += uy
 		rowV += vy
+	}
+	if len(r.detail.cells) > 0 {
+		r.detail.triangle(dst, r.depth, &shader, uy, vy)
 	}
 }
 

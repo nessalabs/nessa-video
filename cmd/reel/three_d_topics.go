@@ -2,7 +2,14 @@ package main
 
 var guide3DTopics = map[string]string{
 	"material": `Give a surface a name so several parts can share its tint and finish.
-In materials.reel, declare each material at file scope after any imports.
+For common surfaces, import any of these bundled names at the top of the file:
+
+  import { sandstone, slate, terracotta, limewash, oak, iron, silver, copper, brass } from "std:materials"
+
+Set material=sandstone on a shape, or material=sandstone color=#A09481 to tint it.
+In studio lighting, finish=stone gives a rough matte surface with mottling and
+fine flecks. The marks stay on the object as it moves. For a custom palette,
+in materials.reel, declare each material at file scope after any imports.
 
   material cabinet-wood finish=wood color=#895A3D
   material screw-metal finish=metal color=#895A3D
