@@ -1,0 +1,142 @@
+material body-clay color=#C87753
+material blue-slip color=#266970
+material ivory-slip color=#E9CCA2
+material wheel-head finish=brushed-metal color=#899895
+material iron-foot finish=metal color=#345B59
+material maple finish=wood color=#C69262
+material sponge color=#CCA45B
+
+video "Slip and stoneware"
+  size 960x540 fps 24
+
+scene pottery 5s
+  world style=studio bg=#C9B79D light=-.65,1,.55 shadows=4 shadow-softness=.30 studio-falloff=.8
+    box at=0,-.11,0 scale=240,.2,240 color=#C5AD92
+    use wheel-base
+    use turntable
+      pose 0s rotate=0,0,0
+      pose 5s rotate=0,360,0
+    use water-dish at=1.12,0,-.18
+    use rib at=-1.19,.03,.20 rotate=0,-24,-4
+    use stylus at=-1.00,.027,.65 rotate=0,-18,0
+    camera eye=2.0,2.14,3.15 target=.01,.68,0 fov=32 orbit=-2.8
+
+part wheel-base
+  lathe material=iron-foot sides=80
+    point 0 0
+    point .66 0
+    point .715 .055
+    point .704 .12
+    point .568 .185
+    point .525 .262
+    point .50 .274
+    point .42 .274
+    point 0 .274
+  cylinder at=0,.282,0 scale=.45,.07,.45 material=wheel-head
+
+part turntable
+  lathe material=wheel-head sides=96
+    point 0 .301
+    point .67 .301
+    point .774 .321
+    point .804 .348
+    point .804 .371
+    point .787 .388
+    point .687 .388
+    point .679 .384
+    point .673 .388
+    point .567 .388
+    point .558 .384
+    point .552 .388
+    point .49 .388
+    point 0 .389
+  use vessel at=0,.389,0
+
+# The soft changes in radius through the belly record the potter's finger ridges.
+# Finish the profile through the neck and down the interior to give the mouth a wall.
+part vessel
+  lathe material=body-clay sides=88
+    point 0 0
+    point .265 0
+    point .296 .018
+    point .298 .059
+    point .273 .083
+    point .313 .117
+    point .371 .164
+    point .387 .192
+    point .383 .209
+    point .419 .247
+    point .437 .267
+    point .434 .287
+    point .462 .323
+    point .474 .345
+    point .468 .366
+    point .489 .406
+    point .496 .430
+    point .488 .451
+    point .504 .494
+    point .510 .526
+    point .501 .547
+    point .513 .586
+    point .516 .624
+    point .501 .709
+    point .470 .775
+    point .403 .842
+    point .315 .898
+    point .263 .948
+    point .249 1.017
+    point .257 1.068
+    point .283 1.087
+    point .289 1.111
+    point .270 1.130
+    point .245 1.126
+    point .225 1.097
+    point .219 1.020
+    point .233 .936
+    point .282 .867
+    point .378 .800
+    point .452 .704
+    point .463 .596
+    point .443 .427
+    point .398 .290
+    point .296 .150
+    point .248 .106
+    point 0 .102
+  # Blue slip follows the outward swell and then the inward slope of the shoulder.
+  lathe material=blue-slip sides=88
+    point .5134 .586
+    point .5164 .624
+    point .5014 .709
+  lathe material=ivory-slip sides=88
+    point .5144 .593
+    point .5150 .601
+  lathe material=ivory-slip sides=88
+    point .5043 .698
+    point .5030 .705
+  radial count=12 axis=y start=0
+    use painted-leaf at=0,.654,.5125 rotate=10,0,0
+
+part painted-leaf
+  sphere scale=.037,.075,.010 rotate=0,0,-35 material=ivory-slip
+  sphere at=.032,-.004,-.001 scale=.024,.051,.009 rotate=0,0,38 material=ivory-slip
+
+part water-dish
+  lathe material=blue-slip sides=64
+    point 0 0
+    point .191 0
+    point .206 .025
+    point .272 .119
+    point .277 .144
+    point .253 .152
+    point .222 .101
+    point .176 .039
+    point 0 .039
+  cylinder at=0,.087,0 scale=.444,.002,.444 color=#839F9B
+  sphere at=.06,.127,-.015 rotate=5,-17,-8 scale=.23,.11,.16 material=sponge
+
+part rib
+  sphere scale=.35,.052,.16 material=maple
+
+part stylus
+  cylinder rotate=0,0,90 scale=.034,.47,.034 material=maple
+  cone at=-.26,0,0 rotate=0,0,90 scale=.026,.075,.026 material=wheel-head
