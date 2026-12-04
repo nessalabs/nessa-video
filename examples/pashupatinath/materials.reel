@@ -1,0 +1,8 @@
+# Tints for this exterior under warm sunlight.
+material weathered-brick finish=stone color=#995D49
+material brick-shadow finish=stone color=#78483C
+material pale-stone finish=stone color=#CDC2AD
+material dark-timber finish=wood color=#56392E
+material old-copper finish=metal color=#956E41
+material gilding finish=brushed-metal color=#DDB154
+material charcoal color=#3B3634

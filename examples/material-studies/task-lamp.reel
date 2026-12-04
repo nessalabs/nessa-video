@@ -1,0 +1,122 @@
+material enamel finish=metal color=#2C6661
+material walnut finish=wood color=#AD734A
+material brass finish=brushed-metal color=#C49D62
+material iron finish=metal color=#38494A
+material liner color=#FFE2A3
+material opal color=#FFF8D7
+
+video "At the drafting table"
+  size 960x540 fps 24
+
+# Each pair of hardwood cheeks has the same hole-to-hole distance.
+# Placing the next arm at that endpoint makes it inherit every earlier pivot.
+action adjust rest raised lowered
+  pose 0s rotate={rest}
+  pose 1.4s rotate={raised}
+  pose 3.45s rotate={lowered}
+  pose 4.5s rotate={rest}
+
+part spindle
+  cylinder rotate=90,0,0 scale=.17,.32,.17 material=iron
+  repeat 2 at=0,0,-.168 step=0,0,.336
+    cylinder rotate=90,0,0 scale=.115,.023,.115 material=brass
+    box scale=.055,.013,.027 rotate=0,0,-34 material=iron
+
+part timber-link
+  # Run the board's local X axis along the arm so its grain follows its length.
+  repeat 2 at=0,0,-.095 step=0,0,.19
+    box at=0,.55,0 rotate=0,0,90 scale=1.10,.146,.076 material=walnut
+    repeat 2 step=0,1.10,0
+      cylinder rotate=90,0,0 scale=.146,.076,.146 material=walnut
+
+part shade
+  use spindle
+  cylinder at=0,-.036,0 scale=.135,.13,.135 material=brass
+  lathe sides=72 material=enamel
+    point .410 -.591
+    point .421 -.592
+    point .426 -.582
+    point .415 -.553
+    point .368 -.449
+    point .306 -.355
+    point .226 -.270
+    point .143 -.206
+    point .131 -.173
+    point .131 -.090
+    point .121 -.056
+    point .063 -.030
+  lathe sides=72 material=liner
+    point .047 -.201
+    point .129 -.225
+    point .214 -.288
+    point .290 -.370
+    point .349 -.458
+    point .393 -.552
+    point .410 -.591
+  lathe sides=72 material=brass
+    point .418 -.595
+    point .426 -.593
+    point .431 -.586
+    point .431 -.579
+    point .425 -.573
+  radial count=12 axis=y
+    box at=0,-.133,.131 scale=.012,.052,.007 material=iron
+  cylinder at=0,-.306,0 scale=.114,.197,.114 material=brass
+  sphere at=0,-.464,0 scale=.232,.270,.232 material=opal
+
+part forearm
+  use timber-link
+  use shade at=0,1.10,0
+    do adjust rest=-34,0,93 raised=-42,0,101 lowered=-25,0,79
+
+part lower-arm
+  use timber-link
+  use spindle
+  use spindle at=0,1.10,0
+  use forearm at=0,1.10,0
+    do adjust rest=0,0,-92 raised=0,0,-104 lowered=0,0,-78
+
+part foot
+  lathe sides=80 material=enamel
+    point 0 .005
+    point .459 .005
+    point .497 .028
+    point .502 .057
+    point .491 .083
+    point .437 .108
+    point .339 .126
+    point .149 .139
+    point 0 .139
+  lathe sides=80 material=brass
+    point .501 .046
+    point .504 .049
+    point .504 .055
+    point .501 .058
+  use collar
+  cylinder at=.28,.122,.035 scale=.077,.043,.077 material=brass
+  cylinder at=.28,.151,.035 scale=.052,.037,.052 material=iron
+
+part collar
+  cylinder at=0,.163,0 scale=.294,.069,.294 material=iron
+  repeat 2 at=0,.218,-.091 step=0,0,.182
+    box scale=.187,.112,.056 material=enamel
+    cylinder at=0,.055,0 rotate=90,0,0 scale=.187,.056,.187 material=enamel
+
+part cord
+  path drape
+    point -.43 .051 -.07
+    point -.55 .024 -.16
+    point -.79 .022 -.30
+    point -1.15 .022 -.27
+    point -1.47 .022 -.41
+    point -1.76 .022 -.68
+  tube path=drape radius=.015 sides=8 material=iron
+
+scene adjustment 4.5s
+  world style=studio bg=#BEB5A6 light=-.62,1,.70 shadows=4 shadow-softness=.25 studio-falloff=.82
+    box at=0,-.10,0 scale=80,.20,80 color=#B7AB97
+    use foot
+    use cord
+    use lower-arm at=0,.274,0
+      do adjust rest=0,0,30 raised=0,0,38 lowered=0,0,22
+    camera eye=1.54,2.65,4.45 target=.04,.94,0 fov=29 orbit=-5.5

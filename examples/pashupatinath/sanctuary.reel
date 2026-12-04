@@ -1,0 +1,243 @@
+import { sandstone, slate, silver } from "std:materials"
+import { pale-stone, weathered-brick, dark-timber, old-copper, gilding, charcoal } from "./materials.reel"
+
+# The square sanctum has a silver doorway on each face. Both copper roofs
+# instance the same hipped profile and share the same corner and seam details.
+part sanctuary
+  box at=0,.10,0 scale=4.53,.20,4.53 material=slate
+  box at=0,.237,0 scale=4.33,.09,4.33 material=sandstone
+  box at=0,.35,0 scale=4.14,.14,4.14 material=pale-stone
+  box at=0,.452,0 scale=3.95,.08,3.95 material=slate
+  box at=0,1.56,0 scale=3.30,2.16,3.30 material=dark-timber
+  radial count=4 axis=y
+    use silver-door at=0,.495,1.658
+    use strut-row at=0,2.23,1.65
+  box at=0,2.50,0 scale=3.50,.12,3.50 material=old-copper
+  box at=0,2.62,0 scale=3.76,.12,3.76 material=dark-timber
+  use gilded-roof at=0,2.68,0
+  box at=0,4.39,0 scale=1.83,1.03,1.83 material=dark-timber
+  radial count=4 axis=y
+    use upper-gallery at=0,3.93,.925
+    use strut-row at=0,4.76,.92 scale=.61
+  box at=0,4.94,0 scale=2.15,.12,2.15 material=old-copper
+  use gilded-roof at=0,5.03,0 scale=.67
+  use roof-crown at=0,5.89,0
+
+part silver-door
+  box at=0,.91,.018 scale=1.36,1.82,.07 material=charcoal
+  repeat 2 at=-.315,.773,.074 step=.63,0,0
+    use silver-leaf
+  repeat 2 at=-.728,.87,.075 step=1.456,0,0
+    box scale=.132,1.74,.15 material=old-copper
+    box at=0,.02,.086 scale=.066,1.62,.032 material=gilding
+    box at=0,-.818,.042 scale=.22,.104,.20 material=sandstone
+    box at=0,.751,.039 scale=.22,.093,.20 material=gilding
+  box at=0,1.70,.10 scale=1.62,.102,.18 material=gilding
+  box at=0,1.99,.014 scale=3.20,.096,.10 material=old-copper
+  repeat 15 at=-1.45,1.99,.074 step=.207,0,0
+    sphere scale=.061,.053,.028 material=gilding
+  # A shallow gilded torana catches the light above the paired leaves.
+  lathe at=0,1.67,.125 rotate=-90,0,0 scale=1,.22,.52 angle=-90,90 sides=32 material=old-copper
+    point .66 -.16
+    point .79 -.16
+    point .80 .16
+    point .67 .18
+  sphere at=0,1.79,.14 scale=.38,.23,.055 material=gilding
+  repeat 2 at=-1.19,.94,.04 step=2.38,0,0
+    use wall-panel
+  box at=0,.03,.18 scale=1.64,.07,.40 material=pale-stone
+
+part silver-leaf
+  box scale=.595,1.48,.068 material=silver
+  box at=0,0,.042 scale=.53,.038,.022 material=old-copper
+  repeat 2 at=-.25,0,.04 step=.50,0,0
+    box scale=.025,1.42,.021 material=old-copper
+  repeat 2 at=0,-.342,.042 step=0,.684,0
+    box scale=.405,.472,.017 material=pale-stone
+    box at=0,0,.016 scale=.33,.40,.018 material=silver
+    use embossed-flower at=0,0,.028
+
+# Shallow silver repoussé and a round boss on each door panel.
+part embossed-flower
+  radial count=8 axis=z
+    sphere at=0,.081,.014 scale=.059,.10,.026 material=silver
+  sphere at=0,0,.032 scale=.063,.063,.032 material=old-copper
+
+part wall-panel
+  box scale=.62,1.38,.04 material=weathered-brick
+  box at=0,0,.035 scale=.47,1.25,.045 material=dark-timber
+  repeat 4 at=0,-.37,.068 step=0,.245,0
+    box rotate=0,0,43 scale=.025,.40,.025 material=old-copper
+    box rotate=0,0,-43 scale=.025,.40,.025 material=old-copper
+  box at=0,.41,.083 scale=.51,.062,.04 material=dark-timber
+  box at=0,-.42,.083 scale=.51,.062,.04 material=dark-timber
+
+part upper-gallery
+  box at=0,.54,.012 scale=1.70,.80,.056 material=weathered-brick
+  repeat 5 at=-.675,.52,.065 step=.337,0,0
+    box scale=.244,.62,.065 material=charcoal
+    box at=0,0,.045 scale=.064,.58,.034 material=dark-timber
+    box at=0,.072,.047 scale=.24,.052,.037 material=old-copper
+  box at=0,.16,.11 scale=1.79,.075,.20 material=gilding
+  box at=0,.84,.11 scale=1.80,.09,.16 material=old-copper
+
+part strut-row
+  repeat 5 at=-1.40,0,0 step=.70,0,0
+    box at=0,.21,.16 rotate=34,0,0 scale=.093,.70,.105 material=dark-timber
+    sphere at=0,.36,.27 scale=.14,.185,.12 material=old-copper
+    box at=0,.015,.031 scale=.128,.14,.10 material=gilding
+
+part gilded-roof
+  radial count=4 axis=y
+    use roof-face
+    use corner-spike at=2.43,.175,2.43 scale=.48
+  box at=0,1.275,0 scale=1.84,.075,1.84 material=old-copper
+
+# One hipped face, written from eave to crown. The outer corners lift .17m.
+# The ridges meet exactly when the face turns a quarter turn about the roof.
+part roof-face
+  mesh material=gilding
+    ```obj
+    v -2.48 .19 2.48
+    v -1.24 .06 2.48
+    v 0 .02 2.48
+    v 1.24 .06 2.48
+    v 2.48 .19 2.48
+    v -2.10 .28 2.10
+    v -1.05 .22 2.10
+    v 0 .20 2.10
+    v 1.05 .22 2.10
+    v 2.10 .28 2.10
+    v -1.52 .70 1.52
+    v -.76 .675 1.52
+    v 0 .66 1.52
+    v .76 .675 1.52
+    v 1.52 .70 1.52
+    v -.91 1.26 .91
+    v -.455 1.26 .91
+    v 0 1.26 .91
+    v .455 1.26 .91
+    v .91 1.26 .91
+    vn 0.150 1 0.390
+    vn 0.075 1 0.390
+    vn -0.000 1 0.390
+    vn -0.075 1 0.390
+    vn -0.150 1 0.390
+    vn 0.075 1 0.610
+    vn 0.037 1 0.610
+    vn -0.000 1 0.610
+    vn -0.037 1 0.610
+    vn -0.075 1 0.610
+    vn 0.036 1 0.845
+    vn 0.018 1 0.845
+    vn -0.000 1 0.845
+    vn -0.018 1 0.845
+    vn -0.036 1 0.845
+    vn 0.006 1 1.000
+    vn 0.003 1 1.000
+    vn -0.000 1 1.000
+    vn -0.003 1 1.000
+    vn -0.006 1 1.000
+    f 1//1 2//2 7//7 6//6
+    f 2//2 3//3 8//8 7//7
+    f 3//3 4//4 9//9 8//8
+    f 4//4 5//5 10//10 9//9
+    f 6//6 7//7 12//12 11//11
+    f 7//7 8//8 13//13 12//12
+    f 8//8 9//9 14//14 13//13
+    f 9//9 10//10 15//15 14//14
+    f 11//11 12//12 17//17 16//16
+    f 12//12 13//13 18//18 17//17
+    f 13//13 14//14 19//19 18//18
+    f 14//14 15//15 20//20 19//19
+    ```
+  mesh material=old-copper
+    ```obj
+    v -2.48 .19 2.48
+    v -1.24 .06 2.48
+    v 0 .02 2.48
+    v 1.24 .06 2.48
+    v 2.48 .19 2.48
+    v -2.48 .11 2.48
+    v -1.24 -.02 2.48
+    v 0 -.06 2.48
+    v 1.24 -.02 2.48
+    v 2.48 .11 2.48
+    v -1.66 -.122 1.66
+    v 1.66 -.122 1.66
+    f 1 6 7 2
+    f 2 7 8 3
+    f 3 8 9 4
+    f 4 9 10 5
+    f 6 11 12 10 9 8 7
+    ```
+  use raised-seam
+  use outer-seams
+  use outer-seams mirror=x
+  use raised-seam x0=2.48 y0=.193 x1=2.10 y1=.287 x2=1.52 y2=.707 x3=.91 radius=.025
+  repeat 9 at=-1.96,-.075,2.46 step=.49,0,0
+    use eave-bell
+
+part outer-seams
+  use raised-seam x0=.62 y0=.044 x1=.525 y1=.216 x2=.38 y2=.675 x3=.228
+  use raised-seam x0=1.24 y0=.064 x1=1.05 y1=.225 x2=.76 y2=.680 x3=.455
+  use raised-seam x0=1.86 y0=.13 x1=1.575 y1=.255 x2=1.14 y2=.69 x3=.683
+
+part raised-seam x0=0 y0=.025 x1=0 y1=.206 x2=0 y2=.666 x3=0 radius=.015
+  path down-slope
+    point {x0} {y0} 2.48
+    point {x1} {y1} 2.10
+    point {x2} {y2} 1.52
+    point {x3} 1.267 .91
+  tube path=down-slope radius={radius} sides=7 material=old-copper
+
+part eave-bell
+  lathe sides=8 material=gilding
+    point 0 -.087
+    point .038 -.077
+    point .036 -.051
+    point .021 -.011
+    point .010 0
+    point .010 .135
+
+part corner-spike
+  lathe sides=12 material=gilding
+    point .085 0
+    point .083 .045
+    point .057 .062
+    point .069 .095
+    point .057 .128
+    point .022 .155
+    point .021 .264
+    point 0 .326
+
+part roof-crown
+  box at=0,.08,0 scale=1.03,.18,1.03 material=old-copper
+  box at=0,.193,0 scale=.85,.058,.85 material=gilding
+  lathe sides=28 material=gilding
+    point .434 .22
+    point .443 .266
+    point .375 .308
+    point .324 .336
+    point .301 .42
+    point .378 .472
+    point .389 .545
+    point .355 .587
+    point .27 .627
+    point .18 .68
+    point .143 .724
+    point .22 .747
+    point .202 .802
+    point .107 .836
+    point .093 .906
+    point .153 .931
+    point .137 .987
+    point .065 1.017
+    point .057 1.072
+    point .089 1.099
+    point .075 1.14
+    point .024 1.176
+    point .021 1.39
+    point 0 1.54
+  radial count=4 axis=y
+    use corner-spike at=.386,.22,.386 scale=.73

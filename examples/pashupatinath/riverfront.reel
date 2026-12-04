@@ -1,0 +1,166 @@
+import { sandstone, slate, terracotta as roof-tile, limewash as plaster } from "std:materials"
+import { weathered-brick, brick-shadow, pale-stone, dark-timber, old-copper, charcoal } from "./materials.reel"
+
+# The camera looks across the Bagmati toward the temple precinct.
+part riverfront
+  # Three flights land at slightly different levels along the west bank.
+  use ghat-flight at=-7.7,0,-1.94
+  use ghat-flight at=.08,0,-2.05
+  use ghat-flight at=7.73,0,-1.96
+  use landing at=-3.83,0,-2.15
+  use landing at=3.91,0,-2.15
+  box at=0,.72,-8.14 scale=24.2,1.72,7.27 material=sandstone
+  box at=0,1.59,-8.14 scale=24.2,.12,7.27 material=pale-stone
+  use riverside-pavilion at=-5.67,1.65,-6.22
+  use river-house at=6.61,1.65,-6.61 scale=.92
+  use cloister at=-6.64,1.65,-10.55
+  use cloister at=4.68,1.65,-10.79
+  use terrace-wall at=-8.48,1.65,-4.66
+  use terrace-wall at=8.48,1.65,-4.66
+  # The closest shrines frame the view; the center is a break in the terrace.
+  box at=-8.18,.46,5.90 scale=7.72,1.08,3.85 material=sandstone
+  box at=-8.18,1.04,5.90 scale=7.85,.11,3.91 material=pale-stone
+  box at=8.18,.46,5.90 scale=7.72,1.08,3.85 material=sandstone
+  box at=8.18,1.04,5.90 scale=7.85,.11,3.91 material=pale-stone
+  repeat 3 at=-10.76,1.095,5.65 step=2.35,0,0
+    use stone-shrine
+  repeat 3 at=6.06,1.095,5.68 step=2.35,0,0
+    use stone-shrine
+
+part ghat-flight
+  # The sloped fill joins the tread boxes so the end of a flight is solid.
+  mesh material=sandstone
+    ```obj
+    v -3.74 -.16 .16
+    v -3.74 -.16 -2.76
+    v -3.74 1.50 -2.76
+    v 3.74 -.16 .16
+    v 3.74 -.16 -2.76
+    v 3.74 1.50 -2.76
+    f 1 2 3
+    f 4 6 5
+    f 1 3 6 4
+    f 2 5 6 3
+    ```
+  repeat 9 at=0,.038,0 step=0,.18,-.31
+    box scale=7.48,.24,.34 material=sandstone
+    box at=0,.124,.024 scale=7.49,.031,.34 material=pale-stone
+  box at=0,1.52,-2.61 scale=7.48,.18,.40 material=sandstone
+
+part landing
+  box at=0,.49,-.74 scale=.43,1.03,2.42 material=weathered-brick
+  box at=0,1.03,-.72 scale=.51,.10,2.47 material=pale-stone
+  box at=0,.62,-1.92 scale=.43,1.38,1.10 material=weathered-brick
+  box at=0,1.34,-1.92 scale=.51,.08,1.12 material=pale-stone
+
+part terrace-wall
+  box at=0,.36,0 scale=5.6,.72,.24 material=weathered-brick
+  box at=0,.75,0 scale=5.68,.10,.31 material=sandstone
+  repeat 5 at=-2.74,.46,0 step=1.37,0,0
+    box scale=.29,.92,.32 material=brick-shadow
+    box at=0,.47,0 scale=.35,.08,.38 material=pale-stone
+
+# The stone votive shrines have a heavy square cornice, a white concave cap
+# and an arched doorway on each side. The four openings look through.
+part stone-shrine
+  box at=0,.085,0 scale=1.79,.17,1.79 material=slate
+  box at=0,.204,0 scale=1.68,.075,1.68 material=sandstone
+  radial count=4 axis=y
+    use stone-door at=0,.24,.665
+  cylinder at=0,.35,0 scale=.62,.18,.62 material=charcoal
+  sphere at=0,.47,0 scale=.24,.29,.24 material=charcoal
+  box at=0,1.43,0 scale=1.55,.14,1.55 material=slate
+  box at=0,1.525,0 scale=1.69,.07,1.69 material=sandstone
+  box at=0,1.59,0 scale=1.77,.07,1.77 material=pale-stone
+  # Four-sided profiles yield square receding roofs with wide weathered eaves.
+  lathe rotate=0,45,0 sides=4 material=plaster
+    point 1.29 1.62
+    point 1.26 1.68
+    point 1.05 1.72
+    point 1.07 1.78
+    point .92 1.83
+    point .75 1.87
+    point .61 1.96
+    point .48 2.10
+    point .40 2.23
+    point .38 2.28
+    point .31 2.32
+    point 0 2.32
+  lathe sides=12 material=old-copper
+    point .14 2.3
+    point .13 2.36
+    point .072 2.40
+    point .095 2.43
+    point .042 2.49
+    point 0 2.57
+
+part stone-door
+  repeat 2 at=-.486,.57,0 step=.972,0,0
+    box scale=.49,1.14,.18 material=sandstone
+  box at=0,1.06,0 scale=.61,.22,.18 material=sandstone
+  repeat 2 at=-.269,.39,.105 step=.538,0,0
+    box scale=.082,.78,.09 material=pale-stone
+    box at=0,-.35,.014 scale=.129,.08,.12 material=slate
+  # An arch ring around the open threshold, capped by a carved keystone.
+  lathe rotate=-90,0,0 angle=-90,90 sides=12 at=0,.78,.115 material=pale-stone
+    point .228 -.028
+    point .305 -.028
+    point .314 .028
+    point .228 .034
+  sphere at=0,1.085,.14 scale=.13,.135,.10 material=sandstone
+
+part river-house
+  box at=0,.13,0 scale=4.10,.26,2.16 material=slate
+  box at=0,1.11,0 scale=3.98,1.80,2.04 material=plaster
+  box at=0,.72,0 scale=4.03,.14,2.08 material=weathered-brick
+  repeat 4 at=-1.43,1.32,1.034 step=.94,0,0
+    use lattice-window
+  box at=0,2.03,0 scale=4.27,.16,2.25 material=dark-timber
+  use hip-roof at=0,2.1,0 dim=2.19,1,1.19
+  box at=0,2.68,0 scale=2.22,.085,.14 material=dark-timber
+
+part lattice-window
+  box scale=.57,.72,.074 material=dark-timber
+  box at=0,.03,.045 scale=.43,.57,.022 material=charcoal
+  repeat 3 at=-.15,.025,.065 step=.15,0,0
+    box scale=.034,.57,.022 material=dark-timber
+  box at=0,.12,.067 scale=.47,.041,.028 material=dark-timber
+  box at=0,-.34,.054 scale=.64,.068,.16 material=brick-shadow
+
+part hip-roof dim=1,1,1
+  mesh scale={dim} material=roof-tile
+    ```obj
+    v -1 0 -1
+    v 1 0 -1
+    v 1 0 1
+    v -1 0 1
+    v -.50 .58 0
+    v .50 .58 0
+    f 1 5 6 2
+    f 2 6 3
+    f 3 6 5 4
+    f 4 5 1
+    ```
+
+part cloister
+  box at=0,1.27,0 scale=5.35,2.54,1.67 material=weathered-brick
+  box at=0,1.29,0 scale=5.40,.09,1.70 material=dark-timber
+  repeat 6 at=-2.22,1.93,.845 step=.90,0,0
+    use lattice-window scale=.87
+  box at=0,2.59,0 scale=5.70,.16,1.98 material=dark-timber
+  use hip-roof at=0,2.65,0 dim=2.88,.92,1.04
+
+
+# An open timber shelter breaks the wall of enclosed courtyard buildings.
+part riverside-pavilion
+  box at=0,.13,0 scale=3.10,.26,2.22 material=slate
+  box at=0,.31,0 scale=2.96,.10,2.10 material=sandstone
+  box at=0,.46,0 scale=2.76,.20,1.95 material=weathered-brick
+  repeat 2 at=0,0,-.84 step=0,0,1.68
+    repeat 4 at=-1.28,1.25,0 step=.852,0,0
+      box scale=.13,1.47,.14 material=dark-timber
+      box at=0,.61,0 scale=.20,.16,.21 material=old-copper
+    box at=0,1.98,0 scale=2.87,.19,.17 material=dark-timber
+  box at=0,2.10,0 scale=3.22,.14,2.32 material=dark-timber
+  use hip-roof at=0,2.17,0 dim=1.82,1.22,1.34
+  box at=0,2.88,0 scale=1.85,.105,.122 material=old-copper

@@ -8,10 +8,11 @@ Run from the repository root. The default report covers the working tree, so a n
 go run ./scripts/language-audit
 go run ./scripts/language-audit -sites 'use snap='
 go run ./scripts/language-audit -sites 'do place'
+go run ./scripts/language-audit -sites 'obj vn' examples/pashupatinath
 go run ./scripts/language-audit examples/village-direct.reel examples/village-place.reel
 ```
 
-Each input gets its own report. The Reel parser counts source statements before expanding imports, parts, actions or repetitions. A `use snap=... pin=...` line appears under `use`, `use snap=` and `use pin=`. Scope names the enclosing declaration, such as `part`, `world` or `scene`. The file count shows whether many occurrences came from one module. Comments and raw bodies such as Blender mesh data, code snippets and chart rows contribute no statements.
+Each input gets its own report. The Reel parser counts source statements before expanding imports, parts, actions or repetitions. A `use snap=... pin=...` line appears under `use`, `use snap=` and `use pin=`. Scope names the enclosing declaration, such as `part`, `world` or `scene`. The file count shows whether many occurrences came from one module. The inventory also counts literal OBJ positions (`obj v`), normals (`obj vn`), UVs (`obj vt`) and faces (`obj f`) so a single mesh declaration cannot hide the cost of authoring it. Comments, code examples and chart rows contribute no statements.
 
 ## December 3 baseline
 
@@ -84,6 +85,38 @@ This second sweep reached **59 example files and 67 scenes**. The starting point
 
 - A timed event can have a geometric cause. Each music-box lane still specifies a pin angle and a strike time. Deriving the sound from the moving pins reproduced all 15 visual onsets within 3.34 ms. A future trial can change the drum speed and test whether one reference drives sound and key flex together.
 - The loom’s shuttle has 13 pose keys. It crosses, holds on its shelf, and reverses after the shed changes. A sinusoid changes that dwell. Test a repeating pose track on another mechanism before adding a public motion form.
+
+## Temple, task lamp and pottery wheel
+
+Agents authored an exterior of Pashupatinath, a jointed task lamp and a potter’s wheel. Each author recorded where they had to repeat geometry or tune a shot. A second agent reviewed the rendered frames. For the temple, a photograph and the Nepal Tourism Board description guided the two gilded roofs, timber struts, silver doors, riverbank stairs and small shrines. The layout compresses the precinct and represents the exterior. [Temple](../examples/pashupatinath.reel) · [Nepal Tourism Board](https://ntb.gov.np/main-temple-complex) · [Photographic reference](https://ai.stanford.edu/~latombe/mountain/photo/nepal-2023/nepal-2023-6.htm)
+
+| Brief | What the author used | What the review found |
+|---|---|---|
+| Pashupatinath and the Bagmati ghats | 37 local parts, 23 straight repeats and 7 radial repeats. Both roof tiers share one face and the courtyard reuses the doorway on four sides. | One gilded roof face still required 20 explicit normals to keep the hip sharp and the copper face smooth. The deck, fascia and seams repeat edge positions. Test a surface-following strip on a second unrelated form before adding a new geometry verb. |
+| Hinged task lamp | A timed adjustment action drives the hinged wooden arms. Metal pivot caps can share a finish with the foot, while wood retains its grain. | The joints read clearly. A three-quarter shot makes the depth of the shade easier to see. The bright liner approximates a lit bulb. An emissive material would need an explicit contract for lighting nearby surfaces. |
+| Turning pottery | A hollow lathe defines the vessel and paired motifs reveal its rotation. | Three separate shells and duplicated radii originally positioned the slip bands. Three `paint y=… color=…` lines on the original vessel replace them. A prop change can now reshape its belly without realigning the paint. |
+
+For the pottery A/B, the tuned direct file used 1,290 o200k_base tokens and the revised one used 1,230, including comments. Across 120 frames, the average absolute RGB difference was 0.47 on a 0–255 scale. The geometry of the colored bands changes slightly because they now lie on the vessel. The temple entry plus its four local modules used 8,282 tokens. The wide shot expands to 1,842 mesh instances. [Pottery source](../examples/material-studies/pottery-wheel.reel) · [Lamp source](../examples/material-studies/task-lamp.reel) · [Roof face](../examples/pashupatinath/sanctuary.reel)
+
+### Which surfaces should ship by default?
+
+A useful preset combines a tint, a texture attached to the object and a response to light. A shape can override the tint and keep the finish. Import a preset where the geometry is declared. A part can use both with one import.
+
+```reel
+import { sandstone, brass } from "std:materials"
+
+part finial
+  box scale=.35,.08,.35 material=sandstone
+  sphere at=0,.15,0 scale=.24 material=brass color=#DDB154
+```
+
+- **Available today.** A plain matte surface, diffuse mottled stone, directional wood grain, metal and directional brushed metal. Nine shared names cover stone, fired clay, limewash, wood, iron, silver, copper and brass. The native studio path filters surface marks as the object recedes. Cycles translates the finish into material nodes. Opaque glTF assets can also supply base-color images for native rendering.
+- **Next channel to test.** Roughness independent of color and pattern, with a normal map for relief. The same surface controls could describe mortar on brick, tooling marks on metal, glaze over a painted pot and worn roof tiles. Today the temple’s fired-clay tint and roughness give a tile its surface. Actual joints and raised seams come from geometry.
+- **Separate optical needs.** Test emission on the lamp and transmission or reflection on the river. Foliage needs fine silhouette coverage as well as green color. The river glints, trees and distant city in this study are simplified geometry.
+
+The music box provided a separate renderer test. Shallow rounded track edges rotate with the barrel. Subpixel sampling lets those edges catch a light without switching a whole pixel on or off. On a separate measuring scale, five camera poses had a mean tick contrast error of 2.0 brightness levels against an 8× render reduced to the target size, down from 6.9. The opaque sliding stop still covers the marks. The final 1280×720, 24 fps music-box exports, including the stereo score, took 4.318, 3.704 and 3.878 seconds on an Apple M5. [Close-up](images/music-box-grooves.jpg)
+
+Run `go run ./scripts/language-audit --help` to compare form counts across example corpora, including inline OBJ vertices, UVs, normals and faces. Use the counts to locate repeated work, then test the smaller form with paired renders and a timed edit. [Audit command](../scripts/language-audit/main.go)
 
 ## Repeat with the next brief
 

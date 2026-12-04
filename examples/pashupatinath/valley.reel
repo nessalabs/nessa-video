@@ -1,0 +1,111 @@
+# Broadleaf canopy, hazy foothills and the river outside the temple enclosure.
+import { limewash as plaster, slate } from "std:materials"
+import { dark-timber } from "./materials.reel"
+
+part valley
+  box at=0,-.30,-23.15 scale=85,.53,42 color=#8B856E
+  box at=0,.70,-28 scale=85,1.70,33 color=#87916F
+  box at=0,-.20,22.1 scale=85,.48,36 color=#8B856E
+  box at=0,-.09,.95 scale=90,.16,6.30 color=#668883
+  use ridge at=0,.18,-47 scale=2.0 hue=#9DAEB1
+  use ridge at=12,-.7,-30 rotate=0,180,0 scale=1.50 hue=#839B95
+  use grove at=3.8,1.51,-15.9
+  use grove at=-13,1.54,-14.7 rotate=0,155,0 scale=1.25
+  use grove at=17.1,1.54,-12.55 rotate=0,223,0 scale=1.18
+  use grove at=-17.1,1.51,-25 rotate=0,220,0 scale=1.40
+  use grove at=-6.35,1.53,-24.13 rotate=0,95,0 scale=1.70
+  use grove at=4.8,1.50,-26.1 rotate=0,42,0 scale=1.64
+  use rooftops at=-16.6,1.5,-20 rotate=0,-3,0 scale=.91
+  use rooftops at=-5.5,1.5,-19.5
+  use rooftops at=10,1.5,-21.0 rotate=0,8,0 scale=1.18
+  use stream-glints
+    pose 0s at=0,0,0
+    pose 5s at=1.75,0,.02
+
+part stream-glints
+  use current at=-7,.014,.18
+  use current at=1,.014,1.9 rotate=0,178,0 scale=1.16
+  use current at=9.3,.014,-.71 scale=.85
+  use current at=12,.014,2.9 rotate=0,179,0
+  use current at=-13,.014,2.18 scale=1.3
+
+
+part ridge hue=#98A7A0
+  loft rotate=0,90,0 sides=12 color={hue}
+    section -42 2.8 2.1
+    section -32 3.1 3.7
+    section -24 3.3 2.8
+    section -20 3.4 4.5
+    section -15 3.3 5.0
+    section -10 3.3 3.2
+    section -8 3.1 3.0
+    section -2 2.8 4.1
+    section 3 3.0 4.3
+    section 7 3.1 5.6
+    section 10 3.4 4.8
+    section 16 3.1 4.9
+    section 21 3.1 3.0
+    section 25 3.1 3.5
+    section 31 2.9 4.2
+    section 40 3.5 2.6
+
+# Narrow discontinuous sky glints along the downstream current.
+part current
+  use ripple at=-2.4,0,.06 dim=1.72,.009,.031
+  use ripple at=-.66,0,.01 dim=.55,.01,.018
+  use ripple at=-1.20,0,.17 dim=1.13,.009,.037
+  use ripple at=.72,0,.34 dim=1.62,.009,.027 hue=#86AAA0
+  use ripple at=2.10,0,-.64 dim=.88,.009,.022
+  use ripple at=1.47,0,-.72 dim=.48,.009,.031
+  use ripple at=1.04,0,-.56 dim=1.08,.009,.026 hue=#81A39A
+  use ripple at=-.22,0,.94 dim=1.50,.009,.054
+  use ripple at=.91,0,1.02 dim=.62,.009,.025
+  use ripple at=-2.52,0,-.65 dim=.72,.009,.024
+
+part ripple dim=1,.01,.03 hue=#8AAEA4
+  sphere scale={dim} color={hue}
+
+part rooftops
+  use house at=-4,0,-.4 height=1.9 skin=#BBC1AD
+  use house at=-1.9,0,.2 height=2.6 skin=#B6AAA0
+  use house at=.5,0,-.17 height=2.2 skin=#BFAE99
+  use house at=2.8,0,-.8 height=2.85 skin=#ADB5A6
+  use house at=4.95,0,-.2 height=1.65 skin=#CCBB9E
+
+part house height=2 skin=#B7A99B
+  box at=0,-.28,0 scale=1.95,.62,1.65 color={skin}
+  box at=0,1.05,0 scale=1.95,{height},1.65 material=plaster color={skin}
+  box at=0,1.17,0 scale=1.97,.060,1.68 color=#8D8C7E
+  box at=0,1.95,0 scale=2.00,.076,1.71 material=slate
+  radial count=2 axis=y
+    repeat 3 at=-.63,1.42,.834 step=.62,0,0
+      box scale=.30,.39,.023 color=#767A72
+      box at=0,.21,.016 scale=.34,.033,.04 color=#A29585
+    repeat 2 at=.982,.81,-.46 step=0,0,.81
+      box scale=.025,.33,.27 color=#7B8076
+
+part grove
+  use tree at=-3.4,0,.51 rotate=0,25,0 scale=1.03
+  use tree at=.35,0,-.7 rotate=0,134,0 scale=.84
+  use tree at=3.5,0,.63 rotate=0,228,0 scale=1.24
+
+part tree
+  cylinder at=0,1.20,0 scale=.30,2.50,.30 material=dark-timber
+  cylinder at=.35,2.10,0 rotate=0,0,-30 scale=.15,1.49,.15 material=dark-timber
+  cylinder at=-.40,2.14,.10 rotate=10,0,35 scale=.14,1.60,.14 material=dark-timber
+  use bough at=-.91,2.31,.24 rotate=0,19,-15 dim=1.62,1.10,1.42 hue=#526D59
+  use bough at=.84,2.51,.02 rotate=0,47,14 dim=1.78,1.25,1.39 hue=#59745C
+  use bough at=.11,2.53,-.72 dim=2.02,1.50,1.20 hue=#526A53
+  use bough at=-.42,3.06,-.05 rotate=0,64,-14 dim=1.53,1.08,1.37 hue=#647D5D
+  use bough at=.10,2.58,.58 rotate=0,44,13 dim=1.55,.91,1.14 hue=#667E5C
+
+part bough dim=1,1,1 hue=#617758
+  lathe sides=9 scale={dim} color={hue}
+    point 0 -.48
+    point .36 -.37
+    point .52 -.18
+    point .56 .02
+    point .50 .23
+    point .32 .43
+    point .09 .49
+    point 0 .47

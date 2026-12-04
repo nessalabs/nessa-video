@@ -34,6 +34,21 @@ func (i inventory) visit(nodes []*script.Node, scope, file string) {
 		at := site{file, n.Pos.Line}
 		f := form{scope, name}
 		i[f] = append(i[f], at)
+		// A single mesh can hide more hand-authored geometry than the rest
+		// of the part. Keep vertices, normals, UVs and faces separately visible.
+		if n.Kind == "fence" && n.Lang == "obj" {
+			for line, raw := range n.Raw {
+				fields := strings.Fields(raw)
+				if len(fields) == 0 {
+					continue
+				}
+				switch fields[0] {
+				case "v", "vn", "vt", "f":
+					key := form{scope, "obj " + fields[0]}
+					i[key] = append(i[key], site{file, n.Pos.Line + 1 + line})
+				}
+			}
+		}
 		for _, prop := range n.Props {
 			f := form{scope, name + " " + prop.Key + "="}
 			i[f] = append(i[f], at)

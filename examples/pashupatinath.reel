@@ -1,0 +1,39 @@
+import { walker, walk } from "std:people"
+import sanctuary from "./pashupatinath/sanctuary.reel"
+import riverfront from "./pashupatinath/riverfront.reel"
+import valley from "./pashupatinath/valley.reel"
+
+video "Pashupatinath on the Bagmati"
+  size 1280x720 fps 24
+
+# Exterior architectural study viewed from the east bank, built in local scene units.
+part precinct
+  use valley
+  use riverfront
+  use sanctuary at=0,1.65,-6.5
+
+# Two visitors walk along the same broad ghat tread, beside the Bagmati.
+part visitors
+  path upstream
+    point -2.9 1.078 -3.58
+    point -2.05 1.078 -3.58
+    point -.72 1.078 -3.58
+  use walker as=visitor scale=.48 coat=#904432 hat=#AB8172
+    do walk via=upstream duration=5s stride=.48
+  path downstream
+    point 2.9 1.078 -3.58
+    point 1.89 1.078 -3.58
+    point .79 1.078 -3.58
+  use walker as=companion scale=.45 coat=#475E66 hat=#B8A486
+    do walk via=downstream duration=5s stride=.44
+
+scene across-the-bagmati 5s
+  world style=studio bg=#D8E2DE light=-.63,.95,.60 shadows=27 shadow-softness=.13
+    use precinct
+    use visitors
+    camera eye=5.8,8.65,18.45 target=0,2.85,-5.45 fov=35.5 orbit=-1.75
+
+scene gilded-roofs 3s
+  world style=studio bg=#D8E2DE light=-.63,.95,.60 shadows=24 shadow-softness=.13
+    use precinct
+    camera eye=-4.35,6.23,7.1 target=0,5.76,-6.50 fov=32 orbit=1.45

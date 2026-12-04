@@ -60,6 +60,14 @@ The village courier uses an imported `place` action. The author chooses the rout
 
 The music box gives its wood cabinet and metal screws the same brown base color. Change `cabinet-wood` to `color=#386D99` to stain all six cabinet surfaces blue. Run `reel 3d help material` for the syntax. [Material declarations](examples/music-box/materials.reel) · [Cabinet](examples/music-box/case.reel) · [Hardware](examples/music-box/hardware.reel)
 
+### Model an architectural exterior with shared materials
+
+The Pashupatinath example moves from visitors on the Bagmati ghats to the sanctuary’s two gilded copper roofs and silver doorways. The exterior is hand-modeled from references. Imports, reusable parts, straight rows and radial arrays assemble the temple, its surroundings and the moving figures. [Scene](examples/pashupatinath.reel) · [Sanctuary](examples/pashupatinath/sanctuary.reel) · [Architecture and material study](docs/language-audit.md#temple-task-lamp-and-pottery-wheel)
+
+![Pashupatinath and the Bagmati ghats rendered from Reel](docs/images/pashupatinath-ghats.jpg)
+
+Use `reel 3d help material` to find the built-in palette. The potter’s wheel uses `paint y=.4,.6 color=#267078` on a lathe to apply slip directly to its wall. [Pottery](examples/material-studies/pottery-wheel.reel) · [Task lamp](examples/material-studies/task-lamp.reel)
+
 ### Render the blue music box with studio lighting and sound
 
 Use the same scene and stereo score for a fast native export and a path-traced export in Blender Cycles. Run these commands from the repository root. Cycles requires a local Blender 4.2 or newer. Reel finds `blender` on the system path or the standard macOS app, or you can set `BLENDER_BIN`.
@@ -75,7 +83,7 @@ The `.reel` file chooses each material's finish and sRGB tint. The blue scene se
 
 In the native studio style, `finish=wood` gives the cabinet irregular fibers that follow the board’s local X axis. As the camera moves away, fibers smaller than a pixel fade into the base tint. [Compare the cabinet grain with Cycles](docs/images/music-box-wood-grain.jpg)
 
-The drum uses `finish=brushed-metal` with the same brass tint as the trim. Fine marks along its local X axis break up the reflected studio lights as it turns. [See the drum beside Cycles](docs/images/music-box-brushed-drum.jpg)
+The drum uses `finish=brushed-metal` with the same brass tint as the trim. Fine marks along its local X axis break up the reflected studio lights as it turns. The 15 note tracks share a shallow rounded engraving. The native studio renderer samples narrow geometry at four positions within a pixel to keep thin edges visible in motion. [Brushed drum beside Cycles](docs/images/music-box-brushed-drum.jpg) · [Engraving close-up](docs/images/music-box-grooves.jpg)
 
 For soft cast shadows, set `shadows=6 shadow-softness=.28` on the world. The first value covers a six-metre region around the camera target. The second controls how quickly the edge spreads as a part rises above the table. A foot touching the table casts a tighter shadow than the raised crank. [Blue music box](examples/music-box-blue.reel)
 
