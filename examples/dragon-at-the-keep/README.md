@@ -2,6 +2,17 @@
 
 A six-second study of a horned dragon taking off from a mountain keep. The film starts on its eye and cuts to a rear three-quarter view. The same shoulder joint drives the mirrored wings. Each pair of legs folds on a different takeoff beat. The articulated dragon contains 75,460 triangles. The film scales the local mesh coordinates by 1.55.
 
+![Native Reel on the left and Blender Cycles on the right, playing the same six-second shot](comparison.webp)
+
+The preview displays the 8K native master and the 1080p Cycles master at the same size. Both full movies contain 144 frames at 24 fps. Authoring and visual checks took 12 min 28 s of elapsed time. The following are single CLI wall-clock measurements on an Apple M5, including video encoding.
+
+| Export | Settings | Wall time |
+| --- | --- | ---: |
+| Native, 1920 × 1080 | Slow, CRF 12, automatic workers | 15.58 s |
+| Native, 3840 × 2160 | Slow, CRF 12, automatic workers | 29.06 s |
+| Native, 7680 × 4320 | Slow, CRF 10, three workers | 4 min 1.05 s |
+| Cycles, 1920 × 1080 | Metal, 96 samples per pixel, denoising, slow, CRF 12 | 17 min 36.30 s |
+
 Run these commands from the repository root. A fresh checkout can use the binary produced by `make build` at `./bin/reel`.
 
 ```sh
