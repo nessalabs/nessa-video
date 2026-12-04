@@ -60,7 +60,8 @@ A part declares props with defaults. A use supplies values and a placement.
       use nereid hullColor=${paint} boltCount=6
 
 Use {propName} inside a part. Create ellipses with loft/section,
-round profiles with lathe/point, and repeated objects with radial.
+round profiles with lathe/point, straight rows with repeat 6 step=.2,0,0,
+and rings with radial. Read reel 3d help repeat for examples.
 For a vessel, cable or rail, share one route between its surface and travelers:
 
   path route
@@ -95,7 +96,7 @@ func threeDHelp(args []string, out, errs io.Writer) int {
 		}
 	}
 	if len(args) > 1 || (len(args) == 1 && args[0] != "--help" && args[0] != "-h" && args[0] != "help") {
-		fmt.Fprintln(errs, "usage: reel 3d --help | reel 3d help align|place|walk")
+		fmt.Fprintln(errs, "usage: reel 3d --help | reel 3d help align|place|walk|repeat")
 		return 2
 	}
 	fmt.Fprint(out, guide3D)

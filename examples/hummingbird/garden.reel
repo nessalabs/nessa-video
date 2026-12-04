@@ -1,0 +1,66 @@
+part leaf tint=#457A65
+  mesh color={tint}
+    ```obj
+    v 0 0 0
+    v -.16 .04 .08
+    v -.34 .16 .10
+    v -.56 .34 -.02
+    v -.30 .27 -.08
+    v -.09 .15 -.06
+    v -.27 .18 .045
+    f 1 2 7
+    f 2 3 7
+    f 3 4 7
+    f 4 5 7
+    f 5 6 7
+    f 6 1 7
+    ```
+
+part blossom tint=#E46F5A
+  # A flared trumpet built from the inside out. The negative X end opens to the bird.
+  lathe name=corolla rotate=0,0,90 color={tint} sides=24
+    point .028 0
+    point .056 .08
+    point .065 .22
+    point .095 .36
+    point .144 .43
+    point .132 .44
+    point .072 .35
+    point .046 .18
+  radial axis=x count=5 at=-.418,0,0 start=12
+    sphere at=-.016,.113,0 rotate=0,0,31 scale=.124,.079,.137 color={tint}
+  radial axis=x count=3 at=-.36,0,0 start=35
+    sphere at=-.022,.052,0 rotate=0,0,-4 scale=.088,.015,.017 color=#ECC586
+  lathe rotate=0,0,90 sides=12 color=#769063
+    point .018 -.065
+    point .057 .047
+    point .040 .11
+  landmark throat on=corolla bounds=.5,.83,.5
+
+part stalk
+  path stem
+    point .21 -2.45 -.21
+    point .18 -1.74 -.16
+    point .14 -1.13 -.10
+    point .02 -.54 -.05
+    point .11 -.08 -.01
+    point 0 0 0
+  tube path=stem radius=.025 sides=10 color=#6D8967
+  use leaf at=.10,-1.02,-.08 rotate=32,14,4 scale=1.28
+  use leaf at=.06,-.74,-.07 rotate=23,163,-8 scale=1.07 tint=#669470
+  use leaf at=.032,-.44,-.035 rotate=18,-28,-5 scale=.66 tint=#8CA479
+  use blossom at=.035,-.51,-.04 rotate=11,-46,22 scale=.70 tint=#DC826A
+  use blossom at=.075,-.29,-.014 rotate=-5,143,-15 scale=.58 tint=#EB9676
+  use blossom as=flower
+
+part distant-sprig
+  path stem
+    point 0 -.85 0
+    point -.14 -.15 0
+    point -.30 .40 .02
+    point -.48 .67 .04
+  tube path=stem radius=.014 sides=8 color=#95AA94
+  use leaf at=-.06,-.49,0 scale=.80 tint=#9FB69B
+  use leaf at=-.17,-.05,0 rotate=20,168,0 scale=.70 tint=#AFC0A1
+  use leaf at=-.28,.30,0 rotate=5,15,-12 scale=.62 tint=#AFC0A1
+  use leaf at=-.38,.51,0 rotate=10,170,-12 scale=.46 tint=#ADBEA1

@@ -54,6 +54,8 @@ Drag to orbit, scroll to zoom, and Option-drag to move the model. With the model
 
 ### Direct an action or check a joint
 
+Four more authored scenes exercise different kinds of motion. The [music box](examples/music-box.reel) plucks fifteen tines, the [loom](examples/weaving-loom.reel) alternates warp layers around a passing shuttle, the [drawbridge](examples/drawbridge.reel) opens both leaves for a launch, and the [hummingbird](examples/hummingbird.reel) keeps its bill in a moving flower. Type `reel 3d help repeat` for the row of copies used in the loom and the bridge.
+
 The village courier uses an imported `place` action. The author chooses the route, timing and camera. A second version uses directly authored motion. The walking rig turns along its path and paces its legs by distance traveled. [Action source](examples/village-place.reel) · [Direct source](examples/village-direct.reel)
 
 A named landmark can sit on a real mesh edge, a triangle, a tube or the intersection of two segments. `snap=table.center pin=hole aim=tip toward=table.edge` seats one point and aligns a direction. Inspect the gaps in world coordinates while the shot plays. [Tilting jig](examples/align-joints.reel) · [Repaired heart](examples/heart-references.reel) · [Design and experiment results](docs/world-authoring.md)

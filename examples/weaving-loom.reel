@@ -1,0 +1,175 @@
+video "Ochre and indigo"
+  size 1280x720 fps 24
+
+# All reed and heddle parts share the same two-second beat. Z points toward the weaver.
+let beat = 2s
+let wood = #935735
+let honey = #BF8953
+let yarn = #EEE1B7
+let indigo = #315E7A
+
+part foot
+  box at=0,.12,0 scale=.30,.23,3.02 color=#885635
+  box at=0,.49,-1.18 scale=.23,.83,.24 color=${wood}
+  box at=0,.52,1.12 scale=.23,.90,.24 color=${wood}
+  box at=0,.91,-.02 scale=.23,.22,2.85 color=${honey}
+  box at=0,1.06,-.91 rotate=14,0,0 scale=.16,.69,.17 color=${wood}
+
+part beam
+  cylinder rotate=0,0,90 scale=.29,3.56,.29 color=#B48454
+  cylinder at=-1.82,0,0 rotate=0,0,90 scale=.365,.09,.365 color=#D0A065
+  cylinder at=1.82,0,0 rotate=0,0,90 scale=.365,.09,.365 color=#D0A065
+  cylinder at=-1.90,0,0 rotate=0,0,90 scale=.154,.08,.154 color=#647375
+  cylinder at=1.90,0,0 rotate=0,0,90 scale=.154,.08,.154 color=#647375
+
+part crank
+  ring rotate=0,0,90 scale=.42,.18,.42 color=#47595B
+  radial count=5 axis=x
+    box at=0,.082,0 scale=.04,.17,.035 color=#637679
+  cylinder rotate=0,0,90 scale=.125,.08,.125 color=#DDB77A
+  cylinder at=.085,.175,0 rotate=0,0,90 scale=.073,.15,.073 color=#875F3F
+
+part reed
+  box at=0,0,0 scale=3.34,.105,.10 color=#CF9355
+  box at=0,.40,0 scale=3.34,.083,.066 color=#CFA26B
+  box at=-1.62,.197,0 scale=.085,.43,.089 color=#805237
+  box at=1.62,.197,0 scale=.085,.43,.089 color=#805237
+  repeat 7 at=-1.215,0,0 step=.405,0,0
+    repeat 4 at=-.15,0,0 step=.10,0,0
+      box at=0,.20,0 scale=.017,.41,.025 color=#8E9C92
+
+part shaft
+  box at=0,.34,0 scale=3.16,.065,.045 color=#C59151
+  box at=0,-.34,0 scale=3.16,.065,.045 color=#8E663D
+  repeat 4 at=-1.08,0,0 step=.72,0,0
+    repeat 4 at=-.27,0,0 step=.18,0,0
+      box scale=.012,.68,.021 color=#E3CCA1
+
+# Sixteen strands form one shed. The alternating set is shifted by half one pitch.
+part warp
+  repeat 4 at=-1.08,0,0 step=.72,0,0
+    repeat 4 at=-.27,0,0 step=.18,0,0
+      box at=0,0,.56 scale=.027,.023,1.15 color=${yarn}
+
+part shed phase=0
+  use warp at=0,1.24,-1.15
+    oscillate rotate=-12,0,0 period=${beat} phase={phase}
+  use warp at=0,1.24,1.15 rotate=0,180,0
+    oscillate rotate=-12,0,0 period=${beat} phase={phase}
+  use shaft at=0,1.24,0
+    oscillate at=0,.239,0 period=${beat} phase={phase}
+
+part shuttle
+  loft sides=16 rotate=0,90,0 color=#C55538
+    section -.45 .016 .010
+    section -.31 .096 .055
+    section -.18 .113 .078
+    section .18 .113 .078
+    section .31 .096 .055
+    section .45 .016 .010
+  box at=0,.069,0 scale=.42,.032,.105 color=#5C4A40
+  cylinder at=0,.084,0 rotate=0,0,90 scale=.098,.31,.098 color=#F1B455
+  cylinder at=0,.078,0 rotate=0,0,90 scale=.031,.39,.031 color=#DBBC82
+
+part selvedge
+  box at=-1.335,0,.015 scale=.027,1.02,.013 color=#E9BF7B
+  box at=1.335,0,.015 scale=.027,1.02,.013 color=#E9BF7B
+
+part stripe
+  box scale=2.71,.050,.018 color=#C26849
+  box at=0,-.039,0 scale=2.71,.014,.019 color=#DBC39C
+  box at=0,.039,0 scale=2.71,.014,.019 color=#DBC39C
+
+part diamond
+  box rotate=0,0,45 scale=.112,.112,.018 color=#DFC78D
+  box at=0,0,.010 rotate=0,0,45 scale=.064,.064,.014 color=#A34B3D
+
+part motif
+  repeat 7 at=-1.08,0,0 step=.36,0,0
+    use diamond
+
+part woven
+  box at=0,-.49,0 scale=2.74,1.06,.059 color=${indigo}
+  use stripe at=0,-.19,.030
+  use stripe at=0,-.45,.030
+  use stripe at=0,-.71,.030
+  use stripe at=0,-.96,.030
+  repeat 3 at=0,-.32,.038 step=0,-.26,0
+    use motif
+  use selvedge at=0,-.49,.028
+  box at=0,.035,-.115 scale=2.74,.045,.28 color=${indigo}
+
+part spool thread=#547F82
+  cylinder at=0,.04,0 scale=.32,.08,.32 color=#875C3C
+  cylinder at=0,.42,0 scale=.32,.08,.32 color=#A97950
+  lathe color={thread} sides=18
+    point .082 .070
+    point .141 .091
+    point .150 .12
+    point .136 .14
+    point .145 .16
+    point .136 .18
+    point .145 .20
+    point .136 .22
+    point .145 .24
+    point .136 .26
+    point .145 .28
+    point .136 .30
+    point .145 .32
+    point .136 .34
+    point .128 .36
+    point .090 .38
+  cylinder at=0,.461,0 scale=.066,.016,.066 color=#665849
+
+part spool-tray
+  box at=0,.032,0 scale=1.04,.062,.66 color=#AC895F
+  use spool at=-.28,.061,-.15 thread=#A54837
+  use spool at=.12,.061,-.15 thread=#476D77
+  use spool at=-.07,.061,.15 thread=#D5A85F
+
+part frame
+  use foot at=-1.61,0,0
+  use foot at=1.61,0,0
+  box at=0,.24,-1.19 scale=3.19,.19,.18 color=#AE7950
+  use beam at=0,1.105,-1.15
+  use beam at=0,1.065,1.25
+  box at=-1.72,1.135,.40 scale=.84,.069,.293 color=#B3824F
+  box at=1.72,1.135,.40 scale=.84,.069,.293 color=#B3824F
+  use woven at=0,1.19,1.37
+  use crank at=1.95,1.065,1.25
+    pose 0s rotate=0,0,0
+    pose 6s rotate=67,0,0
+  use shed as=odd
+  use shed as=even at=.090,0,-.02 phase=.50
+  use reed as=beater at=0,1.10,.84
+    oscillate rotate=-10,0,0 at=0,0,.19 period=1s phase=.25
+  use shuttle as=boat at=0,1.24,.40
+    pose 0s at=-1.82,0,0
+    pose .27s at=-1.82,0,0
+    pose .73s at=1.82,0,0
+    pose 1.27s at=1.82,0,0
+    pose 1.73s at=-1.82,0,0
+    pose 2.27s at=-1.82,0,0
+    pose 2.73s at=1.82,0,0
+    pose 3.27s at=1.82,0,0
+    pose 3.73s at=-1.82,0,0
+    pose 4.27s at=-1.82,0,0
+    pose 4.73s at=1.82,0,0
+    pose 5.27s at=1.82,0,0
+    pose 5.73s at=-1.82,0,0
+
+part studio
+  box at=0,-.08,0 scale=180,.16,180 color=#D1C3A9
+  use spool-tray at=2.35,0,-1.24 rotate=0,-14,0
+  use frame as=loom
+
+scene loom 2s
+  world style=clay bg=#E9DECA light=-.44,.84,.65 shadows=7
+    camera eye=3.40,3.87,5.35 target=0,.86,0 fov=34 orbit=-2.5
+    use studio as=set
+
+# The two-second weaving cycle repeats at the cut. Look into the shed on the next passes.
+scene shuttle 4s
+  world style=clay bg=#E9DECA light=-.42,.90,.60 shadows=6
+    camera eye=.42,4.71,2.95 target=0,1.12,.28 fov=36 orbit=-1.2
+    use studio as=set

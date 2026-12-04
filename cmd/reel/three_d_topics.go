@@ -1,6 +1,21 @@
 package main
 
 var guide3DTopics = map[string]string{
+	"repeat": `Make a straight row in a world, part or repeated group:
+  repeat 6 at=-.75,0,0 step=.30,0,0
+    box scale=.04,.45,.04 color=#A8B2AF
+
+The first copy starts at the optional at= position (default 0,0,0).
+Each later copy moves by one more step in the group's local axes. A copy
+can contain several shapes or animated parts. Meshes and motion are shared.
+Use a count prop for a configurable row, or nest rows for a grid:
+  part grille slots=12
+    repeat {slots} step=.04,0,0
+      box scale=.01,.45,.02
+
+Use radial count=12 axis=y for a full circle. Keep individual placements
+when each item has its own position or timing. See examples/weaving-loom.reel.
+`,
 	"align": `Name points in the object's own frame. One-based indices address emitted geometry.
   box name=deck scale=2,.15,1
   landmark center on=deck bounds=center
@@ -53,5 +68,7 @@ For your own joint, indent this under use:
   oscillate clock=travel rotate=0,0,25 period=.8s phase=.5
 With walk, travel distance sets the phase. Else period sets a time-based cycle.
 Use the scene clock (omit clock=travel) for independent machine or waving motion.
+For a brief vibration use oscillate rotate=3.5,0,0 period=.124s start=.79s duration=.32s.
+An absolute stop=1.11s gives the same interval.
 `,
 }

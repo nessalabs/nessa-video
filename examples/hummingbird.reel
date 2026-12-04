@@ -1,0 +1,18 @@
+import hummingbird from "./hummingbird/bird.reel"
+import { stalk, distant-sprig } from "./hummingbird/garden.reel"
+import place from "std:actions"
+
+video "At the trumpet flower"
+  size 1280x720 fps 30
+
+scene visit 6s
+  world style=clay bg=#E2E5CD light=-.48,.80,.95
+    camera eye=.12,.46,5.65 target=0,.02,0 fov=28 orbit=-.8
+    use distant-sprig at=-2.16,-.95,-1.18 scale=1.37
+    use distant-sprig at=2.20,-.82,-1.54 rotate=0,167,-14 scale=1.57
+    use stalk as=trumpet at=1.02,.50,0 rotate=0,25,-7
+      oscillate rotate=0,0,2 period=2.8s
+    use stalk at=2.13,-.38,-.51 rotate=-6,11,14 scale=.72
+    landmark hover at=-.67,.02,.06
+    use hummingbird as=visitor
+      do place from=hover to=trumpet.flower.throat pin=bill via="-.55,.27,.12 -.31,.43,.10 .02,.37,.06" delay=.35s duration=3.15s

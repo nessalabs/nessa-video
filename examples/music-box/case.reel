@@ -1,0 +1,77 @@
+import { screw, foot, hinge } from "./hardware.reel"
+
+# A routed octagonal perimeter. Three stepped profiles catch the studio light.
+part casework
+  use foot at=-1.57,0,-.75
+  use foot at=1.57,0,-.75
+  use foot at=-1.57,0,.75
+  use foot at=1.57,0,.75
+  use cabinet-slab at=0,.135,0 dim=3.88,.10,1.99 finish=#392C27
+  use cabinet-slab at=0,.19,0 dim=3.94,.045,2.03 finish=#965D39
+  use cabinet-slab at=0,.218,0 dim=3.89,.021,2.00 finish=#D4A653
+  use cabinet-slab at=0,.345,0 dim=3.84,.245,1.97 finish=#683924
+  use cabinet-slab at=0,.462,0 dim=3.89,.065,2.00 finish=#965D39
+  use cabinet-slab at=0,.492,0 dim=3.62,.040,1.77 finish=#25464C
+  use screw at=-1.67,.516,-.74 scale=.74
+  use screw at=1.67,.516,-.74 scale=.74
+  use screw at=-1.67,.516,.74 scale=.74
+  use screw at=1.67,.516,.74 scale=.74
+  use hinge at=-1.1,.51,-.86
+  use hinge at=1.1,.51,-.86
+  use lid at=0,.51,-.89 rotate=-16,0,0
+  use plaque at=-.28,.33,1.0
+
+part lid
+  use cabinet-slab at=0,.642,0 rotate=90,0,0 dim=3.80,.14,1.29 finish=#683924
+  use cabinet-slab at=0,.642,.078 rotate=90,0,0 dim=3.60,.024,1.104 finish=#965D39
+  use cabinet-slab at=0,.642,.095 rotate=90,0,0 dim=3.535,.015,1.045 finish=#D4A653
+  use cabinet-slab at=0,.642,.105 rotate=90,0,0 dim=3.505,.015,1.015 finish=#254948
+  use emblem at=0,.91,.125
+  box at=-.86,.905,.124 scale=.71,.009,.008 color=#99703E
+  box at=.86,.905,.124 scale=.71,.009,.008 color=#99703E
+
+part emblem
+  ring rotate=90,0,0 scale=.42,.053,.42 color=#99703E
+  radial count=12 axis=z
+    box at=0,.155,.014 scale=.011,.067,.013 color=#D4A653
+  radial count=4 axis=z start=45
+    box at=0,.066,.021 scale=.018,.115,.009 color=#E8C778
+  sphere at=0,0,.024 scale=.058,.058,.017 color=#E8C778
+
+part plaque
+  use cabinet-slab rotate=90,0,0 dim=.77,.025,.115 finish=#D4A653
+  box at=0,.006,.015 scale=.34,.010,.003 color=#99703E
+  box at=0,-.016,.015 scale=.23,.006,.003 color=#99703E
+  sphere at=-.316,0,.016 scale=.027,.027,.013 color=#392C27
+  sphere at=.316,0,.016 scale=.027,.027,.013 color=#392C27
+
+part cabinet-slab dim=1,1,1 finish=#683924
+  mesh scale={dim} color={finish}
+    ```obj
+    v -.46 -.5 -.5
+    v  .46 -.5 -.5
+    v  .50 -.5 -.43
+    v  .50 -.5  .43
+    v  .46 -.5  .50
+    v -.46 -.5  .50
+    v -.50 -.5  .43
+    v -.50 -.5 -.43
+    v -.46 .5 -.5
+    v  .46 .5 -.5
+    v  .5  .5 -.43
+    v  .5  .5  .43
+    v  .46 .5  .5
+    v -.46 .5  .5
+    v -.5  .5  .43
+    v -.5  .5 -.43
+    f 1 2 3 4 5 6 7 8
+    f 16 15 14 13 12 11 10 9
+    f 1 9 10 2
+    f 2 10 11 3
+    f 3 11 12 4
+    f 4 12 13 5
+    f 5 13 14 6
+    f 6 14 15 7
+    f 7 15 16 8
+    f 8 16 9 1
+    ```

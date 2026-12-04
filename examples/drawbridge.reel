@@ -1,0 +1,183 @@
+video "Saltwater passage"
+  size 1280x720 fps 24
+
+# The channel runs along Z. Each mirrored abutment owns one identical opening leaf.
+action lift
+  pose 0s rotate=0,0,0
+  pose .65s rotate=0,0,0
+  pose 2.25s rotate=0,0,65
+  pose 4.85s rotate=0,0,65
+  pose 6.55s rotate=0,0,0
+  pose 7s rotate=0,0,0
+
+part panel
+  box at=.17,.187,0 rotate=0,0,-44 scale=.049,.49,.047 color=#BC5037
+  box at=.35,.195,0 scale=.040,.43,.053 color=#D56344
+  sphere at=.35,.407,.010 scale=.071,.071,.064 color=#DD9C68
+
+part truss
+  box at=1.15,0,0 scale=2.30,.09,.10 color=#B44D37
+  box at=1.12,.415,0 scale=2.24,.070,.080 color=#D56846
+  repeat 3 step=.76,0,0
+    use panel
+    use panel at=.76,0,0 mirror=x
+  box at=.02,.20,0 scale=.085,.43,.105 color=#C15A3F
+  box at=2.25,.20,0 scale=.07,.43,.095 color=#C15A3F
+
+part leaf
+  landmark nose at=2.30,0,0
+  box at=1.14,-.055,0 scale=2.30,.115,1.15 color=#53666A
+  use truss at=0,0,.575
+  use truss at=0,0,-.575
+  box at=.46,.008,0 scale=.49,.017,.035 color=#FAE3A3
+  box at=1.36,.008,0 scale=.49,.017,.035 color=#FAE3A3
+  box at=2.11,.008,0 scale=.34,.017,.035 color=#FAE3A3
+  box at=-.36,-.20,0 scale=.58,.31,.97 color=#476C70
+
+part hinge
+  box at=0,-.10,0 scale=.49,.48,.23 color=#65878A
+  cylinder rotate=90,0,0 scale=.29,.33,.29 color=#A65B3E
+  cylinder at=0,0,.173 rotate=90,0,0 scale=.164,.035,.164 color=#E8BD79
+  radial count=4 axis=z start=45
+    sphere at=0,.103,.174 scale=.034 color=#F8CF89
+
+part lamp glass=#F4AE56
+  cylinder at=0,.23,0 scale=.044,.46,.044 color=#457478
+  cylinder at=0,.51,0 scale=.105,.12,.105 color={glass}
+  cone at=0,.60,0 scale=.15,.065,.15 color=#40595C
+
+part crossing
+  repeat 6 step=0,0,.17
+    box scale=.34,.022,.10 color=#F6E6B9
+
+part fender
+  cylinder at=.026,.19,0 scale=.139,.59,.139 color=#806C56
+  cylinder at=.026,.304,0 scale=.144,.075,.144 color=#C7BE9B
+  cylinder at=.026,.436,0 scale=.144,.075,.144 color=#C7BE9B
+
+part bollard
+  cylinder at=0,.063,0 scale=.087,.126,.087 color=#394F57
+  cylinder at=0,.14,0 scale=.139,.041,.139 color=#3D5960
+
+part disk
+  cylinder rotate=90,0,0 scale=.235,.075,.235 color=#435958
+  cylinder at=0,0,.047 rotate=90,0,0 scale=.177,.023,.177 color=#EE6840
+  cylinder at=0,0,-.047 rotate=90,0,0 scale=.177,.023,.177 color=#94DD8B
+
+part channel-signal
+  cylinder at=0,.224,0 scale=.053,.45,.053 color=#536765
+  use disk at=0,.53,0
+    pose 0s rotate=0,0,0
+    pose 2.10s rotate=0,0,0
+    pose 2.30s rotate=0,180,0
+    pose 4.65s rotate=0,180,0
+    pose 4.85s rotate=0,0,0
+
+part bank
+  box at=-4.20,.11,0 scale=9,.60,4.36 color=#9AA9A0
+  box at=-4.28,.431,0 scale=9,.09,4.46 color=#D8CAAA
+  box at=-4.22,.514,0 scale=8.8,.100,1.19 color=#707D74
+  box at=-.70,.598,0 scale=1.39,.18,1.23 rotate=0,0,7 color=#778E8C
+  use fender at=.253,0,1.48
+  use fender at=.253,0,-1.48
+  use fender at=.253,0,1.96
+  use fender at=.253,0,-1.96
+  use bollard at=.05,.48,.93
+  use bollard at=.05,.48,1.70
+  use bollard at=.05,.48,-.93
+  use bollard at=.05,.48,-1.70
+  use channel-signal at=.15,.49,1.28
+  use crossing at=-1.72,.566,-.42
+  box at=-3.56,.570,0 scale=.68,.014,.045 color=#F3D999
+  box at=-4.80,.570,0 scale=.68,.014,.045 color=#F3D999
+  box at=-1.86,.57,0 scale=2.11,.016,.039 color=#F3D999
+  box at=.11,.42,0 scale=.44,.77,1.46 color=#829895
+  use hinge at=0,.76,.63
+  use hinge at=0,.76,-.63
+  use leaf as=span at=0,.76,0
+    do lift
+  use lamp at=-.51,.48,.79
+  use lamp at=-.51,.48,-.79
+
+part cottage wall=#ECC7A1 roof=#AC5B43
+  box at=0,.45,0 scale=.98,.89,.81 color={wall}
+  mesh color={roof}
+    ```obj
+    v -.57 .88 -.47
+    v .57 .88 -.47
+    v .57 .88 .47
+    v -.57 .88 .47
+    v -.57 1.21 0
+    v .57 1.21 0
+    f 1 5 6 2
+    f 4 3 6 5
+    f 1 4 5
+    f 2 6 3
+    f 1 2 3 4
+    ```
+  box at=.28,.63,.410 scale=.29,.22,.020 color=#407182
+  box at=-.28,.63,.410 scale=.29,.22,.020 color=#407182
+  box at=0,.23,.412 scale=.18,.46,.020 color=#627F78
+  box at=.30,1.05,-.14 scale=.105,.33,.105 color=#A35D48
+
+part boat
+  loft at=0,.12,0 sides=12 color=#AE4935
+    section -.64 .19 .11
+    section -.50 .31 .17
+    section .22 .34 .19
+    section .59 .19 .14
+    section .76 .025 .067
+    paint angle=10,170 color=#EDB977
+  box at=0,.285,-.04 scale=.51,.055,.95 color=#CAA26D
+  box at=0,.475,-.085 scale=.42,.34,.43 color=#F0D5A3
+  box at=0,.49,.135 scale=.314,.135,.018 color=#456F7A
+  box at=.216,.49,-.07 scale=.018,.139,.24 color=#456F7A
+  box at=-.216,.49,-.07 scale=.018,.139,.24 color=#456F7A
+  box at=0,.68,-.08 scale=.51,.072,.55 color=#8B4537
+  cylinder at=0,.79,-.265 scale=.103,.38,.103 color=#5B6B69
+  cylinder at=0,.973,-.265 scale=.12,.046,.12 color=#303F43
+  cylinder at=0,.81,.12 scale=.035,.39,.035 color=#C7A15F
+  box at=.078,.967,.12 scale=.155,.087,.018 color=#D75B3F
+  sphere at=-.43,.014,-.65 rotate=0,22,0 scale=.074,.021,1.05 color=#B8E3CF
+  sphere at=.43,.014,-.65 rotate=0,-22,0 scale=.074,.021,1.05 color=#B8E3CF
+
+part seaside-pine
+  cylinder at=0,.46,0 scale=.13,.92,.13 color=#866F53
+  cone at=0,.99,0 scale=.85,1.56,.85 color=#789680
+  cone at=0,1.39,0 scale=.58,1.19,.58 color=#82A286
+
+part ripple
+  sphere scale=.36,.009,.034 color=#B5DBCA
+  sphere at=.33,0,-.07 scale=.20,.009,.022 color=#A2D2C6
+
+scene crossing 7s
+  world style=clay bg=#E7DCC7 light=-.44,.86,.60 shadows=12
+    camera eye=4.44,3.71,9.60 target=0,.98,-.30 fov=31
+    box at=0,-.13,0 scale=80,.24,80 color=#66AFAD
+    sphere at=-8,.20,-14 scale=15,2.65,5 color=#94B9A8
+    sphere at=1,.12,-17 scale=17,3.0,4 color=#B4C4A1
+    sphere at=10,.05,-14 scale=11,2.13,4 color=#A8BBA3
+    use bank as=west at=-2.30,0,0
+    use bank as=east at=2.30,0,0 mirror=x
+    use seaside-pine at=-5.2,.48,-1.54
+    use seaside-pine at=4.06,.48,-1.69 scale=.80
+    use seaside-pine at=5.52,.48,-1.46 scale=1.09
+    use cottage at=-5.59,.48,-1.42 wall=#E6D3A1 roof=#7C8B76
+    use cottage at=6.47,.48,-1.62 wall=#B9C7AD roof=#688A83
+    use cottage at=-3.39,.48,-1.34
+    use cottage at=-4.59,.48,-1.38 wall=#E3A884 roof=#537574
+    use cottage at=3.57,.48,-1.39 wall=#DEAA85 roof=#805E4B
+    use cottage at=4.77,.48,-1.45 wall=#F0D5AF roof=#788E7F
+    use ripple at=-1.21,.006,2.14
+    use ripple at=1.67,.006,1.05
+    use ripple at=-1.55,.006,-1.13
+    use ripple at=.80,.006,-2.55
+    use ripple at=-.72,.006,3.42
+    use ripple at=1.22,.006,3.72
+    use ripple at=.25,.006,-4.22
+    path channel
+      point -.35 0 -3.6
+      point -.10 0 -.95
+      point .10 0 1.0
+      point .35 0 3.2
+    use boat as=launch follow=channel duration=5.9s delay=.20s

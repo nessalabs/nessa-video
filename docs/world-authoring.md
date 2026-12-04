@@ -32,6 +32,8 @@ Material response and light transport are another choice. The native clay look n
 
 ## Next experiment gates
 
+The subsequent music-box and loom study carried the actual motions and cameras through two offline Cycles animations. The material profiles supplied wood grain, metal response, yarn relief and studio lighting. In the music box, 32 hardware details shared their tint with a wooden edge. This makes material identity a more concrete next experiment than a general shader language. The same study trialled shorter source for the loom, bridge and music box against all 432 decoded native frames. [Second vocabulary audit](language-audit.md#music-box-loom-bascule-bridge-and-hummingbird)
+
 1. Give fresh authors a held-out assembly with contacts, moving recipients and a camera cut. Compare first render success, authored tokens including new helper modules, edit count, all-frame contact error and blinded viewer judgments. Preserve losing submissions.
 2. If a new scene needs planted feet on uneven ground, evaluate foot slip and penetration against actual terrain before introducing foot contacts or two-bone IK. The current walking cycle assumes a level route. Motion matching becomes relevant when captured motions and transitions are available. [Motion Matching, GDC](https://www.gdcvault.com/play/1023280/Motion-Matching-and-The-Road)
 3. Compare render backends on the same evaluated triangles and time samples. Benchmark geometry-heavy, fill-heavy, textured and shadowed shots separately. Test an offline still before expanding a material contract. Choose a GPU backend when upload, drawing and readback together meet a real preview or export target.

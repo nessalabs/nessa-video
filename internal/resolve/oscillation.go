@@ -1,9 +1,14 @@
 package resolve
 
-import "github.com/nessalabs/nessa-video/scene3d"
+import (
+	"math"
+	"time"
+
+	"github.com/nessalabs/nessa-video/scene3d"
+)
 
 func (p worldProps) oscillate(placement *scene3d.Placement) *scene3d.Placement {
-	p.keys("rotate at period phase start stop clock")
+	p.keys("rotate at period phase start stop duration clock")
 	p.uniqueProps()
 	p.noChildren()
 	var cycle scene3d.Oscillation
@@ -36,14 +41,31 @@ func (p worldProps) oscillate(placement *scene3d.Placement) *scene3d.Placement {
 		return nil
 	}
 	cycle.Period = period.Seconds()
-	if start, ok := p.Prop("start"); ok {
-		t, valid := p.r.duration(start, p.Pos, false)
+	var start time.Duration
+	if raw, ok := p.Prop("start"); ok {
+		var valid bool
+		start, valid = p.r.duration(raw, p.Pos, false)
 		if !valid {
 			return nil
 		}
-		cycle.Start = t.Seconds()
+		cycle.Start = start.Seconds()
 	}
-	if stop, ok := p.Prop("stop"); ok && stop != "never" {
+	stop, hasStop := p.Prop("stop")
+	if raw, ok := p.Prop("duration"); ok {
+		if hasStop {
+			p.bad("duration", "choose either a duration or an absolute stop")
+			return nil
+		}
+		span, valid := p.r.duration(raw, p.Pos, false)
+		if !valid {
+			return nil
+		}
+		if span <= 0 || start > time.Duration(math.MaxInt64)-span || (start+span).Seconds() <= cycle.Start {
+			p.bad("duration", "choose a positive duration whose end is representable and later than start")
+			return nil
+		}
+		cycle.Stop = (start + span).Seconds()
+	} else if hasStop && stop != "never" {
 		t, valid := p.r.duration(stop, p.Pos, false)
 		if !valid {
 			return nil

@@ -1,0 +1,12 @@
+import casework from "./music-box/case.reel"
+import mechanism from "./music-box/movement.reel"
+
+video "Nocturne in walnut"
+  size 1280x720 fps 24
+
+scene nocturne 5s
+  world style=clay bg=#505C61 light=-.4,1,.65 shadows=6
+    box at=0,-.10,0 scale=240,.20,240 color=#505C61
+    use casework as=cabinet
+    use mechanism as=movement
+    camera eye=2.80,2.87,4.50 target=.02,.64,-.03 fov=34 orbit=-3.6

@@ -53,6 +53,10 @@ func (p worldProps) bad(key, hint string) {
 }
 
 func (p worldProps) vec(key string, def scene3d.Vec) scene3d.Vec {
+	return p.vecPrecision(key, def, 32)
+}
+
+func (p worldProps) vecPrecision(key string, def scene3d.Vec, bits int) scene3d.Vec {
 	s, ok := p.Prop(key)
 	if !ok {
 		return def
@@ -64,8 +68,8 @@ func (p worldProps) vec(key string, def scene3d.Vec) scene3d.Vec {
 	if len(parts) == 3 {
 		var v [3]float64
 		for i, part := range parts {
-			x, err := strconv.ParseFloat(strings.TrimSpace(part), 32)
-			if err != nil || math.IsNaN(x) || math.IsInf(x, 0) || key == "scale" && x <= 0 {
+			x, err := strconv.ParseFloat(strings.TrimSpace(part), bits)
+			if err != nil || math.IsNaN(x) || math.Abs(x) > math.MaxFloat32 || key == "scale" && x <= 0 {
 				p.bad(key, "use three finite coordinates, with positive sizes for scale")
 				return def
 			}

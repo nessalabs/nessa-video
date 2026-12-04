@@ -176,8 +176,10 @@ func (p *worldParts) inScope(ch *script.Node, scope map[string]*script.Node, ref
 		return p.use(ch, scope, refs)
 	case "radial":
 		return p.radial(ch, scope)
+	case "repeat":
+		return p.linearRepeat(ch, scope)
 	case "part", "camera":
-		p.r.diags.Errorf(ch.Pos, "put this declaration directly under world", "%s cannot be nested in a part or radial", ch.Kind)
+		p.r.diags.Errorf(ch.Pos, "put this declaration directly under world", "%s cannot be nested in a part or repeated group", ch.Kind)
 		return partGeometry{}
 	default:
 		if objects, resolved := refs.surfaces[ch]; resolved {
@@ -394,12 +396,45 @@ func (p *worldParts) radial(ch *script.Node, scope map[string]*script.Node) part
 			return partGeometry{}
 		}
 	}
-	if len(ch.Children) == 0 {
-		p.r.diags.Errorf(ch.Pos, "indent the objects to arrange around the axis", "empty radial")
-		return partGeometry{}
-	}
 	at := props.vec("at", scene3d.Vec{})
 	start := math.Mod(props.number("start", 0, -math.MaxFloat32, math.MaxFloat32), 360)
+	return p.copies(ch, scope, count, func(i int) (scene3d.Vec, scene3d.Vec) {
+		angle := start + 360*float64(i)/float64(count)
+		return at, scene3d.Vec{X: axis.X * angle, Y: axis.Y * angle, Z: axis.Z * angle}
+	})
+}
+
+func (p *worldParts) linearRepeat(ch *script.Node, scope map[string]*script.Node) partGeometry {
+	props := worldProps{ch, p.r}
+	props.propertyKeys("at step")
+	props.uniqueProps()
+	if ch.With || len(ch.Args) != 1 || ch.Args[0].Quoted {
+		p.r.diags.Errorf(ch.Pos, "use repeat 6 step=.25,0,0", "repeat needs a whole-number count")
+		return partGeometry{}
+	}
+	count, err := strconv.Atoi(ch.Args[0].Text)
+	if err != nil || count < 0 {
+		p.r.diags.Errorf(ch.Args[0].Pos, "supply zero or more copies", "invalid repeat count %q", ch.Args[0].Text)
+		return partGeometry{}
+	}
+	if _, ok := ch.Prop("step"); !ok {
+		p.r.diags.Errorf(ch.Pos, "give the distance between copies, e.g. step=.25,0,0", "3D repeat needs step")
+		return partGeometry{}
+	}
+	at := props.vecPrecision("at", scene3d.Vec{}, 64)
+	step := props.vecPrecision("step", scene3d.Vec{}, 64)
+	return p.copies(ch, scope, count, func(i int) (scene3d.Vec, scene3d.Vec) {
+		// Round the completed coordinate just as an explicitly authored at= would.
+		offset := func(start, delta float64) float64 { return float64(float32(start + float64(i)*delta)) }
+		return scene3d.Vec{X: offset(at.X, step.X), Y: offset(at.Y, step.Y), Z: offset(at.Z, step.Z)}, scene3d.Vec{}
+	})
+}
+
+func (p *worldParts) copies(ch *script.Node, scope map[string]*script.Node, count int, transform func(int) (scene3d.Vec, scene3d.Vec)) partGeometry {
+	if len(ch.Children) == 0 {
+		p.r.diags.Errorf(ch.Pos, "indent the objects to be placed in each copy", "empty %s", ch.Kind)
+		return partGeometry{}
+	}
 	children := p.children(ch, scope, nil)
 	if !p.reserve(ch, count, len(children.objects)+len(children.callouts)) {
 		return partGeometry{}
@@ -410,11 +445,10 @@ func (p *worldParts) radial(ch *script.Node, scope map[string]*script.Node) part
 		children: make([]scene3d.LayoutNode, 0, count*len(children.children)),
 	}
 	for i := 0; i < count; i++ {
-		angle := start + 360*float64(i)/float64(count)
-		rotate := scene3d.Vec{X: axis.X * angle, Y: axis.Y * angle, Z: axis.Z * angle}
+		at, rotate := transform(i)
 		frame, err := scene3d.NewPlacement(at, rotate, 1, "")
 		if err != nil {
-			p.r.diags.Errorf(ch.Pos, "check the radial transform", "cannot place radial: %v", err)
+			p.r.diags.Errorf(ch.Pos, "check the copy transform", "cannot place %s: %v", ch.Kind, err)
 			return partGeometry{}
 		}
 		if !p.appendPlaced(&geometry, children, frame, ch) {

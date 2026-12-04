@@ -1,0 +1,74 @@
+# The root is the center of the breast. Local +X runs from breast to bill.
+part plume tint=#376A68
+  mesh color={tint}
+    ```obj
+    v .018 0 0
+    v -.18 .059 .010
+    v -.44 .045 .004
+    v -.61 -.004 0
+    v -.29 -.040 -.002
+    v -.11 -.035 0
+    v -.27 .004 .030
+    f 1 2 7
+    f 2 3 7
+    f 3 4 7
+    f 4 5 7
+    f 5 6 7
+    f 6 1 7
+    f 6 5 4 3 2 1
+    ```
+
+part wing
+  mesh color=#396A74
+    ```obj
+    v .012 .006 .012
+    v -.18 .27 .012
+    v -.470 .53 -.195
+    v -.54 .34 -.25
+    v -.51 .19 -.36
+    v -.29 .09 -.22
+    v -.24 .24 -.08
+    f 1 2 7
+    f 2 3 7
+    f 3 4 7
+    f 4 5 7
+    f 5 6 7
+    f 6 1 7
+    f 6 5 4 3 2 1
+    ```
+  use plume at=-.04,.01,.02 rotate=-9,-44,-20 scale=1.18 tint=#203C4C
+  use plume at=-.03,.03,.04 rotate=-8,-35,-30 scale=1.24 tint=#355B67
+  use plume at=-.02,.05,.06 rotate=-8,-28,-40 scale=1.22 tint=#557E82
+  use plume at=.00,.06,.07 rotate=-7,-20,-48 scale=1.12 tint=#698D8C
+  sphere at=-.119,.132,.09 rotate=0,-17,-43 scale=.44,.156,.17 color=#377A6F
+
+part tail
+  use plume rotate=-7,17,27 tint=#213C4C
+  use plume rotate=0,4,31 scale=1.12 tint=#2A5359
+  use plume rotate=5,-11,34 scale=1.08 tint=#42776D
+  use plume rotate=6,-22,39 scale=.89 tint=#6A947C
+
+part eye
+  sphere scale=.087,.084,.039 color=#161F21
+  sphere at=.011,.018,.020 scale=.024,.024,.011 color=#FFF2CE
+
+part hummingbird
+  use tail at=-.24,-.11,0
+  sphere at=-.06,-.03,0 rotate=0,0,28 scale=.67,.33,.32 color=#1D765F
+  sphere at=.02,-.07,.013 rotate=0,0,30 scale=.49,.29,.31 color=#E8DCC1
+  sphere at=.16,.046,.01 rotate=0,0,31 scale=.32,.24,.30 color=#CD4B48
+  sphere at=.20,.17,0 scale=.37,.30,.31 color=#286E58
+  sphere at=.23,.225,.005 rotate=0,0,-10 scale=.30,.17,.28 color=#499C73
+  sphere at=.229,.099,0 rotate=0,0,22 scale=.239,.156,.303 color=#C84C46
+  use eye at=.295,.195,.128
+  use eye at=.295,.195,-.128 mirror=z
+  sphere at=.185,.160,.141 rotate=0,0,-12 scale=.091,.024,.020 color=#EBDDB6
+  loft name=beak at=.348,.162,0 rotate=0,90,0 color=#243336 sides=12
+    section 0 .036 .039
+    section .23 .018 .020
+    section .47 .003 .003
+  landmark bill on=beak bounds=.5,.5,1
+  use wing at=-.04,.023,-.10 mirror=z
+    oscillate rotate=30,2,35 period=.245s phase=.09
+  use wing at=-.04,.023,.10
+    oscillate rotate=30,2,35 period=.245s phase=.09

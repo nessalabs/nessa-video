@@ -60,6 +60,28 @@ In the earlier moving-tray trial, one author wrote 88 pose keys in 3,399 tokens 
 
 The full sweep through the rescue suit and clockwork reached 50 example files with 62 scenes and four separate standard-library modules. The example authors wrote 18 placements with `snap`, only two of which requested axis alignment. They called `place` seven times across the village, harbor, orbital and suit examples. Raising the revised village cart's deck from .62 m to .80 m moved the seated jug with it for all 90 frames after landing, with zero measured gap. The author changed only the deck geometry. These results support keeping direction optional and deriving contacts from the receiving surface.
 
+## Music box, loom, bascule bridge and hummingbird
+
+This second sweep reached **59 example files and 67 scenes**. The starting point for each comparison was a visually tuned script. The music box counts all four authored files. Counts below use o200k_base and include comments. For each change we decoded the full native films and compared pixels. The hummingbird tested contact reuse separately.
+
+| Whole input | Original tokens | Revised tokens | Matched native frames | Change |
+|---|---:|---:|---:|---|
+| [Bridge](../examples/drawbridge.reel) | 2,952 | 2,790 | 168/168 | Repeat the truss cells and crossing stripes |
+| [Loom](../examples/weaving-loom.reel) | 2,791 | 2,434 | 144/144 | Repeat the dents, heddles, warp threads and cloth motifs |
+| [Music box](../examples/music-box/movement.reel) | 3,757 | 3,589 | 120/120 | Share the winding-key outline and derive each vibration’s end from its start |
+
+**Reuse a word for a straight row.** The loom and bridge share a repeated translation with a count, pitch and starting position. The 3D form `repeat N step=x,y,z` accepts a part or a group of children. It uses the same mesh sharing, layout inspection, draw order within each copy and expansion budget as `radial`. Those two patterns have different geometric inputs. A two-level row preserves the original local construction frames when exact pixels matter. Collapsing the loom’s two-level warp into a single 16-thread row changed a few edge pixels in sampled stills because the intermediate placements round at different points. The delivered nested row reproduced all frames.
+
+**Let the oscillator compute a shared duration.** Fifteen music-box lanes repeated the same calculation, release time equals strike time plus .32 seconds. Keeping the start on each lane and specifying the span once on its tine saved 89 tokens. The existing `part` mechanism saved the other 79 by sharing the two outlines of the key. Re-evaluating the revised source preserved each draw’s triangles, color, scale and transform at all 120 camera samples. Two inspection paths gained the name of the newly shared part. [Timing and motion](../examples/music-box/movement.reel)
+
+**Reuse contact for a living subject.** The hummingbird names its bill tip on the actual beak and uses `place` to approach a point inside a swaying trumpet flower. All 75 frames after arrival measured zero gap. The flight route and wing stroke remain independently authored. This scenario used the existing vocabulary. [Shot](../examples/hummingbird.reel) · [Bird](../examples/hummingbird/bird.reel)
+
+### What the two physical-render studies exposed
+
+- A material’s identity can differ from its display color. One walnut cabinet edge and 32 metal details shared `#392C27` on the music box. A palette-only Cycles finish gave them all wood grain. A same-camera experiment applied a metal finish to the 32 hardware paths while preserving the tint of each part. The result was subtle in the wide shot. A named finish shared across differently tinted geometry is worth testing against recoloring and component refactors before adding shader controls to Reel.
+- A timed event can have a geometric cause. Each music-box lane still specifies a pin angle and a strike time. Deriving the sound from the moving pins reproduced all 15 visual onsets within 3.34 ms. A future trial can change the drum speed and test whether one reference drives sound and key flex together.
+- The loom’s shuttle has 13 pose keys. It crosses, holds on its shelf, and reverses after the shed changes. A sinusoid changes that dwell. Test a repeating pose track on another mechanism before adding a public motion form.
+
 ## Repeat with the next brief
 
 1. Give independent authors the same brief and assets. Freeze their first scripts and renders.
