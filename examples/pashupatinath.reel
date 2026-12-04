@@ -28,12 +28,12 @@ part visitors
     do walk via=downstream duration=5s stride=.44
 
 scene across-the-bagmati 5s
-  world style=studio bg=#D8E2DE light=-.63,.95,.60 shadows=27 shadow-softness=.13
+  world style=daylight bg=#DFEAF0 light=-.54,.78,.93 shadows=27 shadow-softness=.13
     use precinct
     use visitors
     camera eye=5.8,8.65,18.45 target=0,2.85,-5.45 fov=35.5 orbit=-1.75
 
 scene gilded-roofs 3s
-  world style=studio bg=#D8E2DE light=-.63,.95,.60 shadows=24 shadow-softness=.13
+  world style=daylight bg=#DFEAF0 light=-.54,.78,.93 shadows=24 shadow-softness=.13
     use precinct
     camera eye=-4.35,6.23,7.1 target=0,5.76,-6.50 fov=32 orbit=1.45

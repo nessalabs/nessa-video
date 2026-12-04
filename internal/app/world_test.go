@@ -2,6 +2,7 @@ package app
 
 import (
 	"bytes"
+	"encoding/json"
 	"image"
 	"os"
 	"path/filepath"
@@ -27,6 +28,67 @@ func TestWorldShadowSoftnessInScript(t *testing.T) {
 	}
 	if rep := Check(start + " shadow-softness=-1\n    box\n"); rep.OK {
 		t.Fatal("negative shadow softness passed script validation")
+	}
+}
+
+func TestDaylightFilmFromScript(t *testing.T) {
+	for _, tc := range []struct{ style, lighting string }{
+		{"daylight", "daylight"}, {"studio", ""}, {"clay", ""}, {"cartoon", ""},
+	} {
+		source := "video \"Light\"\nscene garden 1s\n  world style=" + tc.style + " light=0,1,0\n    box\n"
+		rep := Check(source)
+		if !rep.OK {
+			t.Fatal(rep.FormatText("garden.reel"))
+		}
+		film, err := rep.video.Scenes[0].World.Film("garden", 160, 90, 24, []float64{0})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if film.Lighting != tc.lighting || film.Light != [3]float64{0, 1, 0} || film.DaylightLighting != nil {
+			t.Fatalf("style %s exported lighting %q, direction %v", tc.style, film.Lighting, film.Light)
+		}
+	}
+}
+
+func TestDaylightEmitterOverridesFromScript(t *testing.T) {
+	const scene = "video \"Light\"\nscene test 1s\n  world "
+	for _, tc := range []struct {
+		options, sun, sky  string
+		sunPower, skyPower float64
+	}{
+		{"sun-color=#FFFFFF sky-intensity=0", "FFFFFF", "", 1, 0},
+		{"sky-color=#000000 sun-intensity=16", "", "000000", 16, 1},
+		{"sky-intensity=1", "", "", 1, 1},
+		{"sun-color=#FFAB30 sky-color=#478EE1 sun-intensity=.4 sky-intensity=.75", "FFAB30", "478EE1", .4, .75},
+	} {
+		rep := Check(scene + "style=daylight " + tc.options + "\n    box\n")
+		if !rep.OK {
+			t.Fatal(rep.FormatText("lighting.reel"))
+		}
+		film, err := rep.video.Scenes[0].World.Film("test", 32, 32, 24, []float64{0})
+		if err != nil {
+			t.Fatal(err)
+		}
+		d := film.DaylightLighting
+		if d == nil || d.SunColor != tc.sun || d.SkyColor != tc.sky || d.SunIntensity != tc.sunPower || d.SkyIntensity != tc.skyPower {
+			t.Fatalf("%s: wrong exported lighting %+v", tc.options, d)
+		}
+		encoded, err := json.Marshal(d)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if strings.Contains(string(encoded), "SunColor") != (tc.sun != "") || strings.Contains(string(encoded), "SkyColor") != (tc.sky != "") {
+			t.Errorf("%s: unset color present in %s", tc.options, encoded)
+		}
+	}
+	for _, options := range []string{
+		"style=studio sun-color=#ABCDEF", "style=clay sky-intensity=1", "sun-intensity=0",
+		"style=daylight sun-intensity=-.1", "style=daylight sun-intensity=NaN", "style=daylight sky-intensity=+Inf",
+		"style=daylight sky-intensity=16.01", "style=daylight sun-color=white", "style=daylight sky-color=#GG0000",
+	} {
+		if report := Check(scene + options + "\n    box\n"); report.OK {
+			t.Errorf("expected diagnostics for %s", options)
+		}
 	}
 }
 

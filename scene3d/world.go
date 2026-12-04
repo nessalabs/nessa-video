@@ -41,7 +41,8 @@ type Style uint8
 const (
 	Cartoon Style = iota
 	Clay
-	Studio // smooth shading with studio reflections on named metal and wood finishes
+	Studio   // smooth shading with studio reflections on named metal and wood finishes
+	Daylight // broad skylight plus a world-fixed sun
 )
 
 // Cadence samples motion on a continuous clock or on twelves (12 poses per second).
@@ -87,6 +88,17 @@ func (c Camera) OrbitView(yaw, pitch, zoom float64) Camera {
 	return c
 }
 
+// DaylightLighting configures the two emitters in an outdoor world. A color
+// with zero alpha uses the preset hue. Opaque colors specify an sRGB emitter.
+// Each intensity is relative to preset power: 1 preserves it and 0 turns it off.
+type DaylightLighting struct {
+	SunColor, SkyColor         color.RGBA
+	SunIntensity, SkyIntensity float64
+}
+
+// MaxDaylightIntensity is the largest supported multiple of preset source power.
+const MaxDaylightIntensity = 16
+
 type World struct {
 	// LookupAnchor resolves explicitly named instances and landmarks for text inspection.
 	LookupAnchor func(string) (*Object, error)
@@ -105,6 +117,8 @@ type World struct {
 	ShadowSpan     float64 // width of the sun shadow map in metres, centred on Camera.Target; zero disables it
 	ShadowSoftness float64 // tangent of the native light's angular half-width; zero uses the original shadow filter
 	StudioFalloff  float64 // blend from uniform illumination to local studio lighting, from zero to one
+
+	DaylightLighting *DaylightLighting // nil uses the complete daylight preset
 }
 
 // Float32 depth and shadow buffers define the coordinate range of the renderer.
@@ -134,10 +148,21 @@ func (w *World) validate() error {
 	if !(w.StudioFalloff >= 0 && w.StudioFalloff <= 1) {
 		return fmt.Errorf("studio falloff must be between 0 and 1")
 	}
+	if d := w.DaylightLighting; d != nil {
+		if w.Style != Daylight {
+			return fmt.Errorf("daylight lighting controls require the daylight style")
+		}
+		if !(d.SunIntensity >= 0 && d.SunIntensity <= MaxDaylightIntensity && d.SkyIntensity >= 0 && d.SkyIntensity <= MaxDaylightIntensity) {
+			return fmt.Errorf("sun and sky intensities must be finite and between 0 and %d", MaxDaylightIntensity)
+		}
+		if (d.SunColor.A != 0 && d.SunColor.A != 255) || (d.SkyColor.A != 0 && d.SkyColor.A != 255) {
+			return fmt.Errorf("daylight emitter colors must be opaque or unset")
+		}
+	}
 	if w.FreezeAt != nil && (!representable(*w.FreezeAt) || *w.FreezeAt < 0) {
 		return fmt.Errorf("freeze time must be finite and nonnegative")
 	}
-	if w.Style > Studio || w.Cadence > StopMotion {
+	if w.Style > Daylight || w.Cadence > StopMotion {
 		return fmt.Errorf("unknown 3D style or motion cadence")
 	}
 	for i := range w.Objects {

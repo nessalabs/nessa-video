@@ -170,7 +170,7 @@ func (p *worldParts) inScope(ch *script.Node, scope map[string]*script.Node, ref
 	switch ch.Kind {
 	case "path", "landmark", "callout":
 		return partGeometry{} // declarations were resolved before consuming siblings
-	case "tube":
+	case "tube", "sweep":
 		return partGeometry{objects: refs.surfaces[ch]}
 	case "use":
 		return p.use(ch, scope, refs)
@@ -298,7 +298,7 @@ func (p *worldParts) use(ch *script.Node, scope map[string]*script.Node, refs lo
 	rotate := props.vec("rotate", scene3d.Vec{})
 	scale := props.vec("scale", scene3d.Vec{X: 1, Y: 1, Z: 1})
 	if scale.X != scale.Y || scale.X != scale.Z {
-		props.bad("scale", "use one positive uniform scale for a part instance")
+		props.bad("scale", "use one uniform instance scale such as scale=2. For separate dimensions, declare dim=1,1,1 on the part, set scale={dim} on its shape and pass dim=2,1,1 on use")
 		return partGeometry{}
 	}
 	mirror, hasMirror := props.Prop("mirror")

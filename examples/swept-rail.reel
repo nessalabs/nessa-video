@@ -1,0 +1,24 @@
+video "A twin-bore extrusion around a corner"
+  size 960x540 fps 24
+
+material anodized finish=metal color=#799AA0
+
+part curved-rail width=1
+  path rail-axis
+    point -1.85 .28 -.45
+    point -.55 .28 -.45
+    point .40 .30 -.36
+    point .99 .40 .05
+    point 1.18 .50 .91
+    point 1.18 .54 1.50
+  # Both channels follow the bend through the full length of the rail.
+  sweep name=section path=rail-axis up=0,1,0 material=anodized
+    outline -.33,-.19 .33,-.19 .38,-.14 .38,.12 .31,.19 -.31,.19 -.38,.12 -.38,-.14 scale={width},1
+    hole -.28,-.115 -.055,-.115 -.055,.115 -.28,.115 scale={width},1
+    hole .055,-.115 .28,-.115 .28,.115 .055,.115 scale={width},1
+
+scene rail 3s
+  world style=studio bg=#C8D0CE light=-.4,1,.6 shadows=7 shadow-softness=.22
+    camera eye=2.9,2.1,5.8 target=-.03,.25,.35 fov=30 orbit=3
+    box at=0,-.08,0 scale=16,.12,15 color=#B8B7AD
+    use curved-rail as=rail

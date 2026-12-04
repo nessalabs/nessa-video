@@ -31,6 +31,8 @@ type Renderer struct {
 	detail                coverageBuffer
 	poses                 []casterPose
 	staticShadows         casterCache
+	outdoors              daylightEnvironment
+	daylightSamples       []daylightResponse // visible material response before source intensities and sun visibility
 }
 
 // ObjectAt returns the index in World.Objects of the nearest mesh surface at
@@ -51,8 +53,8 @@ type view struct {
 	cx, cy, focal                float64
 }
 type cameraVertex struct {
-	p, studioNormal    Vec
-	light, u, v, gloss float64
+	p, studioNormal         Vec
+	light, sun, u, v, gloss float64
 }
 type corner struct {
 	worldX float64
@@ -62,8 +64,8 @@ type corner struct {
 
 // In screen space, depth and texture coordinates divided by Z are affine.
 type sample struct {
-	x, y, q, light, u, v, gloss float64
-	studioNormal                Vec
+	x, y, q, light, sun, u, v, gloss float64
+	studioNormal                     Vec
 }
 
 const near = .05
@@ -77,7 +79,7 @@ func (v view) project(a cameraVertex) sample {
 	q := 1 / a.p.Z
 	return sample{
 		x: v.cx + a.p.X*v.focal*q, y: v.cy - a.p.Y*v.focal*q, q: q,
-		light: a.light, u: a.u * q, v: a.v * q, gloss: a.gloss * q,
+		light: a.light, sun: a.sun, u: a.u * q, v: a.v * q, gloss: a.gloss * q,
 		studioNormal: a.studioNormal.mul(q),
 	}
 }
@@ -152,6 +154,12 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 		r.poses[i] = casterPose{o.Mesh, at, o.Scale, axes}
 	}
 	r.detail.prepare(w, v, width, height, r.poses, bg)
+	sources := newDaylightPass(w)
+	if sources != nil {
+		r.daylightSamples = slices.Grow(r.daylightSamples[:0], width*height)[:width*height]
+	} else {
+		r.daylightSamples = r.daylightSamples[:0]
+	}
 	var fixed []bool
 	if w.ShadowSpan > 0 {
 		r.illumination = slices.Grow(r.illumination[:0], width*height)[:width*height]
@@ -165,7 +173,9 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 	}
 	var rig *studioRig
 	var studio studioView
-	if w.Style == Studio {
+	if w.Style == Daylight {
+		studio = r.outdoors.view(v)
+	} else if w.Style == Studio {
 		studio = newStudioView(v)
 		if w.StudioFalloff > 0 {
 			finite := studio.rig(v, w.cameraAt(w.PoseTime(0)), w.StudioFalloff)
@@ -191,14 +201,21 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 		if casts {
 			r.shadow.vertices = slices.Grow(r.shadow.vertices[:0], len(mesh.vertices))[:len(mesh.vertices)]
 		}
-		studioSurface := w.Style == Studio && (isMetalFinish(o.Finish) || o.Finish == "wood")
+		detailed := w.Style == Studio || w.Style == Daylight
+		studioSurface := detailed && (isMetalFinish(o.Finish) || o.Finish == "wood")
 		for j, a := range mesh.vertices {
 			worldPos := m.apply(a.Position).add(at)
 			if casts {
 				r.shadow.vertices[j] = r.shadow.project(worldPos)
 			}
 			n := normal.apply(a.Normal).unit()
-			src := cameraVertex{p: v.cameraPoint(worldPos), light: (n.dot(v.sun) + 1) * .5, u: a.U, v: a.V}
+			incidence := n.dot(v.sun)
+			src := cameraVertex{p: v.cameraPoint(worldPos), light: (incidence + 1) * .5, u: a.U, v: a.V}
+			if w.Style == Daylight {
+				src.sun = max(0, incidence)
+				// Integrate an upper sky hemisphere and a lower ground hemisphere.
+				src.light = .54*(.5+.5*n.Y) + .46*src.sun
+			}
 			if studioSurface || rig != nil {
 				src.studioNormal = studio.local(n)
 			} else if isMetalFinish(o.Finish) {
@@ -215,7 +232,7 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 			}
 			r.vertices[j] = pt
 		}
-		paint := material(w.Style, o.Texture, o.Color)
+		paint := material(w.Style, o.Texture, o.Color, sources != nil)
 		paint.finish = o.Finish
 		paint.plain = o.Finish == "" && o.Texture == Solid && o.BaseColorTexture == nil
 		if isMetalFinish(o.Finish) {
@@ -233,7 +250,7 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 				across: v.grainAxis(at, rot.y.mul(141)), depth: v.grainAxis(at, rot.z.mul(141)),
 			}
 		}
-		if w.Style == Studio && paint.finish == "stone" {
+		if detailed && paint.finish == "stone" {
 			paint.grain = surfaceNoise()
 			paint.along = v.grainAxis(at, rot.x.mul(2.4))
 			paint.across = v.grainAxis(at, rot.y.mul(2.4))
@@ -280,9 +297,16 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 	var shadows *shadowMap
 	if w.ShadowSpan > 0 {
 		shadows = &r.shadow
-		shadows.shade(dst, v, r.depth, r.illumination)
+		if sources == nil {
+			shadows.shade(dst, v, r.depth, r.illumination)
+		} else {
+			sources.setShadow(shadows, v)
+		}
 	}
-	r.detail.resolve(dst, v, shadows)
+	if sources != nil {
+		sources.resolve(dst, r.depth, r.daylightSamples)
+	}
+	r.detail.resolve(dst, v, shadows, sources)
 	if w.Style == Cartoon {
 		r.ink(dst)
 	}
@@ -309,6 +333,7 @@ func (from cameraVertex) lerp(to cameraVertex, t float64) cameraVertex {
 		p:            from.p.add(to.p.sub(from.p).mul(t)),
 		studioNormal: from.studioNormal.add(to.studioNormal.sub(from.studioNormal).mul(t)),
 		light:        from.light + t*(to.light-from.light),
+		sun:          from.sun + t*(to.sun-from.sun),
 		u:            from.u + t*(to.u-from.u), v: from.v + t*(to.v-from.v),
 		gloss: from.gloss + t*(to.gloss-from.gloss),
 	}
@@ -383,20 +408,28 @@ func nearPolygon(v view, a, b, c cameraVertex) ([4]sample, int) {
 }
 
 type palette struct {
-	plain                 bool
-	imageMap              imageMap
-	texture               Texture
-	colors                [2][128]color.RGBA
-	finish                string
-	along, across, grainZ grainAxis
-	grain                 *noiseLattice
-	brush                 *brushedSurface
-	studio                *studioView
-	rig, metalRig         *studioRig
+	plain, daylight, customDaylight bool
+	imageMap                        imageMap
+	texture                         Texture
+	colors                          [2][128]color.RGBA
+	finish                          string
+	along, across, grainZ           grainAxis
+	grain                           *noiseLattice
+	brush                           *brushedSurface
+	studio                          *studioView
+	rig, metalRig                   *studioRig
 }
 
-func material(style Style, texture Texture, base color.RGBA) palette {
-	p := palette{texture: texture}
+func material(style Style, texture Texture, base color.RGBA, customDaylight bool) palette {
+	p := palette{texture: texture, daylight: style == Daylight, customDaylight: customDaylight}
+	if customDaylight {
+		p.unlitColors(base)
+		return p
+	}
+	if p.daylight {
+		p.daylightColors(base)
+		return p
+	}
 	for variant := range p.colors {
 		for i := range p.colors[variant] {
 			t := float64(i) / 127
@@ -510,8 +543,10 @@ func (r *Renderer) triangle(dst *image.RGBA, paint *palette, a, b, c sample) {
 						r.pickIDs[zi] = r.currentID
 					}
 					light := a.light + u*(b.light-a.light) + v*(c.light-a.light)
-					if len(r.illumination) > 0 {
-						r.illumination[zi] = uint8(min(255, max(0, (light-.5)*6*255)))
+					if paint.customDaylight {
+						r.daylightSamples[zi] = shader.daylightResponse(x, y, u, v, q, light)
+					} else if len(r.illumination) > 0 {
+						r.illumination[zi] = shader.shadowLight(light, u, v)
 					}
 					col := flatColor
 					if !flat {

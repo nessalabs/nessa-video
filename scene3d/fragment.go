@@ -59,6 +59,9 @@ func (f *fragmentShader) shade(x, y, x1 int, u, v, q, light float64, span *expos
 		z := 1 / q
 		col = woodColor(col, paint.along.at(x, y, z), paint.across.at(x, y, z))
 	}
+	if paint.customDaylight {
+		return col
+	}
 	if paint.rig != nil {
 		col = f.expose(col, x, y, x1, u, v, q, span)
 	}

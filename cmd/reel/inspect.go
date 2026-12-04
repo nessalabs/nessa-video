@@ -20,6 +20,7 @@ import (
 const guide3D = `Build and inspect a Reel 3D scene
 
   reel ref 3d                       Full syntax and runnable examples
+  reel 3d help lighting             Aim the sun, color it and set sky fill
   reel ref web                      Browser preview, controls and file loading
   reel float --timeout 12s FILE     Play a narrated desktop overlay on macOS
   reel check --json FILE            Check imports, variables, parts and geometry
@@ -35,6 +36,10 @@ const guide3D = `Build and inspect a Reel 3D scene
                                     Scan every frame for issue ranges and fixes
   reel inspect --at 4 --focus 3d/inspection-port-1/porthole-1 FILE
                                     Inspect one instance by its full path
+  reel inspect --focus rail --section end,knot:4 examples/swept-rail.reel
+                                    Measure rail openings at its end and fourth path knot
+  reel inspect --at 7 --exposure --focus silver-door examples/pashupatinath.reel
+                                    Compare visible doorway pixels with the whole shot
   reel inspect --at 4 --guides golden,square --sheet guides.png FILE
                                     Check composition on the diagram and a draft
   reel inspect --sheet frames.png FILE
@@ -65,9 +70,12 @@ Use {propName} inside a part. Create ellipses with loft/section,
 round profiles with lathe/point, straight rows with repeat 6 step=.2,0,0,
 and rings with radial. Inside a lathe use paint y=.4,.6 color=#267078 to tint
 a height band directly on the mesh. Later paint rows win where bands overlap.
-Read reel 3d help repeat for rows and rings.
+Read reel 3d help repeat for rows and rings. Use reel 3d help extrude for plates
+with holes and reel 3d help sweep for a custom profile following a curved path.
 Give wood and metal the same tint with named materials. See reel 3d help material.
 Use world style=studio for native reflections on metal and varnished wood.
+Use world style=daylight for outdoor scenes with a sun and broad sky fill.
+Set sun-color, sky-color, sun-intensity and sky-intensity on the daylight world.
 For a vessel, cable or rail, share one route between its surface and travelers:
 
   path route
@@ -102,14 +110,14 @@ func threeDHelp(args []string, out, errs io.Writer) int {
 		}
 	}
 	if len(args) > 1 || (len(args) == 1 && args[0] != "--help" && args[0] != "-h" && args[0] != "help") {
-		fmt.Fprintln(errs, "usage: reel 3d --help | reel 3d help align|place|walk|repeat|material")
+		fmt.Fprintln(errs, "usage: reel 3d --help | reel 3d help align|place|walk|repeat|material|lighting|extrude|sweep")
 		return 2
 	}
 	fmt.Fprint(out, guide3D)
 	return 0
 }
 
-const inspectUsage = `usage: reel inspect [--at SEC | --from SEC --to SEC --every-frames N] [--summary] [--ascii] [--width COLS] [--bounds] [--focus NAME|PATH] [--exclude ID] [--position] [--measure PIN,SEAT[,TIP,TOWARD]] [--guides LIST] [--crop square|W:H] [--overlaps] [--json] [--sheet PATH.png] [--thumb-width PX] FILE
+const inspectUsage = `usage: reel inspect [--at SEC | --from SEC --to SEC --every-frames N] [--summary] [--ascii] [--width COLS] [--bounds] [--focus NAME|PATH] [--exclude ID] [--position] [--exposure] [--measure PIN,SEAT[,TIP,TOWARD]] [--clearance A,B] [--section STATIONS [--expect-openings COUNTxWIDTHxHEIGHT] [--expect-spacing I,J,METRES] [--tolerance METRES]] [--guides LIST] [--crop square|W:H] [--overlaps] [--json] [--sheet PATH.png] [--thumb-width PX] FILE
 
 Times are seconds on the full video timeline. Each time selects the zero-based
 output frame displayed then. At the end of the video, inspect the final frame.
@@ -131,8 +139,35 @@ boxes ignore occlusion. Use reel still to verify materials and pixel coverage.
 a child path to narrow the next query. Counts include occluded/offscreen parts.
 For a 2D stage element use its camera reference (--focus '#parcel') or full 2d/... ID.
 For ranges, a frame may have zero matches; the command fails if all frames miss.
+--section uses --focus to select one swept or extruded mesh. It measures the
+openings at the requested sections in profile axes, in placed metres.
+Separate stations with commas. Use start or end, knot:N for a one-based
+control point on a sweep, or middle on an extrusion. --at selects a video frame (default 0).
+--expect-openings checks every listed station. 2x.270x.230 expects two openings
+each .270 m wide and .230 m high. For differing sizes list groups separated by
+commas in reported order. Use 0 to require a solid section. Width and height
+each have an absolute tolerance in metres (default .000001). A mismatch prints
+the measurements and exits 1. --expect-spacing I,J,METRES checks center distance
+between two one-based opening indices; repeat it for more pairs. Openings are
+ordered left-to-right, then bottom-to-top in profile axes. Use --json for
+numeric values and pass/fail.
+  reel inspect --focus rail --section end,knot:4 --expect-openings 2x.225x.230 examples/swept-rail.reel
+--clearance A,B finds the shortest world-space distance between two mesh surfaces.
+Use two disjoint components selected by unique names, inspect labels or full paths.
+Zero means their surfaces touch or cross. A fully enclosed shell has a positive gap
+when the boundaries are separate. The two witness points are XYZ in metres.
+With --summary, inspect every output frame in the range and report the largest
+gap, its earliest frame and the two points. Subframe motion is unsampled.
+  reel inspect --summary --clearance 'Pulmonary artery cutaway,Right pulmonary artery' examples/heart-references.reel
 --measure pin,seat measures the world-space gap in metres. Add tip,toward to
 measure both directions in degrees. --summary reports their worst sampled frames.
+--exposure renders the final native display at authored resolution. Add --focus
+to compare each matching 3D placement with the whole frame, including the sky.
+Counts use unannotated visible mesh pixel centers. Thin antialiased edges and
+translucent trails can mix colors. Zero visible pixels has no exposure reading.
+Dark is Rec.709 display luma below 20%, near-black below 2.5%, and clipped is
+any display channel at or above 99%. These are display levels. Use --json or
+sample with --from, --to and --every-frames.
 --position adds screen aspect, axes, pixel boxes and centers (on with --focus).
 --guides center,thirds,golden,square,safe,diagonals draws the selected guides on
 the ASCII map and sheet, and lists guide locations in text or JSON. Square is
@@ -169,9 +204,22 @@ func inspect(args []string, out, errs io.Writer) int {
 	asJSON := fs.Bool("json", false, "machine-readable bounds")
 	asASCII := fs.Bool("ascii", true, "draw a bounding-box diagram")
 	bounds := fs.Bool("bounds", false, "print numeric bounds")
+	var spacings []spacingExpectation
+	fs.Func("expect-spacing", "assert opening center distance I,J,METRES, repeatable", func(s string) error {
+		pair, err := parseSpacingExpectation(s)
+		if err == nil {
+			spacings = append(spacings, pair)
+		}
+		return err
+	})
+	section := fs.String("section", "", "measure profile openings at comma-separated stations")
+	expectOpenings := fs.String("expect-openings", "", "assert the count and dimensions of openings at each section")
+	tolerance := fs.Float64("tolerance", 1e-6, "absolute opening dimension tolerance in metres")
+	clearance := fs.String("clearance", "", "measure the distance between two triangle surfaces in metres")
 	measure := fs.String("measure", "", "measure a pair of 3D contact points and optionally a direction pair")
 	focus := fs.String("focus", "", "select a 2D #id or a 3D component name, inspect label, or instance path")
 	position := fs.Bool("position", false, "include pixel bounds, centers and screen axes")
+	exposure := fs.Bool("exposure", false, "measure native display luma and clipping for the frame and focused 3D placements")
 	guideList := fs.String("guides", "", "comma-separated composition guides")
 	crop := fs.String("crop", "", "measure a centered square or W:H crop")
 	overlaps := fs.Bool("overlaps", false, "report pairwise intersections of projected component boxes")
@@ -198,6 +246,45 @@ func inspect(args []string, out, errs io.Writer) int {
 	seen := map[string]bool{}
 	fs.Visit(func(f *flag.Flag) { seen[f.Name] = true })
 	*focus = strings.TrimSpace(*focus)
+	var stations []string
+	var expected []openingExpectation
+	hasExpectations := seen["expect-openings"] || seen["expect-spacing"]
+	if hasExpectations && !seen["section"] || seen["tolerance"] && !hasExpectations {
+		fmt.Fprintln(errs, "reel inspect: --expect-openings and --expect-spacing need --section; --tolerance needs an expectation")
+		return 2
+	}
+	if seen["section"] {
+		if *focus == "" {
+			fmt.Fprintln(errs, "reel inspect: --section needs --focus with a unique placed component or 3d/... path")
+			return 2
+		}
+		for _, key := range []string{"measure", "clearance", "exposure", "summary", "from", "to", "every-frames", "guides", "crop", "sheet", "exclude", "overlaps", "ascii", "bounds", "width", "position", "thumb-width"} {
+			if seen[key] {
+				fmt.Fprintf(errs, "reel inspect: use --section with --focus, --at, --expect-openings, --expect-spacing, --tolerance or --json; remove --%s\n", key)
+				return 2
+			}
+		}
+		for _, station := range strings.Split(*section, ",") {
+			station = strings.TrimSpace(station)
+			if station == "" {
+				fmt.Fprintln(errs, "reel inspect: --section needs stations such as end,knot:4")
+				return 2
+			}
+			stations = append(stations, station)
+		}
+		if seen["expect-openings"] {
+			var err error
+			expected, err = parseOpeningExpectations(*expectOpenings)
+			if err != nil {
+				fmt.Fprintln(errs, "reel inspect:", err)
+				return 2
+			}
+		}
+		if !(*tolerance >= 0 && *tolerance < math.Inf(1)) {
+			fmt.Fprintln(errs, "reel inspect: --tolerance must be finite and nonnegative, in metres")
+			return 2
+		}
+	}
 	if seen["focus"] && *focus == "" {
 		fmt.Fprintln(errs, "reel inspect: --focus needs a 2D #id or a 3D component name, inspect label, or instance path")
 		return 2
@@ -286,8 +373,23 @@ func inspect(args []string, out, errs io.Writer) int {
 		return min(in.FrameCount-1, int(math.Floor(t*float64(in.FPS)+1e-9)))
 	}
 	first, last := frameAt(start), frameAt(end)
+	if seen["section"] {
+		return runSection(in, first, *focus, stations, expected, spacings, *tolerance, *asJSON, out, errs)
+	}
+	if seen["clearance"] {
+		for _, flag := range []string{"measure", "focus", "guides", "crop", "sheet", "exclude", "overlaps", "ascii", "bounds", "width", "position", "exposure"} {
+			if seen[flag] {
+				fmt.Fprintf(errs, "reel inspect: use --clearance with time options, --summary or --json; remove --%s\n", flag)
+				return 2
+			}
+		}
+		if *summary {
+			stride = 1
+		}
+		return runClearance(in, *clearance, first, last, stride, *summary, *asJSON, out, errs)
+	}
 	if seen["measure"] {
-		for _, flag := range []string{"focus", "guides", "crop", "sheet", "exclude", "overlaps", "ascii", "bounds", "width", "position"} {
+		for _, flag := range []string{"exposure", "focus", "guides", "crop", "sheet", "exclude", "overlaps", "ascii", "bounds", "width", "position"} {
 			if seen[flag] {
 				fmt.Fprintf(errs, "reel inspect: --%s describes layout, use --measure with time options, --summary or --json\n", flag)
 				return 2
@@ -297,6 +399,15 @@ func inspect(args []string, out, errs io.Writer) int {
 			stride = 1
 		}
 		return runMeasure(in, *measure, first, last, stride, *summary, *asJSON, out, errs)
+	}
+	if *exposure {
+		for _, other := range []string{"guides", "crop", "sheet", "exclude", "overlaps", "ascii", "bounds", "width", "position", "summary"} {
+			if seen[other] {
+				fmt.Fprintf(errs, "reel inspect: --exposure works with --focus, time options and --json; remove --%s\n", other)
+				return 2
+			}
+		}
+		return runExposure(in, cv, *focus, first, last, stride, *asJSON, out, errs)
 	}
 	sample := func(seconds float64) (app.InspectionFrame, error) {
 		f, err := in.AtComponent(seconds, *focus)

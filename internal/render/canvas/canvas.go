@@ -108,11 +108,44 @@ func (c *Canvas) drawWorld(l *render.List, dst *image.RGBA) error {
 }
 
 func (c *Canvas) Rasterize(l *render.List, dst *image.RGBA) error {
+	return c.rasterize(l, dst, nil)
+}
+
+// RasterizePicked draws the native frame and leaves mesh ownership in picker.
+// The optional mask marks pixels touched by stage graphics or world callouts.
+func (c *Canvas) RasterizePicked(l *render.List, dst *image.RGBA, picker *scene3d.Renderer) (*image.RGBA, error) {
+	if err := c.rasterize(l, dst, picker); err != nil {
+		return nil, err
+	}
+	if l.World == nil || len(l.Ops) == 0 && len(l.World.Callouts) == 0 {
+		return nil, nil
+	}
+	mask := image.NewRGBA(dst.Bounds())
+	layers := *l
+	layers.BG, layers.World, layers.WorldFrame = color.NRGBA{}, nil, nil
+	if len(layers.Ops) > 0 {
+		if err := c.Rasterize(&layers, mask); err != nil {
+			return nil, err
+		}
+	}
+	if err := picker.DrawCallouts(mask, l.World, l.Seconds); err != nil {
+		return nil, err
+	}
+	return mask, nil
+}
+
+func (c *Canvas) rasterize(l *render.List, dst *image.RGBA, picker *scene3d.Renderer) error {
 	cv := canvas.New(float64(l.W), float64(l.H))
 	ctx := canvas.NewContext(cv)
 	ctx.SetCoordSystem(canvas.CartesianIV)
 	if l.World != nil {
-		if err := c.drawWorld(l, dst); err != nil {
+		var err error
+		if picker != nil {
+			err = picker.Draw(dst, l.World, l.Seconds)
+		} else {
+			err = c.drawWorld(l, dst)
+		}
+		if err != nil {
 			return err
 		}
 		if len(l.Ops) == 0 {

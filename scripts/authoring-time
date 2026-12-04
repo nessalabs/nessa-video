@@ -1,0 +1,188 @@
+#!/usr/bin/env python3
+"""Measure wall-clock milestones and individual commands during a Reel authoring trial."""
+
+import argparse
+import json
+import math
+from pathlib import Path
+import sqlite3
+import subprocess
+import sys
+import time
+from datetime import datetime, timedelta, timezone
+
+MILESTONES = ("start", "valid-draft", "visual-approval", "verified-delivery")
+OUTCOMES = ("caught-issue", "confirmed-fix", "clean", "unassessed")
+
+
+def timestamp(value):
+    parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    if parsed.utcoffset() is None:
+        raise ValueError("timestamp needs a UTC offset or Z")
+    return parsed.astimezone(timezone.utc)
+
+
+def now():
+    return datetime.now(timezone.utc)
+
+
+def arguments():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("log", type=Path, help="SQLite file for this trial")
+    sub = parser.add_subparsers(dest="action", required=True)
+    start = sub.add_parser("start", help="record the arrival of the brief")
+    mark = sub.add_parser("mark", help="record a reached milestone")
+    mark.add_argument("milestone", choices=MILESTONES[1:])
+    for p in (start, mark):
+        p.add_argument("--at", type=timestamp, help="known timestamp including time zone (default: now)")
+    run = sub.add_parser("run", help="time a command and return its exit status")
+    observe = sub.add_parser("observe", help="record a previously measured command")
+    for p in (run, observe):
+        p.add_argument("--kind", choices=("render", "check", "other"))
+        p.add_argument("--check", choices=OUTCOMES, help="classify a Reel check")
+        p.add_argument("--note", default="", help="record evidence for this observation")
+        p.add_argument("label")
+    run.add_argument("command", nargs=argparse.REMAINDER)
+    observe.add_argument("--start", required=True, type=timestamp)
+    observe.add_argument("--seconds", required=True, type=float)
+    observe.add_argument("--exit-code", type=int)
+    assess = sub.add_parser("assess", help="update the interpretation of one recorded Reel check")
+    assess.add_argument("id", type=int)
+    assess.add_argument("outcome", choices=OUTCOMES)
+    assess.add_argument("--note", required=True)
+    sub.add_parser("report", help="print milestones and command observations as JSON")
+    return parser.parse_args()
+
+
+def mark_time(db, name, at):
+    if at > now():
+        raise ValueError("milestone timestamp is in the future")
+    for row in db.execute("SELECT name, at FROM milestones"):
+        if row["name"] == name:
+            raise ValueError(f"{name} already recorded")
+        earlier = MILESTONES.index(row["name"]) < MILESTONES.index(name)
+        if (earlier and timestamp(row["at"]) > at) or (not earlier and timestamp(row["at"]) < at):
+            raise ValueError(f"{name} timestamp contradicts {row['name']}")
+    db.execute("INSERT INTO milestones VALUES (?,?)", (name, at.isoformat()))
+
+
+def check_evidence(outcome, note):
+    if outcome in ("caught-issue", "confirmed-fix") and not note.strip():
+        raise ValueError("provide --note describing the specific issue or fix")
+
+
+def record_command(db, a, brief):
+    cmd = None
+    kind = a.kind
+    if a.action == "run":
+        cmd = a.command[1:] if a.command[:1] == ["--"] else a.command
+        if not cmd:
+            raise ValueError("missing command after --")
+        if not kind and Path(cmd[0]).name == "reel" and cmd[1:2] in (["render"], ["check"]):
+            kind = cmd[1]
+    if a.check:
+        if kind and kind != "check":
+            raise ValueError("--check requires --kind check")
+        kind = "check"
+    kind = kind or "other"
+    outcome = (a.check or "unassessed") if kind == "check" else None
+    check_evidence(outcome, a.note)
+    start = a.start if cmd is None else now()
+    end = seconds = code = None
+    if start < brief or start > now():
+        raise ValueError("command start must fall between the brief and now")
+    if cmd is None:
+        if not math.isfinite(a.seconds) or a.seconds < 0:
+            raise ValueError("--seconds must be finite and nonnegative")
+        seconds, code = a.seconds, a.exit_code
+        end = start + timedelta(seconds=seconds)
+        if end > now():
+            raise ValueError("observed command end is in the future")
+    cursor = db.execute(
+        "INSERT INTO runs (label, kind, start, end, seconds, exit_code, outcome, note, command)"
+        " VALUES (?,?,?,?,?,?,?,?,?)",
+        (a.label, kind, start.isoformat(), end.isoformat() if end else None,
+         seconds, code, outcome, a.note, json.dumps(cmd) if cmd else None))
+    db.commit()
+    print(f"recorded #{cursor.lastrowid}: {a.label}", file=sys.stderr)
+    if cmd is None:
+        return 0
+    clock = time.perf_counter()
+    try:
+        code = subprocess.run(cmd).returncode
+        if code < 0:
+            code = 128 - code
+    except KeyboardInterrupt:
+        code = 130
+    except OSError as exc:
+        print(exc, file=sys.stderr)
+        code = 127 if isinstance(exc, FileNotFoundError) else 126
+    elapsed = time.perf_counter() - clock
+    db.execute("UPDATE runs SET end=?,seconds=?,exit_code=? WHERE id=?",
+               (now().isoformat(), elapsed, code, cursor.lastrowid))
+    return code
+
+
+def report(db, brief):
+    marks = {r["name"]: timestamp(r["at"]) for r in db.execute("SELECT * FROM milestones")}
+    milestones = {name: {"at": marks[name].isoformat(), "seconds_from_brief":
+                         (marks[name]-brief).total_seconds()} for name in MILESTONES if name in marks}
+    runs = [dict(r) for r in db.execute("SELECT * FROM runs ORDER BY start,id")]
+    for r in runs:
+        if r["command"]:
+            r["command"] = json.loads(r["command"])
+    end = marks.get("verified-delivery", now())
+    counts = {k: sum(r["outcome"] == k for r in runs) for k in OUTCOMES}
+    renders = [r for r in runs if r["kind"] == "render"]
+    print(json.dumps({
+        "milestones": milestones, "elapsed_wall_seconds": (end-brief).total_seconds(),
+        "wall_time_through": "verified-delivery" if "verified-delivery" in marks else "report",
+        "renders": {"count": len(renders),
+                    "completed": sum(r["seconds"] is not None for r in renders),
+                    "sum_command_seconds": sum(r["seconds"] or 0 for r in renders)},
+        "checks": {"count": sum(counts.values()), "outcomes": counts,
+                   "documented_helpful": counts["caught-issue"] + counts["confirmed-fix"]},
+        "commands": runs}, indent=2))
+
+
+def main():
+    a = arguments()
+    path = a.log.resolve()
+    if a.action == "start":
+        path.parent.mkdir(parents=True, exist_ok=True)
+    mode = "rwc" if a.action == "start" else "rw"
+    with sqlite3.connect(f"{path.as_uri()}?mode={mode}", uri=True, timeout=10) as db:
+        db.row_factory = sqlite3.Row
+        if a.action == "start":
+            db.execute("CREATE TABLE IF NOT EXISTS milestones (name TEXT PRIMARY KEY, at TEXT NOT NULL)")
+            db.execute("""CREATE TABLE IF NOT EXISTS runs (
+                id INTEGER PRIMARY KEY, label TEXT, kind TEXT, start TEXT, end TEXT,
+                seconds REAL, exit_code INTEGER, outcome TEXT, note TEXT, command TEXT)""")
+        db.execute("BEGIN" if a.action == "report" else "BEGIN IMMEDIATE")
+        if a.action == "start":
+            mark_time(db, "start", a.at or now())
+            return 0
+        brief = db.execute("SELECT at FROM milestones WHERE name='start'").fetchone()
+        if not brief:
+            raise ValueError("start this trial first")
+        brief = timestamp(brief["at"])
+        if a.action == "report":
+            report(db, brief)
+        elif a.action == "mark":
+            mark_time(db, a.milestone, a.at or now())
+        elif a.action == "assess":
+            check_evidence(a.outcome, a.note)
+            cursor = db.execute("UPDATE runs SET outcome=?, note=? WHERE id=? AND kind='check'",
+                                (a.outcome, a.note, a.id))
+            if not cursor.rowcount:
+                raise ValueError(f"no Reel check with id {a.id}")
+        else:
+            return record_command(db, a, brief)
+        return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except (OSError, ValueError, sqlite3.Error, OverflowError) as error:
+        sys.exit(f"authoring-time: {error}")

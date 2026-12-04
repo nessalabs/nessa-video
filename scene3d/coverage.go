@@ -16,6 +16,7 @@ var coverageOffsets = [...]struct{ x, y float64 }{
 
 type coveragePixel struct {
 	illumination              [len(coverageOffsets)]uint8
+	daylight                  [len(coverageOffsets)]daylightResponse
 	x                         int
 	depth                     [len(coverageOffsets)]float32
 	color                     [len(coverageOffsets)]color.RGBA
@@ -46,7 +47,7 @@ func (s *coverageBuffer) prepare(w *World, v view, width, height int, poses []ca
 	s.cells = s.cells[:0]
 	s.weights = s.weights[:0]
 	s.bounds = image.Rectangle{}
-	if w.Style != Studio {
+	if w.Style != Studio && w.Style != Daylight {
 		return
 	}
 	if s.projector.local == nil {
@@ -247,17 +248,25 @@ func (s *coverageBuffer) triangle(dst *image.RGBA, depth []float32, f *fragmentS
 				span := exposureSpan{end: -1}
 				col = f.shade(cell.x, y, cell.x, u, v, q, light, &span)
 			}
+			var response daylightResponse
+			if f.paint.customDaylight {
+				response = f.daylightResponse(cell.x, y, u, v, q, light)
+			}
 			for k := range coverageOffsets {
 				if active&(1<<k) != 0 {
 					cell.color[k] = col
-					cell.illumination[k] = uint8(min(255, max(0, (light-.5)*6*255)))
+					if f.paint.customDaylight {
+						cell.daylight[k] = response
+					} else {
+						cell.illumination[k] = f.shadowLight(light, u, v)
+					}
 				}
 			}
 		}
 	}
 }
 
-func (s *coverageBuffer) resolve(dst *image.RGBA, v view, shadow *shadowMap) {
+func (s *coverageBuffer) resolve(dst *image.RGBA, v view, shadow *shadowMap, sources *daylightPass) {
 	if len(s.cells) == 0 {
 		return
 	}
@@ -279,7 +288,10 @@ func (s *coverageBuffer) resolve(dst *image.RGBA, v view, shadow *shadowMap) {
 			out := dst.Pix[k : k+4]
 			var sum [4]int
 			for j, col := range c.color {
-				if shadow != nil && c.illumination[j] > 0 && c.depth[j] > 0 {
+				if sources != nil && c.depth[j] > 0 {
+					o := coverageOffsets[j]
+					col = sources.color(col, c.daylight[j], c.depth[j], float64(c.x)+o.x, float64(y)+o.y)
+				} else if shadow != nil && c.illumination[j] > 0 && c.depth[j] > 0 {
 					o := coverageOffsets[j]
 					ray := origin.add(dx.mul(float64(c.x) + o.x)).add(dy.mul(float64(y) + o.y))
 					pos := eye.add(ray.mul(1 / float64(c.depth[j])))

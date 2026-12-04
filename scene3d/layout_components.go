@@ -78,57 +78,74 @@ func (n *LayoutNode) contents() []InstanceCount {
 	return counts
 }
 
-// ProjectComponent inspects only matching placements. A selector is an exact
-// 3d/... instance path, a part name, an authored inspect label, or a
-// world-relative chain of named instances such as "rig.needle".
-// Counts include offscreen placements. Boxes use the same clipped, conservative
-// projection as Project. A selector absent from this world returns zero rows.
-func (p *LayoutProjector) ProjectComponent(w *World, width, height int, seconds float64, selector string) ([]ProjectedGroup, error) {
-	camera, t, err := p.view(w, width, height, seconds)
-	if err != nil {
-		return nil, err
-	}
-	var rows []ProjectedGroup
+// ComponentRange identifies a placement and its consecutive draw objects in the world.
+type ComponentRange struct {
+	LayoutGroup
+	First, Count int
+	node         *LayoutNode
+}
+
+// SelectComponents resolves an exact 3d/... path, part name, inspect label, or
+// world-relative alias chain (such as "rig.needle") without drawing the scene.
+func (w *World) SelectComponents(selector string) ([]ComponentRange, error) {
+	var rows []ComponentRange
 	exact := strings.HasPrefix(selector, "3d/")
-	var visit func([]LayoutNode, string, []Object, string) error
-	visit = func(nodes []LayoutNode, parent string, objects []Object, aliasPath string) error {
+	var visit func([]LayoutNode, string, int, int, string) error
+	visit = func(nodes []LayoutNode, parent string, base, count int, aliasPath string) error {
 		head, tail, hasChild := strings.Cut(aliasPath, ".")
 		for slot := range layoutSlots(nodes, parent) {
 			n, meta, first := slot.node, slot.meta, slot.first
-			if first < 0 || first > len(objects) || n.ObjectCount < 0 || n.ObjectCount > len(objects)-first {
+			if first < 0 || first > count || n.ObjectCount < 0 || n.ObjectCount > count-first {
 				return fmt.Errorf("layout %s has an invalid draw range", meta.ID)
 			}
-			placed := objects[first : first+n.ObjectCount]
 			aliasMatch := n.Alias != "" && n.Alias == head
-			matches := selector == meta.ID || !exact && (selector == n.Name || selector == n.Label || aliasMatch && !hasChild)
-			if matches {
-				bounds := projectedBounds{bounds: emptyBox2()}
-				for i := range placed {
-					p.include(&bounds, &placed[i], camera, t, w.Gravity, width, height)
-				}
-				row := bounds.row(meta)
-				if len(n.Children) > 0 {
-					row.Contents = n.contents()
-					for child := range layoutSlots(n.Children, meta.ID) {
-						if len(child.node.Children) > 0 {
-							row.Children = append(row.Children, child.meta)
-						}
-					}
-				}
-				rows = append(rows, row)
+			if selector == meta.ID || !exact && (selector == n.Name || selector == n.Label || aliasMatch && !hasChild) {
+				rows = append(rows, ComponentRange{meta, base + first, n.ObjectCount, n})
 			}
 			if len(n.Children) > 0 && (!exact || strings.HasPrefix(selector, meta.ID+"/")) {
 				childPath := ""
 				if aliasMatch {
 					childPath = tail
 				}
-				if err := visit(n.Children, meta.ID, placed, childPath); err != nil {
+				if err := visit(n.Children, meta.ID, base+first, n.ObjectCount, childPath); err != nil {
 					return err
 				}
 			}
 		}
 		return nil
 	}
-	err = visit(w.Layout, "3d", w.Objects, selector)
+	err := visit(w.Layout, "3d", 0, len(w.Objects), selector)
 	return rows, err
+}
+
+// ProjectComponent projects the same placements used by pixel and mesh queries.
+// Counts include offscreen placements; boxes are conservative and ignore occlusion.
+func (p *LayoutProjector) ProjectComponent(w *World, width, height int, seconds float64, selector string) ([]ProjectedGroup, error) {
+	camera, t, err := p.view(w, width, height, seconds)
+	if err != nil {
+		return nil, err
+	}
+	components, err := w.SelectComponents(selector)
+	if err != nil {
+		return nil, err
+	}
+	var rows []ProjectedGroup
+	for _, component := range components {
+		bounds := projectedBounds{bounds: emptyBox2()}
+		for i := component.First; i < component.First+component.Count; i++ {
+			p.include(&bounds, &w.Objects[i], camera, t, w.Gravity, width, height)
+		}
+		row := bounds.row(component.LayoutGroup)
+		n := component.node
+		if len(n.Children) > 0 {
+			row.Contents = n.contents()
+			for child := range layoutSlots(n.Children, row.ID) {
+				if len(child.node.Children) > 0 {
+					row.Children = append(row.Children, child.meta)
+				}
+			}
+		}
+		rows = append(rows, row)
+	}
+	return rows, nil
 }

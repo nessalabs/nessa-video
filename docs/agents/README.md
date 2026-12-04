@@ -75,6 +75,39 @@ To check how a moment looks, render and pull frames with ffmpeg
 (`ffmpeg -ss 4.5 -i out.mp4 -frames:v 1 f.png`); a tile of frames
 (`-vf fps=5,tile=4x6`) shows an animation's motion at a glance.
 
+## Timing an authoring trial
+
+Use one SQLite log per brief or revision. From a checkout with Python 3, start
+the clock when the brief arrives. Record milestones when you actually reach
+them. Use `--at` with a dated, timezone-qualified timestamp if a transcript or
+verification log captured that event earlier.
+
+```sh
+trial=out/clockwork/timing.sqlite
+scripts/authoring-time "$trial" start
+scripts/authoring-time "$trial" run "draft validation" -- reel check clockwork.reel
+scripts/authoring-time "$trial" mark valid-draft
+scripts/authoring-time "$trial" mark visual-approval
+scripts/authoring-time "$trial" run "final export" -- reel render -o clockwork.mp4 clockwork.reel
+scripts/authoring-time "$trial" mark verified-delivery
+scripts/authoring-time "$trial" report
+```
+
+Each command gets an ID and its original exit status. After reviewing a check,
+run `scripts/authoring-time "$trial" assess 1 confirmed-fix --note "The corrected mount reference resolves."`
+with the actual ID and finding. Choose `caught-issue`, `confirmed-fix`,
+`clean`, or `unassessed`. The report counts all logged checks and identifies
+those with a documented issue or confirmed fix. For a command already timed
+elsewhere, use `observe LABEL --kind render --start TIMESTAMP --seconds N`;
+supply `--exit-code N` when known. For a previously measured check, use
+`--kind check` and classify it the same way. Missing measurements can remain
+absent.
+
+Elapsed wall time includes waiting, review and overlapping work. The render
+total sums measured command durations, including retries. Parallel renders
+can make that sum exceed elapsed time. Active agent time requires a separate
+measurement.
+
 ## Code map
 
 | Path | What it holds |

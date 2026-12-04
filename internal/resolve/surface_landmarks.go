@@ -8,7 +8,7 @@ import (
 )
 
 func surfaceKind(kind string) bool {
-	return kind == "mesh" || kind == "loft" || kind == "lathe" || scene3d.Primitive(kind) != nil
+	return kind == "mesh" || kind == "loft" || kind == "lathe" || kind == "extrude" || scene3d.Primitive(kind) != nil
 }
 
 var surfaceSelectors = [...]string{"bounds", "vertex", "edge", "triangle"}

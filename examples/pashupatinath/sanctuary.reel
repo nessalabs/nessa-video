@@ -1,5 +1,5 @@
 import { sandstone, slate, silver } from "std:materials"
-import { pale-stone, weathered-brick, dark-timber, old-copper, gilding, charcoal } from "./materials.reel"
+import { pale-stone, weathered-brick, dark-timber, old-copper, gilding, charcoal, carved-wood } from "./materials.reel"
 
 # The square sanctum has a silver doorway on each face. Both copper roofs
 # instance the same hipped profile and share the same corner and seam details.
@@ -42,10 +42,29 @@ part silver-door
     point .79 -.16
     point .80 .16
     point .67 .18
-  sphere at=0,1.79,.14 scale=.38,.23,.055 material=gilding
+  # A lobed crest and curling ends stand in relief against the timber.
+  use crest-half at=0,1.69,.18
+  use crest-half at=0,1.69,.18 mirror=x
+  sphere at=0,1.84,.18 scale=.19,.20,.045 material=gilding
+  use embossed-flower at=0,1.84,.213 scale=.62
   repeat 2 at=-1.19,.94,.04 step=2.38,0,0
     use wall-panel
   box at=0,.03,.18 scale=1.64,.07,.40 material=pale-stone
+
+part crest-half
+  path crest-edge
+    point 0 .284 0
+    point .12 .216 .006
+    point .22 .225 .004
+    point .31 .156 0
+    point .44 .144 0
+    point .56 .084 0
+    point .67 .075 .003
+    point .72 .109 .007
+    point .705 .159 .01
+  tube path=crest-edge radius=.025 sides=8 material=gilding
+  sphere at=.21,.116,.007 rotate=0,0,32 scale=.082,.14,.031 material=carved-wood
+  sphere at=.40,.072,.007 rotate=0,0,48 scale=.075,.126,.031 material=carved-wood
 
 part silver-leaf
   box scale=.595,1.48,.068 material=silver
@@ -66,24 +85,53 @@ part embossed-flower
 part wall-panel
   box scale=.62,1.38,.04 material=weathered-brick
   box at=0,0,.035 scale=.47,1.25,.045 material=dark-timber
-  repeat 4 at=0,-.37,.068 step=0,.245,0
-    box rotate=0,0,43 scale=.025,.40,.025 material=old-copper
-    box rotate=0,0,-43 scale=.025,.40,.025 material=old-copper
-  box at=0,.41,.083 scale=.51,.062,.04 material=dark-timber
-  box at=0,-.42,.083 scale=.51,.062,.04 material=dark-timber
+  repeat 2 at=-.257,0,.067 step=.514,0,0
+    box scale=.038,1.27,.028 material=carved-wood
+  repeat 3 at=0,-.42,.077 step=0,.42,0
+    use carved-rosette
+  use carved-vine at=0,0,.082
+  use carved-vine at=0,0,.082 mirror=x
+  repeat 2 at=0,-.63,.083 step=0,1.26,0
+    box scale=.57,.052,.06 material=carved-wood
+
+part carved-rosette
+  radial count=6 axis=z
+    sphere at=0,.078,.019 scale=.046,.115,.038 material=carved-wood
+  sphere at=0,0,.031 scale=.066,.066,.033 material=old-copper
+
+part carved-vine
+  path stem
+    point .04 -.58 0
+    point .175 -.44 0
+    point .185 -.34 .002
+    point .076 -.22 .008
+    point .155 -.10 .003
+    point .182 .028 0
+    point .102 .184 .007
+    point .178 .315 .004
+    point .155 .47 0
+    point .042 .59 .003
+  tube path=stem radius=.015 sides=6 material=carved-wood
+  repeat 2 at=.137,-.233,.012 step=0,.426,0
+    sphere rotate=0,0,-37 scale=.047,.119,.035 material=carved-wood
 
 part upper-gallery
   box at=0,.54,.012 scale=1.70,.80,.056 material=weathered-brick
   repeat 5 at=-.675,.52,.065 step=.337,0,0
     box scale=.244,.62,.065 material=charcoal
-    box at=0,0,.045 scale=.064,.58,.034 material=dark-timber
-    box at=0,.072,.047 scale=.24,.052,.037 material=old-copper
+    box at=0,0,.045 scale=.042,.58,.034 material=carved-wood
+    repeat 3 at=0,-.18,.057 step=0,.17,0
+      box rotate=0,0,50 scale=.018,.26,.022 material=carved-wood
+      box rotate=0,0,-50 scale=.018,.26,.022 material=carved-wood
+    box at=0,.072,.069 scale=.24,.034,.032 material=old-copper
   box at=0,.16,.11 scale=1.79,.075,.20 material=gilding
   box at=0,.84,.11 scale=1.80,.09,.16 material=old-copper
+  repeat 12 at=-.823,.887,.133 step=.15,0,0
+    box scale=.068,.067,.079 material=carved-wood
 
 part strut-row
   repeat 5 at=-1.40,0,0 step=.70,0,0
-    box at=0,.21,.16 rotate=34,0,0 scale=.093,.70,.105 material=dark-timber
+    box at=0,.21,.16 rotate=34,0,0 scale=.093,.70,.105 material=carved-wood
     sphere at=0,.36,.27 scale=.14,.185,.12 material=old-copper
     box at=0,.015,.031 scale=.128,.14,.10 material=gilding
 
@@ -96,7 +144,8 @@ part gilded-roof
 # One hipped face, written from eave to crown. The outer corners lift .17m.
 # The ridges meet exactly when the face turns a quarter turn about the roof.
 part roof-face
-  mesh material=gilding
+  # Three lapped courses of gilded sheet share the normals at each joint.
+  mesh material=gilding color=#D3A850
     ```obj
     v -2.48 .19 2.48
     v -1.24 .06 2.48
@@ -108,16 +157,6 @@ part roof-face
     v 0 .20 2.10
     v 1.05 .22 2.10
     v 2.10 .28 2.10
-    v -1.52 .70 1.52
-    v -.76 .675 1.52
-    v 0 .66 1.52
-    v .76 .675 1.52
-    v 1.52 .70 1.52
-    v -.91 1.26 .91
-    v -.455 1.26 .91
-    v 0 1.26 .91
-    v .455 1.26 .91
-    v .91 1.26 .91
     vn 0.150 1 0.390
     vn 0.075 1 0.390
     vn -0.000 1 0.390
@@ -128,6 +167,50 @@ part roof-face
     vn -0.000 1 0.610
     vn -0.037 1 0.610
     vn -0.075 1 0.610
+    f 1//1 2//2 7//7 6//6
+    f 2//2 3//3 8//8 7//7
+    f 3//3 4//4 9//9 8//8
+    f 4//4 5//5 10//10 9//9
+    ```
+  mesh material=gilding color=#D9AF59
+    ```obj
+    v -2.10 .28 2.10
+    v -1.05 .22 2.10
+    v 0 .20 2.10
+    v 1.05 .22 2.10
+    v 2.10 .28 2.10
+    v -1.52 .70 1.52
+    v -.76 .675 1.52
+    v 0 .66 1.52
+    v .76 .675 1.52
+    v 1.52 .70 1.52
+    vn 0.075 1 0.610
+    vn 0.037 1 0.610
+    vn -0.000 1 0.610
+    vn -0.037 1 0.610
+    vn -0.075 1 0.610
+    vn 0.036 1 0.845
+    vn 0.018 1 0.845
+    vn -0.000 1 0.845
+    vn -0.018 1 0.845
+    vn -0.036 1 0.845
+    f 1//1 2//2 7//7 6//6
+    f 2//2 3//3 8//8 7//7
+    f 3//3 4//4 9//9 8//8
+    f 4//4 5//5 10//10 9//9
+    ```
+  mesh material=gilding color=#E0B764
+    ```obj
+    v -1.52 .70 1.52
+    v -.76 .675 1.52
+    v 0 .66 1.52
+    v .76 .675 1.52
+    v 1.52 .70 1.52
+    v -.91 1.26 .91
+    v -.455 1.26 .91
+    v 0 1.26 .91
+    v .455 1.26 .91
+    v .91 1.26 .91
     vn 0.036 1 0.845
     vn 0.018 1 0.845
     vn -0.000 1 0.845
@@ -142,14 +225,6 @@ part roof-face
     f 2//2 3//3 8//8 7//7
     f 3//3 4//4 9//9 8//8
     f 4//4 5//5 10//10 9//9
-    f 6//6 7//7 12//12 11//11
-    f 7//7 8//8 13//13 12//12
-    f 8//8 9//9 14//14 13//13
-    f 9//9 10//10 15//15 14//14
-    f 11//11 12//12 17//17 16//16
-    f 12//12 13//13 18//18 17//17
-    f 13//13 14//14 19//19 18//18
-    f 14//14 15//15 20//20 19//19
     ```
   mesh material=old-copper
     ```obj

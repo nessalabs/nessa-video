@@ -17,9 +17,18 @@ type Film struct {
 	Width, Height, FPS, FrameCount int
 	Light                          [3]float64
 	Background                     string
+	Lighting                       string                `json:",omitempty"`
+	DaylightLighting               *FilmDaylightLighting `json:",omitempty"`
 	Meshes                         []FilmMesh
 	Objects                        []FilmObject
 	Camera                         []FilmCamera
+}
+
+// FilmDaylightLighting uses the same six-digit sRGB encoding as FilmObject.
+// An absent color keeps the preset emitter. Intensities may explicitly be zero.
+type FilmDaylightLighting struct {
+	SunColor, SkyColor         string `json:",omitempty"`
+	SunIntensity, SkyIntensity float64
 }
 
 // FilmMesh stores indexed triangles in object space. Positions, normals and
@@ -74,6 +83,19 @@ func (w *World) Film(name string, width, height, fps int, times []float64) (*Fil
 		Light: filmXYZ(w.Light.unit()), Background: filmColor(w.Background),
 		Meshes: make([]FilmMesh, 0), Objects: make([]FilmObject, 0, len(w.Objects)),
 		Camera: make([]FilmCamera, len(times)),
+	}
+	if w.Style == Daylight {
+		f.Lighting = "daylight"
+		if d := w.DaylightLighting; d != nil {
+			l := &FilmDaylightLighting{SunIntensity: d.SunIntensity, SkyIntensity: d.SkyIntensity}
+			if d.SunColor.A != 0 {
+				l.SunColor = filmColor(d.SunColor)
+			}
+			if d.SkyColor.A != 0 {
+				l.SkyColor = filmColor(d.SkyColor)
+			}
+			f.DaylightLighting = l
+		}
 	}
 	// Camera follow adds the same offset to the target and eye. Orbit rotates
 	// about the target. Both preserve this authored focus distance.

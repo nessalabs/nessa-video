@@ -108,10 +108,29 @@ func (p worldProps) texture() scene3d.Texture {
 	return scene3d.Solid
 }
 
+func (p worldProps) daylightLighting(style scene3d.Style) *scene3d.DaylightLighting {
+	for _, prop := range p.Props {
+		switch prop.Key {
+		case "sun-color", "sky-color", "sun-intensity", "sky-intensity":
+			if style != scene3d.Daylight {
+				p.bad(prop.Key, "set world style=daylight to control the sun and sky")
+				return nil
+			}
+			return &scene3d.DaylightLighting{
+				SunColor:     p.color("sun-color", color.RGBA{}),
+				SkyColor:     p.color("sky-color", color.RGBA{}),
+				SunIntensity: p.number("sun-intensity", 1, 0, scene3d.MaxDaylightIntensity),
+				SkyIntensity: p.number("sky-intensity", 1, 0, scene3d.MaxDaylightIntensity),
+			}
+		}
+	}
+	return nil
+}
+
 func (r *resolver) world(n *script.Node) *scene3d.World {
 	w := scene3d.NewWorld()
 	p := worldProps{n, r}
-	p.keys("style motion bg gravity light shadows shadow-softness studio-falloff freeze")
+	p.keys("style motion bg gravity light shadows shadow-softness studio-falloff sun-color sky-color sun-intensity sky-intensity freeze")
 	if _, ok := n.Prop("freeze"); ok {
 		t := p.number("freeze", 0, 0, 1e9)
 		w.FreezeAt = &t
@@ -132,10 +151,13 @@ func (r *resolver) world(n *script.Node) *scene3d.World {
 			w.Style = scene3d.Clay
 		case "studio":
 			w.Style = scene3d.Studio
+		case "daylight":
+			w.Style = scene3d.Daylight
 		default:
-			p.bad("style", "use cartoon, clay or studio")
+			p.bad("style", "use cartoon, clay, studio or daylight")
 		}
 	}
+	w.DaylightLighting = p.daylightLighting(w.Style)
 	if motion, ok := n.Prop("motion"); ok {
 		switch motion {
 		case "smooth":
@@ -214,7 +236,7 @@ func (p worldProps) noChildren() {
 
 func (r *resolver) worldObject(ch *script.Node) []scene3d.Object {
 	p := worldProps{ch, r}
-	if ch.Kind != "mesh" && ch.Kind != "loft" && ch.Kind != "lathe" {
+	if ch.Kind != "mesh" && ch.Kind != "loft" && ch.Kind != "lathe" && ch.Kind != "extrude" {
 		p.noChildren()
 	}
 	if ch.Kind == "pendulum" {
@@ -250,6 +272,9 @@ func (r *resolver) worldObject(ch *script.Node) []scene3d.Object {
 	if ch.Kind == "mesh" {
 		keys += " file"
 		parts = r.modelParts(ch)
+	} else if ch.Kind == "extrude" {
+		keys += " depth"
+		parts = r.extrudeParts(ch, surface.tint)
 	} else if ch.Kind == "loft" {
 		keys += " sides"
 		parts = r.loftParts(ch, surface.tint)
@@ -261,7 +286,7 @@ func (r *resolver) worldObject(ch *script.Node) []scene3d.Object {
 	} else if m := scene3d.Primitive(ch.Kind); m != nil {
 		parts = []scene3d.ModelPart{{Mesh: m, Color: scene3d.NewObject(m).Color}}
 	} else {
-		r.diags.Errorf(ch.Pos, "use a primitive, mesh, loft, lathe, pendulum, or a named part with use", "unknown 3D object %q", ch.Kind)
+		r.diags.Errorf(ch.Pos, "use a primitive, mesh, loft, lathe, extrude, pendulum, or a named part with use", "unknown 3D object %q", ch.Kind)
 		return nil
 	}
 	p.keys(keys)

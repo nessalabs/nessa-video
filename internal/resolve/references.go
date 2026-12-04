@@ -30,7 +30,7 @@ type resolvedTube struct {
 
 func (r *resolver) localReferences(children []*script.Node) localReferences {
 	var refs localReferences
-	var tubes, landmarks []*script.Node
+	var pathMeshes, landmarks []*script.Node
 	for _, n := range children {
 		p := worldProps{n, r}
 		var name string
@@ -43,7 +43,7 @@ func (r *resolver) localReferences(children []*script.Node) localReferences {
 			name = n.Args[0].Text
 		default:
 			id, named := n.Prop("name")
-			if n.Kind != "tube" {
+			if n.Kind != "tube" && n.Kind != "sweep" {
 				if !named || !surfaceKind(n.Kind) {
 					continue
 				}
@@ -76,16 +76,21 @@ func (r *resolver) localReferences(children []*script.Node) localReferences {
 			if path := p.resolvePath(); path != nil {
 				refs.paths[n] = path
 			}
-		case "tube":
-			tubes = append(tubes, n)
+		case "tube", "sweep":
+			pathMeshes = append(pathMeshes, n)
 		case "landmark":
 			landmarks = append(landmarks, n)
 		default:
 			refs.surfaces[n] = r.worldObject(n)
 		}
 	}
-	for _, n := range tubes {
-		if tube, ok := (worldProps{n, r}).resolveTube(refs); ok {
+	for _, n := range pathMeshes {
+		p := worldProps{n, r}
+		if n.Kind == "sweep" {
+			refs.surfaces[n] = p.resolveSweep(refs)
+			continue
+		}
+		if tube, ok := p.resolveTube(refs); ok {
 			refs.tubes[n] = tube
 			refs.surfaces[n] = []scene3d.Object{tube.object}
 		}
@@ -146,6 +151,10 @@ func (p worldProps) resolveTube(refs localReferences) (resolvedTube, bool) {
 		p.r.diags.Errorf(p.Pos, "check the tube radius, opening and side count", "invalid tube: %v", err)
 		return resolvedTube{}, false
 	}
+	return resolvedTube{path, p.pathObject(mesh), sides, radius, opening}, true
+}
+
+func (p worldProps) pathObject(mesh *scene3d.Mesh) scene3d.Object {
 	object := scene3d.NewObject(mesh)
 	surface, _ := p.surface(object.Color)
 	surface.bind(&object)
@@ -153,7 +162,7 @@ func (p worldProps) resolveTube(refs localReferences) (resolvedTube, bool) {
 	object.Texture = p.texture()
 	object.Inspect, _ = p.Prop("inspect")
 	object.Description, _ = p.Prop("description")
-	return resolvedTube{path, object, sides, radius, opening}, true
+	return object
 }
 
 func (p worldProps) knotFraction(path *scene3d.Path, raw string) (float64, bool) {

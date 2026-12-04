@@ -28,27 +28,32 @@ func (m *imageMap) setLight(i int, t float64) {
 var multiplySRGB = sync.OnceValue(func() *[256][256]uint8 {
 	var linear [256]float64
 	for i := range linear {
-		v := float64(i) / 255
-		if v <= .04045 {
-			linear[i] = v / 12.92
-		} else {
-			linear[i] = math.Pow((v+.055)/1.055, 2.4)
-		}
+		linear[i] = srgbToLinear(float64(i) / 255)
 	}
 	tab := new([256][256]uint8)
 	for i, a := range linear {
 		for j, b := range linear {
-			v := a * b
-			if v <= .0031308 {
-				v *= 12.92
-			} else {
-				v = 1.055*math.Pow(v, 1/2.4) - .055
-			}
-			tab[i][j] = uint8(math.Round(v * 255))
+			tab[i][j] = linearToByte(a * b)
 		}
 	}
 	return tab
 })
+
+func srgbToLinear(v float64) float64 {
+	if v <= .04045 {
+		return v / 12.92
+	}
+	return math.Pow((v+.055)/1.055, 2.4)
+}
+
+func linearToByte(v float64) uint8 {
+	if v <= .0031308 {
+		v *= 12.92
+	} else {
+		v = 1.055*math.Pow(v, 1/2.4) - .055
+	}
+	return uint8(math.Round(v * 255))
+}
 
 func texelAxis(x float64, size int, wrap TextureWrap) (i, j int, f uint32) {
 	switch wrap {

@@ -1,6 +1,51 @@
 package main
 
 var guide3DTopics = map[string]string{
+	"sweep": `Bend a custom cross-section along a named path in the same world or part.
+
+  path rail
+    point 0 0 0
+    point 0 0 1
+    point .8 .1 2
+  sweep path=rail up=0,1,0 color=#6A8891
+    outline -.3,-.15 .3,-.15 .3,.15 -.3,.15
+    hole circle radius=.085
+
+Use the same outline and hole rows as extrude. Both ends are capped around the
+openings. The second profile axis starts toward up projected across the path.
+The default is world +Y, or +Z at a vertical start. The section then turns with
+the path without introducing extra roll. Make tight bends wider than the profile
+to avoid self-intersection. Wrap the path and sweep in a part to place or animate
+them together. Followers can use the same path. Measure a finished sweep with:
+  reel inspect --focus rail --section end,knot:4 --expect-openings 2x.225x.230 examples/swept-rail.reel
+`,
+	"extrude": `Cut a closed plate, frame or gasket from a flat XY outline.
+
+  part mounting-plate spacing=.55
+    extrude depth=.12 color=#477C8E
+      outline -1,-.6 1,-.6 1,.6 -1,.6
+      hole circle at=-{spacing},0 radius=.10
+      hole circle at={spacing},0 radius=.10
+      hole -.15,-.2 .15,-.2 .15,.2 -.15,.2
+
+The two flat faces are at Z = -depth/2 and +depth/2. Use exactly one outline
+and any number of holes. Each row accepts X,Y pairs or circle radius=R with
+optional sides=N (default 32). A row can use scale=X,Y and then at=X,Y.
+Either winding works. Keep each hole strictly inside and clear of other holes.
+Use named materials, landmarks and placements on the resulting solid.
+Run reel check examples/outline-workshop.reel for a window, mount and gasket.
+`,
+	"lighting": `Light an outdoor scene with two independently colored sources:
+
+  world style=daylight light=-.5,1,.6 sun-color=#FFD69F sun-intensity=.8 sky-color=#BCD9FF sky-intensity=1.2
+    box color=#DDDDDD
+
+light points from the surface toward the sun. sun-color sets the direct emitter
+and sky-color sets the broad fill. Colors are six-digit sRGB. Omit either for its
+preset hue. Each intensity ranges from 0 (off) to 16, with 1 as preset power.
+In native, specifying any source control selects separate sun and sky shading.
+bg sets the visible backdrop. These controls work in native and Cycles renders.
+`,
 	"material": `Give a surface a name so several parts can share its tint and finish.
 For common surfaces, import any of these bundled names at the top of the file:
 
@@ -37,6 +82,10 @@ shadows from higher objects. The first number is the shadow-map width in metres.
 Add studio-falloff=1 to place four studio lights around the camera's initial
 subject. Metal reflects their rectangular shapes as the camera or object
 moves. Surfaces farther from the lights fade into a dimmer surround.
+For outdoor scenes, use world style=daylight light=-.5,1,.6. The vector points
+toward the sun. Sky fill lights the shaded sides of buildings and foliage, and
+metal reflects the sky. Both the native renderer and Cycles support this style.
+Run reel 3d help lighting for source colors and intensities.
 Try reel render --audio examples/music-box/score.wav examples/music-box-blue.reel.
 Use reel render --renderer cycles FILE for physically traced light, reflections
 and shadows in Blender. Set --samples 32 for quality or --scale .5 --samples 8

@@ -10,7 +10,7 @@ import numpy as np
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from materials import material
+from materials import linear_rgb, material
 
 # Right-handed Reel +Y up to Blender +Z up. All lengths stay in metres.
 C = np.array(((1., 0., 0.), (0., 0., -1.), (0., 1., 0.)))
@@ -74,6 +74,40 @@ def light_studio(scene, film):
     area("Rim", -back * 2.2 + up * 2.2, 170, .9, 1.8, (.66, .83, 1.))
     area("Strip", -back * .8 + up * 2.4, 92, 2.2, .27, (1., .89, .73))
     area("Fill", -side * 2.3 + back + up * .95, 63, .85, 1.3, (.85, .91, 1.))
+
+
+def light_daylight(scene, film):
+    lighting = film.get("DaylightLighting", {})
+    scene.world = bpy.data.worlds.new("Daylight sky")
+    scene.world.use_nodes = True
+    tree = scene.world.node_tree
+    background = tree.nodes.get("Background")
+    # World ray elevation gives a pale horizon and a cooler zenith. The
+    # transparent film still lets the compositor draw the authored backdrop.
+    direction = tree.nodes.new("ShaderNodeTexCoord")
+    axes = tree.nodes.new("ShaderNodeSeparateXYZ")
+    tree.links.new(direction.outputs["Generated"], axes.inputs[0])
+    ramp = tree.nodes.new("ShaderNodeValToRGB")
+    sky_color = linear_rgb(lighting["SkyColor"])[:3] if "SkyColor" in lighting else None
+    for stop, preset in zip(ramp.color_ramp.elements, ((.85, .89, .94), (.48, .69, 1.))):
+        rgb = preset
+        if sky_color is not None:
+            # Keep the horizon-to-zenith falloff while replacing the sky hue.
+            luminance = .2126 * preset[0] + .7152 * preset[1] + .0722 * preset[2]
+            rgb = tuple(channel * luminance for channel in sky_color)
+        stop.color = rgb + (1.,)
+    tree.links.new(axes.outputs["Z"], ramp.inputs[0])
+    tree.links.new(ramp.outputs["Color"], background.inputs["Color"])
+    background.inputs["Strength"].default_value = .9 * lighting.get("SkyIntensity", 1.)
+
+    lamp = bpy.data.lights.new("Sun", type="SUN")
+    lamp.energy = 2.1 * lighting.get("SunIntensity", 1.)
+    lamp.angle = math.radians(3.)
+    lamp.color = linear_rgb(lighting["SunColor"])[:3] if "SunColor" in lighting else (1., .92, .80)
+    obj = bpy.data.objects.new("Sun", lamp)
+    scene.collection.objects.link(obj)
+    toward_sun = Vector(C @ np.array(film["Light"]))
+    obj.rotation_euler = (-toward_sun).to_track_quat("-Z", "Y").to_euler()
 
 
 def build_mesh(source, scale, name):
@@ -156,7 +190,10 @@ def render(film, dest, samples, device):
     if scene.frame_end != film["FrameCount"] - 1:
         raise ValueError(f"Scene exceeds Cycles' frame limit of {scene.frame_end + 1}")
     scene.render.fps = film["FPS"]
-    light_studio(scene, film)
+    if film.get("Lighting") == "daylight":
+        light_daylight(scene, film)
+    else:
+        light_studio(scene, film)
     moving = populate(scene, film)
     camera = bpy.data.cameras.new("Reel lens")
     camera.sensor_fit = "VERTICAL"

@@ -18,7 +18,7 @@ type studioLight struct {
 
 type studioMap [studioResolution + 1][studioResolution + 1]studioLight
 
-var studioEnvironment = sync.OnceValue(func() *studioMap {
+func environmentMap(radiance func(Vec) studioLight) *studioMap {
 	m := new(studioMap)
 	for y := range m {
 		for x := range m[y] {
@@ -27,18 +27,23 @@ var studioEnvironment = sync.OnceValue(func() *studioMap {
 			if d.Z < 0 {
 				d.X, d.Y = math.Copysign(1-math.Abs(v), u), math.Copysign(1-math.Abs(u), v)
 			}
-			d = d.unit()
-			// Elongated key on +Z and a tall fill on the opposite wall.
-			core := studioCard(d.X, d.Y, d.Z, 1.55, .105, .115)
-			shoulder := studioCard(d.X, d.Y, d.Z, 1.75, .35, .46)
-			key := .18*core + .82*shoulder
-			fill := studioCard(d.Z, d.Y-.2, -d.X, .33, .82, .21)
-			soft := studioCard(d.X, d.Y, d.Z, 1.55, .15, .52)
-			room := studioRoom(d)
-			m[y][x] = studioLight{float32(room), float32(key + .46*fill), float32(soft + .28*fill)}
+			m[y][x] = radiance(d.unit())
 		}
 	}
 	return m
+}
+
+var studioEnvironment = sync.OnceValue(func() *studioMap {
+	return environmentMap(func(d Vec) studioLight {
+		// Elongated key on +Z and a tall fill on the opposite wall.
+		core := studioCard(d.X, d.Y, d.Z, 1.55, .105, .115)
+		shoulder := studioCard(d.X, d.Y, d.Z, 1.75, .35, .46)
+		key := .18*core + .82*shoulder
+		fill := studioCard(d.Z, d.Y-.2, -d.X, .33, .82, .21)
+		soft := studioCard(d.X, d.Y, d.Z, 1.55, .15, .52)
+		room := studioRoom(d)
+		return studioLight{float32(room), float32(key + .46*fill), float32(soft + .28*fill)}
+	})
 })
 
 // studioRoom returns the ambient radiance along a unit direction in studio space.
@@ -70,7 +75,10 @@ func newStudioView(v view) studioView {
 		right = Vec{Z: 1}.cross(v.sun)
 	}
 	right = right.unit()
-	s := studioView{right: right, up: v.sun.cross(right), key: v.sun, env: studioEnvironment()}
+	return (studioView{right: right, up: v.sun.cross(right), key: v.sun, env: studioEnvironment()}).atView(v)
+}
+
+func (s studioView) atView(v view) studioView {
 	s.dx = s.local(v.right.mul(-1 / v.focal))
 	s.dy = s.local(v.up.mul(1 / v.focal))
 	s.ray0 = s.local(v.forward.mul(-1)).add(s.dx.mul(.5 - v.cx)).add(s.dy.mul(.5 - v.cy))

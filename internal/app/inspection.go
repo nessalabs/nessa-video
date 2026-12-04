@@ -8,6 +8,7 @@ import (
 	c "github.com/nessalabs/nessa-video/internal/composition"
 	"github.com/nessalabs/nessa-video/internal/layout"
 	"github.com/nessalabs/nessa-video/internal/motion"
+	"github.com/nessalabs/nessa-video/internal/render"
 	"github.com/nessalabs/nessa-video/internal/stage"
 	"github.com/nessalabs/nessa-video/scene3d"
 )
@@ -162,4 +163,10 @@ func (i *Inspector) clip(r layout.Rect) (InspectionBounds, string) {
 func (i *Inspector) WorldAt(seconds float64) (*scene3d.World, float64) {
 	sp, t := i.plan.At(seconds)
 	return sp.Scene.World, t
+}
+
+// DisplayFrame prepares the same native display list used by still and video export.
+func (i *Inspector) DisplayFrame(seconds float64) (*render.List, string) {
+	sp, t := i.plan.At(seconds)
+	return i.stage.Frame(sp.Scene, i.layouts[sp.Scene], sp.At(t)), sp.Scene.Name
 }
