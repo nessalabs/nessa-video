@@ -6,6 +6,7 @@ In materials.reel, declare each material at file scope after any imports.
 
   material cabinet-wood finish=wood color=#895A3D
   material screw-metal finish=metal color=#895A3D
+  material drum-brass finish=brushed-metal color=#D4A653
 
 Import the materials in the file that builds the geometry.
 
@@ -22,7 +23,8 @@ color= on geometry overrides its tint and keeps the selected finish.
 Material names supplied as part props must be in scope in the geometry's file.
 For a native studio-lit preview, set style=studio on the world. Metal picks up
 bright studio lights. Wood has fine, irregular fibers along the object's
-local X axis and a softer sheen as the camera orbits.
+local X axis and a softer sheen as the camera orbits. Use finish=brushed-metal
+for fine directional marks that travel with a metal surface.
 On the world, shadows=6 shadow-softness=.28 keeps contact tight and softens
 shadows from higher objects. The first number is the shadow-map width in metres.
 Add studio-falloff=1 to place four studio lights around the camera's initial

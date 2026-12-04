@@ -1,5 +1,5 @@
 import { bearing, screw } from "./hardware.reel"
-import { brass-trim, antique-brass, pale-brass, steel, polished-steel, blued-steel } from "./materials.reel"
+import { brass-trim, drum-brass, antique-brass, pale-brass, steel, polished-steel, blued-steel } from "./materials.reel"
 
 # The 20- and 10-tooth wheels mesh. The cylinder turns one third of a revolution.
 action wind turn
@@ -24,7 +24,7 @@ part mechanism
 
 part drum
   # One turned barrel. The lip, shoulder, barrel and polished rims are contiguous.
-  lathe rotate=0,0,-90 material=brass-trim sides=96
+  lathe rotate=0,0,-90 material=drum-brass sides=96
     point 0 -1.11
     point .298 -1.11
     point .353 -1.072

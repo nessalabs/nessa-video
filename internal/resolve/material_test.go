@@ -104,6 +104,26 @@ scene cutaway
 	assertMaterial(t, o[6], "lining", "", red)
 }
 
+func TestBrushedMetalFinishOnLathe(t *testing.T) {
+	const src = `material brass finish=brushed-metal color=#D4A653
+video "Machined brass"
+scene drum
+  world style=studio
+    lathe material=brass
+      point .4 -.8
+      point .4 .8`
+	res := Script(src)
+	if res.Diags.HasErrors() {
+		t.Fatal(res.Diags)
+	}
+	w := res.Video.Scenes[0].World
+	assertMaterial(t, w.Objects[0], "brass", "brushed-metal", color.RGBA{212, 166, 83, 255})
+	film, err := w.Film("drum", 160, 120, 24, []float64{0})
+	if err != nil || len(film.Objects) != 1 || film.Objects[0].Finish != "brushed-metal" {
+		t.Fatalf("brushed-metal did not reach the offline renderer: %v", err)
+	}
+}
+
 func TestNamedMaterialDiagnostics(t *testing.T) {
 	const header = "video \"t\"\nscene s\n  world\n"
 	for _, tc := range []struct {

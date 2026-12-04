@@ -42,7 +42,7 @@ def material(item):
             element.color = tuple(min(1, v * gain) for v in tint[:3]) + (1,)
         tree.links.new(grain.outputs["Fac"], tones.inputs["Fac"])
         tree.links.new(tones.outputs["Color"], shader.inputs["Base Color"])
-    elif kind == "metal":
+    elif kind in ("metal", "brushed-metal"):
         stretch.inputs[1].default_value = (.22, 2.1, 2.1)
         fine_scale, roughness, bump_strength, bump_distance = 111, .27, .045, .00017
         shader.inputs["Metallic"].default_value = .90

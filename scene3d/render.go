@@ -173,7 +173,7 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 		if w.ShadowSpan > 0 {
 			r.shadow.vertices = slices.Grow(r.shadow.vertices[:0], len(mesh.vertices))[:len(mesh.vertices)]
 		}
-		studioSurface := w.Style == Studio && (o.Finish == "metal" || o.Finish == "wood")
+		studioSurface := w.Style == Studio && (isMetalFinish(o.Finish) || o.Finish == "wood")
 		for j, a := range mesh.vertices {
 			worldPos := m.apply(a.Position).add(at)
 			if w.ShadowSpan > 0 {
@@ -183,7 +183,7 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 			src := cameraVertex{p: v.cameraPoint(worldPos), light: (n.dot(v.sun) + 1) * .5, u: a.U, v: a.V}
 			if studioSurface || rig != nil {
 				src.studioNormal = studio.local(n)
-			} else if o.Finish == "metal" {
+			} else if isMetalFinish(o.Finish) {
 				half := v.eye.sub(worldPos).unit().add(v.sun).unit()
 				// A broad Blinn highlight survives vertex sampling on low-poly screws.
 				s := max(0, n.dot(half))
@@ -199,7 +199,7 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 		}
 		paint := material(w.Style, o.Texture, o.Color)
 		paint.finish = o.Finish
-		if o.Finish == "metal" {
+		if isMetalFinish(o.Finish) {
 			paint.metalRig = rig
 		} else {
 			paint.rig = rig
@@ -207,11 +207,18 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 		if studioSurface {
 			paint.studio = &studio
 		}
+		if studioSurface && o.Finish == "brushed-metal" {
+			paint.brush = &brushedSurface{
+				noise: surfaceNoise(), direction: studio.local(rot.x),
+				along:  v.grainAxis(at, rot.x.mul(15)),
+				across: v.grainAxis(at, rot.y.mul(141)), depth: v.grainAxis(at, rot.z.mul(141)),
+			}
+		}
 		if paint.finish == "wood" {
 			// Grain runs along local X; its cross-grain varies on both the top
 			// and side faces. Rotation and camera motion carry it with the mesh.
 			if studioSurface {
-				paint.grain = studioGrain()
+				paint.grain = surfaceNoise()
 				// Lattice cells are long along the grain and short across it,
 				// matching the elongation of the Cycles wood noise in Reel metres.
 				paint.along = v.grainAxis(at, rot.x.mul(3.3))
@@ -344,7 +351,8 @@ type palette struct {
 	colors                [2][128]color.RGBA
 	finish                string
 	along, across, grainZ grainAxis
-	grain                 *woodLattice
+	grain                 *noiseLattice
+	brush                 *brushedSurface
 	studio                *studioView
 	rig, metalRig         *studioRig
 }
@@ -401,7 +409,7 @@ func (r *Renderer) triangle(dst *image.RGBA, paint *palette, a, b, c sample) {
 	rowU, rowV := dx*ux+dy*uy, dx*vx+dy*vy
 	var du, dv, dq [2]float64
 	mixedFilter := paint.imageMap.img != nil && paint.imageMap.minNearest != paint.imageMap.magNearest
-	if mixedFilter || paint.grain != nil {
+	if mixedFilter || paint.grain != nil || paint.brush != nil {
 		// Gradients of u/z, v/z and 1/z are constant across this triangle.
 		grad := func(aa, bb, cc float64) [2]float64 {
 			return [2]float64{(bb-aa)*ux + (cc-aa)*vx, (bb-aa)*uy + (cc-aa)*vy}
@@ -466,14 +474,21 @@ func (r *Renderer) triangle(dst *image.RGBA, paint *palette, a, b, c sample) {
 						n := a.studioNormal.add(dnB.mul(u)).add(dnC.mul(v))
 						eye := s.ray(x, y)
 						switch {
+						case paint.brush != nil:
+							n, lobe := paint.brush.sample(n, eye, x, y, 1/q, dq)
+							if paint.metalRig != nil {
+								col = paint.metalRig.metalReflection(col, n, eye, q, &lobe)
+							} else {
+								col = studioMetal(col, s.env.sample(n, eye))
+							}
 						case paint.metalRig != nil:
 							col = paint.metalRig.metal(col, n, eye, q)
-						case paint.finish == "metal":
+						case isMetalFinish(paint.finish):
 							col = studioMetal(col, s.env.sample(n, eye))
 						default:
 							col = studioWood(col, s.env.sample(n, eye))
 						}
-					} else if paint.finish == "metal" {
+					} else if isMetalFinish(paint.finish) {
 						gloss := (a.gloss + u*(b.gloss-a.gloss) + v*(c.gloss-a.gloss)) / q
 						col = metalColor(col, gloss)
 					}

@@ -148,7 +148,7 @@ func (w *World) validate() error {
 		if !representable(o.Release) || o.Release < 0 || !representable(o.Bounce) || o.Bounce < 0 || o.Texture > Checker {
 			return fmt.Errorf("object %d has an invalid release, bounce or texture", i)
 		}
-		if o.Finish != "" && o.Finish != "wood" && o.Finish != "metal" {
+		if o.Finish != "" && !SupportsFinish(o.Finish) {
 			return fmt.Errorf("object %d has unknown surface finish %q", i, o.Finish)
 		}
 		if !representable(o.Trail) || o.Trail < 0 {
@@ -181,7 +181,7 @@ type Object struct {
 	Color                   color.RGBA
 	MaterialName            string // declared name before import aliases; identifies the material together with MaterialFile
 	MaterialFile            string // declaring module, empty for the entry script; never an absolute host path
-	Finish                  string // optional surface finish ("wood" or "metal")
+	Finish                  string // optional surface finish ("wood", "metal" or "brushed-metal")
 	Texture                 Texture
 	Release                 float64 // hold the initial pose until this many scene-local seconds
 	Bounce                  float64 // release height above At; an ideal elastic vertical bounce

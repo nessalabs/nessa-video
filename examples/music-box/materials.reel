@@ -3,6 +3,7 @@ material cabinet-wood finish=wood color=#895A3D
 material blue-wood finish=wood color=#386D99
 material screw-metal finish=metal color=#895A3D
 material brass-trim finish=metal color=#D4A653
+material drum-brass finish=brushed-metal color=#D4A653
 material antique-brass finish=metal color=#99703E
 material pale-brass finish=metal color=#E8C778
 material steel finish=metal color=#A7BBC1

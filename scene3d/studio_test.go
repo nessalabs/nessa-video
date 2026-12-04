@@ -94,3 +94,47 @@ func TestStudioResolvesReflectionInsideFlatPanel(t *testing.T) {
 		t.Fatal("reflection on the flat front stayed fixed when the camera moved")
 	}
 }
+
+func TestStudioFiltersUnresolvedSurfaceDetail(t *testing.T) {
+	w := NewWorld()
+	w.Style = Studio
+	board := NewObject(Primitive("box"))
+	board.Color = color.RGBA{65, 118, 155, 255}
+	w.Objects = []Object{board}
+	r := &Renderer{}
+	// Slide a large board parallel to its front face. The light, view and
+	// silhouette at the sampled pixels stay fixed, so a difference comes
+	// from the grain. At a distance many fibers fit within a single pixel.
+	change := func(distance, size float64) int {
+		w.Camera = Camera{Eye: Vec{Z: distance}, FOV: 40}
+		w.Objects[0].Scale = Vec{size, size, .1}
+		w.Objects[0].At.Y = 0
+		first := studioFrame(t, r, w, 0)
+		w.Objects[0].At.Y = .213
+		second := studioFrame(t, r, w, 0)
+		total := 0
+		for y := 35; y < 85; y++ {
+			for x := 55; x < 105; x++ {
+				d := int(first.RGBAAt(x, y).G) - int(second.RGBAAt(x, y).G)
+				total += max(d, -d)
+			}
+		}
+		return total
+	}
+	for _, tc := range []struct {
+		finish        string
+		light         Vec
+		closeDistance float64
+	}{
+		{"wood", Vec{Z: 1}, 1.5},
+		{"brushed-metal", Vec{.2, .5, 1}, .25},
+	} {
+		t.Run(tc.finish, func(t *testing.T) {
+			w.Light, w.Objects[0].Finish = tc.light, tc.finish
+			near, far := change(tc.closeDistance, 2), change(100, 100)
+			if near < 2500 || far > near/10 {
+				t.Fatalf("expected resolved surface detail up close and filtered detail at distance: near %d, far %d", near, far)
+			}
+		})
+	}
+}

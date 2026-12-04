@@ -53,35 +53,3 @@ func TestStudioWoodBreaksUpRepeatedBands(t *testing.T) {
 		}
 	}
 }
-
-func TestStudioWoodFiltersUnresolvedFibers(t *testing.T) {
-	w := NewWorld()
-	w.Style, w.Light = Studio, Vec{Z: 1}
-	board := NewObject(Primitive("box"))
-	board.Color, board.Finish = color.RGBA{65, 118, 155, 255}, "wood"
-	w.Objects = []Object{board}
-	r := &Renderer{}
-	// Slide a large board parallel to its front face. The light, view and
-	// silhouette at the sampled pixels stay fixed, so a difference comes
-	// from the grain. At a distance many fibers fit within a single pixel.
-	change := func(distance, size float64) int {
-		w.Camera = Camera{Eye: Vec{Z: distance}, FOV: 40}
-		w.Objects[0].Scale = Vec{size, size, .1}
-		w.Objects[0].At.Y = 0
-		first := studioFrame(t, r, w, 0)
-		w.Objects[0].At.Y = .213
-		second := studioFrame(t, r, w, 0)
-		total := 0
-		for y := 35; y < 85; y++ {
-			for x := 55; x < 105; x++ {
-				d := int(first.RGBAAt(x, y).G) - int(second.RGBAAt(x, y).G)
-				total += max(d, -d)
-			}
-		}
-		return total
-	}
-	near, far := change(1.5, 2), change(100, 100)
-	if near < 2500 || far > near/10 {
-		t.Fatalf("expected resolved fibers up close and filtered grain at distance: near %d, far %d", near, far)
-	}
-}

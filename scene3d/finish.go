@@ -5,9 +5,13 @@ import (
 	"math"
 )
 
-// Project a camera ray onto one of the wood's axes. All triangles on the
-// object sample the same three-dimensional grain, including meshes without UVs.
-// Pixel coordinates below refer to sample centres.
+func isMetalFinish(finish string) bool { return finish == "metal" || finish == "brushed-metal" }
+
+// SupportsFinish reports whether a material can explicitly select this finish.
+func SupportsFinish(finish string) bool { return finish == "wood" || isMetalFinish(finish) }
+
+// Project a camera ray onto a surface's local axis so the texture follows
+// the object even on meshes without UVs. Pixel coordinates refer to sample centres.
 type grainAxis struct{ base, dx, dy, offset float64 }
 
 func (v view) grainAxis(origin, axis Vec) grainAxis {
@@ -21,6 +25,13 @@ func (v view) grainAxis(origin, axis Vec) grainAxis {
 
 func (a grainAxis) at(x, y int, z float64) float64 {
 	return a.base + z*(a.offset+float64(x)*a.dx+float64(y)*a.dy)
+}
+
+// Coordinate derivatives follow from the ray/plane intersection p=origin+ray/q.
+// Fade out octaves whose lattice cells cover less than a screen pixel.
+func (a grainAxis) footprint(p, z, dqdx, dqdy float64) float64 {
+	t := p - a.base
+	return z * max(math.Abs(a.dx-t*dqdx), math.Abs(a.dy-t*dqdy))
 }
 
 func woodColor(c color.RGBA, along, across float64) color.RGBA {

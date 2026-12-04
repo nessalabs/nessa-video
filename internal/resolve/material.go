@@ -25,8 +25,8 @@ func (p worldProps) declaredMaterial() namedMaterial {
 	p.uniqueProps()
 	p.propertyKeys("color finish")
 	finish, hasFinish := p.Prop("finish")
-	if hasFinish && finish != "wood" && finish != "metal" {
-		p.bad("finish", "use wood or metal, or omit finish for the default surface")
+	if hasFinish && !scene3d.SupportsFinish(finish) {
+		p.bad("finish", "use wood, metal or brushed-metal, or omit finish for the default surface")
 	}
 	if _, ok := p.Prop("color"); !ok {
 		p.r.diags.Errorf(p.Pos, "set a base color such as color=#805239", "material %q needs a color", p.Args[0].Text)

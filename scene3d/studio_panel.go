@@ -8,6 +8,10 @@ import (
 // Intersect the reflected ray with each finite luminous rectangle. A rough
 // metal spreads the rectangle's radiance into directions near its edges.
 func (r *studioRig) metal(c color.RGBA, n, eye Vec, q float64) color.RGBA {
+	return r.metalReflection(c, n, eye, q, nil)
+}
+
+func (r *studioRig) metalReflection(c color.RGBA, n, eye Vec, q float64, brush *brushLobe) color.RGBA {
 	pos := r.eye.sub(eye.mul(r.invRadius / q))
 	ray := n.mul(2 * n.dot(eye)).sub(eye.mul(n.dot(n))).unit()
 	var spec Vec
@@ -23,8 +27,14 @@ func (r *studioRig) metal(c color.RGBA, n, eye Vec, q float64) color.RGBA {
 			continue
 		}
 		hit := ray.mul(distance).sub(d)
-		dx := max(0, math.Abs(hit.dot(l.right))-l.halfWidth)
-		dy := max(0, math.Abs(hit.dot(l.up))-l.halfHeight)
+		hx, hy := hit.dot(l.right), hit.dot(l.up)
+		if brush != nil {
+			w := brush.rectangle(l, ray, cosine, distance, hx, hy)
+			spec = spec.add(l.radiance.mul(w))
+			continue
+		}
+		dx := max(0, math.Abs(hx)-l.halfWidth)
+		dy := max(0, math.Abs(hy)-l.halfHeight)
 		// Project the panel's nearest point onto the reflection lobe. Its
 		// angular footprint accounts for the distance and projected area.
 		// A roughly ten-degree reflection lobe models a brushed finish.
@@ -34,6 +44,9 @@ func (r *studioRig) metal(c color.RGBA, n, eye Vec, q float64) color.RGBA {
 		projectedSize2 := l.size2 * cosine
 		weight := lobe * lobe * projectedSize2 / (projectedSize2 + blur2)
 		spec = spec.add(l.radiance.mul(weight))
+	}
+	if brush != nil {
+		return r.brushedTone(c, n, eye, ray, spec)
 	}
 	base := .38 + .23*studioRoom(ray)
 	tone := func(v uint8, radiance float64) uint8 {
@@ -46,6 +59,10 @@ func (r *studioRig) metal(c color.RGBA, n, eye Vec, q float64) color.RGBA {
 		return uint8(t*gain/(1+(gain-1)*shoulder) + .5)
 	}
 	lit := color.RGBA{tone(c.R, spec.X), tone(c.G, spec.Y), tone(c.B, spec.Z), c.A}
+	return r.blendMetal(c, lit, n, eye)
+}
+
+func (r *studioRig) blendMetal(c, lit color.RGBA, n, eye Vec) color.RGBA {
 	if r.strength == 1 {
 		return lit
 	}
