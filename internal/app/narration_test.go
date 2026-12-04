@@ -43,7 +43,7 @@ func TestRenderWithNarration(t *testing.T) {
 		t.Fatal(err)
 	}
 	var out bytes.Buffer
-	vs := Videos{Raster: cv, Measure: cv, EncodeAudio: aac.Encode,
+	vs := Videos{Raster: cv, Measure: cv, EncodeAudio: aac.EncodeChannels,
 		NewEncoder: func(w io.Writer, o encode.Options) (encode.Encoder, error) { return x264.New(w, o) },
 		NewVoice:   func(*c.VoiceSpec) (voice.Voice, error) { return tone{}, nil }}
 	stats, rep, err := vs.Render(src, &out, nil)

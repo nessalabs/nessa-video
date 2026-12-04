@@ -60,6 +60,17 @@ The village courier uses an imported `place` action. The author chooses the rout
 
 The music box gives its wood cabinet and metal screws the same brown base color. Change `cabinet-wood` to `color=#386D99` to stain all six cabinet surfaces blue. Run `reel 3d help material` for the syntax. [Material declarations](examples/music-box/materials.reel) · [Cabinet](examples/music-box/case.reel) · [Hardware](examples/music-box/hardware.reel)
 
+### Render the blue music box with studio lighting and sound
+
+Use the same scene and stereo score for a fast native export and a path-traced export in Blender Cycles. Run these commands from the repository root. Cycles requires a local Blender 4.2 or newer. Reel finds `blender` on the system path or the standard macOS app, or you can set `BLENDER_BIN`.
+
+```sh
+bin/reel render --renderer native --audio examples/music-box/score.wav -o native.mp4 examples/music-box-blue.reel
+bin/reel render --renderer cycles --samples 32 --audio examples/music-box/score.wav -o cycles.mp4 examples/music-box-blue.reel
+```
+
+The `.reel` file chooses each material's finish and sRGB tint. Native draws wood grain and view-dependent metal highlights. Cycles builds a coated wood shader and brushed metal shader in Blender, lights the shot with area lights and traces reflections and shadows. The camera and all motion come from the same Reel timeline. Use `--scale 0.5 --samples 8` for a quick Cycles draft. [Blue scene](examples/music-box-blue.reel) · [Score generator](examples/music-box/score.py) · [Cycles shaders](internal/cycles/materials.py)
+
 A named landmark can sit on a real mesh edge, a triangle, a tube or the intersection of two segments. `snap=table.center pin=hole aim=tip toward=table.edge` seats one point and aligns a direction. Inspect the gaps in world coordinates while the shot plays. [Tilting jig](examples/align-joints.reel) · [Repaired heart](examples/heart-references.reel) · [Design and experiment results](docs/world-authoring.md)
 
 ```sh

@@ -10,12 +10,15 @@ import (
 	"io"
 	"io/fs"
 	"os"
+	"os/signal"
 	"path/filepath"
 	"strings"
 	"sync"
+	"syscall"
 
 	"github.com/nessalabs/nessa-video/internal/app"
 	c "github.com/nessalabs/nessa-video/internal/composition"
+	"github.com/nessalabs/nessa-video/internal/cycles"
 	"github.com/nessalabs/nessa-video/internal/encode"
 	"github.com/nessalabs/nessa-video/internal/encode/aac"
 	"github.com/nessalabs/nessa-video/internal/encode/x264"
@@ -51,8 +54,8 @@ Commands:
                 where each property of an element came from.
   still [--scene NAME | --at SECONDS] [--scale FACTOR] [-o PATH] FILE
                 Render how each scene looks once its steps have run, as PNG.
-  render [-o OUT.mp4] [--scale FACTOR] [--crf N] [--preset NAME] [--mute] FILE
-                Render the whole video. --mute skips narration.
+  render [-o OUT.mp4] [--renderer native|cycles] [--audio MUSIC.wav] [--scale FACTOR] FILE
+                Render a video with optional sound. Use reel render --help for quality and GPU options.
   float [--timeout 12s] [--mute] FILE
                 Play a narrated 3D model over the macOS desktop. Esc dismisses it.
   skill         Print the reel skill: how to plan and write a good script.
@@ -401,9 +404,41 @@ func renderCmd(args []string) int {
 	crf := fs.Float64("crf", 18, "quality: lower is better and larger, 14 to 28 is useful")
 	preset := fs.String("preset", "veryfast", "x264 speed preset: ultrafast to slow")
 	mute := fs.Bool("mute", false, "skip narration even if the script names a voice")
+	renderer := fs.String("renderer", "native", "3D renderer: native or cycles (headless Blender 4.2+)")
+	samples := fs.Int("samples", cycles.DefaultSamples, "Cycles samples per pixel; increase for lower noise")
+	device := fs.String("device", "auto", "Cycles compute device: auto, metal or cpu")
+	audioFile := fs.String("audio", "", "PCM16 WAV soundtrack, mono or stereo; starts at frame zero and mixes with narration")
 	fs.Parse(args)
 	if fs.NArg() != 1 {
-		fmt.Fprintln(os.Stderr, "usage: reel render [--scale FACTOR] [-o OUT.mp4] [--crf N] [--preset NAME] FILE")
+		fmt.Fprintln(os.Stderr, "usage: reel render [--renderer native|cycles] [--audio MUSIC.wav] [--scale FACTOR] [-o OUT.mp4] FILE")
+		return 2
+	}
+	var physical *cycles.Options
+	switch *renderer {
+	case "cycles":
+		physical = &cycles.Options{Samples: *samples, Device: *device}
+		if *samples == 0 {
+			fmt.Fprintln(os.Stderr, "reel: --samples must be positive")
+			return 2
+		}
+		if err := physical.Validate(); err != nil {
+			fmt.Fprintln(os.Stderr, "reel:", err)
+			return 2
+		}
+		physical.Progress = func(done, total int) {
+			if done == 1 || done == total || done%max(1, total/10) == 0 {
+				fmt.Fprintf(os.Stderr, "Cycles: frame %d/%d\n", done, total)
+			}
+		}
+	case "native":
+		invalid := false
+		fs.Visit(func(f *flag.Flag) { invalid = invalid || f.Name == "samples" || f.Name == "device" })
+		if invalid {
+			fmt.Fprintln(os.Stderr, "reel: --samples and --device apply to --renderer cycles")
+			return 2
+		}
+	default:
+		fmt.Fprintf(os.Stderr, "reel: unknown renderer %q; choose native or cycles\n", *renderer)
 		return 2
 	}
 	file := fs.Arg(0)
@@ -413,6 +448,18 @@ func renderCmd(args []string) int {
 		return 2
 	}
 	loadDotEnv(dotEnvPaths(file)...)
+	var track *app.Soundtrack
+	if *audioFile != "" {
+		track, err = app.ReadSoundtrack(*audioFile)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "reel:", err)
+			return 1
+		}
+		if !aac.SupportsRate(track.Rate) {
+			fmt.Fprintf(os.Stderr, "reel: AAC cannot encode a %d Hz soundtrack; use a standard rate such as 44100 or 48000 Hz\n", track.Rate)
+			return 1
+		}
+	}
 	if *out == "" {
 		*out = strings.TrimSuffix(file, filepath.Ext(file)) + ".mp4"
 	}
@@ -421,23 +468,27 @@ func renderCmd(args []string) int {
 		fmt.Fprintln(os.Stderr, "reel:", err)
 		return 1
 	}
-	tmp := *out + ".partial"
-	f, err := os.Create(tmp)
+	f, err := os.CreateTemp(filepath.Dir(*out), "."+filepath.Base(*out)+"-*.partial")
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "reel:", err)
 		return 1
 	}
+	tmp := f.Name()
+	defer os.Remove(tmp)
 	vs := app.Videos{
 		Scale:  scale,
 		Raster: cv, Measure: cv, CRF: *crf, Preset: *preset, Dir: filepath.Dir(file),
 		NewEncoder:  func(w io.Writer, o encode.Options) (encode.Encoder, error) { return x264.New(w, o) },
 		Mute:        *mute,
-		EncodeAudio: aac.Encode,
+		EncodeAudio: aac.EncodeChannels,
 		Log:         func(m string) { fmt.Fprintln(os.Stderr, m) },
 		NewVoice:    narrationVoice,
+		Cycles:      physical, Soundtrack: track,
 	}
 	last := -1
-	stats, rep, err := vs.Render(string(src), f, func(done, total int) {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	stats, rep, err := vs.RenderContext(ctx, string(src), f, func(done, total int) {
 		if pct := done * 100 / total; pct/10 != last/10 && isTerminal() {
 			last = pct
 			fmt.Fprintf(os.Stderr, "\rrendering %3d%%", pct)
@@ -446,9 +497,10 @@ func renderCmd(args []string) int {
 	if isTerminal() {
 		fmt.Fprint(os.Stderr, "\r")
 	}
-	f.Close()
+	if closeErr := f.Close(); err == nil {
+		err = closeErr
+	}
 	if err != nil {
-		os.Remove(tmp)
 		if !rep.OK {
 			fmt.Fprint(os.Stderr, rep.FormatText(file))
 		}
@@ -463,7 +515,7 @@ func renderCmd(args []string) int {
 	if stats.Spoken > 0 {
 		spoken = fmt.Sprintf(", %d narrated lines", stats.Spoken)
 	}
-	fmt.Printf("%s: %d frames, %.1fs of video%s in %.2fs (%.1fx real time)\n",
+	fmt.Printf("%s: %d frames, %.1fs of video%s in %.2fs (%.2gx real time)\n",
 		*out, stats.Frames, stats.Duration.Seconds(), spoken, stats.Took.Seconds(), stats.Duration.Seconds()/stats.Took.Seconds())
 	return 0
 }

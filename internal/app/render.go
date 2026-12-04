@@ -4,10 +4,10 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"github.com/nessalabs/nessa-video/internal/markup"
 	"image"
 	"io"
 	"math"
+	"os"
 	"runtime"
 	"strings"
 	"sync"
@@ -15,8 +15,10 @@ import (
 	"unicode"
 
 	c "github.com/nessalabs/nessa-video/internal/composition"
+	"github.com/nessalabs/nessa-video/internal/cycles"
 	"github.com/nessalabs/nessa-video/internal/encode"
 	"github.com/nessalabs/nessa-video/internal/layout"
+	"github.com/nessalabs/nessa-video/internal/markup"
 	"github.com/nessalabs/nessa-video/internal/motion"
 	"github.com/nessalabs/nessa-video/internal/render"
 	"github.com/nessalabs/nessa-video/internal/stage"
@@ -33,12 +35,14 @@ type Videos struct {
 	Workers    int
 	CRF        float64
 	Preset     string
-	Dir        string // where `file=` paths are read from; "" disables files
+	Dir        string          // where `file=` paths are read from; "" disables files
+	Cycles     *cycles.Options // nil uses the native 3D renderer
+	Soundtrack *Soundtrack
 
 	// Narration. NewVoice builds the script's voice; EncodeAudio turns the
-	// mixed narration into an audio track. Mute renders captions only.
+	// interleaved PCM into an audio track. Mute skips synthesized speech.
 	NewVoice    func(spec *c.VoiceSpec) (voice.Voice, error)
-	EncodeAudio func(pcm []int16, rate int) (*encode.Audio, error)
+	EncodeAudio func(pcm []int16, rate, channels int) (*encode.Audio, error)
 	Mute        bool
 	Log         func(msg string)
 }
@@ -54,6 +58,10 @@ type RenderStats struct {
 // Render checks src and writes the encoded video to out. progress, if set,
 // is called after each frame is encoded.
 func (vs Videos) Render(src string, out io.Writer, progress func(done, total int)) (RenderStats, CheckReport, error) {
+	return vs.RenderContext(context.Background(), src, out, progress)
+}
+
+func (vs Videos) RenderContext(ctx context.Context, src string, out io.Writer, progress func(done, total int)) (RenderStats, CheckReport, error) {
 	start := time.Now()
 	rep := CheckIn(src, vs.Dir)
 	if !rep.OK {
@@ -68,16 +76,37 @@ func (vs Videos) Render(src string, out io.Writer, progress func(done, total int
 	if v.Voice != nil && !vs.Mute && vs.EncodeAudio == nil {
 		return RenderStats{}, rep, errors.New("this build cannot narrate; render with --mute")
 	}
-	plan, speech, err := rep.narratedPlan(context.Background(), vs.Mute, vs.NewVoice, vs.Log)
+	if vs.Soundtrack != nil && vs.EncodeAudio == nil {
+		return RenderStats{}, rep, errors.New("this build cannot encode a soundtrack")
+	}
+	plan, speech, err := rep.narratedPlan(ctx, vs.Mute, vs.NewVoice, vs.Log)
 	if err != nil {
 		return RenderStats{}, rep, err
 	}
 	lays := st.Layouts(plan)
 
 	n := frameCount(plan.Total, v.FPS)
+	var backgrounds []string
+	if vs.Cycles != nil {
+		dir, err := os.MkdirTemp("", "reel-cycles-*")
+		if err != nil {
+			return RenderStats{}, rep, err
+		}
+		defer os.RemoveAll(dir)
+		backgrounds, err = renderWorlds(ctx, dir, plan, v.Width, v.Height, v.FPS, n, *vs.Cycles, vs.Log)
+		if err != nil {
+			return RenderStats{}, rep, err
+		}
+	}
 	enc, err := vs.NewEncoder(out, encode.Options{Width: v.Width, Height: v.Height, FPS: v.FPS, CRF: vs.CRF, Preset: vs.Preset})
 	if err != nil {
 		return RenderStats{}, rep, err
+	}
+	if vs.Soundtrack != nil {
+		if _, ok := enc.(encode.AudioSink); !ok {
+			enc.Close()
+			return RenderStats{}, rep, errors.New("the selected encoder cannot write a soundtrack")
+		}
 	}
 
 	workers := vs.Workers
@@ -102,7 +131,14 @@ func (vs Videos) Render(src string, out io.Writer, progress func(done, total int
 				t := float64(i) / float64(v.FPS)
 				sp, lt := plan.At(t)
 				img := imgs.Get().(*image.RGBA)
-				err := vs.Raster.Rasterize(st.Frame(sp.Scene, lays[sp.Scene], sp.At(lt)), img)
+				list := st.Frame(sp.Scene, lays[sp.Scene], sp.At(lt))
+				err := ctx.Err()
+				if err == nil && backgrounds != nil && backgrounds[i] != "" {
+					list.WorldFrame, err = readWorldFrame(backgrounds[i])
+				}
+				if err == nil {
+					err = vs.Raster.Rasterize(list, img)
+				}
 				f := encode.NewFrame(v.Width, v.Height)
 				if err == nil {
 					encode.ToI420(img, f)
@@ -115,6 +151,10 @@ func (vs Videos) Render(src string, out io.Writer, progress func(done, total int
 	go func() {
 		for i := 0; i < n; i++ {
 			slots <- struct{}{}
+			if ctx.Err() != nil {
+				<-slots
+				break
+			}
 			jobs <- i
 		}
 		close(jobs)
@@ -145,9 +185,21 @@ func (vs Videos) Render(src string, out io.Writer, progress func(done, total int
 			}
 		}
 	}
-	if len(speech) > 0 && firstErr == nil {
+	if firstErr == nil {
+		firstErr = ctx.Err()
+	}
+	if (len(speech) > 0 || vs.Soundtrack != nil) && firstErr == nil {
 		if sink, ok := enc.(encode.AudioSink); ok {
-			a, err := vs.EncodeAudio(mixNarration(plan, speech), voice.Rate)
+			var pcm []int16
+			if len(speech) > 0 {
+				pcm = mixNarration(plan, speech)
+			}
+			rate, channels := voice.Rate, 1
+			if track := vs.Soundtrack; track != nil {
+				pcm = track.Mix(pcm, float64(n)/float64(v.FPS))
+				rate, channels = track.Rate, track.Channels
+			}
+			a, err := vs.EncodeAudio(pcm, rate, channels)
 			if err != nil {
 				firstErr = err
 			} else {

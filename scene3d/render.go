@@ -93,9 +93,7 @@ func (w *World) view(width, height int, t float64) view {
 	return view{eye, right, right.cross(f), f, w.Light.unit(), float64(width) / 2, float64(height) / 2, float64(height) / 2 / math.Tan(c.FOV*radians/2)}
 }
 
-// Draw fills dst with the world sampled at scene-local seconds, including its
-// background unless TransparentBackground is enabled.
-func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
+func (r *Renderer) checkDraw(dst *image.RGBA, w *World, seconds float64) error {
 	if err := w.validate(); err != nil {
 		return err
 	}
@@ -104,6 +102,15 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 	}
 	if r.CutX != nil && !representable(*r.CutX) {
 		return fmt.Errorf("CutX must be finite and representable")
+	}
+	return nil
+}
+
+// Draw fills dst with the world sampled at scene-local seconds, including its
+// background unless TransparentBackground is enabled.
+func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
+	if err := r.checkDraw(dst, w, seconds); err != nil {
+		return err
 	}
 	seconds = w.PoseTime(seconds)
 	b := dst.Bounds()
@@ -209,15 +216,7 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 			r.drawTrail(dst, w, v, o, seconds)
 		}
 	}
-	for _, label := range w.Callouts {
-		x, y, ok := label.project(v, seconds, w.Gravity, width, height, r.CutX)
-		if ok {
-			if err := r.labels.draw(dst, label, x, y); err != nil {
-				return err
-			}
-		}
-	}
-	return nil
+	return r.drawCallouts(dst, w, v, seconds)
 }
 
 func (r *Renderer) drawFace(dst *image.RGBA, paint *palette, v view, a, b, c *corner) {

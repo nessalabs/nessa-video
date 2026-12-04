@@ -1,6 +1,12 @@
 # Finish controls the surface response. Color is the base tint in sRGB.
 material cabinet-wood finish=wood color=#895A3D
+material blue-wood finish=wood color=#386D99
 material screw-metal finish=metal color=#895A3D
 material brass-trim finish=metal color=#D4A653
+material antique-brass finish=metal color=#99703E
+material pale-brass finish=metal color=#E8C778
+material steel finish=metal color=#A7BBC1
+material polished-steel finish=metal color=#D0D9DC
+material blued-steel finish=metal color=#40545B
 material lining color=#254948
 material deck color=#25464C

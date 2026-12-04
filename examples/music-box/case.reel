@@ -1,17 +1,17 @@
 import { screw, foot, hinge } from "./hardware.reel"
-import { cabinet-wood, screw-metal, brass-trim, lining, deck } from "./materials.reel"
+import { cabinet-wood, blue-wood, screw-metal, brass-trim, antique-brass, pale-brass, lining, deck } from "./materials.reel"
 
 # A routed octagonal perimeter. Three stepped profiles catch the studio light.
-part casework
+part casework surface=cabinet-wood
   use foot at=-1.57,0,-.75
   use foot at=1.57,0,-.75
   use foot at=-1.57,0,.75
   use foot at=1.57,0,.75
-  use cabinet-slab at=0,.135,0 dim=3.88,.10,1.99
-  use cabinet-slab at=0,.19,0 dim=3.94,.045,2.03
+  use cabinet-slab at=0,.135,0 dim=3.88,.10,1.99 surface={surface}
+  use cabinet-slab at=0,.19,0 dim=3.94,.045,2.03 surface={surface}
   use cabinet-slab at=0,.218,0 dim=3.89,.021,2.00 surface=brass-trim
-  use cabinet-slab at=0,.345,0 dim=3.84,.245,1.97
-  use cabinet-slab at=0,.462,0 dim=3.89,.065,2.00
+  use cabinet-slab at=0,.345,0 dim=3.84,.245,1.97 surface={surface}
+  use cabinet-slab at=0,.462,0 dim=3.89,.065,2.00 surface={surface}
   use cabinet-slab at=0,.492,0 dim=3.62,.040,1.77 surface=deck
   use screw at=-1.67,.516,-.74 scale=.74
   use screw at=1.67,.516,-.74 scale=.74
@@ -19,30 +19,30 @@ part casework
   use screw at=1.67,.516,.74 scale=.74
   use hinge at=-1.1,.51,-.86
   use hinge at=1.1,.51,-.86
-  use lid at=0,.51,-.89 rotate=-16,0,0
+  use lid at=0,.51,-.89 rotate=-16,0,0 surface={surface}
   use plaque at=-.28,.33,1.0
 
-part lid
-  use cabinet-slab at=0,.642,0 rotate=90,0,0 dim=3.80,.14,1.29
-  use cabinet-slab at=0,.642,.078 rotate=90,0,0 dim=3.60,.024,1.104
+part lid surface=cabinet-wood
+  use cabinet-slab at=0,.642,0 rotate=90,0,0 dim=3.80,.14,1.29 surface={surface}
+  use cabinet-slab at=0,.642,.078 rotate=90,0,0 dim=3.60,.024,1.104 surface={surface}
   use cabinet-slab at=0,.642,.095 rotate=90,0,0 dim=3.535,.015,1.045 surface=brass-trim
   use cabinet-slab at=0,.642,.105 rotate=90,0,0 dim=3.505,.015,1.015 surface=lining
   use emblem at=0,.91,.125
-  box at=-.86,.905,.124 scale=.71,.009,.008 color=#99703E
-  box at=.86,.905,.124 scale=.71,.009,.008 color=#99703E
+  box at=-.86,.905,.124 scale=.71,.009,.008 material=antique-brass
+  box at=.86,.905,.124 scale=.71,.009,.008 material=antique-brass
 
 part emblem
-  ring rotate=90,0,0 scale=.42,.053,.42 color=#99703E
+  ring rotate=90,0,0 scale=.42,.053,.42 material=antique-brass
   radial count=12 axis=z
-    box at=0,.155,.014 scale=.011,.067,.013 color=#D4A653
+    box at=0,.155,.014 scale=.011,.067,.013 material=brass-trim
   radial count=4 axis=z start=45
-    box at=0,.066,.021 scale=.018,.115,.009 color=#E8C778
-  sphere at=0,0,.024 scale=.058,.058,.017 color=#E8C778
+    box at=0,.066,.021 scale=.018,.115,.009 material=pale-brass
+  sphere at=0,0,.024 scale=.058,.058,.017 material=pale-brass
 
 part plaque
   use cabinet-slab rotate=90,0,0 dim=.77,.025,.115 surface=brass-trim
-  box at=0,.006,.015 scale=.34,.010,.003 color=#99703E
-  box at=0,-.016,.015 scale=.23,.006,.003 color=#99703E
+  box at=0,.006,.015 scale=.34,.010,.003 material=antique-brass
+  box at=0,-.016,.015 scale=.23,.006,.003 material=antique-brass
   sphere at=-.316,0,.016 scale=.027,.027,.013 material=screw-metal
   sphere at=.316,0,.016 scale=.027,.027,.013 material=screw-metal
 

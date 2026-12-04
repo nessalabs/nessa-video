@@ -84,6 +84,8 @@ type Audio struct {
 	Config          []byte // AudioSpecificConfig
 	Frames          [][]byte
 	SamplesPerFrame int
+	PrimingSamples  int // decoder output to skip before the first authored sample
+	Samples         int // authored duration in samples per channel
 }
 
 // AudioSink is implemented by encoders that can add an audio track. It must

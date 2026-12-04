@@ -29,6 +29,33 @@ type CalloutTip struct {
 	Y     float64 `json:"y_px"`
 }
 
+// DrawCallouts composites the world's labels and leaders onto an existing frame
+// using its native camera and pose clock. It leaves other pixels untouched.
+func (r *Renderer) DrawCallouts(dst *image.RGBA, w *World, seconds float64) error {
+	if err := r.checkDraw(dst, w, seconds); err != nil {
+		return err
+	}
+	if len(w.Callouts) == 0 || dst.Bounds().Empty() {
+		return nil
+	}
+	t := w.PoseTime(seconds)
+	v := w.view(dst.Bounds().Dx(), dst.Bounds().Dy(), t)
+	return r.drawCallouts(dst, w, v, t)
+}
+
+func (r *Renderer) drawCallouts(dst *image.RGBA, w *World, v view, t float64) error {
+	b := dst.Bounds()
+	for _, label := range w.Callouts {
+		x, y, ok := label.project(v, t, w.Gravity, b.Dx(), b.Dy(), r.CutX)
+		if ok {
+			if err := r.labels.draw(dst, label, x, y); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
 // CalloutTips returns on-screen annotation targets using the same pose and
 // projection as Draw. Callouts are overlays and do not participate in picking.
 func (w *World) CalloutTips(width, height int, seconds float64) []CalloutTip {

@@ -65,11 +65,12 @@ type Op struct {
 }
 
 type List struct {
-	World   *scene3d.World
-	Seconds float64 // local time for the 3D backdrop
-	W, H    int
-	BG      color.NRGBA
-	Ops     []Op
+	World      *scene3d.World
+	WorldFrame image.Image // optional rendered world layer with straight or premultiplied alpha
+	Seconds    float64     // local time for the 3D backdrop
+	W, H       int
+	BG         color.NRGBA
+	Ops        []Op
 }
 
 // Rasterizer is the port every drawing backend implements.

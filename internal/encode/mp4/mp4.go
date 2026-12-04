@@ -29,6 +29,8 @@ type Audio struct {
 	Config          []byte // AudioSpecificConfig
 	Frames          [][]byte
 	SamplesPerFrame int
+	PrimingSamples  int
+	Samples         int
 }
 
 // SetAudio adds an AAC track. Call it before Close.
@@ -151,12 +153,19 @@ func (m *Writer) moov(chunkOffset, audioOffset uint64, large bool) []byte {
 	n := uint32(len(m.samples))
 	timescale := uint32(m.fps * 1000)
 	durMedia := uint64(n) * 1000
-	durMovie := uint64(n) * 1000 / uint64(m.fps) // movie timescale 1000
+	movieScale := uint64(1000)
+	durMovie := uint64(n) * movieScale / uint64(m.fps)
+	if m.audio != nil && m.audio.PrimingSamples > 0 {
+		// The audio edit list needs a sample-resolution clock. A clock in
+		// milliseconds can lose up to one millisecond at the last video frame.
+		movieScale = uint64(m.audio.Rate)
+		durMovie = (uint64(n)*movieScale + uint64(m.fps)/2) / uint64(m.fps)
+	}
 
 	var mvhd buf
 	mvhd.u32(0)
 	mvhd.u32(0)
-	mvhd.u32(1000)
+	mvhd.u32(uint32(movieScale))
 	mvhd.u32(uint32(durMovie))
 	mvhd.u32(0x00010000) // rate 1.0
 	mvhd.u16(0x0100)     // volume
@@ -305,7 +314,7 @@ func (m *Writer) moov(chunkOffset, audioOffset uint64, large bool) []byte {
 	if m.audio == nil || len(m.audio.Frames) == 0 {
 		return box("moov", full("mvhd", 0, 0, mvhd.Bytes()), trak)
 	}
-	return box("moov", full("mvhd", 0, 0, mvhd.Bytes()), trak, m.audioTrak(audioOffset, large, durMovie))
+	return box("moov", full("mvhd", 0, 0, mvhd.Bytes()), trak, m.audioTrak(audioOffset, large, durMovie, movieScale))
 }
 
 func writeMatrix(b *buf) {
@@ -319,18 +328,32 @@ func descr(tag byte, body []byte) []byte {
 	return append([]byte{tag, byte(len(body))}, body...)
 }
 
-func (m *Writer) audioTrak(offset uint64, large bool, durMovie uint64) []byte {
+func (m *Writer) audioTrak(offset uint64, large bool, durMovie, movieScale uint64) []byte {
 	a := m.audio
 	n := uint32(len(a.Frames))
 	spf := uint32(a.SamplesPerFrame)
 	durMedia := uint64(n) * uint64(spf)
+	trackDuration := durMedia * movieScale / uint64(a.Rate)
+	var edits []byte
+	if a.PrimingSamples > 0 {
+		trackDuration = min(durMovie, uint64(a.Samples))
+		// The decoder consumes the priming packets, then presents the range
+		// containing the authored PCM. The AAC flush padding is outside it.
+		var edit buf
+		edit.u32(1)
+		edit.u32(uint32(trackDuration))    // segment_duration in movie time
+		edit.u32(uint32(a.PrimingSamples)) // media_time in audio samples
+		edit.u16(1)                        // normal playback rate
+		edit.u16(0)
+		edits = box("edts", full("elst", 0, 0, edit.Bytes()))
+	}
 
 	var tkhd buf
 	tkhd.u32(0)
 	tkhd.u32(0)
 	tkhd.u32(2) // track id
 	tkhd.u32(0)
-	tkhd.u32(uint32(durMedia * 1000 / uint64(a.Rate)))
+	tkhd.u32(uint32(trackDuration))
 	tkhd.zero(8)
 	tkhd.u16(0)
 	tkhd.u16(1)      // alternate group
@@ -352,7 +375,7 @@ func (m *Writer) audioTrak(offset uint64, large bool, durMovie uint64) []byte {
 	hdlr.u32(0)
 	hdlr.WriteString("soun")
 	hdlr.zero(12)
-	hdlr.WriteString("reel narration\x00")
+	hdlr.WriteString("reel audio\x00")
 
 	var smhd buf
 	smhd.zero(4)
@@ -436,5 +459,5 @@ func (m *Writer) audioTrak(offset uint64, large bool, durMovie uint64) []byte {
 		full("stsc", 0, 0, stsc.Bytes()), full("stsz", 0, 0, stsz.Bytes()), stco)
 	minf := box("minf", full("smhd", 0, 0, smhd.Bytes()), box("dinf", full("dref", 0, 0, dref.Bytes())), stbl)
 	mdia := box("mdia", full("mdhd", 0, 0, mdhd.Bytes()), full("hdlr", 0, 0, hdlr.Bytes()), minf)
-	return box("trak", full("tkhd", 0, 3, tkhd.Bytes()), mdia)
+	return box("trak", full("tkhd", 0, 3, tkhd.Bytes()), edits, mdia)
 }

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"image"
 	"image/color"
+	"image/draw"
 	"strings"
 	"sync"
 
@@ -81,18 +82,37 @@ func toMatrix(m render.Affine) canvas.Matrix {
 	return canvas.Matrix{{m[0], m[2], m[4]}, {m[1], m[3], m[5]}}
 }
 
+// drawWorld puts geometry and its projected labels below the stage display list.
+func (c *Canvas) drawWorld(l *render.List, dst *image.RGBA) error {
+	if l.WorldFrame != nil {
+		if l.WorldFrame.Bounds().Size() != dst.Bounds().Size() {
+			return fmt.Errorf("rendered world frame has size %v, expected %v", l.WorldFrame.Bounds().Size(), dst.Bounds().Size())
+		}
+		bg := l.World.Background
+		bg.A = 255
+		draw.Draw(dst, dst.Bounds(), image.NewUniform(bg), image.Point{}, draw.Src)
+		draw.Draw(dst, dst.Bounds(), l.WorldFrame, l.WorldFrame.Bounds().Min, draw.Over)
+		if len(l.World.Callouts) == 0 {
+			return nil
+		}
+	}
+	r, _ := c.worlds.Get().(*scene3d.Renderer)
+	if r == nil {
+		r = new(scene3d.Renderer)
+	}
+	defer c.worlds.Put(r)
+	if l.WorldFrame != nil {
+		return r.DrawCallouts(dst, l.World, l.Seconds)
+	}
+	return r.Draw(dst, l.World, l.Seconds)
+}
+
 func (c *Canvas) Rasterize(l *render.List, dst *image.RGBA) error {
 	cv := canvas.New(float64(l.W), float64(l.H))
 	ctx := canvas.NewContext(cv)
 	ctx.SetCoordSystem(canvas.CartesianIV)
 	if l.World != nil {
-		r, _ := c.worlds.Get().(*scene3d.Renderer)
-		if r == nil {
-			r = new(scene3d.Renderer)
-		}
-		err := r.Draw(dst, l.World, l.Seconds)
-		c.worlds.Put(r)
-		if err != nil {
+		if err := c.drawWorld(l, dst); err != nil {
 			return err
 		}
 		if len(l.Ops) == 0 {

@@ -20,6 +20,9 @@ surface. Wood adds grain in the object's local frame. Metal catches highlights
 as the view moves. Omit finish for the ordinary surface response. An explicit
 color= on geometry overrides its tint and keeps the selected finish.
 Material names supplied as part props must be in scope in the geometry's file.
+Use reel render --renderer cycles FILE for physically traced light, reflections
+and shadows in Blender. Set --samples 32 for quality or --scale .5 --samples 8
+for a draft. Both renderers use the same named materials and evaluated poses.
 See examples/music-box/materials.reel and examples/music-box/case.reel.
 `,
 	"repeat": `Make a straight row in a world, part or repeated group:

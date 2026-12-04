@@ -1,4 +1,5 @@
 import { bearing, screw } from "./hardware.reel"
+import { brass-trim, antique-brass, pale-brass, steel, polished-steel, blued-steel } from "./materials.reel"
 
 # The 20- and 10-tooth wheels mesh. The cylinder turns one third of a revolution.
 action wind turn
@@ -16,14 +17,14 @@ part mechanism
   use wheel at=1.28,.819,.331 teeth=10 scale=.50
     do wind turn=-240,0,0
   use bearing at=1.51,.819,.331 scale=.69
-  cylinder at=1.57,.819,.331 rotate=0,0,90 scale=.079,.70,.079 color=#A7BBC1
+  cylinder at=1.57,.819,.331 rotate=0,0,90 scale=.079,.70,.079 material=steel
   use winding-key at=1.90,.819,.331
     do wind turn=-240,0,0
   use comb-bridge at=-.09,.86,.66
 
 part drum
   # One turned barrel. The lip, shoulder, barrel and polished rims are contiguous.
-  lathe rotate=0,0,-90 color=#D4A653 sides=96
+  lathe rotate=0,0,-90 material=brass-trim sides=96
     point 0 -1.11
     point .298 -1.11
     point .353 -1.072
@@ -36,30 +37,30 @@ part drum
     point .353 1.072
     point .298 1.11
     point 0 1.11
-  cylinder rotate=0,0,90 scale=.121,2.95,.121 color=#A7BBC1
+  cylinder rotate=0,0,90 scale=.121,2.95,.121 material=steel
   use endplate at=1.108,0,0
   use endplate at=-1.108,0,0 mirror=x
 
 part endplate
-  cylinder rotate=0,0,90 scale=.575,.019,.575 color=#99703E
-  ring rotate=0,0,90 scale=.48,.07,.48 color=#E8C778
+  cylinder rotate=0,0,90 scale=.575,.019,.575 material=antique-brass
+  ring rotate=0,0,90 scale=.48,.07,.48 material=pale-brass
   radial count=6 axis=x start=13
     use screw at=.016,.194,0 rotate=0,0,-90 scale=.44
-  cylinder at=.01,0,0 rotate=0,0,90 scale=.22,.06,.22 color=#D4A653
+  cylinder at=.01,0,0 rotate=0,0,90 scale=.22,.06,.22 material=brass-trim
 
 part wheel teeth=20
-  ring rotate=0,0,90 scale=.626,.26,.626 color=#D4A653
+  ring rotate=0,0,90 scale=.626,.26,.626 material=brass-trim
   radial count={teeth} axis=x
-    box at=0,.322,0 scale=.07,.052,.050 color=#D4A653
+    box at=0,.322,0 scale=.07,.052,.050 material=brass-trim
   radial count=5 axis=x
-    box at=0,.156,0 scale=.055,.23,.041 color=#99703E
-  cylinder rotate=0,0,90 scale=.16,.079,.16 color=#D4A653
-  cylinder at=.034,0,0 rotate=0,0,90 scale=.105,.044,.105 color=#A7BBC1
+    box at=0,.156,0 scale=.055,.23,.041 material=antique-brass
+  cylinder rotate=0,0,90 scale=.16,.079,.16 material=brass-trim
+  cylinder at=.034,0,0 rotate=0,0,90 scale=.105,.044,.105 material=steel
 
 part winding-key
-  cylinder rotate=0,0,90 scale=.16,.21,.16 color=#99703E
-  cylinder at=.122,0,0 rotate=0,0,90 scale=.106,.16,.106 color=#D4A653
-  box at=.209,0,0 scale=.07,.34,.062 rotate=27,0,0 color=#D4A653
+  cylinder rotate=0,0,90 scale=.16,.21,.16 material=antique-brass
+  cylinder at=.122,0,0 rotate=0,0,90 scale=.106,.16,.106 material=brass-trim
+  box at=.209,0,0 scale=.07,.34,.062 rotate=27,0,0 material=brass-trim
   use bow at=.21,0,0 rotate=27,0,0
 
 part bow
@@ -67,7 +68,7 @@ part bow
   use eye at=0,-.177,0
 
 part eye
-  lathe rotate=0,0,-90 scale=1,.71,.77 sides=32 color=#D4A653
+  lathe rotate=0,0,-90 scale=1,.71,.77 sides=32 material=brass-trim
     point .092 -.025
     point .141 -.024
     point .145 -.015
@@ -79,10 +80,10 @@ part eye
     point .092 -.025
 
 part comb-bridge
-  box at=0,-.184,.018 scale=2.14,.332,.35 color=#99703E
-  box at=0,-.017,.016 scale=2.20,.075,.366 color=#40545B
-  box at=0,.031,.122 scale=2.16,.052,.137 color=#D4A653
-  box at=0,.054,.165 scale=2.00,.012,.029 color=#E8C778
+  box at=0,-.184,.018 scale=2.14,.332,.35 material=antique-brass
+  box at=0,-.017,.016 scale=2.20,.075,.366 material=blued-steel
+  box at=0,.031,.122 scale=2.16,.052,.137 material=brass-trim
+  box at=0,.054,.165 scale=2.00,.012,.029 material=pale-brass
   use screw at=-.93,.063,.111
   use screw at=-.32,.063,.111
   use screw at=.32,.063,.111
@@ -100,25 +101,25 @@ part tooth-row angle=0 pluck=0s weight=.135
 # Hairlines separate the note tracks. The concentric geometry is stationary
 # under rotation about the cylinder's own axis.
 part engraving
-  lathe rotate=0,0,-90 color=#99703E sides=80
+  lathe rotate=0,0,-90 material=antique-brass sides=80
     point .3749 -.0022
     point .3757 -.0008
     point .3757 .0008
     point .3749 .0022
 
 part pin
-  cylinder at=0,.376,0 scale=.049,.006,.049 color=#99703E
-  cylinder at=0,.388,0 scale=.028,.045,.028 color=#A7BBC1
-  sphere at=0,.409,0 scale=.030,.018,.030 color=#D0D9DC
+  cylinder at=0,.376,0 scale=.049,.006,.049 material=antique-brass
+  cylinder at=0,.388,0 scale=.028,.045,.028 material=steel
+  sphere at=0,.409,0 scale=.030,.018,.030 material=polished-steel
 
 part pin-sprocket
   radial count=3 axis=x
     use pin
 
 part tine weight=.135
-  box at=0,0,-.224 scale=.097,.017,.452 color=#A7BBC1
-  box at=0,.006,-.443 scale=.078,.020,.050 color=#D0D9DC
-  box at=0,-.014,-.329 scale=.075,.023,{weight} color=#40545B
+  box at=0,0,-.224 scale=.097,.017,.452 material=steel
+  box at=0,.006,-.443 scale=.078,.020,.050 material=polished-steel
+  box at=0,-.014,-.329 scale=.075,.023,{weight} material=blued-steel
 
 part score
   use tooth-row at=-.91,0,0 angle=84 pluck=.25s weight=.19

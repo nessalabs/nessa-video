@@ -42,6 +42,8 @@ const guide3D = `Build and inspect a Reel 3D scene
   reel still --scale 0.25 --at 1 -o draft.png FILE
                                     Quickly check lighting, materials and occlusion
   reel render -o film.mp4 FILE      Encode at the script's full resolution
+  reel render --renderer cycles --samples 32 --audio score.wav -o studio.mp4 FILE
+                                    Trace the 3D world in local Blender and add a soundtrack
   reel render --scale 2 -o film-2x.mp4 FILE
                                     Double both output dimensions
   reel import -o part.glb part.blend

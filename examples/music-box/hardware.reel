@@ -1,4 +1,4 @@
-import screw-metal from "./materials.reel"
+import { screw-metal, brass-trim, antique-brass, pale-brass, blued-steel } from "./materials.reel"
 
 # The lip and slot share their metal finish and tint.
 part screw
@@ -11,7 +11,7 @@ part screw
   box at=0,.014,0 rotate=0,19,0 scale=.086,.0025,.014 material=screw-metal
 
 part foot
-  lathe color=#99703E sides=24
+  lathe material=antique-brass sides=24
     point .10 0
     point .125 .014
     point .13 .03
@@ -22,18 +22,18 @@ part foot
 
 # The hinge ears belong to the fixed cabinet while the lid rests open.
 part hinge
-  box at=0,0,.045 scale=.32,.024,.12 color=#99703E
-  cylinder rotate=0,0,90 scale=.073,.38,.073 color=#D4A653
-  cylinder rotate=0,0,90 scale=.079,.14,.079 color=#E8C778
+  box at=0,0,.045 scale=.32,.024,.12 material=antique-brass
+  cylinder rotate=0,0,90 scale=.073,.38,.073 material=brass-trim
+  cylinder rotate=0,0,90 scale=.079,.14,.079 material=pale-brass
   use screw at=-.108,.012,.073 scale=.4
   use screw at=.108,.012,.073 scale=.4
 
 # Polished cap and the pressed collar share their axle center.
 part bearing
-  box at=0,-.265,0 scale=.125,.46,.225 color=#99703E
-  box at=0,-.45,0 scale=.25,.065,.41 color=#D4A653
-  cylinder rotate=0,0,90 scale=.27,.146,.27 color=#D4A653
-  cylinder rotate=0,0,90 scale=.163,.163,.163 color=#40545B
-  cylinder rotate=0,0,90 scale=.126,.175,.126 color=#E8C778
+  box at=0,-.265,0 scale=.125,.46,.225 material=antique-brass
+  box at=0,-.45,0 scale=.25,.065,.41 material=brass-trim
+  cylinder rotate=0,0,90 scale=.27,.146,.27 material=brass-trim
+  cylinder rotate=0,0,90 scale=.163,.163,.163 material=blued-steel
+  cylinder rotate=0,0,90 scale=.126,.175,.126 material=pale-brass
   use screw at=0,-.408,.135 scale=.55
   use screw at=0,-.408,-.135 scale=.55

@@ -2,6 +2,12 @@
 
 Set a voice under `video` and add a `say` line when the corresponding visual appears. The release binary synthesizes English narration locally with Phonon and the Harper voice. The narrated MP4 carries a mono 24 kHz AAC track.
 
+To add a score or recorded sound, pass `--audio path/to/music.wav` to `reel render`. Both native and Cycles exports accept mono or stereo signed 16-bit PCM WAV files at standard AAC sample rates, including 44.1 and 48 kHz. The track begins at frame zero, keeps its channels and sample rate, and is trimmed or padded to the video duration. If the script also speaks, Reel mixes its narration into the score. `--mute` skips synthesized narration and keeps an explicitly supplied soundtrack.
+
+```sh
+reel render --renderer cycles --audio examples/music-box/score.wav -o music-box.mp4 examples/music-box-blue.reel
+```
+
 ```text
 video "Intake stroke"
   size 1280x720 fps 30
