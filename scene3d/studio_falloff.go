@@ -6,12 +6,13 @@ import (
 	"sync"
 )
 
-// Positions and powers use the same first-shot reference and rectangular
-// studio rig as the Cycles exporter. Each panel is approximated by a point
-// emitting towards the center; finite size bounds irradiance near a panel.
+// Placement, size, power and tint follow the Cycles studio. Diffuse light
+// samples each panel center; metal also uses the rectangular emitting face.
 type panelLight struct {
-	at, facing   Vec
-	power, size2 float64
+	at, facing, right, up Vec
+	halfWidth, halfHeight float64
+	power, size2          float64
+	radiance              Vec
 }
 
 type studioRig struct {
@@ -33,15 +34,24 @@ func (s *studioView) rig(v view, c Camera, strength float64) studioRig {
 	}
 	side = side.unit()
 	back := up.cross(side).unit()
-	lamp := func(at Vec, power, area float64) panelLight {
+	lamp := func(at Vec, power, width, height float64, tint Vec) panelLight {
 		d := s.local(at)
-		return panelLight{d, d.unit(), power, area / math.Pi}
+		// Each rectangle points toward the subject with local Y upright.
+		horizontal := up.cross(at)
+		if horizontal.dot(horizontal) < 1e-12 {
+			horizontal = Vec{X: 1}
+		}
+		horizontal = horizontal.unit()
+		area := width * height
+		return panelLight{at: d, facing: d.unit(), right: s.local(horizontal),
+			up: s.local(at.unit().cross(horizontal)), halfWidth: width / 2, halfHeight: height / 2,
+			power: power, size2: area / math.Pi, radiance: tint.mul(power / area)}
 	}
 	r.lights = [4]panelLight{
-		lamp(v.sun.mul(3.8), 208, 2*1.6),
-		lamp(up.mul(2.2).sub(back.mul(2.2)), 170, .9*1.8),
-		lamp(up.mul(2.4).sub(back.mul(.8)), 92, 2.2*.27),
-		lamp(back.add(up.mul(.95)).sub(side.mul(2.3)), 63, .85*1.3),
+		lamp(v.sun.mul(3.8), 208, 2, 1.6, Vec{1, .86, .69}),
+		lamp(up.mul(2.2).sub(back.mul(2.2)), 170, .9, 1.8, Vec{.66, .83, 1}),
+		lamp(up.mul(2.4).sub(back.mul(.8)), 92, 2.2, .27, Vec{1, .89, .73}),
+		lamp(back.add(up.mul(.95)).sub(side.mul(2.3)), 63, .85, 1.3, Vec{.85, .91, 1}),
 	}
 	return r
 }

@@ -77,7 +77,7 @@ For soft cast shadows, set `shadows=6 shadow-softness=.28` on the world. The fir
 
 ![The same view of the blue cabinet and crank with original and soft native shadows](docs/images/music-box-soft-shadows.jpg)
 
-The blue scene also sets `studio-falloff=1`. This lights the tabletop near the music box and lets it fade into the distance. The initial camera framing sets the size and location of the lit area, which stays in place as the camera orbits. Use a value between `0` and `1` to adjust the effect. [Compare both native lighting settings with Cycles](docs/images/music-box-studio-cycles.jpg)
+The blue scene also sets `studio-falloff=1`. Four rectangular lights illuminate the tabletop near the music box and reflect in its metal surfaces. Watch the bright edge move across the steel comb as the camera orbits. The initial camera framing sets the size and location of the lights. Use a value between `0` and `1` to adjust the effect. [Tabletop lighting](docs/images/music-box-studio-cycles.jpg) · [Comb reflections at the start and end of the shot](docs/images/music-box-comb-reflections.jpg)
 
 A named landmark can sit on a real mesh edge, a triangle, a tube or the intersection of two segments. `snap=table.center pin=hole aim=tip toward=table.edge` seats one point and aligns a direction. Inspect the gaps in world coordinates while the shot plays. [Tilting jig](examples/align-joints.reel) · [Repaired heart](examples/heart-references.reel) · [Design and experiment results](docs/world-authoring.md)
 

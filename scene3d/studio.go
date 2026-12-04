@@ -34,12 +34,15 @@ var studioEnvironment = sync.OnceValue(func() *studioMap {
 			key := .18*core + .82*shoulder
 			fill := studioCard(d.Z, d.Y-.2, -d.X, .33, .82, .21)
 			soft := studioCard(d.X, d.Y, d.Z, 1.55, .15, .52)
-			room := .44 + .38*d.Y + .15*d.Z
+			room := studioRoom(d)
 			m[y][x] = studioLight{float32(room), float32(key + .46*fill), float32(soft + .28*fill)}
 		}
 	}
 	return m
 })
+
+// studioRoom returns the ambient radiance along a unit direction in studio space.
+func studioRoom(d Vec) float64 { return .44 + .38*d.Y + .15*d.Z }
 
 // Approximate the rough reflection of a rectangular studio light. The
 // transition uses smoothstep across its edge in the light's projection.

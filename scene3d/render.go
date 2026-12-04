@@ -199,7 +199,9 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 		}
 		paint := material(w.Style, o.Texture, o.Color)
 		paint.finish = o.Finish
-		if rig != nil && o.Finish != "metal" {
+		if o.Finish == "metal" {
+			paint.metalRig = rig
+		} else {
 			paint.rig = rig
 		}
 		if studioSurface {
@@ -334,7 +336,7 @@ type palette struct {
 	finish        string
 	along, across grainAxis
 	studio        *studioView
-	rig           *studioRig
+	rig, metalRig *studioRig
 }
 
 func material(style Style, texture Texture, base color.RGBA) palette {
@@ -447,11 +449,14 @@ func (r *Renderer) triangle(dst *image.RGBA, paint *palette, a, b, c sample) {
 					}
 					if s := paint.studio; s != nil {
 						n := a.studioNormal.add(dnB.mul(u)).add(dnC.mul(v))
-						reflection := s.env.sample(n, s.ray(x, y))
-						if paint.finish == "metal" {
-							col = studioMetal(col, reflection)
-						} else {
-							col = studioWood(col, reflection)
+						eye := s.ray(x, y)
+						switch {
+						case paint.metalRig != nil:
+							col = paint.metalRig.metal(col, n, eye, q)
+						case paint.finish == "metal":
+							col = studioMetal(col, s.env.sample(n, eye))
+						default:
+							col = studioWood(col, s.env.sample(n, eye))
 						}
 					} else if paint.finish == "metal" {
 						gloss := (a.gloss + u*(b.gloss-a.gloss) + v*(c.gloss-a.gloss)) / q
