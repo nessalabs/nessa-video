@@ -1,0 +1,31 @@
+# The shoulder remains at the local origin. Mirroring the entire animated arm
+# makes the left and right wingtips rise together throughout the stroke.
+part wing
+  mesh file=dragon-wing.glb
+
+part shoulder stroke=31 pitch=13 period=1.24s
+  use wing rotate=0,0,{pitch}
+    oscillate rotate=2,0,{stroke} period={period}
+
+part foreleg
+  mesh file=dragon-foreleg.glb
+
+part hindleg
+  mesh file=dragon-hindleg.glb
+
+part legs tuck=0
+  use foreleg at=.54,.04,.24
+    pose 0s rotate=0,0,0
+    pose .34s rotate=0,0,0
+    pose 1.30s rotate={tuck},0,0
+  use hindleg at=.49,-.06,-1.22
+    pose 0s rotate=0,0,0
+    pose .24s rotate=0,0,0
+    pose 1.04s rotate={tuck},0,0
+
+part dragon pitch=13 stroke=31 period=1.24s tuck=0
+  mesh file=dragon-body.glb
+  use shoulder at=.7,.35,-.1 pitch={pitch} stroke={stroke} period={period}
+  use shoulder at=-.7,.35,-.1 mirror=x pitch={pitch} stroke={stroke} period={period}
+  use legs tuck={tuck}
+  use legs mirror=x tuck={tuck}

@@ -1,0 +1,128 @@
+import { sandstone, slate, copper, iron, oak } from "std:materials"
+
+# A tower course uses hundreds of chipped wedge stones, batched into three tints.
+part masonry
+  cylinder at=0,2.64,0 scale=3.23,5.35,3.23 material=slate color=#545857
+  mesh file=tower-stone-0.glb material=sandstone color=#A49B89
+  mesh file=tower-stone-1.glb material=sandstone color=#8F8B7F
+  mesh file=tower-stone-2.glb material=sandstone color=#B4A893
+
+part lancet
+  box at=0,.36,0 scale=.32,.78,.047 color=#272F31
+  cone at=0,.83,0 scale=.36,.23,.054 color=#333A3C
+  box at=-.204,.39,.01 scale=.076,.86,.085 material=sandstone
+  box at=.204,.39,.01 scale=.076,.86,.085 material=sandstone
+  box at=-.095,.869,.015 rotate=0,0,-37 scale=.08,.33,.085 material=sandstone
+  box at=.095,.869,.015 rotate=0,0,37 scale=.08,.33,.085 material=sandstone
+  box at=0,-.012,.02 scale=.59,.10,.17 material=sandstone
+
+part pennon
+  cylinder at=0,.63,0 scale=.048,1.26,.048 material=iron
+  mesh color=#824532
+    ```obj
+    v 0 1.22 0
+    v .40 1.13 .047
+    v .83 1.16 -.027
+    v 1.48 1.00 .059
+    v .79 .95 -.029
+    v .37 .87 .037
+    v 0 .84 0
+    f 1 2 6 7
+    f 2 3 5 6
+    f 3 4 5
+    ```
+
+part turret
+  use masonry
+  radial count=8 axis=y
+    use lancet at=0,3.52,1.69
+  lathe sides=36 material=slate color=#475866
+    point 1.93 5.39
+    point 1.96 5.50
+    point 1.60 5.69
+    point 1.20 6.31
+    point .59 7.89
+    point .15 9.11
+    point .025 9.39
+  lathe sides=36 material=copper color=#807968
+    point 1.96 5.40
+    point 1.98 5.48
+  mesh file=shingles-0.glb material=slate color=#546572
+  mesh file=shingles-1.glb material=slate color=#606F76
+  mesh file=shingles-2.glb material=slate color=#495B66
+  radial count=14 axis=y
+    tube color=#657078 radius=.018 sides=4
+      point 0 5.50 1.94
+      point 0 5.71 1.60
+      point 0 6.31 1.20
+      point 0 7.89 .59
+      point 0 9.13 .135
+  use pennon at=0,9.2,0 scale=.9
+
+part watchtower
+  use masonry
+  radial count=12 axis=y
+    box at=0,5.67,1.57 scale=.58,.67,.41 material=sandstone color=#A79B87
+  radial count=6 axis=y
+    use lancet at=0,3.62,1.69
+  cylinder at=0,5.38,0 scale=3.51,.10,3.51 material=slate
+
+part curtain
+  box at=0,1.65,0 scale=7.5,3.3,1.03 material=sandstone color=#9D9585
+  box at=0,3.3,0 scale=7.56,.19,1.16 material=slate color=#87877C
+  repeat 10 step=.77,0,0
+    box at=-3.46,3.62,0 scale=.49,.53,1.09 material=sandstone color=#B3A58E
+  repeat 5 step=1.48,0,0
+    box at=-2.98,1.56,.519 scale=.105,.68,.043 color=#414846
+
+part high-keep
+  box at=0,2.46,0 scale=4.18,4.91,5.85 material=sandstone color=#A99F8F
+  box at=0,4.95,0 scale=4.3,.25,6.03 material=sandstone
+  repeat 4 step=1.1,0,0
+    use lancet at=-1.65,3.37,2.95
+  repeat 5 step=0,0,1.1
+    use lancet at=2.1,3.34,-2.26 rotate=0,90,0
+  use turret at=-2.02,1,-2.8 scale=.57
+  use turret at=2.02,1,-2.8 scale=.57
+  use turret at=-2.02,1,2.8 scale=.57
+  use turret at=2.02,1,2.8 scale=.57
+  mesh material=slate color=#4B5860
+    ```obj
+    v -2.24 5.07 -3.0
+    v 2.24 5.07 -3.0
+    v 2.24 5.07 3.0
+    v -2.24 5.07 3.0
+    v 0 7.56 -2.35
+    v 0 7.56 2.35
+    f 1 5 2
+    f 2 5 6 3
+    f 3 6 4
+    f 4 6 5 1
+    ```
+
+part castle
+  mesh file=promontory.glb material=slate color=#696E6B
+  use curtain at=-5.43,-3.54,1.8 rotate=0,87,0
+  use watchtower at=-5.53,-3.47,-2.58 scale=.89
+  use turret at=-5.7,-4.03,6.1 scale=.94
+  use curtain at=-8.24,-3.85,8.9 rotate=0,-41,0
+  use high-keep at=-13.1,-3.83,12.92 rotate=0,12,0 scale=1.35
+  use turret at=-15.7,-5.7,14.3 scale=1.52
+  use curtain at=-14,-5.65,15 rotate=0,35,0
+  use watchtower at=8.6,-4.8,6.5 scale=1.04
+  use curtain at=10.2,-4.84,10.35 rotate=0,74,0
+  use turret at=11.5,-5.4,15.2 scale=1.21
+  use turret at=-20,-6.9,25.6 scale=1.11
+  mesh file=promontory.glb at=-11,-2,15 rotate=0,34,0 scale=1.18,1,1.34 material=slate color=#777A70
+  mesh file=promontory.glb at=11,-4.2,15 rotate=0,-57,0 scale=.91,1,1.4 material=slate color=#757B73
+
+part cirque
+  mesh file=valley-floor.glb material=slate color=#787F72
+  mesh file=firs.glb color=#4C4F46
+  mesh file=pine-boughs.glb color=#425A51
+  mesh file=pine-tips.glb color=#536D61
+  mesh file=range-0.glb color=#BBC4CB
+  mesh file=snow-0.glb color=#E0E5E6
+  mesh file=range-1.glb color=#96A4AD
+  mesh file=snow-1.glb color=#D8DFE2
+  mesh file=range-2.glb color=#748B8B

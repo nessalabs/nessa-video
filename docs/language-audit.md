@@ -147,3 +147,9 @@ Recheck future examples with the commands below. The inventory looks for literal
 go run ./scripts/language-audit -sites 'tube single-use named path' examples
 go run ./scripts/language-audit -sites 'tube inline points' examples
 ```
+
+## A dragon leaves the keep
+
+The close-up and flyaway share one dragon. Its four glTF mesh assets hold the body, one wing, one foreleg and one hindleg. Reel supplies the joint origins, timing and mirrors. The first draft put a separate signed oscillation on each wing. A preview caught the two tips moving in opposite directions. Mirroring the entire animated shoulder fixed both sides with one motion. A full-frame crop check on `warden` then found zero clipped frames over the 96-frame flyaway. [Rig](../examples/dragon-at-the-keep/dragon.reel) · [Shot and camera](../examples/dragon-at-the-keep/film.reel)
+
+From the timed start to the accepted native previews took 12 minutes 28 seconds of wall time, including parallel authorship and a one-frame Cycles lighting check. Individual scutes on the muzzle, needles on sloped valley terrain and slate tiles on a sloping turret still required Python to distribute geometry over a surface. These three cases make a useful test for a future surface-placement operation. Change the underlying profile, then measure how many instances detach or intersect before deciding which controls belong in the language. [Dragon generator](../examples/dragon-at-the-keep/build-dragon.py) · [Landscape generator](../examples/dragon-at-the-keep/build-landscape.py)

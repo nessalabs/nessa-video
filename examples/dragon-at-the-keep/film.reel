@@ -1,0 +1,27 @@
+import { castle, cirque } from "./keep.reel"
+import { dragon } from "./dragon.reel"
+
+video "The Warden of the Pass"
+  size 1920x1080 fps 24
+
+scene the-warden 2s
+  world style=daylight backdrop=kloppenheim.jpg bg=#D1D9DF light=-.73,.55,.28 sun-color=#FFDDB9 sun-intensity=1.25 sky-color=#D1DFFF sky-intensity=.88 shadows=12 shadow-softness=.10
+    use cirque
+    use castle
+    use dragon as=warden pitch=53 stroke=3 period=2.4s scale=1.55 at=0,.39,0
+      oscillate at=0,.026,0 rotate=.65,1.5,0 period=3.2s
+    area-light eye-fill at=3.5,5.3,7.5 aim=warden only=@aim width=4 height=2.5 power=185 color=#FFEAD7
+    camera eye=5.46,2.57,7.36 target=.155,2.87,3.813 fov=27.5 orbit=-3.6
+
+scene over-the-pass 4s
+  world style=daylight backdrop=kloppenheim.jpg bg=#D1D9DF light=-.73,.55,.28 sun-color=#FFDDB9 sun-intensity=1.25 sky-color=#D1DFFF sky-intensity=.88 shadows=37 shadow-softness=.08
+    use cirque
+    use castle
+    use dragon as=warden tuck=67 scale=1.55
+      pose 0s at=0,.39,0 rotate=0,8,0
+      pose .42s at=.02,.76,.27 rotate=-6,8,-3
+      pose 1s at=.25,2.03,2.05 rotate=-10,10,-7
+      pose 2s at=1.03,3.65,7.4 rotate=-4,8,-4
+      pose 3s at=1.7,4.3,14.1 rotate=-5,0,5
+      pose 4s at=1.68,6.1,25.4 rotate=-6,-13,12
+    camera eye=5.9,3.24,-14.25 target=.6,3.64,6.1 fov=42 orbit=-.6
