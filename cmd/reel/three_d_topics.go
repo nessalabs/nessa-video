@@ -21,7 +21,8 @@ as the view moves. Omit finish for the ordinary surface response. An explicit
 color= on geometry overrides its tint and keeps the selected finish.
 Material names supplied as part props must be in scope in the geometry's file.
 For a native studio-lit preview, set style=studio on the world. Metal picks up
-bright studio lights and wood gets a softer sheen as the camera orbits.
+bright studio lights. Wood has fine, irregular fibers along the object's
+local X axis and a softer sheen as the camera orbits.
 On the world, shadows=6 shadow-softness=.28 keeps contact tight and softens
 shadows from higher objects. The first number is the shadow-map width in metres.
 Add studio-falloff=1 to place four studio lights around the camera's initial

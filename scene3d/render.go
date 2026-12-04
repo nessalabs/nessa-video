@@ -210,8 +210,17 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 		if paint.finish == "wood" {
 			// Grain runs along local X; its cross-grain varies on both the top
 			// and side faces. Rotation and camera motion carry it with the mesh.
-			paint.along = v.grainAxis(at, rot.x)
-			paint.across = v.grainAxis(at, rot.y.mul(.9).add(rot.z.mul(.44)))
+			if studioSurface {
+				paint.grain = studioGrain()
+				// Lattice cells are long along the grain and short across it,
+				// matching the elongation of the Cycles wood noise in Reel metres.
+				paint.along = v.grainAxis(at, rot.x.mul(3.3))
+				paint.across = v.grainAxis(at, rot.y.mul(40.8))
+				paint.grainZ = v.grainAxis(at, rot.z.mul(40.8))
+			} else {
+				paint.along = v.grainAxis(at, rot.x)
+				paint.across = v.grainAxis(at, rot.y.mul(.9).add(rot.z.mul(.44)))
+			}
 		}
 		paint.imageMap.img, paint.imageMap.s, paint.imageMap.t, paint.imageMap.tint = o.BaseColorTexture, o.WrapS, o.WrapT, o.Color
 		paint.imageMap.minNearest, paint.imageMap.magNearest = o.MinNearest, o.MagNearest
@@ -330,13 +339,14 @@ func (r *Renderer) clipped(dst *image.RGBA, paint *palette, v view, a, b, c came
 }
 
 type palette struct {
-	imageMap      imageMap
-	texture       Texture
-	colors        [2][128]color.RGBA
-	finish        string
-	along, across grainAxis
-	studio        *studioView
-	rig, metalRig *studioRig
+	imageMap              imageMap
+	texture               Texture
+	colors                [2][128]color.RGBA
+	finish                string
+	along, across, grainZ grainAxis
+	grain                 *woodLattice
+	studio                *studioView
+	rig, metalRig         *studioRig
 }
 
 func material(style Style, texture Texture, base color.RGBA) palette {
@@ -391,12 +401,15 @@ func (r *Renderer) triangle(dst *image.RGBA, paint *palette, a, b, c sample) {
 	rowU, rowV := dx*ux+dy*uy, dx*vx+dy*vy
 	var du, dv, dq [2]float64
 	mixedFilter := paint.imageMap.img != nil && paint.imageMap.minNearest != paint.imageMap.magNearest
-	if mixedFilter {
+	if mixedFilter || paint.grain != nil {
 		// Gradients of u/z, v/z and 1/z are constant across this triangle.
 		grad := func(aa, bb, cc float64) [2]float64 {
 			return [2]float64{(bb-aa)*ux + (cc-aa)*vx, (bb-aa)*uy + (cc-aa)*vy}
 		}
-		du, dv, dq = grad(a.u, b.u, c.u), grad(a.v, b.v, c.v), grad(a.q, b.q, c.q)
+		dq = grad(a.q, b.q, c.q)
+		if mixedFilter {
+			du, dv = grad(a.u, b.u, c.u), grad(a.v, b.v, c.v)
+		}
 	}
 	dnB, dnC := b.studioNormal.sub(a.studioNormal), c.studioNormal.sub(a.studioNormal)
 	for y := y0; y <= y1; y++ {
@@ -437,7 +450,9 @@ func (r *Renderer) triangle(dst *image.RGBA, paint *palette, a, b, c sample) {
 						}
 						col = tex.sample(tu, tv, level, nearest)
 					}
-					if paint.finish == "wood" {
+					if paint.grain != nil {
+						col = paint.studioGrainColor(col, x, y, 1/q, dq[0], dq[1])
+					} else if paint.finish == "wood" {
 						z := 1 / q
 						col = woodColor(col, paint.along.at(x, y, z), paint.across.at(x, y, z))
 					}
