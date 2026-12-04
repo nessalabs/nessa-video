@@ -149,9 +149,14 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 	} else {
 		r.illumination = r.illumination[:0]
 	}
+	var rig *studioRig
 	var studio studioView
 	if w.Style == Studio {
 		studio = newStudioView(v)
+		if w.StudioFalloff > 0 {
+			finite := studio.rig(v, w.cameraAt(w.PoseTime(0)), w.StudioFalloff)
+			rig = &finite
+		}
 	}
 	for i := range w.Objects {
 		r.currentID = i + 1
@@ -176,7 +181,7 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 			}
 			n := normal.apply(a.Normal).unit()
 			src := cameraVertex{p: v.cameraPoint(worldPos), light: (n.dot(v.sun) + 1) * .5, u: a.U, v: a.V}
-			if studioSurface {
+			if studioSurface || rig != nil {
 				src.studioNormal = studio.local(n)
 			} else if o.Finish == "metal" {
 				half := v.eye.sub(worldPos).unit().add(v.sun).unit()
@@ -194,6 +199,9 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 		}
 		paint := material(w.Style, o.Texture, o.Color)
 		paint.finish = o.Finish
+		if rig != nil && o.Finish != "metal" {
+			paint.rig = rig
+		}
 		if studioSurface {
 			paint.studio = &studio
 		}
@@ -326,6 +334,7 @@ type palette struct {
 	finish        string
 	along, across grainAxis
 	studio        *studioView
+	rig           *studioRig
 }
 
 func material(style Style, texture Texture, base color.RGBA) palette {
@@ -390,6 +399,7 @@ func (r *Renderer) triangle(dst *image.RGBA, paint *palette, a, b, c sample) {
 	dnB, dnC := b.studioNormal.sub(a.studioNormal), c.studioNormal.sub(a.studioNormal)
 	for y := y0; y <= y1; y++ {
 		u, v := rowU, rowV
+		span := exposureSpan{end: -1}
 		for x := x0; x <= x1; x++ {
 			if u >= -1e-10 && v >= -1e-10 && u+v <= 1+1e-10 {
 				q := a.q + u*(b.q-a.q) + v*(c.q-a.q)
@@ -428,6 +438,12 @@ func (r *Renderer) triangle(dst *image.RGBA, paint *palette, a, b, c sample) {
 					if paint.finish == "wood" {
 						z := 1 / q
 						col = woodColor(col, paint.along.at(x, y, z), paint.across.at(x, y, z))
+					}
+					if rig := paint.rig; rig != nil {
+						if x >= span.end {
+							span.reset(rig, x, y, x1, u, v, ux, vx, q, &a, &b, &c, dnB, dnC)
+						}
+						col = span.color(rig, col, x)
 					}
 					if s := paint.studio; s != nil {
 						n := a.studioNormal.add(dnB.mul(u)).add(dnC.mul(v))

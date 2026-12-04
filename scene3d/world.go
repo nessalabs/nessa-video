@@ -104,6 +104,7 @@ type World struct {
 
 	ShadowSpan     float64 // width of the sun shadow map in metres, centred on Camera.Target; zero disables it
 	ShadowSoftness float64 // tangent of the native light's angular half-width; zero uses the original shadow filter
+	StudioFalloff  float64 // blend from uniform illumination to local studio lighting, from zero to one
 }
 
 // Float32 depth and shadow buffers define the coordinate range of the renderer.
@@ -129,6 +130,9 @@ func (w *World) validate() error {
 	}
 	if !representable(w.ShadowSoftness) || w.ShadowSoftness < 0 {
 		return fmt.Errorf("shadow softness must be finite and nonnegative")
+	}
+	if !(w.StudioFalloff >= 0 && w.StudioFalloff <= 1) {
+		return fmt.Errorf("studio falloff must be between 0 and 1")
 	}
 	if w.FreezeAt != nil && (!representable(*w.FreezeAt) || *w.FreezeAt < 0) {
 		return fmt.Errorf("freeze time must be finite and nonnegative")

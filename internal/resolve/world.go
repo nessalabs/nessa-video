@@ -111,7 +111,7 @@ func (p worldProps) texture() scene3d.Texture {
 func (r *resolver) world(n *script.Node) *scene3d.World {
 	w := scene3d.NewWorld()
 	p := worldProps{n, r}
-	p.keys("style motion bg gravity light shadows shadow-softness freeze")
+	p.keys("style motion bg gravity light shadows shadow-softness studio-falloff freeze")
 	if _, ok := n.Prop("freeze"); ok {
 		t := p.number("freeze", 0, 0, 1e9)
 		w.FreezeAt = &t
@@ -120,6 +120,7 @@ func (r *resolver) world(n *script.Node) *scene3d.World {
 	w.Gravity = p.number("gravity", w.Gravity, 0, 1e9)
 	w.ShadowSpan = p.number("shadows", 0, 0, 1e6)
 	w.ShadowSoftness = p.number("shadow-softness", 0, 0, math.MaxFloat32)
+	w.StudioFalloff = p.number("studio-falloff", 0, 0, 1)
 	w.Light = p.vec("light", w.Light)
 	if w.Light == (scene3d.Vec{}) {
 		p.bad("light", "give the sun a nonzero direction")

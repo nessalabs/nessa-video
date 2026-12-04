@@ -30,6 +30,27 @@ func TestWorldShadowSoftnessInScript(t *testing.T) {
 	}
 }
 
+func TestStudioFalloffInScript(t *testing.T) {
+	const world = "video \"Lighting\"\nscene room 1s\n  world style=studio"
+	for _, tc := range []struct {
+		option string
+		want   float64
+	}{{"", 0}, {" studio-falloff=.6", .6}, {" studio-falloff=1", 1}} {
+		rep := Check(world + tc.option + "\n    box\n")
+		if !rep.OK {
+			t.Fatal(rep.FormatText("room.reel"))
+		}
+		if got := rep.video.Scenes[0].World.StudioFalloff; got != tc.want {
+			t.Errorf("studio falloff = %g, want %g", got, tc.want)
+		}
+	}
+	for _, value := range []string{"-.1", "1.1"} {
+		if rep := Check(world + " studio-falloff=" + value + "\n    box\n"); rep.OK {
+			t.Errorf("accepted studio-falloff=%s outside 0..1", value)
+		}
+	}
+}
+
 func TestWorldUsesSceneTimeBehindRegularHeadings(t *testing.T) {
 	src := "video \"lesson\"\n  size 320x180\nscene shot 3s\n  world bg=#FFEEDD\n    camera eye=0,0,4\n    box spin=0,90,0 texture=checker\n"
 	cv, err := canvas.New()
