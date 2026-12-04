@@ -1,6 +1,7 @@
 package resolve
 
 import (
+	"image/color"
 	"math"
 	"strconv"
 	"strings"
@@ -61,13 +62,12 @@ func (p worldProps) interval(key string) (float64, float64, bool) {
 	return from, to, true
 }
 
-func (r *resolver) loftParts(n *script.Node) []scene3d.ModelPart {
+func (r *resolver) loftParts(n *script.Node, base color.RGBA) []scene3d.ModelPart {
 	p := worldProps{n, r}
 	sides := p.sides()
 	if sides == 0 {
 		return nil
 	}
-	base := p.color("color", scene3d.NewObject(nil).Color)
 	var sections []scene3d.LoftSection
 	var paints []scene3d.LoftPaint
 	for _, ch := range n.Children {

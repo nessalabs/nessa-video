@@ -109,7 +109,8 @@ func (s *shadowMap) shade(dst *image.RGBA, v view, depth []float32, illumination
 						k := y*dst.Stride + x*4
 						f := .26 * amount * float64(illumination[y*w+x]) / 255
 						for ch, ink := range [3]float64{57, 52, 89} {
-							dst.Pix[k+ch] = uint8(float64(dst.Pix[k+ch])*(1-f) + ink*f)
+							base := float64(dst.Pix[k+ch])
+							dst.Pix[k+ch] = uint8(base + (ink-base)*f)
 						}
 					}
 				}

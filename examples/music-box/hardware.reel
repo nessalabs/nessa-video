@@ -1,12 +1,14 @@
-# A bright lip and dark slot break up highlights on the turnscrew.
+import screw-metal from "./materials.reel"
+
+# The lip and slot share their metal finish and tint.
 part screw
-  lathe color=#D4A653 sides=20
+  lathe material=screw-metal sides=20
     point .052 -.016
     point .061 -.010
     point .061 .001
     point .050 .014
     point 0 .014
-  box at=0,.014,0 rotate=0,19,0 scale=.086,.0025,.014 color=#392C27
+  box at=0,.014,0 rotate=0,19,0 scale=.086,.0025,.014 material=screw-metal
 
 part foot
   lathe color=#99703E sides=24

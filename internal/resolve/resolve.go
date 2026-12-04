@@ -34,6 +34,9 @@ type Options struct {
 	// ReadFile reads component modules and assets relative to the entry script.
 	// nil means files cannot be read, which is reported as an error.
 	ReadFile func(path string) ([]byte, error)
+	// EntryDir is the entry script's directory, if known. It allows authored
+	// absolute imports to retain a portable, relative material identity.
+	EntryDir string
 }
 
 // Script resolves a .reel source that does not read files.
@@ -88,14 +91,14 @@ func ScriptWith(src string, opt Options) Result {
 	r.checkModuleParts()
 	for _, n := range nodes {
 		switch n.Kind {
-		case "video", "define", "sequence", "part", "action", "import", "let":
+		case "video", "define", "sequence", "part", "action", "material", "import", "let":
 		case "tokens":
 			r.tokens(n, v.Tokens)
 		case "style":
 			r.style(n, c.LayerScriptRule)
 		case "scene":
 		default:
-			r.diags.Errorf(n.Pos, hintFor(n.Kind, []string{"video", "tokens", "style", "define", "sequence", "part", "action", "scene", "import", "let"}),
+			r.diags.Errorf(n.Pos, hintFor(n.Kind, []string{"video", "tokens", "style", "define", "sequence", "part", "action", "material", "scene", "import", "let"}),
 				"%q cannot be at the top level", n.Kind)
 		}
 	}

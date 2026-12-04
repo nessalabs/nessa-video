@@ -78,7 +78,10 @@ This second sweep reached **59 example files and 67 scenes**. The starting point
 
 ### What the two physical-render studies exposed
 
-- A material’s identity can differ from its display color. One walnut cabinet edge and 32 metal details shared `#392C27` on the music box. A palette-only Cycles finish gave them all wood grain. A same-camera experiment applied a metal finish to the 32 hardware paths while preserving the tint of each part. The result was subtle in the wide shot. A named finish shared across differently tinted geometry is worth testing against recoloring and component refactors before adding shader controls to Reel.
+- One walnut cabinet edge and 32 metal details shared `#392C27` in the original music box. A Cycles experiment that chose a finish by RGB gave them all wood grain. The revised music box declares `cabinet-wood` and `screw-metal` with the same brown tint. Changing the cabinet declaration to blue changed exactly six of the 380 mesh tints in the sampled scene. All 62 screw and fastener mesh draws kept their metal finish and brown tint. A close-up of the deck corner makes the grain and screw highlight easier to judge than the wide shot. [Material declarations](../examples/music-box/materials.reel)
+
+  ![Blender Cycles comparison of the brown and blue cabinets, with the same brown metal corner screw in both close-ups](images/music-box-materials.jpg)
+
 - A timed event can have a geometric cause. Each music-box lane still specifies a pin angle and a strike time. Deriving the sound from the moving pins reproduced all 15 visual onsets within 3.34 ms. A future trial can change the drum speed and test whether one reference drives sound and key flex together.
 - The loom’s shuttle has 13 pose keys. It crosses, holds on its shelf, and reverses after the shed changes. A sinusoid changes that dwell. Test a repeating pose track on another mechanism before adding a public motion form.
 

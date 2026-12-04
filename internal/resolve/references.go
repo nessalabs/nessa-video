@@ -131,7 +131,7 @@ func (refs localReferences) lookup(p worldProps, key, kind string) *script.Node 
 }
 
 func (p worldProps) resolveTube(refs localReferences) (resolvedTube, bool) {
-	p.keys("name path radius sides opening color texture inspect description")
+	p.keys("name path radius sides opening material color texture inspect description")
 	p.uniqueProps()
 	p.noChildren()
 	path := refs.paths[refs.lookup(p, "path", "path")]
@@ -147,7 +147,9 @@ func (p worldProps) resolveTube(refs localReferences) (resolvedTube, bool) {
 		return resolvedTube{}, false
 	}
 	object := scene3d.NewObject(mesh)
-	object.Color = p.color("color", object.Color)
+	surface, _ := p.surface(object.Color)
+	surface.bind(&object)
+	object.Color = surface.tint
 	object.Texture = p.texture()
 	object.Inspect, _ = p.Prop("inspect")
 	object.Description, _ = p.Prop("description")

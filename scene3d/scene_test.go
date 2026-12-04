@@ -115,6 +115,36 @@ func TestPresetsChangeTheRenderedSurfaceAndCadence(t *testing.T) {
 	}
 }
 
+func TestShadowPreservesChannelsMatchingInk(t *testing.T) {
+	// A fully occluded strip sweeps through every byte of direct illumination.
+	// Its red and blue already match the ink. Only its green should darken.
+	const width = 256
+	w := NewWorld()
+	w.Camera = Camera{Eye: Vec{Z: 2}, FOV: 40}
+	v := w.view(width, width, 0)
+	var shadow shadowMap
+	shadow.begin(Vec{}, Vec{Z: 1}, 4)
+	for i := range shadow.depth {
+		shadow.depth[i] = 2
+	}
+	dst := image.NewRGBA(image.Rect(0, 0, width, 1))
+	var depth [width]float32
+	var illumination [width]uint8
+	for x := range width {
+		dst.SetRGBA(x, 0, color.RGBA{57, 175, 89, 255})
+		depth[x], illumination[x] = 1, uint8(x)
+	}
+	shadow.shade(dst, v, depth[:], illumination[:])
+	for x := range width {
+		if rgb := dst.RGBAAt(x, 0); rgb.R != 57 || rgb.B != 89 {
+			t.Fatalf("cast shadow changed a channel equal to its ink at illumination %d: %v", x, rgb)
+		}
+	}
+	if dst.RGBAAt(width-1, 0).G >= dst.RGBAAt(0, 0).G {
+		t.Fatal("expected stronger shadowing with more direct illumination to remove")
+	}
+}
+
 func TestShadowOnReceiver(t *testing.T) {
 	w := NewWorld()
 	w.Camera = Camera{Eye: Vec{2, 3, 5}, FOV: 40}

@@ -61,6 +61,7 @@ func CheckIn(src, dir string) CheckReport { return CheckWith(src, dir, nil) }
 func CheckWith(src, dir string, vo func(*c.VoiceSpec) voice.Voice) CheckReport {
 	var opt resolve.Options
 	if dir != "" {
+		opt.EntryDir = dir
 		opt.ReadFile = func(p string) ([]byte, error) {
 			if !filepath.IsAbs(p) {
 				p = filepath.Join(dir, p)

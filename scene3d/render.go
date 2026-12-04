@@ -48,8 +48,8 @@ type view struct {
 	cx, cy, focal                float64
 }
 type cameraVertex struct {
-	p           Vec
-	light, u, v float64
+	p                  Vec
+	light, u, v, gloss float64
 }
 type corner struct {
 	worldX float64
@@ -58,7 +58,7 @@ type corner struct {
 }
 
 // In screen space, depth and texture coordinates divided by Z are affine.
-type sample struct{ x, y, q, light, u, v float64 }
+type sample struct{ x, y, q, light, u, v, gloss float64 }
 
 const near = .05
 
@@ -69,7 +69,7 @@ func (v view) cameraPoint(world Vec) Vec {
 
 func (v view) project(a cameraVertex) sample {
 	q := 1 / a.p.Z
-	return sample{v.cx + a.p.X*v.focal*q, v.cy - a.p.Y*v.focal*q, q, a.light, a.u * q, a.v * q}
+	return sample{v.cx + a.p.X*v.focal*q, v.cy - a.p.Y*v.focal*q, q, a.light, a.u * q, a.v * q, a.gloss * q}
 }
 
 // cameraAt uses the pose clock for both the tracked instance and the orbit.
@@ -154,7 +154,16 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 			if w.ShadowSpan > 0 {
 				r.shadow.vertices[j] = r.shadow.project(worldPos)
 			}
-			src := cameraVertex{v.cameraPoint(worldPos), (normal.apply(a.Normal).unit().dot(v.sun) + 1) * .5, a.U, a.V}
+			n := normal.apply(a.Normal).unit()
+			src := cameraVertex{p: v.cameraPoint(worldPos), light: (n.dot(v.sun) + 1) * .5, u: a.U, v: a.V}
+			if o.Finish == "metal" {
+				half := v.eye.sub(worldPos).unit().add(v.sun).unit()
+				// A broad Blinn highlight survives vertex sampling on low-poly screws.
+				s := max(0, n.dot(half))
+				s *= s
+				s *= s
+				src.gloss = s * s * s
+			}
 			pt := corner{cameraVertex: src, worldX: worldPos.X}
 			if src.p.Z >= near {
 				pt.screen = v.project(src)
@@ -162,6 +171,13 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 			r.vertices[j] = pt
 		}
 		paint := material(w.Style, o.Texture, o.Color)
+		paint.finish = o.Finish
+		if paint.finish == "wood" {
+			// Grain runs along local X; its cross-grain varies on both the top
+			// and side faces. Rotation and camera motion carry it with the mesh.
+			paint.along = v.grainAxis(at, rot.x)
+			paint.across = v.grainAxis(at, rot.y.mul(.9).add(rot.z.mul(.44)))
+		}
 		paint.imageMap.img, paint.imageMap.s, paint.imageMap.t, paint.imageMap.tint = o.BaseColorTexture, o.WrapS, o.WrapT, o.Color
 		paint.imageMap.minNearest, paint.imageMap.magNearest = o.MinNearest, o.MagNearest
 		for _, f := range mesh.faces {
@@ -214,7 +230,7 @@ func (r *Renderer) drawFace(dst *image.RGBA, paint *palette, v view, a, b, c *co
 }
 
 func (from cameraVertex) lerp(to cameraVertex, t float64) cameraVertex {
-	return cameraVertex{from.p.add(to.p.sub(from.p).mul(t)), from.light + t*(to.light-from.light), from.u + t*(to.u-from.u), from.v + t*(to.v-from.v)}
+	return cameraVertex{from.p.add(to.p.sub(from.p).mul(t)), from.light + t*(to.light-from.light), from.u + t*(to.u-from.u), from.v + t*(to.v-from.v), from.gloss + t*(to.gloss-from.gloss)}
 }
 
 // Slice a crossing triangle before projection. Both the shadow map and the
@@ -281,9 +297,11 @@ func (r *Renderer) clipped(dst *image.RGBA, paint *palette, v view, a, b, c came
 }
 
 type palette struct {
-	imageMap imageMap
-	texture  Texture
-	colors   [2][128]color.RGBA
+	imageMap      imageMap
+	texture       Texture
+	colors        [2][128]color.RGBA
+	finish        string
+	along, across grainAxis
 }
 
 func material(style Style, texture Texture, base color.RGBA) palette {
@@ -381,6 +399,14 @@ func (r *Renderer) triangle(dst *image.RGBA, paint *palette, a, b, c sample) {
 							nearest = tex.minNearest
 						}
 						col = tex.sample(tu, tv, level, nearest)
+					}
+					switch paint.finish {
+					case "wood":
+						z := 1 / q
+						col = woodColor(col, paint.along.at(x, y, z), paint.across.at(x, y, z))
+					case "metal":
+						gloss := (a.gloss + u*(b.gloss-a.gloss) + v*(c.gloss-a.gloss)) / q
+						col = metalColor(col, gloss)
 					}
 					k := y*dst.Stride + x*4
 					copy(dst.Pix[k:k+4], []byte{col.R, col.G, col.B, 255})

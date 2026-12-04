@@ -1,6 +1,27 @@
 package main
 
 var guide3DTopics = map[string]string{
+	"material": `Give a surface a name so several parts can share its tint and finish.
+In materials.reel, declare each material at file scope after any imports.
+
+  material cabinet-wood finish=wood color=#895A3D
+  material screw-metal finish=metal color=#895A3D
+
+Import the materials in the file that builds the geometry.
+
+  import { cabinet-wood, screw-metal } from "./materials.reel"
+  part panel surface=cabinet-wood
+    box scale=3.8,.14,1.29 material={surface}
+  part fastener
+    cylinder scale=.12,.02,.12 material=screw-metal
+
+Change the cabinet declaration to color=#386D99 to recolor every cabinet-wood
+surface. Wood adds grain in the object's local frame. Metal catches highlights
+as the view moves. Omit finish for the ordinary surface response. An explicit
+color= on geometry overrides its tint and keeps the selected finish.
+Material names supplied as part props must be in scope in the geometry's file.
+See examples/music-box/materials.reel and examples/music-box/case.reel.
+`,
 	"repeat": `Make a straight row in a world, part or repeated group:
   repeat 6 at=-.75,0,0 step=.30,0,0
     box scale=.04,.45,.04 color=#A8B2AF

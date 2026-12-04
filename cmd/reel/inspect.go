@@ -62,6 +62,7 @@ A part declares props with defaults. A use supplies values and a placement.
 Use {propName} inside a part. Create ellipses with loft/section,
 round profiles with lathe/point, straight rows with repeat 6 step=.2,0,0,
 and rings with radial. Read reel 3d help repeat for examples.
+Give wood and metal the same tint with named materials. See reel 3d help material.
 For a vessel, cable or rail, share one route between its surface and travelers:
 
   path route
@@ -96,7 +97,7 @@ func threeDHelp(args []string, out, errs io.Writer) int {
 		}
 	}
 	if len(args) > 1 || (len(args) == 1 && args[0] != "--help" && args[0] != "-h" && args[0] != "help") {
-		fmt.Fprintln(errs, "usage: reel 3d --help | reel 3d help align|place|walk|repeat")
+		fmt.Fprintln(errs, "usage: reel 3d --help | reel 3d help align|place|walk|repeat|material")
 		return 2
 	}
 	fmt.Fprint(out, guide3D)

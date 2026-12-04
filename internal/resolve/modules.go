@@ -18,17 +18,22 @@ var standardModules embed.FS
 // Each file has its own namespace. A binding points back to the original
 // declaration, so expanding a component sees its dependencies and source file.
 type reelModule struct {
-	names   map[string]*script.Node
-	parts   map[string]*script.Node
-	actions map[string]*script.Node
-	defs    map[string]*def
-	seqs    map[string]*seq
+	names     map[string]*script.Node
+	materials map[string]namedMaterial
+	parts     map[string]*script.Node
+	actions   map[string]*script.Node
+	defs      map[string]*def
+	seqs      map[string]*seq
 }
 
 func newModule(themes map[string]*def) *reelModule {
 	m := &reelModule{
-		names: map[string]*script.Node{}, parts: map[string]*script.Node{},
-		defs: map[string]*def{}, seqs: map[string]*seq{}, actions: map[string]*script.Node{},
+		names:     map[string]*script.Node{},
+		parts:     map[string]*script.Node{},
+		actions:   map[string]*script.Node{},
+		materials: map[string]namedMaterial{},
+		defs:      map[string]*def{},
+		seqs:      map[string]*seq{},
 	}
 	maps.Copy(m.defs, themes)
 	return m
@@ -68,6 +73,11 @@ func (r *resolver) collectModule(m *reelModule, nodes []*script.Node, chain []st
 		seenDeclaration = true
 		switch n.Kind {
 		case "let": // already evaluated within its own file
+		case "material":
+			mat := (worldProps{n, r}).declaredMaterial()
+			if mat.name != "" && r.bind(m, mat.name, n) {
+				m.materials[mat.name] = mat
+			}
 		case "part":
 			props := worldProps{n, r}
 			name := props.declaredPartName()
@@ -89,7 +99,7 @@ func (r *resolver) collectModule(m *reelModule, nodes []*script.Node, chain []st
 			}
 		default:
 			if len(chain) > 0 {
-				r.diags.Errorf(n.Pos, "put scenes in the entry script and reusable parts, actions, definitions and sequences in modules", "unexpected %q in component module", n.Kind)
+				r.diags.Errorf(n.Pos, "put scenes in the entry script and reusable materials, parts, actions, definitions and sequences in modules", "unexpected %q in component module", n.Kind)
 			}
 		}
 	}
@@ -180,7 +190,7 @@ func (r *resolver) importComponent(m *reelModule, n *script.Node, chain []string
 	for _, name := range names {
 		decl := other.names[name.exported]
 		if decl == nil || decl.Kind == "import" {
-			r.diags.Errorf(n.Pos, "name a top-level part, action, define or sequence declared in that file", "%s does not declare %q", path, name.exported)
+			r.diags.Errorf(n.Pos, "name a top-level material, part, action, define or sequence declared in that file", "%s does not declare %q", path, name.exported)
 			continue
 		}
 		if (decl.Kind == "define" || decl.Kind == "sequence") && (c.IsBuiltinKind(name.local) || c.IsVerb(name.local) || name.local == "world") {
@@ -191,6 +201,8 @@ func (r *resolver) importComponent(m *reelModule, n *script.Node, chain []string
 			continue
 		}
 		switch decl.Kind {
+		case "material":
+			m.materials[name.local] = other.materials[name.exported]
 		case "part":
 			m.parts[name.local] = other.parts[name.exported]
 		case "action":

@@ -214,13 +214,14 @@ func (r *resolver) worldObject(ch *script.Node) []scene3d.Object {
 		p.noChildren()
 	}
 	if ch.Kind == "pendulum" {
-		p.keys("at length angle radius color texture release trail counter inspect description")
+		p.keys("at length angle radius material color texture release trail counter inspect description")
 		pivot := p.vec("at", scene3d.Vec{})
 		length := p.number("length", 1, .001, 1e6)
 		angle := p.number("angle", 12, -179, 179)
 		radius := p.number("radius", .2, .001, 1e6)
-		col := p.color("color", color.RGBA{247, 139, 71, 255})
-		pair := scene3d.Pendulum(pivot, length, angle, radius, col, p.texture())
+		surface, _ := p.surface(color.RGBA{247, 139, 71, 255})
+		pair := scene3d.Pendulum(pivot, length, angle, radius, surface.tint, p.texture())
+		surface.bind(&pair[1])
 		pair[1].Trail = p.number("trail", 0, 0, 1e9)
 		if label, ok := ch.Prop("counter"); ok {
 			label = strings.TrimSpace(label)
@@ -239,14 +240,16 @@ func (r *resolver) worldObject(ch *script.Node) []scene3d.Object {
 		return pair
 	}
 
-	keys := "name at scale rotate spin bounce color texture release trail inspect description"
+	keys := "name at scale rotate spin bounce material color texture release trail inspect description"
+	surface, overrideColor := p.surface(scene3d.NewObject(nil).Color)
 	var parts []scene3d.ModelPart
 	if ch.Kind == "mesh" {
 		keys += " file"
 		parts = r.modelParts(ch)
 	} else if ch.Kind == "loft" {
 		keys += " sides"
-		parts = r.loftParts(ch)
+		parts = r.loftParts(ch, surface.tint)
+		overrideColor = false // loftParts applies the base tint before painting individual surfaces.
 	} else if ch.Kind == "lathe" {
 		keys += " sides angle"
 		parts = r.latheParts(ch)
@@ -269,20 +272,14 @@ func (r *resolver) worldObject(ch *script.Node) []scene3d.Object {
 	o.At, o.Scale, o.Rotate, o.Spin = p.vec("at", o.At), p.vec("scale", o.Scale), p.vec("rotate", o.Rotate), p.vec("spin", o.Spin)
 	o.Bounce = p.number("bounce", 0, 0, 1e6)
 	o.Trail = p.number("trail", 0, 0, 1e9)
-	_, overrideColor := ch.Prop("color")
-	col := o.Color
-	if ch.Kind == "loft" {
-		overrideColor = false // loftParts applied per-surface paint
-	} else if overrideColor {
-		col = p.color("color", col)
-	}
+	surface.bind(&o)
 	_, overrideTexture := ch.Prop("texture")
 	o.Texture = p.texture()
 	objects := make([]scene3d.Object, 0, len(parts))
 	for _, part := range parts {
 		o.Mesh, o.Color = part.Mesh, part.Color
 		if overrideColor {
-			o.Color = col
+			o.Color = surface.tint
 		}
 		if !overrideTexture {
 			o.BaseColorTexture, o.WrapS, o.WrapT = part.BaseColorTexture, part.WrapS, part.WrapT
