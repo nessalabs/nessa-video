@@ -32,7 +32,7 @@ type Videos struct {
 	Raster     render.Rasterizer
 	Measure    layout.Measurer
 	NewEncoder func(w io.Writer, o encode.Options) (encode.Encoder, error)
-	Workers    int
+	Workers    int // zero uses automatic parallelism; positive caps raster workers and encoder threads
 	CRF        float64
 	Preset     string
 	Dir        string          // where `file=` paths are read from; "" disables files
@@ -67,6 +67,9 @@ func (vs Videos) RenderContext(ctx context.Context, src string, out io.Writer, p
 	if !rep.OK {
 		return RenderStats{}, rep, errors.New("the script has errors; run reel check")
 	}
+	if vs.Workers < 0 {
+		return RenderStats{}, rep, errors.New("--workers must be zero (auto) or positive")
+	}
 	if err := rep.setOutputScale(vs.Scale); err != nil {
 		return RenderStats{}, rep, err
 	}
@@ -98,7 +101,8 @@ func (vs Videos) RenderContext(ctx context.Context, src string, out io.Writer, p
 			return RenderStats{}, rep, err
 		}
 	}
-	enc, err := vs.NewEncoder(out, encode.Options{Width: v.Width, Height: v.Height, FPS: v.FPS, CRF: vs.CRF, Preset: vs.Preset})
+	requested := min(vs.Workers, n)
+	enc, err := vs.NewEncoder(out, encode.Options{Width: v.Width, Height: v.Height, FPS: v.FPS, CRF: vs.CRF, Preset: vs.Preset, Threads: requested})
 	if err != nil {
 		return RenderStats{}, rep, err
 	}
@@ -109,9 +113,9 @@ func (vs Videos) RenderContext(ctx context.Context, src string, out io.Writer, p
 		}
 	}
 
-	workers := vs.Workers
-	if workers <= 0 {
-		workers = runtime.NumCPU()
+	workers := requested
+	if workers == 0 {
+		workers = min(n, runtime.NumCPU())
 	}
 	type result struct {
 		i   int

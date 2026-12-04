@@ -1,6 +1,11 @@
 package app
 
 import (
+	"errors"
+	"io"
+	"strings"
+
+	"github.com/nessalabs/nessa-video/internal/encode"
 	"math"
 	"testing"
 
@@ -31,6 +36,26 @@ func TestDraftUsesScaledPixelsAndOriginalClock(t *testing.T) {
 		stills := Stills{Scale: &scale}
 		if _, _, err := stills.RenderAt(scene, 1); err == nil {
 			t.Fatalf("accepted --scale=%g", scale)
+		}
+	}
+}
+
+func TestRenderWorkerLimitAndAutoEncoder(t *testing.T) {
+	const src = "video \"preview\"\n  size 320x180 fps 10\nscene demo 0.2s\n  world\n    box\n"
+	stop := errors.New("encoder options captured")
+	for requested, want := range map[int]int{-1: -1, 0: 0, 1: 1, 128: 2} {
+		got := -1
+		v := Videos{Workers: requested, NewEncoder: func(_ io.Writer, opts encode.Options) (encode.Encoder, error) { got = opts.Threads; return nil, stop }}
+		_, _, err := v.Render(src, io.Discard, nil)
+		if got != want {
+			t.Errorf("workers %d: encoder threads %d, want %d", requested, got, want)
+		}
+		if requested < 0 {
+			if err == nil || !strings.Contains(err.Error(), "workers") {
+				t.Errorf("negative workers: %v", err)
+			}
+		} else if !errors.Is(err, stop) {
+			t.Errorf("workers %d: %v", requested, err)
 		}
 	}
 }

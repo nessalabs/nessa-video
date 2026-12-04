@@ -3,6 +3,8 @@ import sanctuary from "./pashupatinath/sanctuary.reel"
 import riverfront from "./pashupatinath/riverfront.reel"
 import valley from "./pashupatinath/valley.reel"
 
+let eastDoor = 3d/precinct-1/sanctuary-1/radial-1/silver-door-1
+
 video "Pashupatinath on the Bagmati"
   size 1280x720 fps 24
 
@@ -29,11 +31,13 @@ part visitors
 
 scene across-the-bagmati 5s
   world style=daylight bg=#DFEAF0 light=-.54,.78,.93 shadows=27 shadow-softness=.13
+    area-light door-fill at=-1.55,4.0,-1.5 aim=${eastDoor} width=2.4 height=2 power=60 color=#FFE8CF only=@aim
     use precinct
     use visitors
     camera eye=5.8,8.65,18.45 target=0,2.85,-5.45 fov=35.5 orbit=-1.75
 
 scene gilded-roofs 3s
   world style=daylight bg=#DFEAF0 light=-.54,.78,.93 shadows=24 shadow-softness=.13
+    area-light door-fill at=-1.55,4.0,-1.5 aim=${eastDoor} width=2.4 height=2 power=60 color=#FFE8CF only=@aim
     use precinct
     camera eye=-4.35,6.23,7.1 target=0,5.76,-6.50 fov=32 orbit=1.45

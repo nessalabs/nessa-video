@@ -30,7 +30,15 @@ func geometryNumber(v string) (float64, bool) {
 }
 
 func (p worldProps) coordinates(count int, hint string) ([]float64, bool) {
-	if len(p.Args) != count || len(p.Props) != 0 || len(p.Children) != 0 || p.With {
+	if len(p.Props) != 0 {
+		p.r.diags.Errorf(p.Pos, hint, "invalid %s", p.Kind)
+		return nil, false
+	}
+	return p.positionalCoordinates(count, hint)
+}
+
+func (p worldProps) positionalCoordinates(count int, hint string) ([]float64, bool) {
+	if len(p.Args) != count || len(p.Children) != 0 || p.With {
 		p.r.diags.Errorf(p.Pos, hint, "invalid %s", p.Kind)
 		return nil, false
 	}
@@ -90,12 +98,13 @@ func (r *resolver) loftParts(n *script.Node, base color.RGBA) []scene3d.ModelPar
 		return nil
 	}
 	var sections []scene3d.LoftSection
+	names := make(map[string]bool)
 	var paints []scene3d.LoftPaint
 	for _, ch := range n.Children {
 		child := worldProps{ch, r}
 		switch ch.Kind {
 		case "section":
-			v, ok := child.coordinates(3, "use section Z RADIUS_X RADIUS_Y")
+			v, ok := child.rimCoordinates(3, "use section Z RADIUS_X RADIUS_Y [name=lip]", names)
 			if !ok {
 				return nil
 			}

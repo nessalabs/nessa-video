@@ -36,6 +36,7 @@ type coverageBuffer struct {
 	projector     LayoutProjector
 	vertices      []corner
 	marks         []byte
+	areaSamples   [][len(coverageOffsets)]areaRGB
 	cells         []coveragePixel
 	rows          []int
 }
@@ -248,12 +249,19 @@ func (s *coverageBuffer) triangle(dst *image.RGBA, depth []float32, f *fragmentS
 				span := exposureSpan{end: -1}
 				col = f.shade(cell.x, y, cell.x, u, v, q, light, &span)
 			}
+			var fill areaRGB
+			if len(s.areaSamples) > 0 {
+				fill = f.areaResponse(cell.x, y, u, v, q, col)
+			}
 			var response daylightResponse
 			if f.paint.customDaylight {
 				response = f.daylightResponse(cell.x, y, u, v, q, light)
 			}
 			for k := range coverageOffsets {
 				if active&(1<<k) != 0 {
+					if len(s.areaSamples) > 0 {
+						s.areaSamples[s.rows[y]+i][k] = fill
+					}
 					cell.color[k] = col
 					if f.paint.customDaylight {
 						cell.daylight[k] = response
@@ -279,7 +287,7 @@ func (s *coverageBuffer) resolve(dst *image.RGBA, v view, shadow *shadowMap, sou
 		pointBias, diskBias = float32(1.7/shadow.scale), float32(1.2/shadow.scale)
 	}
 	for y := s.bounds.Min.Y; y < s.bounds.Max.Y; y++ {
-		for _, c := range s.cells[s.rows[y]:s.rows[y+1]] {
+		for idx, c := range s.cells[s.rows[y]:s.rows[y+1]] {
 			weight := max(c.centerWeight, c.weights[0], c.weights[1], c.weights[2], c.weights[3])
 			if weight == 0 {
 				continue
@@ -298,6 +306,9 @@ func (s *coverageBuffer) resolve(dst *image.RGBA, v view, shadow *shadowMap, sou
 					px := [4]byte{col.R, col.G, col.B, col.A}
 					shadow.shadePixel(px[:], pos, c.illumination[j], pointBias, diskBias)
 					col = color.RGBA{px[0], px[1], px[2], px[3]}
+				}
+				if len(s.areaSamples) > 0 {
+					col = s.areaSamples[s.rows[y]+idx][j].add(col, daylightTransfer())
 				}
 				sum[0] += int(col.R)
 				sum[1] += int(col.G)

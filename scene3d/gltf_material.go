@@ -5,9 +5,6 @@ import (
 	"fmt"
 	"image"
 	"image/color"
-	"image/draw"
-	_ "image/jpeg"
-	_ "image/png"
 	"math"
 
 	"github.com/qmuntal/gltf"
@@ -133,11 +130,7 @@ func (l *gltfLoader) image(index int) (*image.NRGBA, error) {
 	if err != nil {
 		return nil, fmt.Errorf("image %d: %w", index, err)
 	}
-	nrgba, ok := im.(*image.NRGBA)
-	if !ok {
-		nrgba = image.NewNRGBA(im.Bounds())
-		draw.Draw(nrgba, nrgba.Bounds(), im, im.Bounds().Min, draw.Src)
-	}
+	nrgba := textureNRGBA(im)
 	l.images[index] = nrgba
 	return nrgba, nil
 }

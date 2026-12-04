@@ -17,7 +17,8 @@ type face = [3]int
 // Mesh is immutable, so instances and parallel frame workers share its geometry.
 type Mesh struct {
 	sections *solidSections
-	original *Mesh // authored topology before splitting faces into painted draw parts
+	rims     *meshRims // shared across the material parts of a turned surface
+	original *Mesh     // authored topology before splitting faces into painted draw parts
 	vertices []Vertex
 	faces    []face
 }

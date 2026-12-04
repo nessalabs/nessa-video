@@ -6,6 +6,7 @@ package resolve
 
 import (
 	"fmt"
+	"image"
 	"maps"
 	"regexp"
 	"sort"
@@ -143,6 +144,7 @@ type resolver struct {
 	generatedInstances int
 	partObjects        map[partVariant]partGeometry
 	models             map[string][]scene3d.ModelPart
+	backdrops          map[string]*image.NRGBA
 	diags              diag.List
 	entry              *reelModule
 	modules            map[string]*reelModule

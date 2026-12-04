@@ -73,7 +73,8 @@ func (r *resolver) localReferences(children []*script.Node) localReferences {
 		}
 		switch n.Kind {
 		case "path":
-			if path := p.resolvePath(); path != nil {
+			p.propertyKeys("")
+			if path := p.pathFromPoints(); path != nil {
 				refs.paths[n] = path
 			}
 		case "tube", "sweep":
@@ -99,12 +100,11 @@ func (r *resolver) localReferences(children []*script.Node) localReferences {
 	return refs
 }
 
-func (p worldProps) resolvePath() *scene3d.Path {
-	p.propertyKeys("")
+func (p worldProps) pathFromPoints() *scene3d.Path {
 	points := make([]scene3d.Vec, 0, len(p.Children))
 	for _, row := range p.Children {
 		if row.Kind != "point" {
-			p.r.diags.Errorf(row.Pos, "indent point X Y Z under path", "unknown path row %q", row.Kind)
+			p.r.diags.Errorf(row.Pos, "indent point X Y Z under "+p.Kind, "unknown path row %q", row.Kind)
 			return nil
 		}
 		xyz, ok := (worldProps{row, p.r}).coordinates(3, "use point X Y Z in metres")
@@ -138,8 +138,19 @@ func (refs localReferences) lookup(p worldProps, key, kind string) *script.Node 
 func (p worldProps) resolveTube(refs localReferences) (resolvedTube, bool) {
 	p.keys("name path radius sides opening material color texture inspect description")
 	p.uniqueProps()
-	p.noChildren()
-	path := refs.paths[refs.lookup(p, "path", "path")]
+	var path *scene3d.Path
+	_, named := p.Prop("path")
+	switch {
+	case named && len(p.Children) > 0:
+		p.r.diags.Errorf(p.Children[0].Pos, "choose the shared path= or the indented point rows", "tube has two path sources")
+		return resolvedTube{}, false
+	case named:
+		path = refs.paths[refs.lookup(p, "path", "path")]
+	case len(p.Children) > 0:
+		path = p.pathFromPoints()
+	default:
+		p.r.diags.Errorf(p.Pos, "indent point X Y Z rows or use path=NAME", "tube needs a path")
+	}
 	if path == nil {
 		return resolvedTube{}, false
 	}
@@ -210,11 +221,11 @@ func (p worldProps) resolveLandmark(refs localReferences) (scene3d.Vec, bool) {
 	if objects, found := refs.surfaces[shape]; found && (shape.Kind != "tube" || p.hasSurfaceSelector()) {
 		// Painted draw parts share the original authored mesh for every landmark.
 		if len(objects) > 0 && objects[0].Mesh.Unpainted() != objects[0].Mesh {
-			shape := objects[0]
-			shape.Mesh = shape.Mesh.Unpainted()
-			return p.surfaceLandmark([]scene3d.Object{shape})
+			obj := objects[0]
+			obj.Mesh = obj.Mesh.Unpainted()
+			return p.surfaceLandmark(shape, []scene3d.Object{obj})
 		}
-		return p.surfaceLandmark(objects)
+		return p.surfaceLandmark(shape, objects)
 	}
 	tube, ok := refs.tubes[shape]
 	if !ok {

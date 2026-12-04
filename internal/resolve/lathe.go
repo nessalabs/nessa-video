@@ -23,6 +23,7 @@ func (r *resolver) latheParts(n *script.Node, base color.RGBA) []scene3d.ModelPa
 	}
 	profile := make([]scene3d.ProfilePoint, 0, len(n.Children))
 	var paints []scene3d.SurfacePaint
+	names := make(map[string]bool)
 	for _, ch := range n.Children {
 		if ch.Kind == "paint" {
 			child := worldProps{ch, r}
@@ -39,7 +40,7 @@ func (r *resolver) latheParts(n *script.Node, base color.RGBA) []scene3d.ModelPa
 			r.diags.Errorf(ch.Pos, "use point radius height or paint y=FROM,TO color=#RRGGBB", "unknown lathe row %q", ch.Kind)
 			return nil
 		}
-		vals, ok := (worldProps{ch, r}).coordinates(2, "use point radius height")
+		vals, ok := (worldProps{ch, r}).rimCoordinates(2, "use point radius height [name=lip]", names)
 		if !ok {
 			return nil
 		}

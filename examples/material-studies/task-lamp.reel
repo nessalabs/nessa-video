@@ -103,14 +103,13 @@ part collar
     cylinder at=0,.055,0 rotate=90,0,0 scale=.187,.056,.187 material=enamel
 
 part cord
-  path drape
+  tube radius=.015 sides=8 material=iron
     point -.43 .051 -.07
     point -.55 .024 -.16
     point -.79 .022 -.30
     point -1.15 .022 -.27
     point -1.47 .022 -.41
     point -1.76 .022 -.68
-  tube path=drape radius=.015 sides=8 material=iron
 
 scene adjustment 4.5s
   world style=studio bg=#BEB5A6 light=-.62,1,.70 shadows=4 shadow-softness=.25 studio-falloff=.82

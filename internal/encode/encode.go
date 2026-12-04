@@ -11,6 +11,7 @@ import (
 type Options struct {
 	Width, Height int
 	FPS           int
+	Threads       int     // zero lets the encoder choose
 	CRF           float64 // quality; lower is better. 0 means the default (18)
 	Preset        string  // x264 speed preset; "" means veryfast
 }

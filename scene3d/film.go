@@ -19,9 +19,20 @@ type Film struct {
 	Background                     string
 	Lighting                       string                `json:",omitempty"`
 	DaylightLighting               *FilmDaylightLighting `json:",omitempty"`
+	AreaLights                     []FilmAreaLight       `json:",omitempty"`
 	Meshes                         []FilmMesh
 	Objects                        []FilmObject
 	Camera                         []FilmCamera
+}
+
+// FilmAreaLight lists direct receivers by Film.Objects index. Nil lights all
+// geometry, while a linked selection containing no renderable mesh stays empty.
+type FilmAreaLight struct {
+	Name, Color          string
+	At                   [3]float64
+	Width, Height, Power float64
+	Targets              [][3]float64
+	Only                 []int
 }
 
 // FilmDaylightLighting uses the same six-digit sRGB encoding as FilmObject.
@@ -110,6 +121,27 @@ func (w *World) Film(name string, width, height, fps int, times []float64) (*Fil
 		v := w.view(width, height, poseTimes[i])
 		f.Camera[i] = FilmCamera{filmXYZ(v.eye), filmXYZ(v.right), filmXYZ(v.up), filmXYZ(v.forward), w.Camera.FOV, focus}
 	}
+	bounds := LayoutProjector{local: make(map[*Mesh]box3)}
+	for _, l := range w.AreaLights {
+		lamp := FilmAreaLight{Name: l.Name, At: filmXYZ(l.At), Color: filmColor(l.Color), Width: l.Width, Height: l.Height, Power: l.Power}
+		if len(l.Only) > 0 {
+			lamp.Only = []int{}
+		}
+		for _, t := range poseTimes {
+			target, err := l.target(w, t, &bounds)
+			if err != nil {
+				return nil, err
+			}
+			if target == l.At {
+				return nil, fmt.Errorf("area light %q coincides with its aim at %.3fs", l.Name, t)
+			}
+			lamp.Targets = append(lamp.Targets, filmXYZ(target))
+		}
+		if slices.IndexFunc(lamp.Targets, func(p [3]float64) bool { return p != lamp.Targets[0] }) < 0 {
+			lamp.Targets = lamp.Targets[:1]
+		}
+		f.AreaLights = append(f.AreaLights, lamp)
+	}
 	meshIDs := make(map[*Mesh]int)
 	for i := range w.Objects {
 		o := &w.Objects[i]
@@ -139,6 +171,11 @@ func (w *World) Film(name string, width, height, fps int, times []float64) (*Fil
 				m.UVs[i] = [2]float64{vertex.U, vertex.V}
 			}
 			f.Meshes = append(f.Meshes, m)
+		}
+		for j := range w.AreaLights {
+			if l := &w.AreaLights[j]; len(l.Only) > 0 && l.includes(i) {
+				f.AreaLights[j].Only = append(f.AreaLights[j].Only, len(f.Objects))
+			}
 		}
 		f.Objects = append(f.Objects, FilmObject{
 			Path: paths[i], Label: o.Inspect, Color: filmColor(o.Color), Mesh: id, Scale: filmXYZ(o.Scale),

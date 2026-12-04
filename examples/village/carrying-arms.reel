@@ -3,11 +3,10 @@ let coat = #355D77
 let skin = #B97853
 
 part handle-forearm
-  path wrist
+  tube radius=.045 sides=12 color=${skin}
     point 0 0 0
     point .080 .122 .074
     point .155 .236 .137
-  tube path=wrist radius=.045 sides=12 color=${skin}
   sphere at=.171,.249,.151 scale=.103,.129,.108 color=${skin}
   sphere at=.201,.273,.170 rotate=0,0,-28 scale=.052,.075,.055 color=${skin}
 
@@ -24,11 +23,10 @@ part handle-arm
     pose 5.89s rotate=0,0,-105
 
 part cupped-forearm
-  path wrist
+  tube radius=.048 sides=12 color=${skin}
     point 0 0 0
     point .105 .047 -.009
     point .204 .084 -.037
-  tube path=wrist radius=.048 sides=12 color=${skin}
   sphere at=.233,.098,-.052 rotate=0,0,13 scale=.160,.068,.112 color=${skin}
   sphere at=.231,.117,-.020 rotate=0,0,34 scale=.089,.047,.049 color=${skin}
 

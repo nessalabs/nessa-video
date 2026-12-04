@@ -88,10 +88,15 @@ func (c *Canvas) drawWorld(l *render.List, dst *image.RGBA) error {
 		if l.WorldFrame.Bounds().Size() != dst.Bounds().Size() {
 			return fmt.Errorf("rendered world frame has size %v, expected %v", l.WorldFrame.Bounds().Size(), dst.Bounds().Size())
 		}
-		bg := l.World.Background
-		bg.A = 255
-		draw.Draw(dst, dst.Bounds(), image.NewUniform(bg), image.Point{}, draw.Src)
-		draw.Draw(dst, dst.Bounds(), l.WorldFrame, l.WorldFrame.Bounds().Min, draw.Over)
+		if l.World.Backdrop != nil {
+			draw.Draw(dst, dst.Bounds(), l.WorldFrame, l.WorldFrame.Bounds().Min, draw.Src)
+			l.World.CompositePanorama(dst, l.Seconds)
+		} else {
+			bg := l.World.Background
+			bg.A = 255
+			draw.Draw(dst, dst.Bounds(), image.NewUniform(bg), image.Point{}, draw.Src)
+			draw.Draw(dst, dst.Bounds(), l.WorldFrame, l.WorldFrame.Bounds().Min, draw.Over)
+		}
 		if len(l.World.Callouts) == 0 {
 			return nil
 		}

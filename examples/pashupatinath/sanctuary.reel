@@ -52,7 +52,7 @@ part silver-door
   box at=0,.03,.18 scale=1.64,.07,.40 material=pale-stone
 
 part crest-half
-  path crest-edge
+  tube radius=.025 sides=8 material=gilding
     point 0 .284 0
     point .12 .216 .006
     point .22 .225 .004
@@ -62,7 +62,6 @@ part crest-half
     point .67 .075 .003
     point .72 .109 .007
     point .705 .159 .01
-  tube path=crest-edge radius=.025 sides=8 material=gilding
   sphere at=.21,.116,.007 rotate=0,0,32 scale=.082,.14,.031 material=carved-wood
   sphere at=.40,.072,.007 rotate=0,0,48 scale=.075,.126,.031 material=carved-wood
 
@@ -100,7 +99,7 @@ part carved-rosette
   sphere at=0,0,.031 scale=.066,.066,.033 material=old-copper
 
 part carved-vine
-  path stem
+  tube radius=.015 sides=6 material=carved-wood
     point .04 -.58 0
     point .175 -.44 0
     point .185 -.34 .002
@@ -111,7 +110,6 @@ part carved-vine
     point .178 .315 .004
     point .155 .47 0
     point .042 .59 .003
-  tube path=stem radius=.015 sides=6 material=carved-wood
   repeat 2 at=.137,-.233,.012 step=0,.426,0
     sphere rotate=0,0,-37 scale=.047,.119,.035 material=carved-wood
 
@@ -259,12 +257,11 @@ part outer-seams
   use raised-seam x0=1.86 y0=.13 x1=1.575 y1=.255 x2=1.14 y2=.69 x3=.683
 
 part raised-seam x0=0 y0=.025 x1=0 y1=.206 x2=0 y2=.666 x3=0 radius=.015
-  path down-slope
+  tube radius={radius} sides=7 material=old-copper
     point {x0} {y0} 2.48
     point {x1} {y1} 2.10
     point {x2} {y2} 1.52
     point {x3} 1.267 .91
-  tube path=down-slope radius={radius} sides=7 material=old-copper
 
 part eave-bell
   lathe sides=8 material=gilding

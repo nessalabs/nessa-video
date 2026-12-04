@@ -134,7 +134,7 @@ def object_matrix(pose, mirror):
     return Matrix(matrix.tolist())
 
 
-def populate(scene, film):
+def populate(scene, film, objects=None):
     meshes, materials, moving = {}, {}, []
     for item in film["Objects"] or ():
         poses = item["Poses"]
@@ -147,6 +147,8 @@ def populate(scene, film):
             meshes[key] = build_mesh(film["Meshes"][item["Mesh"]], scale, item["Path"])
         obj = bpy.data.objects.new(item["Path"], meshes[key])
         scene.collection.objects.link(obj)
+        if objects is not None:
+            objects.append(obj)
         key = tuple(item[k] for k in ("MaterialFile", "MaterialName", "Finish", "Color"))
         if key not in materials:
             materials[key] = material(item)
@@ -156,6 +158,26 @@ def populate(scene, film):
         if len(poses) > 1:
             moving.append((obj, poses, mirror))
     return moving
+
+
+def linked_area_lights(scene, film, objects):
+    emitters = []
+    for spec in film.get("AreaLights", ()):
+        lamp = bpy.data.lights.new(spec["Name"], type="AREA")
+        lamp.shape = "RECTANGLE"
+        lamp.energy = spec["Power"]
+        lamp.size, lamp.size_y = spec["Width"], spec["Height"]
+        lamp.color = linear_rgb(spec["Color"])[:3]
+        obj = bpy.data.objects.new(spec["Name"], lamp)
+        scene.collection.objects.link(obj)
+        obj.location = Vector(C @ np.array(spec["At"]))
+        if spec["Only"] is not None:
+            receivers = bpy.data.collections.new(spec["Name"] + " receivers")
+            for index in spec["Only"]:
+                receivers.objects.link(objects[index])
+            obj.light_linking.receiver_collection = receivers
+        emitters.append((obj, spec["Targets"]))
+    return emitters
 
 
 def render(film, dest, samples, device):
@@ -194,7 +216,9 @@ def render(film, dest, samples, device):
         light_daylight(scene, film)
     else:
         light_studio(scene, film)
-    moving = populate(scene, film)
+    objects = []
+    moving = populate(scene, film, objects)
+    emitters = linked_area_lights(scene, film, objects)
     camera = bpy.data.cameras.new("Reel lens")
     camera.sensor_fit = "VERTICAL"
     camera.clip_start = .05
@@ -209,6 +233,9 @@ def render(film, dest, samples, device):
             return
         for obj, poses, mirror in moving:
             obj.matrix_world = object_matrix(poses[i], mirror)
+        for lamp, targets in emitters:
+            target = Vector(C @ np.array(targets[i if len(targets) > 1 else 0]))
+            lamp.rotation_euler = (target - lamp.location).to_track_quat("-Z", "Y").to_euler()
         row = film["Camera"][i]
         transform = np.eye(4)
         transform[:3, :3] = C @ np.array([row["Right"], row["Up"], -np.array(row["Forward"])]).T

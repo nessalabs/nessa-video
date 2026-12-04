@@ -236,9 +236,7 @@ func (p *Path) TubeRim(fraction, radius, degrees float64, sides int, opening flo
 	lower, upper := tubeAngle(col, sides, opening), tubeAngle(col+1, sides, opening)
 	// Solve for the intersection of the chosen ray and the chord; linear
 	// interpolation in angle only hits that ray at a side's midpoint.
-	x := math.Sin((angle - lower) * radians)
-	y := math.Sin((upper - angle) * radians)
-	around := x / (x + y)
+	around := rimChordFraction(lower, angle, upper)
 	row, along := p.span(fraction)
 	a, b := p.stations[row], p.stations[row+1]
 	p00 := a.center.add(a.radial(lower).mul(radius))

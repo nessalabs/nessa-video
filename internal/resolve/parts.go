@@ -178,7 +178,7 @@ func (p *worldParts) inScope(ch *script.Node, scope map[string]*script.Node, ref
 		return p.radial(ch, scope)
 	case "repeat":
 		return p.linearRepeat(ch, scope)
-	case "part", "camera":
+	case "part", "camera", "area-light":
 		p.r.diags.Errorf(ch.Pos, "put this declaration directly under world", "%s cannot be nested in a part or repeated group", ch.Kind)
 		return partGeometry{}
 	default:

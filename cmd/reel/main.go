@@ -70,6 +70,8 @@ Commands:
           [--position] [--guides LIST] [--crop square|W:H] [--overlaps]
           [--bounds] [--ascii] [--json] FILE
                 Locate objects, count a component's geometry and check framing.
+  impact [--save BASE.json | --since BASE.json] [--json] FILE
+                List affected shots and the first timeline frame to review after an edit.
   import [-o OUT.glb] FILE.blend
                 Export visible meshes from a Blender project using installed Blender.
   themes        List the built-in theme packs.
@@ -125,6 +127,8 @@ func main() {
 	switch os.Args[1] {
 	case "check":
 		os.Exit(check(os.Args[2:]))
+	case "impact":
+		os.Exit(impact(os.Args[2:], os.Stdout, os.Stderr))
 	case "inspect":
 		os.Exit(inspect(os.Args[2:], os.Stdout, os.Stderr))
 	case "3d":
@@ -403,6 +407,7 @@ func renderCmd(args []string) int {
 	out := fs.String("o", "", "output file (default: the script name with .mp4)")
 	crf := fs.Float64("crf", 18, "quality: lower is better and larger, 14 to 28 is useful")
 	preset := fs.String("preset", "veryfast", "x264 speed preset: ultrafast to slow")
+	workers := fs.Int("workers", 0, "limit concurrent output-frame workers and x264 frame threads per pool (0 = automatic)")
 	mute := fs.Bool("mute", false, "skip narration even if the script names a voice")
 	renderer := fs.String("renderer", "native", "3D renderer: native or cycles (headless Blender 4.2+)")
 	samples := fs.Int("samples", cycles.DefaultSamples, "Cycles samples per pixel; increase for lower noise")
@@ -411,6 +416,10 @@ func renderCmd(args []string) int {
 	fs.Parse(args)
 	if fs.NArg() != 1 {
 		fmt.Fprintln(os.Stderr, "usage: reel render [--renderer native|cycles] [--audio MUSIC.wav] [--scale FACTOR] [-o OUT.mp4] FILE")
+		return 2
+	}
+	if *workers < 0 {
+		fmt.Fprintln(os.Stderr, "reel: --workers must be zero (auto) or positive")
 		return 2
 	}
 	var physical *cycles.Options
@@ -476,7 +485,7 @@ func renderCmd(args []string) int {
 	tmp := f.Name()
 	defer os.Remove(tmp)
 	vs := app.Videos{
-		Scale:  scale,
+		Scale: scale, Workers: *workers,
 		Raster: cv, Measure: cv, CRF: *crf, Preset: *preset, Dir: filepath.Dir(file),
 		NewEncoder:  func(w io.Writer, o encode.Options) (encode.Encoder, error) { return x264.New(w, o) },
 		Mute:        *mute,

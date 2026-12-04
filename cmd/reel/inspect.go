@@ -76,6 +76,7 @@ Give wood and metal the same tint with named materials. See reel 3d help materia
 Use world style=studio for native reflections on metal and varnished wood.
 Use world style=daylight for outdoor scenes with a sun and broad sky fill.
 Set sun-color, sky-color, sun-intensity and sky-intensity on the daylight world.
+Nest point X Y Z rows inside tube for a one-off curve. See reel 3d help tube.
 For a vessel, cable or rail, share one route between its surface and travelers:
 
   path route
@@ -94,7 +95,8 @@ A fixed side view shows how far a subject travels. Follow the subject for a clos
 On a 2D stage, camera follow=#parcel zoom=1.4 follows the current layout box.
 For a joint, use pointer snap=mount pin=hole, then add rotation-only pose keys.
 Import pointer from "std:instruments". Set tipY to change reach without scaling the pivot.
-Use reel 3d help align for centers, mesh edges and aligned joints.
+Use reel 3d help align for centers and aligned joints, or reel 3d help rim for
+labels that follow a lathe or loft edge as its mesh resolution changes.
 Use reel 3d help place for a moving handoff, or reel 3d help walk for a crowd.
 Try examples/heart-references.reel and examples/village-place.reel.
 
@@ -110,7 +112,7 @@ func threeDHelp(args []string, out, errs io.Writer) int {
 		}
 	}
 	if len(args) > 1 || (len(args) == 1 && args[0] != "--help" && args[0] != "-h" && args[0] != "help") {
-		fmt.Fprintln(errs, "usage: reel 3d --help | reel 3d help align|place|walk|repeat|material|lighting|extrude|sweep")
+		fmt.Fprintln(errs, "usage: reel 3d --help | reel 3d help align|rim|place|walk|repeat|material|lighting|extrude|sweep|tube")
 		return 2
 	}
 	fmt.Fprint(out, guide3D)

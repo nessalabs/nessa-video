@@ -103,8 +103,9 @@ type World struct {
 	// LookupAnchor resolves explicitly named instances and landmarks for text inspection.
 	LookupAnchor func(string) (*Object, error)
 	Camera       Camera
-	CameraAnchor *Object // optional target frame; Eye and Target are offsets in world axes
-	Light        Vec     // direction from the surface towards the sun
+	CameraAnchor *Object      // optional target frame; Eye and Target are offsets in world axes
+	Light        Vec          // direction from the surface towards the sun
+	Backdrop     *image.NRGBA // optional equirectangular display image, +Y up, centered on -Z
 	Background   color.RGBA
 	Style        Style
 	Cadence      Cadence
@@ -118,6 +119,7 @@ type World struct {
 	ShadowSoftness float64 // tangent of the native light's angular half-width; zero uses the original shadow filter
 	StudioFalloff  float64 // blend from uniform illumination to local studio lighting, from zero to one
 
+	AreaLights       []AreaLight
 	DaylightLighting *DaylightLighting // nil uses the complete daylight preset
 }
 
@@ -131,6 +133,9 @@ func (v Vec) valid() bool { return representable(v.X) && representable(v.Y) && r
 func (w *World) validate() error {
 	if w == nil {
 		return fmt.Errorf("missing 3D world")
+	}
+	if w.Backdrop != nil && w.Backdrop.Rect.Empty() {
+		return fmt.Errorf("backdrop needs a nonempty panorama")
 	}
 	c := w.Camera
 	if !c.Eye.valid() || !c.Target.valid() || c.Eye == c.Target || !(c.FOV > 0 && c.FOV < 180) || !representable(c.Orbit) {
@@ -157,6 +162,11 @@ func (w *World) validate() error {
 		}
 		if (d.SunColor.A != 0 && d.SunColor.A != 255) || (d.SkyColor.A != 0 && d.SkyColor.A != 255) {
 			return fmt.Errorf("daylight emitter colors must be opaque or unset")
+		}
+	}
+	for i := range w.AreaLights {
+		if err := w.AreaLights[i].validate(len(w.Objects)); err != nil {
+			return err
 		}
 	}
 	if w.FreezeAt != nil && (!representable(*w.FreezeAt) || *w.FreezeAt < 0) {

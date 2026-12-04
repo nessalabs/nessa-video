@@ -33,7 +33,14 @@ func Lathe(profile []ProfilePoint, sides int, start, end float64) (*Mesh, error)
 		return nil, fmt.Errorf("lathe profile needs a surface with positive area")
 	}
 
-	var m Mesh
+	rims := &meshRims{lathe: true, sections: make([]rimSection, len(profile)), angles: make([]float64, sides+1)}
+	for i, p := range profile {
+		rims.sections[i] = rimSection{p.Height, p.Radius, p.Radius}
+	}
+	for i := range rims.angles {
+		rims.angles[i] = start + float64(i)/float64(sides)*(end-start)
+	}
+	m := Mesh{rims: rims}
 	m.grid(len(profile)-1, sides, func(alongProfile, aroundAxis float64) Vertex {
 		i := int(math.Round(alongProfile * float64(len(profile)-1)))
 		p := profile[i]

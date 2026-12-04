@@ -1605,11 +1605,10 @@ part right-pulmonary-branch
 # Each short sleeve crosses the posterior atrial lining and overlaps the
 # corresponding vein. The left and right pairs enter at separate ostia.
 part vein-root wallX=.82 wallY=.74 rootX=.84 rootY=.68 rootZ=-.55 overlapX=1.02 name="Left pulmonary vein 1 root"
-  path junction
+  tube radius=.117 sides=20 color=#D77274 inspect={name}
     point {wallX} {wallY} -0.16
     point {rootX} {rootY} {rootZ}
     point {overlapX} {rootY} {rootZ}
-  tube path=junction radius=.117 sides=20 color=#D77274 inspect={name}
 
 part surrounding-vessels
   use vein-root

@@ -130,12 +130,15 @@ func (p worldProps) daylightLighting(style scene3d.Style) *scene3d.DaylightLight
 func (r *resolver) world(n *script.Node) *scene3d.World {
 	w := scene3d.NewWorld()
 	p := worldProps{n, r}
-	p.keys("style motion bg gravity light shadows shadow-softness studio-falloff sun-color sky-color sun-intensity sky-intensity freeze")
+	p.keys("style motion bg backdrop gravity light shadows shadow-softness studio-falloff sun-color sky-color sun-intensity sky-intensity freeze")
 	if _, ok := n.Prop("freeze"); ok {
 		t := p.number("freeze", 0, 0, 1e9)
 		w.FreezeAt = &t
 	}
 	w.Background = p.color("bg", w.Background)
+	if path, ok := n.Prop("backdrop"); ok {
+		w.Backdrop = p.backdrop(path)
+	}
 	w.Gravity = p.number("gravity", w.Gravity, 0, 1e9)
 	w.ShadowSpan = p.number("shadows", 0, 0, 1e6)
 	w.ShadowSoftness = p.number("shadow-softness", 0, 0, math.MaxFloat32)
@@ -174,7 +177,7 @@ func (r *resolver) world(n *script.Node) *scene3d.World {
 	var instances map[string]namedInstance
 	groupCounts := map[string]int{}
 	for _, ch := range n.Children {
-		if ch.Kind == "part" {
+		if ch.Kind == "part" || ch.Kind == "area-light" {
 			continue
 		}
 		if ch.Kind != "camera" {
@@ -209,6 +212,11 @@ func (r *resolver) world(n *script.Node) *scene3d.World {
 		}
 		c.FOV = p.number("fov", c.FOV, 1, 175)
 		c.Orbit = p.number("orbit", 0, -36000, 36000)
+	}
+	for _, ch := range n.Children {
+		if ch.Kind == "area-light" {
+			r.areaLight(w, ch)
+		}
 	}
 	if cameraNode != nil {
 		if target, ok := cameraNode.Prop("follow"); ok {

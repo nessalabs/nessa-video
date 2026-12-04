@@ -15,12 +15,11 @@ part broadleaf bark=#796755 deep=#658160 mid=#83A06B tips=#A3B878
   use limb at=0,2.42,0 rotate=0,342,35 scale=.58 bark={bark} deep={deep} mid={mid} tips={tips}
 
 part limb bark=#796755 deep=#658160 mid=#83A06B tips=#A3B878
-  path fork
+  tube radius=.052 sides=6 color={bark}
     point 0 0 0
     point .24 .41 -.05
     point .66 .70 .05
     point 1.06 .84 .12
-  tube path=fork radius=.052 sides=6 color={bark}
   use foliage at=.87,1.04,-.29 dim=1.0,.96,.94 rotate=6,-38,3 hue={deep}
   use foliage at=1.32,1.03,.15 dim=1.04,.87,1.00 rotate=12,75,0 hue={mid}
   use foliage at=.68,1.36,.23 dim=.99,.91,.96 rotate=-16,151,7 hue={mid}

@@ -112,7 +112,7 @@ func New(out io.Writer, o encode.Options) (*Encoder, error) {
 	}
 	preset := C.CString(o.Preset)
 	defer C.free(unsafe.Pointer(preset))
-	e := C.reel_open(C.int(o.Width), C.int(o.Height), C.int(o.FPS), C.float(o.CRF), preset, 0)
+	e := C.reel_open(C.int(o.Width), C.int(o.Height), C.int(o.FPS), C.float(o.CRF), preset, C.int(o.Threads))
 	if e == nil {
 		return nil, fmt.Errorf("x264: could not open encoder for %dx%d at %d fps", o.Width, o.Height, o.FPS)
 	}

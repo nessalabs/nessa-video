@@ -32,6 +32,7 @@ type Renderer struct {
 	poses                 []casterPose
 	staticShadows         casterCache
 	outdoors              daylightEnvironment
+	areaSamples           []areaRGB
 	daylightSamples       []daylightResponse // visible material response before source intensities and sun visibility
 }
 
@@ -140,7 +141,7 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 	}
 	bg := w.Background
 	bg.A = 255
-	if r.TransparentBackground {
+	if r.TransparentBackground || w.Backdrop != nil {
 		bg = color.RGBA{}
 	}
 	draw.Draw(dst, b, image.NewUniform(bg), image.Point{}, draw.Src)
@@ -182,7 +183,32 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 			rig = &finite
 		}
 	}
+	var emitters []areaEmitter
+	var area areaSurface
+	r.areaSamples = r.areaSamples[:0]
+	r.detail.areaSamples = r.detail.areaSamples[:0]
+	if len(w.AreaLights) > 0 {
+		if !(w.Style == Daylight || w.Style == Studio) {
+			studio = newStudioView(v)
+		}
+		var err error
+		emitters, err = w.areaEmitters(seconds, &studio, &r.detail.projector)
+		if err != nil {
+			return err
+		}
+		area = areaSurface{view: &studio, eye: studio.local(v.eye), transfer: daylightTransfer()}
+		r.areaSamples = slices.Grow(r.areaSamples, width*height)[:width*height]
+		clear(r.areaSamples)
+		r.detail.areaSamples = slices.Grow(r.detail.areaSamples, len(r.detail.cells))[:len(r.detail.cells)]
+		clear(r.detail.areaSamples)
+	}
 	for i := range w.Objects {
+		area.lights = area.lights[:0]
+		for j := range emitters {
+			if w.AreaLights[j].Power > 0 && w.AreaLights[j].includes(i) {
+				area.lights = append(area.lights, emitters[j])
+			}
+		}
 		r.currentID = i + 1
 		if len(r.detail.cells) > 0 {
 			r.detail.weight = float32(r.detail.weights[i])
@@ -216,9 +242,10 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 				// Integrate an upper sky hemisphere and a lower ground hemisphere.
 				src.light = .54*(.5+.5*n.Y) + .46*src.sun
 			}
-			if studioSurface || rig != nil {
+			if studioSurface || rig != nil || len(area.lights) > 0 {
 				src.studioNormal = studio.local(n)
-			} else if isMetalFinish(o.Finish) {
+			}
+			if !studioSurface && rig == nil && isMetalFinish(o.Finish) {
 				half := v.eye.sub(worldPos).unit().add(v.sun).unit()
 				// A broad Blinn highlight survives vertex sampling on low-poly screws.
 				s := max(0, n.dot(half))
@@ -233,6 +260,9 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 			r.vertices[j] = pt
 		}
 		paint := material(w.Style, o.Texture, o.Color, sources != nil)
+		if len(area.lights) > 0 {
+			paint.area = &area
+		}
 		paint.finish = o.Finish
 		paint.plain = o.Finish == "" && o.Texture == Solid && o.BaseColorTexture == nil
 		if isMetalFinish(o.Finish) {
@@ -306,7 +336,13 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 	if sources != nil {
 		sources.resolve(dst, r.depth, r.daylightSamples)
 	}
+	if len(r.areaSamples) > 0 {
+		resolveArea(dst, r.areaSamples)
+	}
 	r.detail.resolve(dst, v, shadows, sources)
+	if w.Backdrop != nil && !r.TransparentBackground {
+		w.compositePanorama(dst, v)
+	}
 	if w.Style == Cartoon {
 		r.ink(dst)
 	}
@@ -417,6 +453,7 @@ type palette struct {
 	grain                           *noiseLattice
 	brush                           *brushedSurface
 	studio                          *studioView
+	area                            *areaSurface
 	rig, metalRig                   *studioRig
 }
 
@@ -556,6 +593,9 @@ func (r *Renderer) triangle(dst *image.RGBA, paint *palette, a, b, c sample) {
 							span.reset(rig, x, y, x1, u, v, ux, vx, q, &a, &b, &c, dnB, dnC)
 						}
 						col = span.color(rig, col, x)
+					}
+					if len(r.areaSamples) > 0 {
+						r.areaSamples[zi] = shader.areaResponse(x, y, u, v, q, col)
 					}
 					k := y*dst.Stride + x*4
 					copy(dst.Pix[k:k+4], []byte{col.R, col.G, col.B, 255})

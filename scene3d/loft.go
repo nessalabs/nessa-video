@@ -82,13 +82,17 @@ func NewLoft(sections []LoftSection, sides int, base color.RGBA, paints []LoftPa
 	}
 	angularPaint := paintBands(angles, "angle", paints)
 	axialPaint := paintBands(zs, "z", paints)
+	rims := &meshRims{sections: make([]rimSection, len(sections)), angles: angles}
+	for i, s := range sections {
+		rims.sections[i] = rimSection{s.Z, s.RadiusX, s.RadiusY}
+	}
 	materials := map[color.RGBA]*Mesh{}
 	var parts []ModelPart
 	meshFor := func(c color.RGBA) *Mesh {
 		if m := materials[c]; m != nil {
 			return m
 		}
-		m := new(Mesh)
+		m := &Mesh{rims: rims}
 		materials[c] = m
 		parts = append(parts, ModelPart{Mesh: m, Color: c})
 		return m

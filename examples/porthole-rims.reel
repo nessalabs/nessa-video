@@ -1,0 +1,40 @@
+video "Porthole casting · one rim, three meshes"
+  size 1200x600 fps 24
+
+material bronze finish=brushed-metal color=#BB975E
+material enamel finish=metal color=#195064
+material glass finish=metal color=#25677D
+
+part witness
+  landmark center at=0,0,0
+  sphere scale=.065 color=#FF6339
+
+part port facets=16
+  lathe name=casting sides={facets} rotate=90,0,0 material=bronze
+    point .68 -.08
+    point .84 -.08
+    point .87 -.02
+    point .83 .06 name=lip
+    point .74 .065
+    point .69 .035
+    point .68 -.08
+    paint y=-.02,.015 color=#6E624C
+  sphere at=0,0,-.016 scale=1.43,1.43,.12 material=glass
+  sphere at=-.22,.29,.040 scale=.33,.058,.014 rotate=0,0,26 color=#86B1B8
+  sphere at=-.36,.17,.039 scale=.12,.027,.014 rotate=0,0,37 color=#6EA1AD
+  radial count=8 axis=z
+    cylinder at=0,.782,.070 rotate=90,0,0 scale=.062,.018,.062 material=bronze
+    box at=0,.782,.081 scale=.036,.008,.004 rotate=0,0,22 color=#806641
+  landmark pin on=casting rim=lip angle=142
+  use witness as=marker snap=pin
+
+scene ports 3s
+  world style=studio bg=#1B343C light=-.4,.8,.8
+    camera eye=0,.18,8.6 target=0,.10,0 fov=25 orbit=3
+    box at=0,0,-.22 scale=10,5,.23 material=enamel
+    use port as=coarse at=-2.14,0,0 facets=8
+    use port as=medium facets=24
+    use port as=fine at=2.14,0,0 facets=64
+    callout "8 sides" target=coarse.pin offset=0,-90
+    callout "24 sides" target=medium.pin offset=0,-90
+    callout "64 sides" target=fine.pin offset=0,-90

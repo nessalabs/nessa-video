@@ -38,14 +38,13 @@ part blossom tint=#E46F5A
   landmark throat on=corolla bounds=.5,.83,.5
 
 part stalk
-  path stem
+  tube radius=.025 sides=10 color=#6D8967
     point .21 -2.45 -.21
     point .18 -1.74 -.16
     point .14 -1.13 -.10
     point .02 -.54 -.05
     point .11 -.08 -.01
     point 0 0 0
-  tube path=stem radius=.025 sides=10 color=#6D8967
   use leaf at=.10,-1.02,-.08 rotate=32,14,4 scale=1.28
   use leaf at=.06,-.74,-.07 rotate=23,163,-8 scale=1.07 tint=#669470
   use leaf at=.032,-.44,-.035 rotate=18,-28,-5 scale=.66 tint=#8CA479
@@ -54,12 +53,11 @@ part stalk
   use blossom as=flower
 
 part distant-sprig
-  path stem
+  tube radius=.014 sides=8 color=#95AA94
     point 0 -.85 0
     point -.14 -.15 0
     point -.30 .40 .02
     point -.48 .67 .04
-  tube path=stem radius=.014 sides=8 color=#95AA94
   use leaf at=-.06,-.49,0 scale=.80 tint=#9FB69B
   use leaf at=-.17,-.05,0 rotate=20,168,0 scale=.70 tint=#AFC0A1
   use leaf at=-.28,.30,0 rotate=5,15,-12 scale=.62 tint=#AFC0A1

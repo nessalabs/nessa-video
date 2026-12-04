@@ -102,6 +102,10 @@ func (m *imageMap) minifying(u, v, q float64, du, dv, dq [2]float64) bool {
 }
 
 func (m *imageMap) sample(u, v float64, level int, nearest bool) color.RGBA {
+	return m.sampleLight(u, v, m.light[level], nearest)
+}
+
+func (m *imageMap) sampleLight(u, v float64, l imageLight, nearest bool) color.RGBA {
 	img := m.img
 	x0, x1, fx := texelAxis(u, img.Rect.Dx(), m.s)
 	y0, y1, fy := texelAxis(v, img.Rect.Dy(), m.t)
@@ -127,6 +131,5 @@ func (m *imageMap) sample(u, v float64, level int, nearest bool) color.RGBA {
 		}
 		return uint32(value)
 	}
-	l := m.light[level]
 	return color.RGBA{uint8(min(255, (filter(0, m.tint.R)*l.gain+l.r+128)>>8)), uint8(min(255, (filter(1, m.tint.G)*l.gain+l.g+128)>>8)), uint8(min(255, (filter(2, m.tint.B)*l.gain+l.b+128)>>8)), 255}
 }

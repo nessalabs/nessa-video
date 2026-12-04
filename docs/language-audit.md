@@ -124,3 +124,26 @@ Run `go run ./scripts/language-audit --help` to compare form counts across examp
 2. Count each submission and its shared modules separately. Identify repeated calculations and cite the source scene.
 3. Try the smaller spelling on a copy. Edit the prop scale, socket or timing, measure the contact, and have a viewer compare anonymized clips.
 4. Record the brief, counts, visible result and decision here. Keep an existing form, move a recipe into the library or propose syntax for a relationship that the available forms cannot reliably express.
+
+## December 4 · Paths used by one tube
+
+Across 72 example files before this change, authors wrote 24 named paths and 12 tubes. Ten of those tubes, spread across six files, were the only literal consumer of their path. They included a sleeve on the heart, two forearms, flower stems, roof seams, a branch and a lamp cord. In the pulmonary-flow and signal-cable examples, the traveler and tube share a centerline; both retain their named path.
+
+A one-off tube now owns its point rows directly. Agents can give the tube a name when a landmark needs a particular rim or knot. A shared centerline still accepts independent tube, motion and landmark consumers. [Tube reference](../skills/reel/references/3d.md)
+
+```reel
+tube name=handle radius=.04 sides=16
+  point 0 0 0
+  point .2 .4 0
+  point .5 .4 0
+landmark tip on=handle end=end angle=90
+```
+
+Converting the ten sites removed ten path declarations and 77 o200k_base tokens, from 99,425 to 99,348 across the six complete files. The task lamp exported 108 frames at 960 × 540 in each form. All 108 decoded frames matched, with video SHA-256 `bb8e5017284a981d99d9fd370cffd73255afa3d732d2656c1a8cc395a57df95b`. Resolver tests check the rim on an animated view with an overridden bend prop. These measurements describe authored source and output equality. They do not measure how long a new agent takes to model a lamp. [Lamp source](../examples/material-studies/task-lamp.reel) · [Rim regression](../internal/resolve/inline_tube_test.go)
+
+Recheck future examples with the commands below. The inventory looks for literal references among siblings and their placement instructions. Bindings supplied by variables or part parameters need manual review before simplifying a module.
+
+```sh
+go run ./scripts/language-audit -sites 'tube single-use named path' examples
+go run ./scripts/language-audit -sites 'tube inline points' examples
+```

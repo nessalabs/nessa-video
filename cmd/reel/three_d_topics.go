@@ -1,6 +1,40 @@
 package main
 
 var guide3DTopics = map[string]string{
+	"tube": `Draw an open round tube from a series of points in metres.
+
+  tube name=handle radius=.04 sides=16
+    point 0 0 0
+    point .2 .4 0
+    point .5 .4 0
+  landmark tip on=handle end=end angle=90
+
+If another object follows this route, put the points under path route and use
+tube path=route. Both forms interpolate the same centerline and support rim
+landmarks, opening, color and named materials. Each tube has one path source.
+`,
+	"rim": `Anchor a label, marker or joint to the polygon an agent actually rendered.
+
+  lathe name=casting sides=12
+    point .78 -.09
+    point .92 .03
+    point .87 .09 name=lip
+  landmark pointer on=casting rim=lip angle=28
+  callout "Cast rim" target=pointer
+
+Name any lathe point or loft section with name=ID. The landmark follows that
+row after other rows are inserted, paint changes, or sides changes. angle is in
+degrees (default 0). On a lathe, 0 points to +Z and 90 to +X. On a loft, 0
+points to +X and 90 to +Y, measured before the two ellipse radii are applied.
+Between samples the point lands on the straight mesh edge. A lathe cutaway
+rejects angles beyond its retained arc. A zero-radius tip has no rim.
+
+rim=start and rim=end select the first and last authored rows. rim=row:N selects
+a one-based row. On a lathe, top and bottom select the outer edge at maximum
+and minimum Y. Each material of a painted shape shares the same authored rim.
+Place or animate the enclosing part to carry its landmark, marker and label.
+See examples/porthole-rims.reel.
+`,
 	"sweep": `Bend a custom cross-section along a named path in the same world or part.
 
   path rail
@@ -45,6 +79,27 @@ and sky-color sets the broad fill. Colors are six-digit sRGB. Omit either for it
 preset hue. Each intensity ranges from 0 (off) to 16, with 1 as preset power.
 In native, specifying any source control selects separate sun and sky shading.
 bg sets the visible backdrop. These controls work in native and Cycles renders.
+For scenery behind the meshes, use world backdrop="skies/dawn.jpg". A 2:1
+equirectangular JPEG or PNG (up to 16,777,216 pixels) wraps around the camera.
+Image center faces -Z, the right quarter faces +X, the left quarter faces -X,
+the seam faces +Z and the top is +Y. Camera rotation changes the view. Lighting still comes from the
+authored lights. Transparent PNG pixels reveal bg; transparent Float hides
+the entire background.
+
+Aim a rectangular lamp at a placed component in any world style:
+
+  world style=studio
+    area-light door-fill at=-2,4,3 aim=front-door width=2 height=1 power=80 color=#FFE8D2 only=@aim
+    use doorway as=front-door
+
+Position, width and height are in metres. Power is total radiant watts (default
+100), size defaults to 1 x 1, and color defaults to white. aim follows the
+world-space bounds center of one component at each frame. only=@aim lights
+that component and its descendants. Omit only to light everything, or select
+other receivers by part name, instance alias, inspect label or exact 3d/... path.
+Native samples four points on the rectangle for diffuse fill with angular and
+distance falloff. Its sun shadows are independent. Cycles traces the rectangle's
+shadows, reflections and indirect light. Linking limits direct illumination.
 `,
 	"material": `Give a surface a name so several parts can share its tint and finish.
 For common surfaces, import any of these bundled names at the top of the file:

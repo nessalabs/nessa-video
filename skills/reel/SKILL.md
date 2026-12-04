@@ -14,6 +14,8 @@ for the cognitive-load rules behind these guidelines.
 
 For a 3D assembly, define each repeated `part` once and place it with `use`. A scene can import a named part from another `.reel` file. Use `loft` for a hull drawn from cross-sections and `lathe` for a revolved profile. For an imported model, put glTF JSON or base64 GLB in a tagged block under `mesh`. Three.js geometry and OBJ can also be authored inline. For a silent physics lesson, start with a prediction, then show it with a pendulum or bouncing object. [3D reference](references/3d.md)
 
+When revising a multi-shot video, run `reel impact --save before.json film.reel` before editing. After the edit, `reel impact --since before.json --json film.reel` returns only the affected shots and their first timeline frames. Pass a reported time to `reel inspect --at SECONDS film.reel` to review the shot. Impact checks resolved geometry, animation, shading and drawing commands without rendering the video. A shot can be flagged even when an edited object is hidden. See `reel impact --help` for audio and export settings.
+
 ## How to tell an interactive-feeling story
 
 A linear video feels interactive when the viewer is constantly predicting what
