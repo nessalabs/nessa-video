@@ -41,6 +41,7 @@ type Style uint8
 const (
 	Cartoon Style = iota
 	Clay
+	Studio // smooth shading with studio reflections on named metal and wood finishes
 )
 
 // Cadence samples motion on a continuous clock or on twelves (12 poses per second).
@@ -127,7 +128,7 @@ func (w *World) validate() error {
 	if w.FreezeAt != nil && (!representable(*w.FreezeAt) || *w.FreezeAt < 0) {
 		return fmt.Errorf("freeze time must be finite and nonnegative")
 	}
-	if w.Style > Clay || w.Cadence > StopMotion {
+	if w.Style > Studio || w.Cadence > StopMotion {
 		return fmt.Errorf("unknown 3D style or motion cadence")
 	}
 	for i := range w.Objects {

@@ -20,6 +20,9 @@ surface. Wood adds grain in the object's local frame. Metal catches highlights
 as the view moves. Omit finish for the ordinary surface response. An explicit
 color= on geometry overrides its tint and keeps the selected finish.
 Material names supplied as part props must be in scope in the geometry's file.
+For a native studio-lit preview, set style=studio on the world. Metal picks up
+bright studio lights and wood gets a softer sheen as the camera orbits.
+Try reel render --audio examples/music-box/score.wav examples/music-box-blue.reel.
 Use reel render --renderer cycles FILE for physically traced light, reflections
 and shadows in Blender. Set --samples 32 for quality or --scale .5 --samples 8
 for a draft. Both renderers use the same named materials and evaluated poses.

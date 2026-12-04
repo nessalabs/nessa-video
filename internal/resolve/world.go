@@ -128,8 +128,10 @@ func (r *resolver) world(n *script.Node) *scene3d.World {
 		case "cartoon":
 		case "clay":
 			w.Style = scene3d.Clay
+		case "studio":
+			w.Style = scene3d.Studio
 		default:
-			p.bad("style", "use cartoon or clay")
+			p.bad("style", "use cartoon, clay or studio")
 		}
 	}
 	if motion, ok := n.Prop("motion"); ok {

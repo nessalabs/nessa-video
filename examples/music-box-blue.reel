@@ -5,7 +5,7 @@ video "Nocturne in blue"
   size 1280x720 fps 24
 
 scene nocturne 5s
-  world style=clay bg=#505C61 light=-.4,1,.65 shadows=6
+  world style=studio bg=#505C61 light=-.4,1,.65 shadows=6
     box at=0,-.10,0 scale=240,.20,240 color=#505C61
     use casework as=cabinet surface=blue-wood
     use mechanism as=movement

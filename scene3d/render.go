@@ -48,7 +48,7 @@ type view struct {
 	cx, cy, focal                float64
 }
 type cameraVertex struct {
-	p                  Vec
+	p, studioNormal    Vec
 	light, u, v, gloss float64
 }
 type corner struct {
@@ -58,7 +58,10 @@ type corner struct {
 }
 
 // In screen space, depth and texture coordinates divided by Z are affine.
-type sample struct{ x, y, q, light, u, v, gloss float64 }
+type sample struct {
+	x, y, q, light, u, v, gloss float64
+	studioNormal                Vec
+}
 
 const near = .05
 
@@ -69,7 +72,11 @@ func (v view) cameraPoint(world Vec) Vec {
 
 func (v view) project(a cameraVertex) sample {
 	q := 1 / a.p.Z
-	return sample{v.cx + a.p.X*v.focal*q, v.cy - a.p.Y*v.focal*q, q, a.light, a.u * q, a.v * q, a.gloss * q}
+	return sample{
+		x: v.cx + a.p.X*v.focal*q, y: v.cy - a.p.Y*v.focal*q, q: q,
+		light: a.light, u: a.u * q, v: a.v * q, gloss: a.gloss * q,
+		studioNormal: a.studioNormal.mul(q),
+	}
 }
 
 // cameraAt uses the pose clock for both the tracked instance and the orbit.
@@ -141,6 +148,10 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 	} else {
 		r.illumination = r.illumination[:0]
 	}
+	var studio studioView
+	if w.Style == Studio {
+		studio = newStudioView(v)
+	}
 	for i := range w.Objects {
 		r.currentID = i + 1
 		o := &w.Objects[i]
@@ -156,6 +167,7 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 		if w.ShadowSpan > 0 {
 			r.shadow.vertices = slices.Grow(r.shadow.vertices[:0], len(mesh.vertices))[:len(mesh.vertices)]
 		}
+		studioSurface := w.Style == Studio && (o.Finish == "metal" || o.Finish == "wood")
 		for j, a := range mesh.vertices {
 			worldPos := m.apply(a.Position).add(at)
 			if w.ShadowSpan > 0 {
@@ -163,7 +175,9 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 			}
 			n := normal.apply(a.Normal).unit()
 			src := cameraVertex{p: v.cameraPoint(worldPos), light: (n.dot(v.sun) + 1) * .5, u: a.U, v: a.V}
-			if o.Finish == "metal" {
+			if studioSurface {
+				src.studioNormal = studio.local(n)
+			} else if o.Finish == "metal" {
 				half := v.eye.sub(worldPos).unit().add(v.sun).unit()
 				// A broad Blinn highlight survives vertex sampling on low-poly screws.
 				s := max(0, n.dot(half))
@@ -179,6 +193,9 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 		}
 		paint := material(w.Style, o.Texture, o.Color)
 		paint.finish = o.Finish
+		if studioSurface {
+			paint.studio = &studio
+		}
 		if paint.finish == "wood" {
 			// Grain runs along local X; its cross-grain varies on both the top
 			// and side faces. Rotation and camera motion carry it with the mesh.
@@ -229,7 +246,13 @@ func (r *Renderer) drawFace(dst *image.RGBA, paint *palette, v view, a, b, c *co
 }
 
 func (from cameraVertex) lerp(to cameraVertex, t float64) cameraVertex {
-	return cameraVertex{from.p.add(to.p.sub(from.p).mul(t)), from.light + t*(to.light-from.light), from.u + t*(to.u-from.u), from.v + t*(to.v-from.v), from.gloss + t*(to.gloss-from.gloss)}
+	return cameraVertex{
+		p:            from.p.add(to.p.sub(from.p).mul(t)),
+		studioNormal: from.studioNormal.add(to.studioNormal.sub(from.studioNormal).mul(t)),
+		light:        from.light + t*(to.light-from.light),
+		u:            from.u + t*(to.u-from.u), v: from.v + t*(to.v-from.v),
+		gloss: from.gloss + t*(to.gloss-from.gloss),
+	}
 }
 
 // Slice a crossing triangle before projection. Both the shadow map and the
@@ -301,6 +324,7 @@ type palette struct {
 	colors        [2][128]color.RGBA
 	finish        string
 	along, across grainAxis
+	studio        *studioView
 }
 
 func material(style Style, texture Texture, base color.RGBA) palette {
@@ -362,6 +386,7 @@ func (r *Renderer) triangle(dst *image.RGBA, paint *palette, a, b, c sample) {
 		}
 		du, dv, dq = grad(a.u, b.u, c.u), grad(a.v, b.v, c.v), grad(a.q, b.q, c.q)
 	}
+	dnB, dnC := b.studioNormal.sub(a.studioNormal), c.studioNormal.sub(a.studioNormal)
 	for y := y0; y <= y1; y++ {
 		u, v := rowU, rowV
 		for x := x0; x <= x1; x++ {
@@ -399,11 +424,19 @@ func (r *Renderer) triangle(dst *image.RGBA, paint *palette, a, b, c sample) {
 						}
 						col = tex.sample(tu, tv, level, nearest)
 					}
-					switch paint.finish {
-					case "wood":
+					if paint.finish == "wood" {
 						z := 1 / q
 						col = woodColor(col, paint.along.at(x, y, z), paint.across.at(x, y, z))
-					case "metal":
+					}
+					if s := paint.studio; s != nil {
+						n := a.studioNormal.add(dnB.mul(u)).add(dnC.mul(v))
+						reflection := s.env.sample(n, s.ray(x, y))
+						if paint.finish == "metal" {
+							col = studioMetal(col, reflection)
+						} else {
+							col = studioWood(col, reflection)
+						}
+					} else if paint.finish == "metal" {
 						gloss := (a.gloss + u*(b.gloss-a.gloss) + v*(c.gloss-a.gloss)) / q
 						col = metalColor(col, gloss)
 					}

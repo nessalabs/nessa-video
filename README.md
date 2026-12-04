@@ -69,7 +69,9 @@ bin/reel render --renderer native --audio examples/music-box/score.wav -o native
 bin/reel render --renderer cycles --samples 32 --audio examples/music-box/score.wav -o cycles.mp4 examples/music-box-blue.reel
 ```
 
-The `.reel` file chooses each material's finish and sRGB tint. Native draws wood grain and view-dependent metal highlights. Cycles builds a coated wood shader and brushed metal shader in Blender, lights the shot with area lights and traces reflections and shadows. The camera and all motion come from the same Reel timeline. Use `--scale 0.5 --samples 8` for a quick Cycles draft. [Blue scene](examples/music-box-blue.reel) · [Score generator](examples/music-box/score.py) · [Cycles shaders](internal/cycles/materials.py)
+The `.reel` file chooses each material's finish and sRGB tint. The blue scene selects `world style=studio` for native reflections. Watch the light stripe on the brass drum as the camera orbits. The cabinet uses the same lights for a softer sheen over its wood grain. Cycles builds a coated wood shader and brushed metal shader in Blender, lights the shot with area lights and traces reflections and shadows. The camera and all motion come from the same Reel timeline. Use `--scale 0.5 --samples 8` for a quick Cycles draft. [Blue scene](examples/music-box-blue.reel) · [Score generator](examples/music-box/score.py) · [Cycles shaders](internal/cycles/materials.py)
+
+![Matched brass drum close-ups with the native clay and studio styles](docs/images/music-box-native-studio.jpg)
 
 A named landmark can sit on a real mesh edge, a triangle, a tube or the intersection of two segments. `snap=table.center pin=hole aim=tip toward=table.edge` seats one point and aligns a direction. Inspect the gaps in world coordinates while the shot plays. [Tilting jig](examples/align-joints.reel) · [Repaired heart](examples/heart-references.reel) · [Design and experiment results](docs/world-authoring.md)
 
