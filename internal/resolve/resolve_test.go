@@ -523,3 +523,18 @@ func TestManyMarksTightenFolding(t *testing.T) {
 		}
 	}
 }
+
+func TestPhononSpeaksInMicahUnlessNamed(t *testing.T) {
+	for script, want := range map[string]string{
+		"video \"v\"\n  voice phonon\nscene a 1s\n  box \"x\"\n":        "Micah",
+		"video \"v\"\n  voice phonon Harper\nscene a 1s\n  box \"x\"\n": "Harper",
+	} {
+		res := Script(script)
+		if res.Diags.HasErrors() {
+			t.Fatal(res.Diags)
+		}
+		if got := res.Video.Voice.ID; got != want {
+			t.Fatalf("voice = %q, want %q", got, want)
+		}
+	}
+}

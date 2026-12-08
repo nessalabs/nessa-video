@@ -28,7 +28,7 @@ Then everything is available from the CLI, with no repository needed:
 
 For narrated 3D on a Mac, `reel float FILE` plays the model above the desktop and closes at the end. Use `--timeout 12s` to dismiss it earlier, even while paused. The heart lesson is a runnable example. [Human heart](../../examples/human-heart.reel)
 
-`voice phonon` narrates with the built-in local voice (Harper); nothing
+`voice phonon` narrates with the built-in local voice (Micah); nothing
 needs to be set up. The first narrated render on a machine unpacks the
 voice model into the user cache, about 63 MB.
 
@@ -113,7 +113,7 @@ Needs Go (version in `go.mod`), a Rust toolchain (rustup.rs) and x264
 
 ```sh
 make build          # bin/reel: x264 and the Phonon voice linked statically,
-                    # the voice model and the Harper voice embedded (~93 MB)
+                    # the voice model and the Micah and Harper voices embedded (~93 MB)
 make build BUNDLE=0 # leave the model out; it downloads on first narrated render
 make dev            # quick build, x264 linked dynamically, no local voice
 make test           # go test ./...
@@ -127,7 +127,7 @@ revisions. `VERSION=` sets what `reel version` prints; it defaults to
 
 ## Narration
 
-- `voice phonon` (default voice Harper, or `voice phonon NAME`) runs
+- `voice phonon` (default voice Micah, or `voice phonon NAME`) runs
   Gradium's Phonon 31M model locally. Release builds carry it; the first
   narrated render copies it into `~/Library/Caches/reel/phonon` (macOS).
 - `voice elevenlabs VOICE_ID` uses ElevenLabs. The key comes from

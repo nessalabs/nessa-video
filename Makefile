@@ -12,7 +12,7 @@ VERSION     ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo 
 PHONON_DIR := internal/voice/phonon/native
 PHONON_LIB := $(CURDIR)/$(PHONON_DIR)/target/release/libreel_phonon.a
 
-# BUNDLE=1 (the default) puts the Phonon checkpoint and the Harper voice
+# BUNDLE=1 (the default) puts the Phonon checkpoint and the Micah and Harper voices
 # inside the binary, so narration works offline from the first run.
 BUNDLE        ?= 1
 PHONON_BUNDLE := internal/voice/phonon/bundle
@@ -20,6 +20,7 @@ HF            := https://huggingface.co
 MODEL_REV     := 92741c5b07d085ff840e26fea8ce43110b87852f
 VOICES_REV    := da6c9ec0d47be8df5c87c730a3aa97187f3229c3
 BUNDLE_FILES  := config.json tokenizer.json model.q8.gguf default-voice.safetensors
+BUNDLE_VOICES := Micah Harper
 TAGS          := phonon$(if $(filter 1,$(BUNDLE)), phononbundle)
 
 .PHONY: build dev web test test-phonon check-static phonon bundle
@@ -34,9 +35,9 @@ bundle:
 	@mkdir -p $(PHONON_BUNDLE)/voices
 	@for f in $(BUNDLE_FILES); do test -s $(PHONON_BUNDLE)/$$f || \
 	  curl -fsSL -o $(PHONON_BUNDLE)/$$f $(HF)/gradium/phonon-31m-en/resolve/$(MODEL_REV)/$$f || exit 1; done
-	@test -s $(PHONON_BUNDLE)/voices/Harper.safetensors || \
-	  curl -fsSL -o $(PHONON_BUNDLE)/voices/Harper.safetensors \
-	  $(HF)/gradium/phonon-voices/resolve/$(VOICES_REV)/$$(curl -fsSL $(HF)/gradium/phonon-voices/resolve/$(VOICES_REV)/voices.jsonl | grep '"name": *"Harper"' | sed -n 's/.*"filename": *"\([^"]*\)".*/\1/p')
+	@for v in $(BUNDLE_VOICES); do test -s $(PHONON_BUNDLE)/voices/$$v.safetensors || \
+	  curl -fsSL -o $(PHONON_BUNDLE)/voices/$$v.safetensors \
+	  $(HF)/gradium/phonon-voices/resolve/$(VOICES_REV)/$$(curl -fsSL $(HF)/gradium/phonon-voices/resolve/$(VOICES_REV)/voices.jsonl | grep "\"name\": *\"$$v\"" | sed -n 's/.*"filename": *"\([^"]*\)".*/\1/p') || exit 1; done
 
 build: phonon $(if $(filter 1,$(BUNDLE)),bundle)
 	@test -n "$(X264_LIB)" || (echo "libx264.a not found; install x264 or set X264_LIB" && exit 1)

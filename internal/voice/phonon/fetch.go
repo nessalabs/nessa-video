@@ -2,7 +2,7 @@
 // (huggingface.co/gradium/phonon-31m-en, Apache-2.0), run on the CPU by a
 // small Rust wrapper around the ptts runtime that cgo links into reel.
 //
-// Release builds carry the pinned checkpoint and the Harper voice inside
+// Release builds carry the pinned checkpoint and the Micah and Harper voices inside
 // the binary (see bundle.go) and copy them into the cache on first use.
 // Other builds, and other voices, download them into the cache on the
 // first narrated render, and after that everything runs offline. model= on the voice line points at a

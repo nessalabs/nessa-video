@@ -116,7 +116,7 @@ for every built-in kind, step, and property.
   `recover`, and `carry=`.
 - **Numbers & math:** bar/line charts and `timeline` animated via `set`,
   `sort`, `mark`, and `play`; `plot` blocks for curves, `zoom`, and `note`.
-- **Narration & sizing:** Use `voice phonon Harper` for local offline speech
+- **Narration & sizing:** Use `voice phonon` (Micah) for local offline speech
   (or `voice elevenlabs VOICE_ID` with `ELEVENLABS_API_KEY` from the
   environment or `.env`, never hardcoded). Set `size 1080x1920` for phone
   videos.

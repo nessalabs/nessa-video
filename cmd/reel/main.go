@@ -82,7 +82,7 @@ light; play #cb for=4s runs its countdown; move #e first reorders a list.
 See examples/systems.reel and reel ref.
 
 Narration: put "voice phonon" under the video line to narrate with the
-built-in local voice (Harper; no account or network needed), or
+built-in local voice (Micah; no account or network needed), or
 "voice elevenlabs VOICE_ID" with ELEVENLABS_API_KEY set or in a .env file.
 
 Data moves too: "set #chart /checkout=240" eases a bar and counts its label,
