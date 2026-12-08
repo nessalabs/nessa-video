@@ -189,6 +189,10 @@ func Pendulum(pivot Vec, length, angle, radius float64, col color.RGBA, texture 
 	return []Object{rod, bob}
 }
 
+func (o *Object) hidden(t float64) bool {
+	return o.placement != nil && o.placement.hidden(t)
+}
+
 func (o Object) pose(t, gravity float64) (Vec, basis) {
 	sceneTime := t
 	t = max(0, t-o.Release)

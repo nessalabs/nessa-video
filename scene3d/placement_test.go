@@ -94,3 +94,67 @@ func TestNestedPoseTracksAnimateInInstanceSpace(t *testing.T) {
 		}
 	}
 }
+
+func TestPoseKeysEaseHopAndHide(t *testing.T) {
+	base, _ := NewPlacement(Vec{}, Vec{}, 1, "")
+	track, err := base.WithPoses([]PoseKey{
+		{Seconds: 0},
+		{Seconds: 2, At: Vec{X: 4}, Ease: EaseOut, Hop: 1},
+		{Seconds: 3, At: Vec{X: 4}, Hidden: true},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	o, err := track.Apply(NewObject(Primitive("box")))
+	if err != nil {
+		t.Fatal(err)
+	}
+	at, _ := o.pose(1, 0)
+	if math.Abs(at.X-3.5) > 1e-12 || math.Abs(at.Y-1) > 1e-12 {
+		t.Fatalf("halfway through an eased hop got %v, want x 3.5 and y 1", at)
+	}
+	at, _ = o.pose(2, 0)
+	if at != (Vec{X: 4}) {
+		t.Fatalf("hop must land on the key, got %v", at)
+	}
+	for _, tc := range []struct {
+		t    float64
+		want bool
+	}{{0, false}, {2.9, false}, {3, true}, {9, true}} {
+		if got := o.hidden(tc.t); got != tc.want {
+			t.Fatalf("hidden at %gs = %v, want %v", tc.t, got, tc.want)
+		}
+	}
+}
+
+func TestHiddenComposesThroughNestedTracks(t *testing.T) {
+	base, _ := NewPlacement(Vec{}, Vec{}, 1, "")
+	inner, _ := base.WithPoses([]PoseKey{{Seconds: 0, Hidden: true}, {Seconds: 1}})
+	outer, _ := base.WithPoses([]PoseKey{{Seconds: 0}, {Seconds: 2, Hidden: true}})
+	o, err := inner.Apply(NewObject(Primitive("box")))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if o, err = outer.Apply(o); err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		t    float64
+		want bool
+	}{{.5, true}, {1.5, false}, {2, true}} {
+		if got := o.hidden(tc.t); got != tc.want {
+			t.Fatalf("hidden at %gs = %v, want %v", tc.t, got, tc.want)
+		}
+	}
+}
+
+func TestEaseCurvesKeepTheirEnds(t *testing.T) {
+	for e := EaseLinear; e <= EaseInOut; e++ {
+		if e.apply(0) != 0 || e.apply(1) != 1 {
+			t.Fatalf("ease %d moves its end points", e)
+		}
+	}
+	if !(EaseIn.apply(.5) < .5 && EaseOut.apply(.5) > .5 && EaseInOut.apply(.5) == .5) {
+		t.Fatal("ease curves have the wrong shape")
+	}
+}
