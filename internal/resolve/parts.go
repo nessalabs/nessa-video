@@ -233,11 +233,11 @@ func (p worldProps) withPoses(placement *scene3d.Placement) *scene3d.Placement {
 			return nil
 		}
 		key := worldProps{child, p.r}
-		key.propertyKeys("at rotate")
+		key.propertyKeys("at rotate ease hop hidden")
 		key.uniqueProps()
 		key.noChildren()
 		if len(child.Args) != 1 || len(child.Props) == 0 || child.With {
-			p.r.diags.Errorf(child.Pos, "use pose 1s at=0,1,0 or pose 1s rotate=0,0,90", "pose needs a scene time and transform")
+			p.r.diags.Errorf(child.Pos, "use pose 1s at=0,1,0, rotate=0,0,90 or hidden=true", "pose needs a scene time and transform")
 			return nil
 		}
 		t, ok := p.r.duration(child.Args[0].Text, child.Args[0].Pos, false)
@@ -248,13 +248,42 @@ func (p worldProps) withPoses(placement *scene3d.Placement) *scene3d.Placement {
 			p.r.diags.Errorf(child.Pos, "give each pose a later scene time", "pose times must increase")
 			return nil
 		}
-		keys = append(keys, scene3d.PoseKey{Seconds: t.Seconds(), At: key.vec("at", scene3d.Vec{}), Rotate: key.vec("rotate", scene3d.Vec{})})
+		keys = append(keys, scene3d.PoseKey{
+			Seconds: t.Seconds(),
+			At:      key.vec("at", scene3d.Vec{}),
+			Rotate:  key.vec("rotate", scene3d.Vec{}),
+			Ease:    key.ease(),
+			Hop:     key.number("hop", 0, -100, 100),
+			Hidden:  key.flag("hidden"),
+		})
 	}
 	result, err := placement.WithPoses(keys)
 	if err != nil {
 		p.r.diags.Errorf(p.Pos, "check the pose times and transforms", "%s", err)
 	}
 	return result
+}
+
+var poseEases = map[string]scene3d.Ease{"linear": scene3d.EaseLinear, "in": scene3d.EaseIn, "out": scene3d.EaseOut, "in-out": scene3d.EaseInOut}
+
+func (p worldProps) ease() scene3d.Ease {
+	s, ok := p.Prop("ease")
+	if !ok {
+		return scene3d.EaseLinear
+	}
+	if e, ok := poseEases[s]; ok {
+		return e
+	}
+	p.bad("ease", "use linear, in, out or in-out")
+	return scene3d.EaseLinear
+}
+
+func (p worldProps) flag(key string) bool {
+	s, ok := p.Prop(key)
+	if ok && s != "true" && s != "false" {
+		p.bad(key, "use true or false")
+	}
+	return s == "true"
 }
 
 func (p *worldParts) use(ch *script.Node, scope map[string]*script.Node) partGeometry {

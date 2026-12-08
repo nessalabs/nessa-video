@@ -126,7 +126,7 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 	for i := range w.Objects {
 		r.currentID = i + 1
 		o := &w.Objects[i]
-		if o.Mesh == nil {
+		if o.Mesh == nil || o.hidden(seconds) {
 			continue
 		}
 		at, rot := o.pose(seconds, w.Gravity)
@@ -178,7 +178,7 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 	}
 	for i := range w.Objects {
 		o := &w.Objects[i]
-		if o.Trail > 0 && seconds > o.Release {
+		if o.Trail > 0 && seconds > o.Release && !o.hidden(seconds) {
 			r.drawTrail(dst, w, v, o, seconds)
 		}
 	}

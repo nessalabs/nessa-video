@@ -83,7 +83,7 @@ func (p *LayoutProjector) view(w *World, width, height int, seconds float64) (vi
 }
 
 func (p *LayoutProjector) include(g *projectedBounds, o *Object, camera view, t, gravity float64, width, height int) {
-	if len(o.Mesh.faces) == 0 {
+	if len(o.Mesh.faces) == 0 || o.hidden(t) {
 		return
 	}
 	projected, nearClipped := p.localBox(o.Mesh).project(o, camera, t, gravity)

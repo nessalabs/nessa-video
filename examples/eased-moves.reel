@@ -1,0 +1,25 @@
+video "Eased moves"
+  size 1920x1080 fps 30
+
+tokens
+  ink-2 #283A51
+  hi #673262
+  size-heading 38
+
+part crate color=#EDB73F
+  box scale=0.8 color={color}
+
+scene hop 6s
+  world style=clay bg=#DEF1EF light=-0.5,1,0.5 shadows=8
+    camera eye=0,3.2,9 target=0,0.6,0 fov=34
+    box at=0,-0.1,0 scale=8,0.2,3 color=#B4DCCC
+    use crate at=-3,0.4,0
+      pose 0s at=0,0,0
+      pose 1.5s at=3,0,0 ease=out hop=1.6 rotate=0,0,-90
+      pose 3s at=6,0,0 ease=in-out hop=1.6 rotate=0,0,-180
+      pose 4.5s at=6,0,0 rotate=0,0,-180 hidden=true
+    use crate at=-3,0.4,-1 color=#D95980
+      pose 0s at=0,0,0 hidden=true
+      pose 3s at=0,0,0
+      pose 5s at=6,0,0 ease=in-out
+  say "Each key says ==how it gets there==."

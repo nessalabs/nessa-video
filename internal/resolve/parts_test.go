@@ -257,3 +257,44 @@ func TestPartPoseKeysResolveAndMoveProjectedLayout(t *testing.T) {
 		}
 	}
 }
+
+func TestPartPoseKeysTakeEaseHopAndHidden(t *testing.T) {
+	script := partWorldHeader + `    part peg
+      box scale=0.2
+    part carriage travel=1 gone=true
+      use peg
+        pose 0s at=0,0,0
+        pose 2s at={travel},0,0 ease=in-out hop=0.5
+        pose 3s at={travel},0,0 hidden={gone}
+    use carriage travel=2
+`
+	res := Script(script)
+	if res.Diags.HasErrors() {
+		t.Fatal(res.Diags)
+	}
+	projector := &scene3d.LayoutProjector{}
+	shown, err := projector.Project(res.Video.Scenes[0].World, 640, 360, 2.5)
+	if err != nil || len(shown) != 1 || shown[0].W == 0 {
+		t.Fatalf("expected the peg on screen before it hides: %+v %v", shown, err)
+	}
+	gone, err := projector.Project(res.Video.Scenes[0].World, 640, 360, 3)
+	if err != nil || len(gone) != 1 || gone[0].W != 0 {
+		t.Fatalf("expected a hidden peg to cover nothing: %+v %v", gone, err)
+	}
+	for _, tc := range []struct{ old, new, want string }{
+		{"ease=in-out", "ease=wobble", `invalid ease="wobble"`},
+		{"hop=0.5", "hop=x", `invalid hop="x"`},
+		{"hidden={gone}", "hidden=maybe", `invalid hidden="maybe"`},
+	} {
+		result := Script(strings.ReplaceAll(script, tc.old, tc.new))
+		found := false
+		for _, d := range result.Diags {
+			if strings.Contains(d.Msg, tc.want) {
+				found = true
+			}
+		}
+		if !found {
+			t.Fatalf("expected %q: %v", tc.want, result.Diags)
+		}
+	}
+}

@@ -18,19 +18,46 @@ type Placement struct {
 }
 
 // PoseKey is a rigid transform in the instance's local axes at a scene time.
+// Ease and Hop shape the move that arrives at this key from the one before.
+// Hidden holds from this key until the next one.
 type PoseKey struct {
 	Seconds    float64
 	At, Rotate Vec
+	Ease       Ease
+	Hop        float64
+	Hidden     bool
+}
+
+type Ease uint8
+
+const (
+	EaseLinear Ease = iota
+	EaseIn
+	EaseOut
+	EaseInOut
+)
+
+func (e Ease) apply(x float64) float64 {
+	switch e {
+	case EaseIn:
+		return x * x * x
+	case EaseOut:
+		return 1 - (1-x)*(1-x)*(1-x)
+	case EaseInOut:
+		return x * x * (3 - 2*x)
+	}
+	return x
 }
 
 // WithPoses adds a local track to this instance. Translation and unwrapped
-// Euler angles interpolate linearly. The first and last poses are held.
+// Euler angles follow each key's ease, and a hop lifts local Y on a parabola
+// that peaks halfway through the move. The first and last poses are held.
 func (p *Placement) WithPoses(keys []PoseKey) (*Placement, error) {
 	if p == nil || len(keys) == 0 {
 		return nil, fmt.Errorf("pose track needs a placement and at least one key")
 	}
 	for i, k := range keys {
-		if !(k.Seconds >= 0) || !representable(k.Seconds) || !k.At.valid() || !k.Rotate.valid() || i > 0 && k.Seconds <= keys[i-1].Seconds {
+		if !(k.Seconds >= 0) || !representable(k.Seconds) || !k.At.valid() || !k.Rotate.valid() || k.Ease > EaseInOut || !representable(k.Hop) || i > 0 && k.Seconds <= keys[i-1].Seconds {
 			return nil, fmt.Errorf("pose keys need finite transforms and increasing nonnegative times")
 		}
 	}
@@ -48,14 +75,28 @@ func (p *Placement) pose(t float64, at Vec, orient basis) (Vec, basis) {
 		key := keys[min(i, len(keys)-1)]
 		if i > 0 && i < len(keys) {
 			prev := keys[i-1]
-			mix := (t - prev.Seconds) / (key.Seconds - prev.Seconds)
+			linear := (t - prev.Seconds) / (key.Seconds - prev.Seconds)
+			mix := key.Ease.apply(linear)
 			key.At = prev.At.add(key.At.sub(prev.At).mul(mix))
+			key.At.Y += 4 * key.Hop * linear * (1 - linear)
 			key.Rotate = prev.Rotate.add(key.Rotate.sub(prev.Rotate).mul(mix))
 		}
 		r := rotation(key.Rotate)
 		at, orient = key.At.add(r.apply(at)), r.compose(orient)
 	}
 	return p.origin.add(p.axes.apply(at.mul(p.scale))), p.axes.compose(orient)
+}
+
+func (p *Placement) hidden(t float64) bool {
+	if p.inner != nil && p.inner.hidden(t) {
+		return true
+	}
+	keys := p.keys
+	if len(keys) == 0 {
+		return false
+	}
+	i := sort.Search(len(keys), func(i int) bool { return keys[i].Seconds > t })
+	return keys[max(i-1, 0)].Hidden
 }
 
 // NewPlacement creates a frame that first scales and mirrors local coordinates,
