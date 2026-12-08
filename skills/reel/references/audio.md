@@ -1,11 +1,11 @@
 # Narrate a Reel
 
-Set a voice under `video` and add a `say` line when the corresponding visual appears. The release binary synthesizes English narration locally with Phonon and the Harper voice. The narrated MP4 carries a mono 24 kHz AAC track.
+Set a voice under `video` and add a `say` line when the corresponding visual appears. The release binary synthesizes English narration locally with Phonon in the Micah voice, and also carries Harper. The narrated MP4 carries a mono 24 kHz AAC track.
 
 ```text
 video "Intake stroke"
   size 1280x720 fps 30
-  voice phonon Harper
+  voice phonon
 
 scene intake 8s
   world style=clay

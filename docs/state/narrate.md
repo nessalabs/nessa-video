@@ -73,8 +73,8 @@ useful for tests.
 
 ## Local voice
 
-`voice phonon` narrates on this machine, in the Harper voice unless the
-line names another (`voice phonon Easton`). It uses Gradium's Phonon 31M
+`voice phonon` narrates on this machine, in the Micah voice unless the
+line names another (`voice phonon Harper`). It uses Gradium's Phonon 31M
 English model (Apache-2.0): no account, no key, no network after the first
 use, and no cost per line. The runtime (ptts, MIT or Apache-2.0) is
 compiled into reel by a small Rust wrapper in
@@ -82,7 +82,7 @@ compiled into reel by a small Rust wrapper in
 links statically, adding about 8 MB to the binary.
 
 `make build` and the release binaries carry the pinned checkpoint (62 MB)
-and the Harper voice inside the binary, which makes it about 93 MB; the
+and the Micah and Harper voices inside the binary, which makes it about 93 MB; the
 first narrated render copies them into the cache
 (`~/Library/Caches/reel/phonon` on macOS), so narration works offline from
 the start. Other voices, about 250 KB each, download from Hugging Face the

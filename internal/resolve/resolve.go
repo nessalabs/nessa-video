@@ -201,7 +201,7 @@ func (r *resolver) video(v *c.Video, n *script.Node) {
 
 // phononDefault is the voice `voice phonon` speaks with when it names
 // none; release builds carry it, so it needs no download.
-const phononDefault = "Harper"
+const phononDefault = "Micah"
 
 // voice reads `voice ENGINE ID model=…`.
 func (r *resolver) voice(v *c.Video, n *script.Node) {
