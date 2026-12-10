@@ -336,7 +336,16 @@ func (r *resolver) checkPlots(s *c.Scene) {
 				}
 			}
 		case "zoom":
-			for range plots("zoom rescales a plot's axes; camera zoom #x moves the view") {
+			for _, e := range targets {
+				if e.Plot == nil {
+					for _, k := range []string{"x", "y"} {
+						if _, ok := st.Lookup(k); ok {
+							r.diags.Errorf(st.Pos, "x= and y= rescale a plot's axes; use `zoom #x` for 2D camera zoom", "%s is a %s, not a plot", st.Target.Src, e.Kind())
+							break
+						}
+					}
+					continue
+				}
 				for _, k := range []string{"x", "y"} {
 					if v, ok := st.Lookup(k); ok {
 						if _, _, err := plot.Range(v); err != nil {

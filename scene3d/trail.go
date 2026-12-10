@@ -8,7 +8,7 @@ import (
 
 // A trail samples the object's own world-space path. All samples are projected
 // through the current camera so that camera motion cannot leave a false trail.
-func (r *Renderer) drawTrail(dst *image.RGBA, w *World, v view, o *Object, now float64) {
+func (r *Renderer) drawTrail(dst *image.RGBA, w *World, v view, o *Object, now float64, cutX *float64) {
 	start := max(o.Release, now-o.Trail)
 	span := now - start
 	if span <= 0 {
@@ -30,7 +30,7 @@ func (r *Renderer) drawTrail(dst *image.RGBA, w *World, v view, o *Object, now f
 		at, _ := o.pose(w.PoseTime(t), w.Gravity)
 		freshness := 1 - (now-t)/o.Trail
 		if i > 0 {
-			seg := v.worldTrailSegment(previous, at, previousFresh, freshness, width, viewport, r.CutX)
+			seg := v.worldTrailSegment(previous, at, previousFresh, freshness, width, viewport, cutX)
 			if !seg.bounds.Empty() {
 				segments[used] = seg
 				used++
@@ -51,6 +51,7 @@ func (r *Renderer) drawTrail(dst *image.RGBA, w *World, v view, o *Object, now f
 	for _, seg := range segments[:used] {
 		r.coverTrail(seg, bounds, viewport.Dx(), width)
 	}
+	tint := o.colorAt(now)
 	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
 		mask := r.trailCoverage[(y-bounds.Min.Y)*bounds.Dx():]
 		row := dst.Pix[y*dst.Stride+bounds.Min.X*4:]
@@ -58,7 +59,7 @@ func (r *Renderer) drawTrail(dst *image.RGBA, w *World, v view, o *Object, now f
 			if a == 0 {
 				continue
 			}
-			for ch, col := range [4]uint8{o.Color.R, o.Color.G, o.Color.B, 255} {
+			for ch, col := range [4]uint8{tint.R, tint.G, tint.B, 255} {
 				k := x*4 + ch
 				row[k] = uint8((uint32(col)*uint32(a) + uint32(row[k])*uint32(255-a) + 127) / 255)
 			}

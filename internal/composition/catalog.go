@@ -10,7 +10,7 @@ import "sort"
 var Primitives = []string{
 	"box", "card", "circle", "decision", "store", "stack",
 	"title", "p", "code", "label", "metric", "arrow", "meter", "badge", "timer",
-	"status",
+	"status", "image",
 }
 
 // Layouts arrange their children.
@@ -22,12 +22,13 @@ var Blocks = []string{"diff", "terminal", "array", "chart", "timeline", "mermaid
 // Verbs are steps. They change what is on screen over time.
 var Verbs = []string{
 	"focus", "dim", "active", "select", "trace", "rest", // states
+	"pulse", "shake", // attention
 	"leave", "clear", // exits
 	"fail", "recover", // the down state
 	"isolate", "return", // sub-scenes
 	"camera", "send", "ping", "move", "type", "play", "walk", "swap", "mark", "ptr", "show", "set",
 	"sort",         // charts
-	"note", "zoom", // plots
+	"note", "zoom", // plots and 2D camera
 	"say", "wait", "hold",
 }
 
@@ -35,14 +36,17 @@ var Verbs = []string{
 var States = []string{"rest", "focus", "dim", "active", "select", "trace", "down"}
 
 // EnterModes and ExitModes share the same names.
-var EnterModes = []string{"draw", "fade", "rise", "type", "none"}
+var EnterModes = []string{"draw", "fade", "rise", "pop", "slide-left", "slide-right", "slide-up", "slide-down", "type", "none"}
+
+// EaseModes lists the easing curves accepted by ease=.
+var EaseModes = []string{"linear", "in", "out", "in-out", "spring"}
 
 // Props lists every built-in property name.
 var Props = []string{
 	// layout
 	"w", "h", "r", "gap", "align", "justify", "pad", "wrap", "cols", "span", "x", "y", "scale",
 	// look and state
-	"state", "font", "color", "tone", "size", "note", "label", "title", "route", "side",
+	"state", "font", "color", "tone", "size", "note", "label", "title", "route", "side", "opacity",
 	// motion
 	"enter", "exit", "stagger", "for", "at", "ease", "keep",
 	// content
@@ -96,6 +100,7 @@ var KindProps = map[string]string{
 	"label":    `"text" color= font= size=`,
 	"meter":    `"3" max=5 kind=slots|bar|dots len= (bar length) r= (dot radius) unit="tokens" (a count under it: 3 of 5 tokens) tone=; set #m "4" fills or empties it smoothly, refilled dots grow back`,
 	"status":   `"Closed" tone=good|bad|warn|info; a dot and a label. set #s "Open" tone=bad changes both smoothly; play #s for=4s shows a small countdown ring beside the label`,
+	"image":    `file=PATH w= h= r= (corner radius) opacity= (0..1); scales preserving aspect ratio if only w= or h= is given`,
 	"badge":    `"leader" tone=; a small tag pinned to the top right corner of the element it is written inside`,
 	"timer":    `"TTL" r=16 tone= idle=hide (seen only while it runs); a ring that empties while play #t for=5s runs, full again at each play`,
 	"arrow":    `"text above it" dir=right|left|down|up len=40`,

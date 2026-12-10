@@ -99,6 +99,8 @@ func (r *Resvg) SVG(l *render.List) []byte {
 			s := strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;").Replace(o.Text)
 			fmt.Fprintf(&b, `<text transform="%s" x="%s" y="%s" font-family="%s" font-weight="%s" font-size="%s" text-anchor="%s" fill="%s" fill-opacity="%s" xml:space="preserve">%s</text>`,
 				tr, f(o.X), f(o.Y), ff[0], ff[1], f(o.Size), an, rgb(o.Color), op(o.Color), s)
+		case render.ImageOp:
+			// ImageOp is not serialized in the benchmark-only resvg adapter.
 		}
 	}
 	b.WriteString(`</svg>`)

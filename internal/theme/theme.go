@@ -14,7 +14,13 @@ const Default = "hairline"
 //go:embed hairline/theme.reel
 var hairline string
 
-var builtin = map[string]string{"hairline": hairline}
+//go:embed paper/theme.reel
+var paper string
+
+var builtin = map[string]string{
+	"hairline": hairline,
+	"paper":    paper,
+}
 
 // Builtin returns the source of a built-in pack.
 func Builtin(name string) (string, bool) {

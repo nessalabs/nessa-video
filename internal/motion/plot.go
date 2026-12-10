@@ -27,6 +27,7 @@ type ParamSet struct {
 	Index      int
 	Value      float64
 	Start, Dur float64
+	Ease       string
 }
 
 // PlotNote is an amber ring and label pinned to a place on a plot.
@@ -103,12 +104,13 @@ func (sp *ScenePlan) planPlot(st c.Step, targets []*c.Element, start, dur float6
 		pp := sp.plotOf(e)
 		switch st.Verb {
 		case "set":
+			ease, _ := st.Lookup("ease")
 			for _, d := range c.PlotDecls(st.Decls, e.Plot) {
 				v, err := plot.Const(d.Value)
 				if err != nil {
 					continue
 				}
-				pp.sets = append(pp.sets, ParamSet{Index: e.Plot.Param(d.Key), Value: v, Start: start, Dur: dur})
+				pp.sets = append(pp.sets, ParamSet{Index: e.Plot.Param(d.Key), Value: v, Start: start, Dur: dur, Ease: ease})
 				done = true
 			}
 		case "note":
@@ -297,7 +299,7 @@ func (m Moment) PlotParams(e *c.Element) (vals []float64, readout int, show floa
 		}
 		f := 1.0
 		if s.Dur > 0 {
-			f = Ease((m.T - s.Start) / s.Dur)
+			f = EaseFunc(s.Ease, (m.T-s.Start)/s.Dur)
 		}
 		vals[s.Index] = base[s.Index] + (s.Value-base[s.Index])*f
 		if f >= 1 {

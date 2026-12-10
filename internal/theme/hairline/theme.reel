@@ -222,3 +222,29 @@ define entry value=""
   row #row justify=between align=center h=40 pad=14 sides=top
     label #key "{text}"
     label #value "{value}" color=ink
+
+# a service with an embedded status light: set #svc/status "failing" tone=bad
+# updates the light; connectors meet the rounded frame.
+define service status="healthy" tone=good w=136 h=68
+  col #box sides=all r=12 w={w} h={h} gap=4 align=center justify=center anchor=true
+    label #name "{text}" font=sans-500 size=15 color=ink
+    status #status "{status}" tone={tone}
+
+# a titled, rounded framed container for grouping or before/after cards;
+# put any elements inside.
+define panel title="" tone=none w=340 gap=12 pad=16
+  col #box sides=all r=12 w={w} gap=0 align=stretch outline={tone} anchor=true
+    row #head align=center h=40 pad=14 sides=bottom
+      label #title "{title}" font=sans-500 size=15 color=ink tone={tone}
+    col #body flow=live gap={gap} pad={pad} align=start
+      slot
+
+# a two-column layout for side-by-side comparisons (e.g. two `panel`s).
+define compare gap=64
+  row #columns gap={gap} align=start
+    slot
+
+# a live list of steps or items that glide into place as each is shown.
+define steps gap=14
+  col #items flow=live gap={gap} align=start
+    slot

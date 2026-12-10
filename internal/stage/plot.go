@@ -422,6 +422,6 @@ func (p *painter) isolatedPlot(e *c.Element, r layout.Rect, f float64, spot layo
 	}
 	p.isoBox = &box
 	p.drawingIso, p.dimAll = true, 1
-	p.element(e, "rest", held, 0)
+	p.element(e, "rest", held, 0, 0)
 	p.drawingIso, p.isoBox = false, nil
 }

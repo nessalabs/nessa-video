@@ -35,6 +35,7 @@ type Kind uint8
 const (
 	PathOp Kind = iota
 	TextOp
+	ImageOp
 )
 
 type Anchor uint8
@@ -62,6 +63,14 @@ type Op struct {
 	Font   string // sans400, sans500, sans600, mono
 	Anchor Anchor
 	Color  color.NRGBA
+
+	Img     image.Image // source image for ImageOp
+	W, H    float64     // target width and height in local coords for ImageOp (X, Y is top-left)
+	R       float64     // optional corner radius in local coords for rounded-rect masking of ImageOp
+	Opacity float64     // 0..1 opacity multiplier for ImageOp (<= 0 skips drawing, >= 1 is full opacity)
+
+	Clip  *[4]float64 // optional local-space clip rect [x, y, w, h] applied before drawing; nil means unclipped
+	ClipR float64     // optional corner radius in local coords for Clip
 }
 
 type List struct {

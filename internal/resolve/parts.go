@@ -1,6 +1,7 @@
 package resolve
 
 import (
+	"image/color"
 	"maps"
 	"math"
 	"regexp"
@@ -22,7 +23,7 @@ func (p worldProps) partName() string {
 	return p.Args[0].Text
 }
 
-const placementProps = "at rotate scale mirror"
+const placementProps = "at rotate scale mirror visible"
 
 func (p worldProps) declaredPartName() string {
 	name := p.partName()
@@ -169,7 +170,7 @@ func (p *worldParts) inScope(ch *script.Node, scope map[string]*script.Node) par
 		return p.use(ch, scope)
 	case "radial":
 		return p.radial(ch, scope)
-	case "part", "camera":
+	case "part", "camera", "cut":
 		p.r.diags.Errorf(ch.Pos, "put this declaration directly under world", "%s cannot be nested in a part or radial", ch.Kind)
 		return partGeometry{}
 	default:
@@ -233,11 +234,11 @@ func (p worldProps) withPoses(placement *scene3d.Placement) *scene3d.Placement {
 			return nil
 		}
 		key := worldProps{child, p.r}
-		key.propertyKeys("at rotate ease hop hidden")
+		key.propertyKeys("at rotate scale color ease hop hidden")
 		key.uniqueProps()
 		key.noChildren()
 		if len(child.Args) != 1 || len(child.Props) == 0 || child.With {
-			p.r.diags.Errorf(child.Pos, "use pose 1s at=0,1,0, rotate=0,0,90 or hidden=true", "pose needs a scene time and transform")
+			p.r.diags.Errorf(child.Pos, "use pose 1s at=0,1,0, rotate=0,0,90, scale=1.5, color=#FF8844 or hidden=true", "pose needs a scene time and transform")
 			return nil
 		}
 		t, ok := p.r.duration(child.Args[0].Text, child.Args[0].Pos, false)
@@ -248,10 +249,37 @@ func (p worldProps) withPoses(placement *scene3d.Placement) *scene3d.Placement {
 			p.r.diags.Errorf(child.Pos, "give each pose a later scene time", "pose times must increase")
 			return nil
 		}
+		var baseAt, baseRotate scene3d.Vec
+		var baseScale float64
+		var baseColor *color.RGBA
+		if len(keys) > 0 {
+			prev := keys[len(keys)-1]
+			baseAt, baseRotate, baseScale = prev.At, prev.Rotate, prev.Scale
+			if prev.Color != nil {
+				c := *prev.Color
+				baseColor = &c
+			}
+		}
+		scale := baseScale
+		if rawScale, ok := key.Prop("scale"); ok {
+			v, ok := geometryNumber(rawScale)
+			if !ok || v <= 0 {
+				key.bad("scale", "use a positive finite number such as scale=1.5")
+			} else {
+				scale = v
+			}
+		}
+		col := baseColor
+		if _, ok := key.Prop("color"); ok {
+			c := key.color("color", color.RGBA{})
+			col = &c
+		}
 		keys = append(keys, scene3d.PoseKey{
 			Seconds: t.Seconds(),
-			At:      key.vec("at", scene3d.Vec{}),
-			Rotate:  key.vec("rotate", scene3d.Vec{}),
+			At:      key.vec("at", baseAt),
+			Rotate:  key.vec("rotate", baseRotate),
+			Scale:   scale,
+			Color:   col,
 			Ease:    key.ease(),
 			Hop:     key.number("hop", 0, -100, 100),
 			Hidden:  key.flag("hidden"),
@@ -262,6 +290,49 @@ func (p worldProps) withPoses(placement *scene3d.Placement) *scene3d.Placement {
 		p.r.diags.Errorf(p.Pos, "check the pose times and transforms", "%s", err)
 	}
 	return result
+}
+
+func (p worldProps) visiblePoses() ([]scene3d.PoseKey, bool) {
+	raw, ok := p.Prop("visible")
+	if !ok {
+		return nil, true
+	}
+	startStr, endStr, found := strings.Cut(raw, "..")
+	if !found || (startStr == "" && endStr == "") {
+		p.bad("visible", "use visible=0s..0.5s, visible=1s..4s or visible=2s..")
+		return nil, false
+	}
+	pos := p.propPos("visible")
+	var startSec float64
+	if startStr != "" {
+		d, ok := p.r.duration(startStr, pos, false)
+		if !ok {
+			return nil, false
+		}
+		startSec = d.Seconds()
+	}
+	var endSec float64
+	hasEnd := endStr != ""
+	if hasEnd {
+		d, ok := p.r.duration(endStr, pos, false)
+		if !ok {
+			return nil, false
+		}
+		endSec = d.Seconds()
+		if endSec <= startSec {
+			p.bad("visible", "end time must be after start time, for example visible=0.5s..2s")
+			return nil, false
+		}
+	}
+	keys := make([]scene3d.PoseKey, 0, 3)
+	if startSec > 0 {
+		keys = append(keys, scene3d.PoseKey{Seconds: 0, Hidden: true})
+	}
+	keys = append(keys, scene3d.PoseKey{Seconds: startSec, Hidden: false})
+	if hasEnd {
+		keys = append(keys, scene3d.PoseKey{Seconds: endSec, Hidden: true})
+	}
+	return keys, true
 }
 
 var poseEases = map[string]scene3d.Ease{"linear": scene3d.EaseLinear, "in": scene3d.EaseIn, "out": scene3d.EaseOut, "in-out": scene3d.EaseInOut}
@@ -307,9 +378,38 @@ func (p *worldParts) use(ch *script.Node, scope map[string]*script.Node) partGeo
 		props.bad("mirror", err.Error())
 		return partGeometry{}
 	}
-	placement = props.withPoses(placement)
-	if placement == nil {
+	visKeys, visOK := props.visiblePoses()
+	if !visOK {
 		return partGeometry{}
+	}
+	var visPlacement *scene3d.Placement
+	if len(ch.Children) > 0 {
+		placement = props.withPoses(placement)
+		if placement == nil {
+			return partGeometry{}
+		}
+		if len(visKeys) > 0 {
+			for _, child := range ch.Children {
+				if _, hasHidden := child.Prop("hidden"); hasHidden {
+					p.r.diags.Errorf(child.Pos, "use either visible= on use or hidden= on pose keys, not both", "visible= conflicts with pose hidden=")
+					return partGeometry{}
+				}
+			}
+			id, err := scene3d.NewPlacement(scene3d.Vec{}, scene3d.Vec{}, 1, "")
+			if err == nil {
+				visPlacement, err = id.WithPoses(visKeys)
+			}
+			if err != nil {
+				p.r.diags.Errorf(ch.Pos, "check the visible time range", "%s", err)
+				return partGeometry{}
+			}
+		}
+	} else if len(visKeys) > 0 {
+		placement, err = placement.WithPoses(visKeys)
+		if err != nil {
+			p.r.diags.Errorf(ch.Pos, "check the visible time range", "%s", err)
+			return partGeometry{}
+		}
 	}
 	if name == "" {
 		return partGeometry{}
@@ -332,7 +432,11 @@ func (p *worldParts) use(ch *script.Node, scope map[string]*script.Node) partGeo
 	if !p.reserve(ch, 1, len(children.objects)) {
 		return partGeometry{}
 	}
-	return partGeometry{objects: p.appendPlaced(nil, children.objects, placement, ch), children: children.children}
+	placed := p.appendPlaced(nil, children.objects, placement, ch)
+	if visPlacement != nil && placed != nil {
+		placed = p.appendPlaced(nil, placed, visPlacement, ch)
+	}
+	return partGeometry{objects: placed, children: children.children}
 }
 
 func (p *worldParts) appendPlaced(dst, children []scene3d.Object, placement *scene3d.Placement, n *script.Node) []scene3d.Object {

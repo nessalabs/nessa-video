@@ -70,6 +70,11 @@ func ScriptWith(src string, opt Options) Result {
 	themePos := diag.Pos{Line: 1, Col: 1}
 	if video != nil {
 		themePos = video.Pos
+		for _, p := range video.Props {
+			if p.Key == "theme" {
+				themePos = p.Pos
+			}
+		}
 		for _, ch := range video.Children {
 			if ch.Kind == "theme" {
 				themePos = ch.Pos
@@ -101,12 +106,12 @@ func ScriptWith(src string, opt Options) Result {
 	}
 	v.Rules = r.rules
 
-	var prev *c.Element
+	var prev *c.Scene
 	for _, n := range nodes {
 		if n.Kind == "scene" {
 			s := r.scene(n, prev)
 			v.Scenes = append(v.Scenes, s)
-			prev = s.Root
+			prev = s
 		}
 	}
 	if len(v.Scenes) == 0 && video != nil {
@@ -151,9 +156,55 @@ type resolver struct {
 	orientation        string // "portrait" or "landscape"
 }
 
+func parseSizeToken(s string) (w, h int, ok bool) {
+	switch s {
+	case "portrait":
+		return 1080, 1920, true
+	case "landscape":
+		return 1920, 1080, true
+	case "square":
+		return 1080, 1080, true
+	}
+	if m := sizeRe.FindStringSubmatch(s); m != nil {
+		w, _ = strconv.Atoi(m[1])
+		h, _ = strconv.Atoi(m[2])
+		return w, h, true
+	}
+	return 0, 0, false
+}
+
 func (r *resolver) video(v *c.Video, n *script.Node) {
 	if len(n.Args) > 0 {
 		v.Title = n.Args[0].Text
+	}
+	sizePos := n.Pos
+	for _, p := range n.Props {
+		switch p.Key {
+		case "theme":
+			v.Theme = p.Value
+		case "size":
+			sizePos = p.Pos
+			if w, h, ok := parseSizeToken(p.Value); ok {
+				v.Width, v.Height = w, h
+			} else {
+				r.diags.Errorf(p.Pos, "e.g. size=1920x1080, size=portrait, size=landscape, or size=square", "bad size %q", p.Value)
+			}
+		case "fps":
+			if fps, err := strconv.Atoi(p.Value); err == nil && fps > 0 && fps <= 120 {
+				v.FPS = fps
+			} else {
+				r.diags.Errorf(p.Pos, "use 24, 30 or 60", "bad fps %q", p.Value)
+			}
+		case "voice":
+			fields := strings.Fields(p.Value)
+			vn := &script.Node{Pos: p.Pos, Kind: "voice"}
+			for _, f := range fields {
+				vn.Args = append(vn.Args, script.Arg{Pos: p.Pos, Text: f})
+			}
+			r.voice(v, vn)
+		default:
+			r.diags.Errorf(p.Pos, "video takes theme=, size=, fps= and voice=", "unknown video setting %q", p.Key)
+		}
 	}
 	for _, ch := range n.Children {
 		switch ch.Kind {
@@ -162,24 +213,24 @@ func (r *resolver) video(v *c.Video, n *script.Node) {
 				v.Theme = ch.Args[0].Text
 			}
 		case "size":
+			sizePos = ch.Pos
 			for _, a := range ch.Args {
-				if m := sizeRe.FindStringSubmatch(a.Text); m != nil {
-					v.Width, _ = strconv.Atoi(m[1])
-					v.Height, _ = strconv.Atoi(m[2])
+				if w, h, ok := parseSizeToken(a.Text); ok {
+					v.Width, v.Height = w, h
 				} else if a.Text == "fps" {
 					continue
-				} else if n, err := strconv.Atoi(a.Text); err == nil && n > 0 && n <= 120 {
-					v.FPS = n
+				} else if fps, err := strconv.Atoi(a.Text); err == nil && fps > 0 && fps <= 120 {
+					v.FPS = fps
 				} else {
-					r.diags.Errorf(a.Pos, "e.g. size 1920x1080 or size 1080x1920 for phones", "bad size %q", a.Text)
+					r.diags.Errorf(a.Pos, "e.g. size 1920x1080, size portrait, or size square", "bad size %q", a.Text)
 				}
 			}
 		case "voice":
 			r.voice(v, ch)
 		case "fps":
 			if len(ch.Args) > 0 {
-				if n, err := strconv.Atoi(ch.Args[0].Text); err == nil && n > 0 && n <= 120 {
-					v.FPS = n
+				if fps, err := strconv.Atoi(ch.Args[0].Text); err == nil && fps > 0 && fps <= 120 {
+					v.FPS = fps
 				} else {
 					r.diags.Errorf(ch.Args[0].Pos, "use 24, 30 or 60", "bad fps %q", ch.Args[0].Text)
 				}
@@ -189,13 +240,7 @@ func (r *resolver) video(v *c.Video, n *script.Node) {
 		}
 	}
 	if v.Width%2 != 0 || v.Height%2 != 0 {
-		pos := n.Pos
-		for _, ch := range n.Children {
-			if ch.Kind == "size" {
-				pos = ch.Pos
-			}
-		}
-		r.diags.Errorf(pos, "use even numbers", "width and height must be even for H.264")
+		r.diags.Errorf(sizePos, "use even numbers", "width and height must be even for H.264")
 	}
 }
 
@@ -432,30 +477,32 @@ func (r *resolver) sequence(m *reelModule, n *script.Node) {
 	m.seqs[s.name] = s
 }
 
-func (r *resolver) scene(n *script.Node, prev *c.Element) *c.Scene {
+func (r *resolver) scene(n *script.Node, prev *c.Scene) *c.Scene {
 	s := &c.Scene{Pos: n.Pos, Root: c.NewElement("scene", n.Pos)}
 	if len(n.Args) == 0 || n.Args[0].Quoted {
 		r.diags.Errorf(n.Pos, "e.g. `scene intro` or `scene intro 4s`", "scene needs a name")
 	} else {
 		s.Name = n.Args[0].Text
 	}
-	if len(n.Args) > 1 {
-		if d, ok := r.duration(n.Args[1].Text, n.Args[1].Pos, false); ok {
+	for _, a := range n.Args[1:] {
+		if a.Quoted {
+			s.Heading = a.Text
+		} else if d, ok := r.duration(a.Text, a.Pos, false); ok {
 			s.Duration = d
 		}
 	}
 
 	// carry the previous scene unless it starts with clear
+	cleared := false
 	if prev != nil {
 		var keep *selector.Selector
-		cleared := false
 		if len(n.Children) > 0 && n.Children[0].Kind == "clear" {
 			cleared = true
 			if v, ok := n.Children[0].Prop("keep"); ok {
 				keep = r.parseSel(v, n.Children[0].Pos)
 			}
 		}
-		for _, ch := range prev.Children {
+		for _, ch := range prev.Root.Children {
 			switch {
 			case !cleared:
 				s.Root.Append(ch.Clone())
@@ -471,12 +518,16 @@ func (r *resolver) scene(n *script.Node, prev *c.Element) *c.Scene {
 	for _, ch := range n.Children {
 		r.sceneChild(s, ch, nil)
 	}
+	if !cleared && s.World == nil && prev != nil && prev.World != nil {
+		s.World = prev.World
+	}
 	return s
 }
 
 // sceneChild handles one top-level line of a scene: a step, a connector,
-// a part address or an element.
+// a part address, a repeat/with block, or an element.
 func (r *resolver) sceneChild(s *c.Scene, n *script.Node, vars map[string]string) {
+	orig := n
 	if vars != nil {
 		n = subst(n, vars, &r.diags, true)
 	}
@@ -487,11 +538,16 @@ func (r *resolver) sceneChild(s *c.Scene, n *script.Node, vars map[string]string
 			return
 		}
 		s.World = r.world(n)
+	case n.Kind == "repeat":
+		r.sceneRepeat(s, n, vars)
+	case n.Kind == "with":
+		// A bare `with` block runs its indented child steps concurrently with
+		// each other starting at the current cursor `t` (as a new beat).
+		// By contrast, single-line `with <step>` keeps its existing meaning of
+		// running alongside the preceding step.
+		r.withBlock(s, n, vars, false)
 	case c.IsVerb(n.Kind):
-		s.Steps = append(s.Steps, r.step(n))
-		if len(n.Children) > 0 {
-			r.diags.Errorf(n.Children[0].Pos, "steps cannot have indented lines", "unexpected lines under %s", n.Kind)
-		}
+		r.sceneVerb(s, n, vars)
 	case r.scope(n.File).seqs[n.Kind] != nil:
 		r.callSequence(s, r.scope(n.File).seqs[n.Kind], n)
 	case strings.HasPrefix(n.Kind, "#") || strings.HasPrefix(n.Kind, "."):
@@ -505,12 +561,219 @@ func (r *resolver) sceneChild(s *c.Scene, n *script.Node, vars map[string]string
 			r.diags.Errorf(n.Pos, r.idHint(s.Root, n.Kind), "%s matches nothing on screen", n.Kind)
 			return
 		}
+		var scope *instance
+		if vars != nil {
+			scope = &instance{vars: vars}
+		}
 		for _, ch := range n.Children {
-			r.element(targets[0], ch, nil)
+			r.element(targets[0], ch, scope)
 		}
 	default:
-		r.element(s.Root, n, nil)
+		var scope *instance
+		if vars != nil {
+			scope = &instance{vars: vars}
+		}
+		r.element(s.Root, orig, scope)
 	}
+}
+
+// sceneVerb resolves one verb step and any allowed indented children
+// (indented steps under `say`, or `on arrive`/`on reply` hooks under `send`).
+func (r *resolver) sceneVerb(s *c.Scene, n *script.Node, vars map[string]string) {
+	s.Steps = append(s.Steps, r.stepFor(s, n))
+	if len(n.Children) == 0 {
+		return
+	}
+	switch n.Kind {
+	case "say":
+		for _, ch := range n.Children {
+			r.sayChild(s, ch, vars)
+		}
+	case "send", "ping":
+		for _, ch := range n.Children {
+			r.sendChild(s, ch, vars)
+		}
+	default:
+		r.diags.Errorf(n.Children[0].Pos, "steps cannot have indented lines", "unexpected lines under %s", n.Kind)
+	}
+}
+
+// sayChild resolves an indented child step under a `say` line.
+// `on "phrase" <verb> ...` desugars to `<verb> ... on="phrase"`.
+// Any child step without `on=` or `at=` is marked With=true so it runs alongside the `say` line.
+func (r *resolver) sayChild(s *c.Scene, ch *script.Node, vars map[string]string) {
+	if vars != nil {
+		ch = subst(ch, vars, &r.diags, true)
+	}
+	switch {
+	case ch.Kind == "repeat":
+		count, ok := r.repeatCount(ch, vars)
+		if !ok {
+			return
+		}
+		for i := 1; i <= count; i++ {
+			inner := cloneVars(vars, i)
+			for _, sub := range ch.Children {
+				r.sayChild(s, sub, inner)
+			}
+		}
+	case ch.Kind == "with":
+		r.withBlock(s, ch, vars, true)
+	case ch.Kind == "on":
+		if len(ch.Args) < 2 || !ch.Args[0].Quoted || ch.Args[1].Quoted {
+			r.diags.Errorf(ch.Pos, `e.g. on "cache" focus #cache only`, "on needs a quoted phrase and a step")
+			return
+		}
+		props := append([]script.Prop(nil), ch.Props...)
+		props = append(props, script.Prop{Pos: ch.Args[0].Pos, Key: "on", Value: ch.Args[0].Text, Quoted: true})
+		desugared := &script.Node{
+			Pos:      ch.Args[1].Pos,
+			Kind:     ch.Args[1].Text,
+			With:     ch.With,
+			Args:     ch.Args[2:],
+			Props:    props,
+			Children: ch.Children,
+		}
+		if c.IsVerb(desugared.Kind) {
+			r.sceneVerb(s, desugared, vars)
+		} else if q := r.scope(ch.File).seqs[desugared.Kind]; q != nil {
+			before := len(s.Steps)
+			r.callSequence(s, q, desugared)
+			if len(s.Steps) > before {
+				s.Steps[before].Decls = append(s.Steps[before].Decls, c.Decl{Key: "on", Value: ch.Args[0].Text, Pos: ch.Args[0].Pos})
+			}
+		} else {
+			r.diags.Errorf(desugared.Pos, hintFor(desugared.Kind, c.Verbs), "unknown step %q after on %q", desugared.Kind, ch.Args[0].Text)
+		}
+	case c.IsVerb(ch.Kind):
+		before := len(s.Steps)
+		r.sceneVerb(s, ch, vars)
+		if len(s.Steps) > before {
+			st := &s.Steps[before]
+			_, hasOn := st.Lookup("on")
+			_, hasAt := st.Lookup("at")
+			if !hasOn && !hasAt {
+				st.With = true
+			}
+		}
+	case r.scope(ch.File).seqs[ch.Kind] != nil:
+		before := len(s.Steps)
+		r.callSequence(s, r.scope(ch.File).seqs[ch.Kind], ch)
+		if len(s.Steps) > before {
+			st := &s.Steps[before]
+			_, hasOn := st.Lookup("on")
+			_, hasAt := st.Lookup("at")
+			if !hasOn && !hasAt {
+				st.With = true
+			}
+		}
+	default:
+		r.diags.Errorf(ch.Pos, `indent a step under say, e.g. on "word" focus #x or focus #x`, "unexpected %q under say", ch.Kind)
+	}
+}
+
+// sendChild resolves an `on arrive <step>` or `on reply <step>` hook under a `send` step.
+func (r *resolver) sendChild(s *c.Scene, ch *script.Node, vars map[string]string) {
+	if vars != nil {
+		ch = subst(ch, vars, &r.diags, true)
+	}
+	if ch.Kind != "on" || len(ch.Args) < 2 || ch.Args[0].Quoted || (ch.Args[0].Text != "arrive" && ch.Args[0].Text != "reply") || ch.Args[1].Quoted {
+		r.diags.Errorf(ch.Pos, "use `on arrive <step>` or `on reply <step>` under send", "unexpected %q under send", ch.Kind)
+		return
+	}
+	hook := ch.Args[0].Text
+	desugared := &script.Node{
+		Pos:      ch.Args[1].Pos,
+		Kind:     ch.Args[1].Text,
+		Args:     ch.Args[2:],
+		Props:    ch.Props,
+		Children: ch.Children,
+	}
+	before := len(s.Steps)
+	if c.IsVerb(desugared.Kind) {
+		r.sceneVerb(s, desugared, vars)
+	} else if q := r.scope(ch.File).seqs[desugared.Kind]; q != nil {
+		r.callSequence(s, q, desugared)
+	} else {
+		r.diags.Errorf(desugared.Pos, hintFor(desugared.Kind, c.Verbs), "unknown step %q after on %s", desugared.Kind, hook)
+		return
+	}
+	for i := before; i < len(s.Steps); i++ {
+		if s.Steps[i].Hook == "" {
+			s.Steps[i].Hook = hook
+		}
+	}
+}
+
+// withBlock runs all indented children concurrently with each other.
+// When inSay is false (scene top level), the first emitted step starts at the
+// current cursor `t` and subsequent steps start with it (With=true).
+// When inSay is true (inside a `say` block), every emitted step starts with the `say` line.
+func (r *resolver) withBlock(s *c.Scene, n *script.Node, vars map[string]string, inSay bool) {
+	blockStart := len(s.Steps)
+	for _, ch := range n.Children {
+		before := len(s.Steps)
+		if inSay {
+			r.sayChild(s, ch, vars)
+		} else {
+			r.sceneChild(s, ch, vars)
+		}
+		for i := before; i < len(s.Steps); i++ {
+			if s.Steps[i].Hook != "" {
+				continue
+			}
+			_, hasOn := s.Steps[i].Lookup("on")
+			_, hasAt := s.Steps[i].Lookup("at")
+			if hasOn || hasAt {
+				continue
+			}
+			if inSay || i > blockStart {
+				s.Steps[i].With = true
+			}
+		}
+	}
+}
+
+// sceneRepeat expands `repeat N` inside a scene body, supporting both elements
+// and steps with `{i}` substituted from 1 to N.
+func (r *resolver) sceneRepeat(s *c.Scene, n *script.Node, vars map[string]string) {
+	count, ok := r.repeatCount(n, vars)
+	if !ok {
+		return
+	}
+	for i := 1; i <= count; i++ {
+		inner := cloneVars(vars, i)
+		for _, ch := range n.Children {
+			r.sceneChild(s, ch, inner)
+		}
+	}
+}
+
+func (r *resolver) repeatCount(n *script.Node, vars map[string]string) (int, bool) {
+	if len(n.Args) != 1 {
+		r.diags.Errorf(n.Pos, "e.g. `repeat items` or `repeat 3`", "repeat needs a count")
+		return 0, false
+	}
+	src := n.Args[0].Text
+	if vars != nil {
+		if v, ok := vars[src]; ok {
+			src = v
+		}
+	}
+	count, err := strconv.Atoi(src)
+	if err != nil || count < 0 || count > 1000 {
+		r.diags.Errorf(n.Args[0].Pos, "use a number from 0 to 1000", "bad repeat count %q", src)
+		return 0, false
+	}
+	return count, true
+}
+
+func cloneVars(base map[string]string, i int) map[string]string {
+	out := map[string]string{"i": strconv.Itoa(i)}
+	for k, v := range base {
+		out[k] = v
+	}
+	return out
 }
 
 // joinGroups rejoins a selector group that spaces split, so that
@@ -557,7 +820,11 @@ func (r *resolver) callSequence(s *c.Scene, q *seq, n *script.Node) {
 	}
 }
 
-func (r *resolver) step(n *script.Node) c.Step {
+var relNumRe = regexp.MustCompile(`^[+-]\d+(?:\.\d+)?$`)
+
+func (r *resolver) step(n *script.Node) c.Step { return r.stepFor(nil, n) }
+
+func (r *resolver) stepFor(s *c.Scene, n *script.Node) c.Step {
 	st := c.Step{Verb: n.Kind, With: n.With, Pos: n.Pos}
 	args := joinGroups(n.Args)
 	for _, p := range n.Props {
@@ -576,17 +843,26 @@ func (r *resolver) step(n *script.Node) c.Step {
 			r.duration(p.Value, p.Pos, true)
 		case "exit":
 			r.oneOf(p.Value, p.Pos, c.EnterModes, "exit mode")
+		case "ease":
+			r.oneOf(p.Value, p.Pos, c.EaseModes, "ease mode")
 		}
 	}
 	targetAt := 0
 	switch n.Kind {
 	case "say":
+		var textPos diag.Pos
 		for _, a := range args {
 			if a.Quoted {
 				st.Text = a.Text
+				textPos = a.Pos
 			} else {
 				st.Args = append(st.Args, a.Text)
 			}
+		}
+		if _, hasSpeak := st.Lookup("speak"); !hasSpeak && s != nil && s.Heading != "" && st.Text != "" {
+			// Sticky scene heading: display s.Heading and speak the quoted say text.
+			st.Decls = append(st.Decls, c.Decl{Key: "speak", Value: st.Text, Pos: textPos})
+			st.Text = s.Heading
 		}
 		if st.Text == "" {
 			// say speak="…" with no caption shows the spoken words as the caption
@@ -606,19 +882,24 @@ func (r *resolver) step(n *script.Node) c.Step {
 		return st
 	case "set":
 		var target *script.Arg
+		hasText := false
 		for i := range args {
 			if args[i].Quoted {
 				st.Text = args[i].Text
+				hasText = true
 			} else if target == nil {
 				target = &args[i]
+			} else if !hasText && relNumRe.MatchString(args[i].Text) {
+				st.Text = args[i].Text
+				hasText = true
 			}
 		}
 		_, tone := n.Prop("tone")
 		_, outline := n.Prop("outline")
-		if target != nil && !hasQuoted(args) && (tone || outline) {
+		if target != nil && !hasText && (tone || outline) {
 			st.NoText = true // set #b outline=bad changes only a colour
-		} else if target == nil || st.Text == "" && !hasQuoted(args) && len(c.DataDecls(st.Decls)) == 0 {
-			r.diags.Errorf(n.Pos, `e.g. set #count "4", set #s "Open" tone=bad, or set #chart /checkout=240`, "set needs an element and its new quoted text")
+		} else if target == nil || !hasText && len(c.DataDecls(st.Decls)) == 0 {
+			r.diags.Errorf(n.Pos, `e.g. set #count "4", set #count +1, set #s "Open" tone=bad, or set #chart /checkout=240`, "set needs an element and its new quoted text")
 			return st
 		}
 		st.Target = r.parseSel(target.Text, target.Pos)
@@ -633,6 +914,18 @@ func (r *resolver) step(n *script.Node) c.Step {
 		return st
 	case "clear":
 		return st
+	case "rest":
+		if len(args) == 0 {
+			return st // bare `rest` resets every non-rest element in the scene
+		}
+	case "zoom":
+		if len(args) == 0 {
+			return st // bare `zoom` resets the 2D camera
+		}
+		if len(args) == 1 && !args[0].Quoted && args[0].Text == "reset" {
+			st.Args = []string{"reset"}
+			return st
+		}
 	case "ptr":
 		if len(args) == 0 || len(n.Props) == 0 {
 			r.diags.Errorf(n.Pos, "e.g. `ptr #a lo=2 hi=5`", "ptr needs an array and pointer positions")
@@ -725,17 +1018,17 @@ func (r *resolver) element(parent *c.Element, n *script.Node, inst *instance) {
 		r.diags.Errorf(n.Pos, "move it to the top level of the scene", "step %q inside an element", n.Kind)
 		return
 	}
-	if inst != nil {
-		switch n.Kind {
-		case "slot":
+	switch n.Kind {
+	case "slot":
+		if inst != nil && inst.el != nil {
 			if inst.slot != nil {
 				inst.slot(parent)
 			}
 			return
-		case "repeat":
-			r.repeat(parent, n, inst)
-			return
 		}
+	case "repeat":
+		r.repeat(parent, n, inst)
+		return
 	}
 	if d := r.scope(n.File).defs[n.Kind]; d != nil {
 		r.instantiate(parent, d, n, inst)
@@ -749,12 +1042,102 @@ func (r *resolver) element(parent *c.Element, n *script.Node, inst *instance) {
 	switch n.Kind {
 	case "code", "diff":
 		r.codeBlock(e, n)
+	case "image":
+		r.imageBlock(e, n)
 	case "array", "chart", "timeline", "mermaid", "math", "git", "plot":
 		r.block(e, n)
+	case "table":
+		if len(n.Raw) > 0 {
+			e.Body = nil
+			r.pipeTable(e, n, inst)
+		}
 	}
 	parent.Append(e)
 	for _, ch := range n.Children {
 		r.element(e, ch, inst)
+	}
+}
+
+// pipeTable expands compact pipe rows (`A | B | C`) under a table into `row`
+// elements with `label` cells for the first row (header) and `p` cells for
+// subsequent rows. Supports optional leading `#rowId` before the first cell
+// and optional `#cellId` at the start of any cell.
+func (r *resolver) pipeTable(tbl *c.Element, n *script.Node, inst *instance) {
+	isPart := inst != nil && inst.el != nil
+	assignID := func(el *c.Element, name string) {
+		if isPart {
+			el.SetPart(name)
+			el.SetOwner(inst.el)
+		} else {
+			el.SetID(name)
+		}
+	}
+	extractID := func(s string) (string, string) {
+		s = strings.TrimSpace(s)
+		if !strings.HasPrefix(s, "#") || len(s) < 2 {
+			return "", s
+		}
+		tok, rest, _ := strings.Cut(s, " ")
+		name := tok[1:]
+		if !validName(name) {
+			return "", s
+		}
+		return name, strings.TrimSpace(rest)
+	}
+	rowIdx := 0
+	for i, raw := range n.Raw {
+		line := strings.TrimSpace(raw)
+		if line == "" || line == "#" || strings.HasPrefix(line, "# ") {
+			continue
+		}
+		if inst != nil && inst.vars != nil {
+			line = varRe.ReplaceAllStringFunc(line, func(m string) string {
+				if v, ok := inst.vars[m[1:len(m)-1]]; ok {
+					return v
+				}
+				return m
+			})
+		}
+		if strings.HasPrefix(line, "|") {
+			line = strings.TrimPrefix(line, "|")
+		}
+		if strings.HasSuffix(line, "|") {
+			line = strings.TrimSuffix(line, "|")
+		}
+		parts := strings.Split(line, "|")
+		rowPos := diag.Pos{File: n.Pos.File, Line: n.Pos.Line + i + 1, Col: n.Pos.Col + 2}
+		rowEl := c.NewElement("row", rowPos)
+		if isPart {
+			rowEl.SetOwner(inst.el)
+		}
+		if len(parts) > 0 {
+			if rowID, rest := extractID(parts[0]); rowID != "" {
+				assignID(rowEl, rowID)
+				if rest == "" && len(parts) > 1 {
+					parts = parts[1:]
+				} else {
+					parts[0] = rest
+				}
+			}
+		}
+		cellKind := "p"
+		if rowIdx == 0 {
+			cellKind = "label"
+		}
+		for _, rawCell := range parts {
+			cellEl := c.NewElement(cellKind, rowPos)
+			if isPart {
+				cellEl.SetOwner(inst.el)
+			}
+			cellID, text := extractID(rawCell)
+			if cellID != "" {
+				assignID(cellEl, cellID)
+			}
+			cellEl.Text = text
+			rowEl.Append(cellEl)
+		}
+		tbl.Append(rowEl)
+		rowIdx++
 	}
 }
 
@@ -916,6 +1299,7 @@ func anyLine(lines []source.Line, sel source.Selection) bool {
 // base creates an element with id, classes, text, args and inline props.
 func (r *resolver) base(n *script.Node, inst *instance) *c.Element {
 	e := c.NewElement(n.Kind, n.Pos)
+	isPart := inst != nil && inst.el != nil
 	for _, a := range n.Args {
 		switch {
 		case a.Quoted:
@@ -929,7 +1313,7 @@ func (r *resolver) base(n *script.Node, inst *instance) *c.Element {
 				r.diags.Errorf(a.Pos, "use letters, digits, - and _", "bad id %q", a.Text)
 				continue
 			}
-			if inst != nil {
+			if isPart {
 				e.SetPart(name)
 				e.SetOwner(inst.el)
 			} else if e.ID() != "" {
@@ -943,7 +1327,7 @@ func (r *resolver) base(n *script.Node, inst *instance) *c.Element {
 			e.Args = append(e.Args, a.Text)
 		}
 	}
-	if inst != nil && e.PartName() == "" {
+	if isPart && e.PartName() == "" {
 		e.SetOwner(inst.el)
 	}
 	if len(n.Raw) > 0 {
@@ -965,6 +1349,8 @@ func (r *resolver) checkValue(key, val string, pos diag.Pos) {
 	switch key {
 	case "enter", "exit":
 		r.oneOf(val, pos, c.EnterModes, key+" mode")
+	case "ease":
+		r.oneOf(val, pos, c.EaseModes, "ease mode")
 	case "state":
 		r.oneOf(val, pos, c.States, "state")
 	case "flow":
@@ -1024,37 +1410,73 @@ func validName(s string) bool {
 }
 
 func (r *resolver) edge(parent *c.Element, n *script.Node, inst *instance) {
-	e := c.NewElement("edge", n.Pos)
-	if inst != nil {
-		e.SetOwner(inst.el)
+	type seg struct {
+		from script.Arg
+		op   string
+		to   *script.Arg
 	}
-	edge := &c.Edge{Op: n.Args[1].Text}
-	edge.From = r.edgeSel(n.Args[0], inst)
-	if len(n.Args) > 2 && !n.Args[2].Quoted {
-		edge.To = r.edgeSel(n.Args[2], inst)
+	var segs []seg
+	idx := 0
+	for idx+1 < len(n.Args) && !n.Args[idx+1].Quoted && script.IsEdgeOp(n.Args[idx+1].Text) {
+		op := n.Args[idx+1].Text
+		if idx+2 >= len(n.Args) || n.Args[idx+2].Quoted || script.IsEdgeOp(n.Args[idx+2].Text) {
+			if len(segs) == 0 {
+				segs = append(segs, seg{from: n.Args[idx], op: op})
+			}
+			idx += 2
+			break
+		}
+		to := n.Args[idx+2]
+		segs = append(segs, seg{from: n.Args[idx], op: op, to: &to})
+		idx += 2
 	}
-	for _, a := range n.Args[3:] {
+	var tail []script.Arg
+	if idx+1 < len(n.Args) {
+		tail = n.Args[idx+1:]
+	}
+	var label string
+	var classes []string
+	for _, a := range tail {
 		if a.Quoted {
-			e.Text = a.Text
+			label = a.Text
 		} else if strings.HasPrefix(a.Text, ".") {
-			e.AddClass(a.Text[1:])
+			classes = append(classes, a.Text[1:])
 		} else {
 			r.diags.Errorf(a.Pos, `connector lines take a quoted label and key=value pairs`, "unexpected %q", a.Text)
 		}
 	}
+	var decls []c.Decl
 	for _, p := range n.Props {
 		r.checkProp(p.Key, p.Pos, nil)
-		e.Inline = append(e.Inline, c.Decl{Key: p.Key, Value: p.Value, Pos: p.Pos})
+		r.checkValue(p.Key, p.Value, p.Pos)
+		decls = append(decls, c.Decl{Key: p.Key, Value: p.Value, Pos: p.Pos})
 	}
-	e.Edge = edge
-	parent.Append(e)
+	isPart := inst != nil && inst.el != nil
+	for _, sg := range segs {
+		e := c.NewElement("edge", n.Pos)
+		if isPart {
+			e.SetOwner(inst.el)
+		}
+		edge := &c.Edge{Op: sg.op}
+		edge.From = r.edgeSel(sg.from, inst)
+		if sg.to != nil {
+			edge.To = r.edgeSel(*sg.to, inst)
+		}
+		e.Text = label
+		for _, cl := range classes {
+			e.AddClass(cl)
+		}
+		e.Inline = append(e.Inline, decls...)
+		e.Edge = edge
+		parent.Append(e)
+	}
 }
 
 // edgeSel parses a connector end. Inside a component, `#x` means a part of
 // the instance, so it is rewritten to an owner-relative selector at validation.
 func (r *resolver) edgeSel(a script.Arg, inst *instance) *selector.Selector {
 	sel := r.parseSel(a.Text, a.Pos)
-	if sel == nil || inst == nil {
+	if sel == nil || inst == nil || inst.el == nil {
 		return sel
 	}
 	for gi := range sel.Group {
@@ -1098,7 +1520,7 @@ func (r *resolver) instantiate(parent *c.Element, d *def, call *script.Node, out
 	ordinary.Children = nil
 	el := r.base(&ordinary, outer)
 	el.SetOwner(nil)
-	if outer != nil && el.PartName() != "" {
+	if outer != nil && outer.el != nil && el.PartName() != "" {
 		el.SetOwner(outer.el)
 	}
 	vars["text"] = el.Text
@@ -1129,25 +1551,18 @@ func hasSlot(ns []*script.Node) bool {
 }
 
 func (r *resolver) repeat(parent *c.Element, n *script.Node, inst *instance) {
-	if len(n.Args) != 1 {
-		r.diags.Errorf(n.Pos, "e.g. `repeat items` or `repeat 3`", "repeat needs a count")
-		return
+	var baseVars map[string]string
+	var el *c.Element
+	var slot func(*c.Element)
+	if inst != nil {
+		baseVars, el, slot = inst.vars, inst.el, inst.slot
 	}
-	src := n.Args[0].Text
-	if v, ok := inst.vars[src]; ok {
-		src = v
-	}
-	count, err := strconv.Atoi(src)
-	if err != nil || count < 0 || count > 1000 {
-		r.diags.Errorf(n.Args[0].Pos, "use a number from 0 to 1000", "bad repeat count %q", src)
+	count, ok := r.repeatCount(n, baseVars)
+	if !ok {
 		return
 	}
 	for i := 1; i <= count; i++ {
-		vars := map[string]string{"i": strconv.Itoa(i)}
-		for k, v := range inst.vars {
-			vars[k] = v
-		}
-		inner := &instance{el: inst.el, vars: vars, slot: inst.slot}
+		inner := &instance{el: el, vars: cloneVars(baseVars, i), slot: slot}
 		for _, ch := range n.Children {
 			r.element(parent, ch, inner)
 		}

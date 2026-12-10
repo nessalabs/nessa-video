@@ -30,8 +30,9 @@ func DefaultTimings() Timings {
 
 // Anim is one timed effect on one element, in scene seconds.
 type Anim struct {
-	Mode       string // draw, fade, rise, type, none
+	Mode       string // draw, fade, rise, pop, slide-*, type, none
 	Start, Dur float64
+	Ease       string // linear, in, out, in-out, spring ("" -> in-out)
 }
 
 func (a Anim) progress(t float64) float64 {
@@ -41,10 +42,17 @@ func (a Anim) progress(t float64) float64 {
 		}
 		return 0
 	}
-	return Ease(clamp((t - a.Start) / a.Dur))
+	return EaseFunc(a.Ease, clamp((t-a.Start)/a.Dur))
 }
 
 func (a Anim) end() float64 { return a.Start + a.Dur }
+
+// Effect is a transient attention animation on one element (pulse or shake).
+type Effect struct {
+	Kind       string // "pulse" or "shake"
+	Start, Dur float64
+	Ease       string
+}
 
 // StateChange moves an element from one state to another.
 type StateChange struct {
@@ -52,12 +60,14 @@ type StateChange struct {
 	From, To string
 	Start    float64
 	Dur      float64
+	Ease     string
 }
 
 // CameraMove frames a target (nil for the whole stage).
 type CameraMove struct {
 	From, To   *c.Element
 	Start, Dur float64
+	Ease       string
 }
 
 // Caption is a line of text shown from Start until the next caption or the
@@ -79,6 +89,7 @@ type Mark struct {
 	Names      []string // chart rows or timeline spans (row=, span=)
 	Note       string   // the readout a timeline shows for its span
 	Start, Dur float64
+	Ease       string
 }
 
 // PointerMove moves a named array pointer to another cell.
@@ -86,12 +97,14 @@ type PointerMove struct {
 	Name       string
 	To         int
 	Start, Dur float64
+	Ease       string
 }
 
 // SwapMove exchanges two array cells.
 type SwapMove struct {
 	I, J       int
 	Start, Dur float64
+	Ease       string
 }
 
 // Send moves a packet along a connector. Reply brings it back after Hold;
@@ -102,6 +115,7 @@ type Send struct {
 	Carry       *c.Element // an element that rides the connector instead of the dot
 	Start, Dur  float64
 	Hold        float64
+	Ease        string
 	Reply, Drop bool
 	Ping, OK    bool
 
@@ -129,6 +143,7 @@ type TextSet struct {
 	El         *c.Element
 	Text       string
 	Start, Dur float64
+	Ease       string
 }
 
 // Isolation lifts El out of its scene to a spotlight from Start over Dur,
@@ -147,6 +162,7 @@ type Fly struct {
 	Src        *c.Element
 	Out        bool
 	Start, Dur float64
+	Ease       string
 	// a move: from From's place (nil: its own) to Src's, staying there
 	Stay bool
 	From *c.Element
@@ -172,6 +188,7 @@ type ScenePlan struct {
 	enter      map[*c.Element]Anim
 	exit       map[*c.Element]Anim
 	types      map[*c.Element]Anim
+	effects    map[*c.Element][]Effect
 	initial    map[*c.Element]string
 	changes    map[*c.Element][]StateChange
 	camera     []CameraMove
@@ -240,8 +257,10 @@ func modeDur(mode string, tm Timings) float64 {
 	switch mode {
 	case "draw":
 		return tm.Draw
-	case "rise":
+	case "rise", "slide-left", "slide-right", "slide-up", "slide-down":
 		return tm.Rise
+	case "pop":
+		return tm.Fade
 	case "none":
 		return 0
 	default:
@@ -266,7 +285,8 @@ func seconds(s string) (float64, bool) {
 
 func planScene(sc *c.Scene, prev *ScenePlan, tm Timings) *ScenePlan {
 	sp := &ScenePlan{Scene: sc, enter: map[*c.Element]Anim{}, exit: map[*c.Element]Anim{},
-		types: map[*c.Element]Anim{}, initial: map[*c.Element]string{}, changes: map[*c.Element][]StateChange{},
+		types: map[*c.Element]Anim{}, effects: map[*c.Element][]Effect{},
+		initial: map[*c.Element]string{}, changes: map[*c.Element][]StateChange{},
 		marks: map[*c.Element][]Mark{},
 		ptrs:  map[*c.Element][]PointerMove{}, swaps: map[*c.Element][]SwapMove{},
 		plays: map[*c.Element][]PlaySeg{}, flys: map[*c.Element][]Fly{}, travellers: map[*c.Element]bool{},
@@ -277,6 +297,13 @@ func planScene(sc *c.Scene, prev *ScenePlan, tm Timings) *ScenePlan {
 			return v
 		}
 		return meterNum(e.Text)
+	}
+	textVal := map[*c.Element]string{} // elements' text values as steps leave them (for relative set)
+	textAt := func(e *c.Element) string {
+		if v, ok := textVal[e]; ok {
+			return v
+		}
+		return e.Text
 	}
 
 	// carried elements keep their state and the camera keeps its target
@@ -378,7 +405,7 @@ func planScene(sc *c.Scene, prev *ScenePlan, tm Timings) *ScenePlan {
 			return
 		}
 		mode := prop(e, "enter", "fade")
-		a := Anim{Mode: mode, Start: start, Dur: modeDur(mode, tm)}
+		a := Anim{Mode: mode, Start: start, Dur: modeDur(mode, tm), Ease: prop(e, "ease", "")}
 		sp.enter[e] = a
 		enterEnd = math.Max(enterEnd, sp.planGrow(e, a))
 		stagger := tm.PartStagger
@@ -424,7 +451,7 @@ func planScene(sc *c.Scene, prev *ScenePlan, tm Timings) *ScenePlan {
 			return 0
 		}
 		mode := prop(e, "enter", "draw")
-		a := Anim{Mode: mode, Start: start, Dur: modeDur(mode, tm)}
+		a := Anim{Mode: mode, Start: start, Dur: modeDur(mode, tm), Ease: prop(e, "ease", "")}
 		sp.enter[e] = a
 		return a.end()
 	}
@@ -467,6 +494,8 @@ func planScene(sc *c.Scene, prev *ScenePlan, tm Timings) *ScenePlan {
 	var captionNeed, voiceFree float64
 	var hold float64
 	var line *spokenLine // the last say line, for on=
+	var lastSendArrive, lastSendReply float64
+	hasSend := false
 	// the scene's opening line may start as the scene draws in when only
 	// instant steps (clear, or with-less state set-up) come before it
 	firstStep := 0
@@ -482,6 +511,14 @@ func planScene(sc *c.Scene, prev *ScenePlan, tm Timings) *ScenePlan {
 		if onWord && line != nil {
 			start = line.at(phrase)
 		}
+		if st.Hook != "" && hasSend {
+			switch st.Hook {
+			case "arrive":
+				start = lastSendArrive
+			case "reply":
+				start = lastSendReply
+			}
+		}
 		if v, ok := st.Lookup("at"); ok {
 			if d, ok := seconds(v); ok {
 				if strings.HasPrefix(v, "+") {
@@ -491,6 +528,7 @@ func planScene(sc *c.Scene, prev *ScenePlan, tm Timings) *ScenePlan {
 				}
 			}
 		}
+		stepEase, _ := st.Lookup("ease")
 		var targets []*c.Element
 		if st.Target != nil {
 			targets = c.Select(sc.Root, st.Target)
@@ -499,11 +537,17 @@ func planScene(sc *c.Scene, prev *ScenePlan, tm Timings) *ScenePlan {
 		switch st.Verb {
 		case "focus", "dim", "active", "select", "trace", "rest", "mark":
 			dur = tm.State
+		case "pulse", "shake":
+			dur = 0.55
 		case "leave":
 			if len(targets) > 0 {
-				dur = modeDur(prop(targets[0], "exit", "fade"), tm)
+				mode := prop(targets[0], "exit", "fade")
+				if v, ok := st.Lookup("exit"); ok {
+					mode = v
+				}
+				dur = modeDur(mode, tm)
 			}
-		case "camera":
+		case "camera", "zoom":
 			dur = tm.Camera
 		case "send", "ping":
 			dur = tm.Send
@@ -608,6 +652,18 @@ func planScene(sc *c.Scene, prev *ScenePlan, tm Timings) *ScenePlan {
 
 		switch st.Verb {
 		case "focus", "dim", "active", "select", "trace", "rest", "fail", "recover":
+			if st.Verb == "rest" && st.Target == nil {
+				// Bare `rest` resets every non-rest element in the scene back to rest.
+				sc.Root.Walk(func(e *c.Element) {
+					if e == sc.Root {
+						return
+					}
+					if cur := state(e); cur != "rest" {
+						sp.changes[e] = append(sp.changes[e], StateChange{El: e, From: cur, To: "rest", Start: start, Dur: dur, Ease: stepEase})
+					}
+				})
+				break
+			}
 			to := st.Verb
 			switch to {
 			case "fail":
@@ -616,7 +672,31 @@ func planScene(sc *c.Scene, prev *ScenePlan, tm Timings) *ScenePlan {
 				to = "rest"
 			}
 			for _, e := range targets {
-				sp.changes[e] = append(sp.changes[e], StateChange{El: e, From: state(e), To: to, Start: start, Dur: dur})
+				sp.changes[e] = append(sp.changes[e], StateChange{El: e, From: state(e), To: to, Start: start, Dur: dur, Ease: stepEase})
+			}
+			if st.Verb == "focus" && hasArg(st.Args, "only") {
+				focused := map[*c.Element]bool{}
+				for _, e := range targets {
+					focused[e] = true
+				}
+				dimmed := map[*c.Element]bool{}
+				for _, e := range targets {
+					p := e.ParentElement()
+					if p == nil {
+						continue
+					}
+					for _, sib := range p.Children {
+						if sib == e || focused[sib] || dimmed[sib] || sib.Edge != nil || sib.Kind() == "aside" || sib.Kind() == "badge" || containsAny(sib, focused) {
+							continue
+						}
+						dimmed[sib] = true
+						sp.changes[sib] = append(sp.changes[sib], StateChange{El: sib, From: state(sib), To: "dim", Start: start, Dur: dur, Ease: stepEase})
+					}
+				}
+			}
+		case "pulse", "shake":
+			for _, e := range targets {
+				sp.effects[e] = append(sp.effects[e], Effect{Kind: st.Verb, Start: start, Dur: dur, Ease: stepEase})
 			}
 		case "leave":
 			for _, e := range targets {
@@ -624,11 +704,15 @@ func planScene(sc *c.Scene, prev *ScenePlan, tm Timings) *ScenePlan {
 				if v, ok := st.Lookup("exit"); ok {
 					mode = v
 				}
-				sp.exit[e] = Anim{Mode: mode, Start: start, Dur: dur}
+				exitEase := prop(e, "ease", "")
+				if stepEase != "" {
+					exitEase = stepEase
+				}
+				sp.exit[e] = Anim{Mode: mode, Start: start, Dur: dur, Ease: exitEase}
 				if v, ok := st.Lookup("to"); ok {
 					if sel, err := selector.ParseSelector(v); err == nil {
 						if dst := c.Select(sc.Root, sel); len(dst) > 0 {
-							sp.flys[e] = append(sp.flys[e], Fly{Src: dst[0], Out: true, Start: start, Dur: dur})
+							sp.flys[e] = append(sp.flys[e], Fly{Src: dst[0], Out: true, Start: start, Dur: dur, Ease: exitEase})
 						}
 					}
 				}
@@ -646,14 +730,24 @@ func planScene(sc *c.Scene, prev *ScenePlan, tm Timings) *ScenePlan {
 					to = targets[0]
 				}
 			}
-			sp.camera = append(sp.camera, CameraMove{From: cam, To: to, Start: start, Dur: dur})
+			sp.camera = append(sp.camera, CameraMove{From: cam, To: to, Start: start, Dur: dur, Ease: stepEase})
+			cam = to
+		case "zoom":
+			if sp.planData(st, targets, start, dur) {
+				break
+			}
+			var to *c.Element
+			if len(targets) > 0 && (len(st.Args) == 0 || st.Args[0] != "reset") {
+				to = targets[0]
+			}
+			sp.camera = append(sp.camera, CameraMove{From: cam, To: to, Start: start, Dur: dur, Ease: stepEase})
 			cam = to
 		case "send", "ping":
 			var to *selector.Selector
 			if v, ok := st.Lookup("to"); ok {
 				to, _ = selector.ParseSelector(v)
 			}
-			snd := Send{Start: start, Dur: dur, Ping: st.Verb == "ping", OK: true}
+			snd := Send{Start: start, Dur: dur, Ease: stepEase, Ping: st.Verb == "ping", OK: true}
 			if v, ok := st.Lookup("carry"); ok {
 				if sel, err := selector.ParseSelector(v); err == nil {
 					if cs := c.Select(sc.Root, sel); len(cs) > 0 {
@@ -683,6 +777,8 @@ func planScene(sc *c.Scene, prev *ScenePlan, tm Timings) *ScenePlan {
 				}
 			}
 			legsEnd := start
+			var stepArrive, stepReply float64
+			stepHasSend := false
 			for _, e := range targets {
 				hops := pathFrom(sc, e, to)
 				if len(hops) == 0 {
@@ -708,20 +804,32 @@ func planScene(sc *c.Scene, prev *ScenePlan, tm Timings) *ScenePlan {
 						v := meterAt(s.Spend)
 						s.SpendSlot = int(math.Ceil(v-1e-9)) - 1
 						meterVal[s.Spend] = v - 1
-						sp.sets = append(sp.sets, TextSet{El: s.Spend, Text: strconv.FormatFloat(v-1, 'f', -1, 64), Start: s.SpendAt, Dur: .5})
+						nextTxt := strconv.FormatFloat(v-1, 'f', -1, 64)
+						textVal[s.Spend] = nextTxt
+						sp.sets = append(sp.sets, TextSet{El: s.Spend, Text: nextTxt, Start: s.SpendAt, Dur: .5})
 					}
 				}
+				if !stepHasSend || s.ArriveAt() > stepArrive {
+					stepArrive = s.ArriveAt()
+				}
+				if !stepHasSend || s.ReplyAt() > stepReply {
+					stepReply = s.ReplyAt()
+				}
+				stepHasSend = true
 				sp.sends = append(sp.sends, s)
+			}
+			if stepHasSend {
+				lastSendArrive, lastSendReply, hasSend = stepArrive, stepReply, true
 			}
 			if legsEnd > start {
 				dur = legsEnd - start
 			}
 		case "type":
 			for _, e := range targets {
-				sp.types[e] = Anim{Mode: "type", Start: start, Dur: dur}
+				sp.types[e] = Anim{Mode: "type", Start: start, Dur: dur, Ease: stepEase}
 			}
 		case "mark":
-			mk := Mark{Start: start, Dur: dur}
+			mk := Mark{Start: start, Dur: dur, Ease: stepEase}
 			mk.Names, mk.Note = markNames(st)
 			if v, ok := st.Lookup("lines"); ok {
 				mk.Lines, _ = source.ParseSelection(v)
@@ -736,7 +844,7 @@ func planScene(sc *c.Scene, prev *ScenePlan, tm Timings) *ScenePlan {
 			for _, e := range targets {
 				for _, d := range st.Decls {
 					if i, err := strconv.Atoi(d.Value); err == nil && !c.TimingProp(d.Key) {
-						sp.ptrs[e] = append(sp.ptrs[e], PointerMove{Name: d.Key, To: i, Start: start, Dur: dur})
+						sp.ptrs[e] = append(sp.ptrs[e], PointerMove{Name: d.Key, To: i, Start: start, Dur: dur, Ease: stepEase})
 					}
 				}
 			}
@@ -746,7 +854,7 @@ func planScene(sc *c.Scene, prev *ScenePlan, tm Timings) *ScenePlan {
 				j, err2 := strconv.Atoi(st.Args[1])
 				if err1 == nil && err2 == nil {
 					for _, e := range targets {
-						sp.swaps[e] = append(sp.swaps[e], SwapMove{I: i, J: j, Start: start, Dur: dur})
+						sp.swaps[e] = append(sp.swaps[e], SwapMove{I: i, J: j, Start: start, Dur: dur, Ease: stepEase})
 					}
 				}
 			}
@@ -791,7 +899,7 @@ func planScene(sc *c.Scene, prev *ScenePlan, tm Timings) *ScenePlan {
 						from = f.Src
 					}
 				}
-				sp.flys[e] = append(sp.flys[e], Fly{Src: dst, From: from, Stay: true, Start: start, Dur: dur})
+				sp.flys[e] = append(sp.flys[e], Fly{Src: dst, From: from, Stay: true, Start: start, Dur: dur, Ease: stepEase})
 			}
 		case "isolate":
 			if len(targets) == 0 {
@@ -863,7 +971,7 @@ func planScene(sc *c.Scene, prev *ScenePlan, tm Timings) *ScenePlan {
 						d = .6
 						sp.flys[ch] = append(sp.flys[ch], Fly{Src: fl[0].Src, Out: true, Start: at, Dur: d})
 					}
-					sp.exit[ch] = Anim{Mode: mode, Start: at, Dur: d}
+					sp.exit[ch] = Anim{Mode: mode, Start: at, Dur: d, Ease: prop(ch, "ease", "")}
 					back = math.Max(back, at+d*0.6)
 				}
 			}
@@ -878,21 +986,33 @@ func planScene(sc *c.Scene, prev *ScenePlan, tm Timings) *ScenePlan {
 				if live(e) { // room opens while it fades in
 					sp.flow = append(sp.flow, FlowChange{El: e, In: true, Start: start, Dur: FlowTime})
 					place(e, start+FlowTime*0.4)
+					if stepEase != "" {
+						if a, ok := sp.enter[e]; ok {
+							a.Ease = stepEase
+							sp.enter[e] = a
+						}
+					}
 					sp.noteShown(e)
 					continue
 				}
 				place(e, start)
+				if stepEase != "" {
+					if a, ok := sp.enter[e]; ok {
+						a.Ease = stepEase
+						sp.enter[e] = a
+					}
+				}
 				sp.noteShown(e)
 				if v, ok := st.Lookup("from"); ok {
 					if sel, err := selector.ParseSelector(v); err == nil {
 						if src := c.Select(sc.Root, sel); len(src) > 0 {
-							sp.flys[e] = append(sp.flys[e], Fly{Src: src[0], Start: start, Dur: math.Max(dur, .7)})
+							sp.flys[e] = append(sp.flys[e], Fly{Src: src[0], Start: start, Dur: math.Max(dur, .7), Ease: stepEase})
 						}
 					}
 				}
 			}
 			showing = false
-		case "sort", "note", "zoom":
+		case "sort", "note":
 			sp.planData(st, targets, start, dur)
 		case "set":
 			if sp.planData(st, targets, start, dur) {
@@ -903,15 +1023,18 @@ func planScene(sc *c.Scene, prev *ScenePlan, tm Timings) *ScenePlan {
 				if st.NoText {
 					continue
 				}
+				nextText := applyRelativeText(textAt(e), st.Text)
+				textVal[e] = nextText
 				if e.Kind() == "meter" {
-					meterVal[e] = meterNum(st.Text)
+					meterVal[e] = meterNum(nextText)
 				}
-				sp.sets = append(sp.sets, TextSet{El: e, Text: st.Text, Start: start, Dur: dur})
+				sp.sets = append(sp.sets, TextSet{El: e, Text: nextText, Start: start, Dur: dur, Ease: stepEase})
 				if !c.IsBuiltinKind(e.Kind()) && e.Text != "" {
 					// a component shows its text through parts: set those too
 					e.Walk(func(d *c.Element) {
 						if d != e && d.Text == e.Text {
-							sp.sets = append(sp.sets, TextSet{El: d, Text: st.Text, Start: start, Dur: dur})
+							textVal[d] = nextText
+							sp.sets = append(sp.sets, TextSet{El: d, Text: nextText, Start: start, Dur: dur, Ease: stepEase})
 						}
 					})
 				}
@@ -938,10 +1061,10 @@ func planScene(sc *c.Scene, prev *ScenePlan, tm Timings) *ScenePlan {
 						place(node, math.Max(0, at-0.15))
 						showing = false
 					}
-					sp.changes[node] = append(sp.changes[node], StateChange{El: node, From: state(node), To: "focus", Start: at, Dur: tm.State})
+					sp.changes[node] = append(sp.changes[node], StateChange{El: node, From: state(node), To: "focus", Start: at, Dur: tm.State, Ease: stepEase})
 					if prev != nil {
 						if link := linkBetween(e, prev, node); link != nil {
-							sp.changes[link] = append(sp.changes[link], StateChange{El: link, From: state(link), To: "focus", Start: at - .2, Dur: tm.State})
+							sp.changes[link] = append(sp.changes[link], StateChange{El: link, From: state(link), To: "focus", Start: at - .2, Dur: tm.State, Ease: stepEase})
 						}
 					}
 					prev = node
@@ -974,11 +1097,15 @@ func planScene(sc *c.Scene, prev *ScenePlan, tm Timings) *ScenePlan {
 		text := st.Text
 		if onWord {
 			text = "on " + phrase
+		} else if st.Hook != "" {
+			text = "on " + st.Hook
 		}
 		sp.timeline = append(sp.timeline, StepTime{Verb: st.Verb, Line: st.Pos.Line, Start: start, Dur: dur, Target: targetSrc(st), Text: text})
-		prevStart = start
+		if st.Hook == "" {
+			prevStart = start
+		}
 		t = math.Max(t, start+dur)
-		if !st.With && !onWord {
+		if !st.With && !onWord && st.Hook == "" {
 			t = start + dur
 		}
 	}
@@ -1005,6 +1132,25 @@ func planScene(sc *c.Scene, prev *ScenePlan, tm Timings) *ScenePlan {
 		sp.endCam = cam.Identity()
 	}
 	return sp
+}
+
+func hasArg(args []string, want string) bool {
+	for _, a := range args {
+		if a == want {
+			return true
+		}
+	}
+	return false
+}
+
+func containsAny(root *c.Element, set map[*c.Element]bool) bool {
+	found := false
+	root.Walk(func(e *c.Element) {
+		if set[e] {
+			found = true
+		}
+	})
+	return found
 }
 
 // planClearExits makes elements dropped by the next scene's clear leave at
@@ -1050,7 +1196,7 @@ func (sp *ScenePlan) planClearExits(next *c.Scene, tm Timings) {
 		}
 		mode := prop(e, "exit", "fade")
 		d := modeDur(mode, tm)
-		sp.exit[e] = Anim{Mode: mode, Start: sp.Dur, Dur: d}
+		sp.exit[e] = Anim{Mode: mode, Start: sp.Dur, Dur: d, Ease: prop(e, "ease", "")}
 		longest = math.Max(longest, d)
 	}
 	for _, e := range sp.Scene.Root.Children {
@@ -1122,6 +1268,30 @@ func Ease(x float64) float64 {
 		return 4 * x * x * x
 	}
 	return 1 - math.Pow(-2*x+2, 3)/2
+}
+
+// EaseFunc evaluates a named easing curve at progress x in [0, 1].
+// Supported names: "linear", "in", "out", "in-out", "spring" (empty defaults to "in-out").
+func EaseFunc(name string, x float64) float64 {
+	x = clamp(x)
+	switch name {
+	case "linear":
+		return x
+	case "in":
+		return x * x * x
+	case "out":
+		return 1 - math.Pow(1-x, 3)
+	case "spring":
+		if x <= 0 {
+			return 0
+		}
+		if x >= 1 {
+			return 1
+		}
+		return 1 - math.Exp(-6*x)*math.Cos(2.5*math.Pi*x)
+	default: // "", "in-out"
+		return Ease(x)
+	}
 }
 
 func clamp(x float64) float64 { return math.Max(0, math.Min(1, x)) }

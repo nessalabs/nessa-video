@@ -43,6 +43,7 @@ type ToneSet struct {
 	El         *c.Element
 	Key, To    string
 	Start, Dur float64
+	Ease       string
 }
 
 // OrderChange moves El to the front (first) or back (last) of its
@@ -145,6 +146,32 @@ func (s *Send) planLegs(start, d float64) float64 {
 	return t
 }
 
+// ArriveAt returns the scene time when the sent packet reaches its destination.
+func (s Send) ArriveAt() float64 {
+	if len(s.Legs) > 0 {
+		at := s.Start
+		for _, l := range s.Legs {
+			if l.Kind == "travel" && !l.Back {
+				at = l.end()
+			}
+		}
+		return at
+	}
+	return s.Start + s.Dur
+}
+
+// ReplyAt returns the scene time when the reply returns to the sender
+// (or ArriveAt when the send has no reply).
+func (s Send) ReplyAt() float64 {
+	if len(s.Legs) > 0 {
+		return s.Legs[len(s.Legs)-1].end()
+	}
+	if s.Reply {
+		return s.Start + 2*s.Dur + s.Hold
+	}
+	return s.Start + s.Dur
+}
+
 // legPacket is the packet a send shows at scene time t, if any.
 func (s *Send) legPacket(t float64) (Packet, bool) {
 	for _, l := range s.Legs {
@@ -161,7 +188,7 @@ func (s *Send) legPacket(t float64) (Packet, bool) {
 		}
 		switch l.Kind {
 		case "travel":
-			p := Ease(f)
+			p := EaseFunc(s.Ease, f)
 			pk.Progress = p
 			if l.Back {
 				pk.Progress, pk.Lane = 1-p, 1
@@ -238,7 +265,7 @@ func (m Moment) Tone(e *c.Element, key string) (from, to string, mix float64) {
 		from, to = to, ts.To
 		mix = 1
 		if ts.Dur > 0 {
-			mix = Ease((m.T - ts.Start) / ts.Dur)
+			mix = clamp(EaseFunc(ts.Ease, (m.T-ts.Start)/ts.Dur))
 		}
 	}
 	return from, to, mix
@@ -291,6 +318,7 @@ func toneFollowers(e *c.Element) map[*c.Element]string {
 
 // planToneSet records a set step's tone= and outline= on its targets.
 func (sp *ScenePlan) planToneSet(st c.Step, targets []*c.Element, start, dur float64) {
+	ease, _ := st.Lookup("ease")
 	for _, key := range []string{"tone", "outline"} {
 		v, ok := st.Lookup(key)
 		if !ok {
@@ -302,11 +330,11 @@ func (sp *ScenePlan) planToneSet(st c.Step, targets []*c.Element, start, dur flo
 		for _, e := range targets {
 			if !c.IsBuiltinKind(e.Kind()) {
 				for part, k := range toneFollowers(e) {
-					sp.tones[part] = append(sp.tones[part], ToneSet{El: part, Key: k, To: v, Start: start, Dur: dur})
+					sp.tones[part] = append(sp.tones[part], ToneSet{El: part, Key: k, To: v, Start: start, Dur: dur, Ease: ease})
 				}
 				continue
 			}
-			sp.tones[e] = append(sp.tones[e], ToneSet{El: e, Key: key, To: v, Start: start, Dur: dur})
+			sp.tones[e] = append(sp.tones[e], ToneSet{El: e, Key: key, To: v, Start: start, Dur: dur, Ease: ease})
 		}
 	}
 }

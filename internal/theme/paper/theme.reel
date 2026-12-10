@@ -1,0 +1,38 @@
+# Paper: warm editorial off-white ground, crisp dark ink, muted rules.
+#
+# Built on hairline: inherits all sizes, timings, style rules and components,
+# overriding only the colour tokens for a bright editorial light palette.
+
+extends hairline
+
+tokens
+  # ground, ink and lines
+  bg            #F7F5F0
+  panel         #FFFFFF
+  ink           #1C1E26
+  hi            #11131A
+  ink-2         #4A5060
+  ink-3         #666D7E
+  ink-dim       #9AA0AE
+  title-ink     #555B6B
+  line-0        #D8D6CE
+  line-1        #9DA2AE
+  line-2        #1C1E26
+
+  # code
+  syntax-plain        #242834
+  syntax-keyword      #6E3CC8
+  syntax-type         #0E6F85
+  syntax-function     #9A5A12
+  syntax-string       #1B7A4B
+  syntax-number       #B34B1D
+  syntax-comment      #788091
+  syntax-punctuation  #5E6575
+  diff-add      #18794E
+  diff-del      #C9363B
+
+  # tones: {bad:words} in any text, or tone=bad on an element
+  tone-bad      #C9363B
+  tone-good     #18794E
+  tone-warn     #A86A08
+  tone-info     #2362B8

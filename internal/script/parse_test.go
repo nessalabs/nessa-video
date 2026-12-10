@@ -140,3 +140,57 @@ func TestQuotedEscapes(t *testing.T) {
 		t.Errorf("label text = %q", got)
 	}
 }
+
+func TestParseWithBlock(t *testing.T) {
+	nodes, diags := Parse("scene a\n  with\n    focus #a\n    dim #b\n")
+	if len(diags) > 0 {
+		t.Fatalf("unexpected diags: %v", diags)
+	}
+	w := nodes[0].Children[0]
+	if w.Kind != "with" || w.With || len(w.Children) != 2 {
+		t.Fatalf("with block = %+v", w)
+	}
+	if w.Children[0].Kind != "focus" || w.Children[1].Kind != "dim" {
+		t.Fatalf("with children = %+v", w.Children)
+	}
+}
+
+func TestParseChainedEdges(t *testing.T) {
+	nodes, diags := Parse("scene a\n  #a -> #b ..> #c\n")
+	if len(diags) > 0 {
+		t.Fatalf("unexpected diags: %v", diags)
+	}
+	e := nodes[0].Children[0]
+	if e.Kind != "edge" || len(e.Args) != 5 || e.Args[1].Text != "->" || e.Args[3].Text != "..>" || e.Args[4].Text != "#c" {
+		t.Fatalf("chained edge = %+v", e)
+	}
+	// trailing operator without target still reports an error
+	_, diags = Parse("scene a\n  #a -> #b ->\n")
+	if len(diags) == 0 || !strings.Contains(diags[0].Error(), "needs a target") {
+		t.Fatalf("want missing target diag, got %v", diags)
+	}
+}
+
+func TestParsePipeTableVsVerboseTable(t *testing.T) {
+	src := `scene a
+  table #compact
+    Name | Role | Status
+    #liskov Barbara Liskov | Team | #grace Invited
+  table #verbose
+    row
+      label "Name"
+      label "Role"
+`
+	nodes, diags := Parse(src)
+	if len(diags) > 0 {
+		t.Fatalf("unexpected diags: %v", diags)
+	}
+	compact := nodes[0].Children[0]
+	if len(compact.Raw) != 2 || len(compact.Children) != 0 {
+		t.Fatalf("compact table: raw=%v children=%v", compact.Raw, compact.Children)
+	}
+	verbose := nodes[0].Children[1]
+	if len(verbose.Raw) != 0 || len(verbose.Children) != 1 || verbose.Children[0].Kind != "row" {
+		t.Fatalf("verbose table: raw=%v children=%v", verbose.Raw, verbose.Children)
+	}
+}

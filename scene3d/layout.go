@@ -148,7 +148,8 @@ func (p *LayoutProjector) Project(w *World, width, height int, seconds float64) 
 
 func (box box3) project(o *Object, camera view, t, gravity float64) (box2, bool) {
 	at, rot := o.pose(t, gravity)
-	transform := basis{rot.x.mul(o.Scale.X), rot.y.mul(o.Scale.Y), rot.z.mul(o.Scale.Z)}
+	scale := o.scaleAt(t)
+	transform := basis{rot.x.mul(scale.X), rot.y.mul(scale.Y), rot.z.mul(scale.Z)}
 	var corners [8]Vec
 	result := emptyBox2()
 	nearClipped := false
