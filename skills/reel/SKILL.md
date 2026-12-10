@@ -8,9 +8,11 @@ description: Write a .reel script and render a short explainer video with the re
 reel turns a plain text script into a narrated explainer video from one binary.
 You write the `.reel` script; `reel check` catches mistakes and timing issues,
 `reel still` renders each scene as a PNG so you can inspect the layout, and
-`reel render` writes the MP4. Read [the language reference](references/language.md)
-for element and step syntax, and [explaining a change](references/explaining.md)
-for the cognitive-load rules behind these guidelines.
+`reel render` writes the MP4. Start with [the quick reference](references/quick.md)
+for a compact cheatsheet of verbs, components, pacing, and CLI commands; read
+[the language reference](references/language.md) for full element and step
+syntax, and [explaining a change](references/explaining.md) for the
+cognitive-load rules behind these guidelines.
 
 For a 3D assembly, define each repeated `part` once and place it with `use`. A scene can import a named part from another `.reel` file. Use `loft` for a hull drawn from cross-sections and `lathe` for a revolved profile. For an imported model, put glTF JSON or base64 GLB in a tagged block under `mesh`. Three.js geometry and OBJ can also be authored inline. For a silent physics lesson, start with a prediction, then show it with a pendulum or bouncing object. [3D reference](references/3d.md)
 

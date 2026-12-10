@@ -43,8 +43,8 @@ func (r *Renderer) ObjectAt(x, y int) (int, bool) {
 }
 
 type view struct {
-	eye, right, up, forward, sun Vec
-	cx, cy, focal                float64
+	eye, target, right, up, forward, sun Vec
+	cx, cy, focal                        float64
 }
 type cameraVertex struct {
 	p           Vec
@@ -72,14 +72,23 @@ func (v view) project(a cameraVertex) sample {
 }
 
 func (w *World) view(width, height int, t float64) view {
-	c := w.Camera
-	eye := c.Target.add(rotation(Vec{Y: c.Orbit * t}).apply(c.Eye.sub(c.Target)))
-	f := c.Target.sub(eye).unit()
+	c := w.Camera.At(t)
+	f := c.Target.sub(c.Eye).unit()
 	right := f.cross(Vec{Y: 1}).unit()
 	if right.dot(right) < .5 {
 		right = Vec{X: 1}
 	}
-	return view{eye, right, right.cross(f), f, w.Light.unit(), float64(width) / 2, float64(height) / 2, float64(height) / 2 / math.Tan(c.FOV*radians/2)}
+	return view{
+		eye:     c.Eye,
+		target:  c.Target,
+		right:   right,
+		up:      right.cross(f),
+		forward: f,
+		sun:     w.Light.unit(),
+		cx:      float64(width) / 2,
+		cy:      float64(height) / 2,
+		focal:   float64(height) / 2 / math.Tan(c.FOV*radians/2),
+	}
 }
 
 // Draw fills dst with the world sampled at scene-local seconds, including its
@@ -95,6 +104,10 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 		return fmt.Errorf("CutX must be finite and representable")
 	}
 	seconds = w.PoseTime(seconds)
+	cutX := r.CutX
+	if cutX == nil {
+		cutX = w.cutXAt(seconds)
+	}
 	b := dst.Bounds()
 	width, height := b.Dx(), b.Dy()
 	if r.EnablePicking {
@@ -119,7 +132,7 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 	v := w.view(width, height, seconds)
 	if w.ShadowSpan > 0 {
 		r.illumination = slices.Grow(r.illumination[:0], width*height)[:width*height]
-		r.shadow.begin(w.Camera.Target, v.sun, w.ShadowSpan)
+		r.shadow.begin(v.target, v.sun, w.ShadowSpan)
 	} else {
 		r.illumination = r.illumination[:0]
 	}
@@ -130,9 +143,10 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 			continue
 		}
 		at, rot := o.pose(seconds, w.Gravity)
-		m := basis{rot.x.mul(o.Scale.X), rot.y.mul(o.Scale.Y), rot.z.mul(o.Scale.Z)}
+		scale := o.scaleAt(seconds)
+		m := basis{rot.x.mul(scale.X), rot.y.mul(scale.Y), rot.z.mul(scale.Z)}
 		// Inverse transpose preserves normals under non-uniform scale.
-		normal := basis{rot.x.mul(1 / o.Scale.X), rot.y.mul(1 / o.Scale.Y), rot.z.mul(1 / o.Scale.Z)}
+		normal := basis{rot.x.mul(1 / scale.X), rot.y.mul(1 / scale.Y), rot.z.mul(1 / scale.Z)}
 		mesh := o.Mesh
 		r.vertices = slices.Grow(r.vertices[:0], len(mesh.vertices))[:len(mesh.vertices)]
 		if w.ShadowSpan > 0 {
@@ -150,13 +164,14 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 			}
 			r.vertices[j] = pt
 		}
-		paint := material(w.Style, o.Texture, o.Color)
-		paint.imageMap.img, paint.imageMap.s, paint.imageMap.t, paint.imageMap.tint = o.BaseColorTexture, o.WrapS, o.WrapT, o.Color
+		col := o.colorAt(seconds)
+		paint := material(w.Style, o.Texture, col)
+		paint.imageMap.img, paint.imageMap.s, paint.imageMap.t, paint.imageMap.tint = o.BaseColorTexture, o.WrapS, o.WrapT, col
 		paint.imageMap.minNearest, paint.imageMap.magNearest = o.MinNearest, o.MagNearest
 		for _, f := range mesh.faces {
 			a, b, c := &r.vertices[f[0]], &r.vertices[f[1]], &r.vertices[f[2]]
-			if r.CutX != nil {
-				x := *r.CutX
+			if cutX != nil {
+				x := *cutX
 				if a.worldX > x || b.worldX > x || c.worldX > x {
 					if a.worldX <= x || b.worldX <= x || c.worldX <= x {
 						r.cutTriangle(dst, &paint, v, f, x, w.ShadowSpan > 0)
@@ -179,7 +194,7 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 	for i := range w.Objects {
 		o := &w.Objects[i]
 		if o.Trail > 0 && seconds > o.Release && !o.hidden(seconds) {
-			r.drawTrail(dst, w, v, o, seconds)
+			r.drawTrail(dst, w, v, o, seconds, cutX)
 		}
 	}
 	return nil

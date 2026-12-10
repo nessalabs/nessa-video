@@ -4,6 +4,8 @@
 package composition
 
 import (
+	"image"
+
 	"github.com/nessalabs/nessa-video/internal/diag"
 	"github.com/nessalabs/nessa-video/internal/selector"
 	"github.com/nessalabs/nessa-video/internal/source"
@@ -34,6 +36,7 @@ type Element struct {
 	Sequence *SequenceBlock
 	Git      *GitBlock
 	Plot     *PlotBlock
+	Image    image.Image // decoded bitmap for the `image` primitive; shared across clones
 
 	parent   *Element
 	owner    *Element // component instance that owns this part

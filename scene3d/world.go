@@ -7,6 +7,7 @@ import (
 	"image"
 	"image/color"
 	"math"
+	"sort"
 )
 
 type Vec struct{ X, Y, Z float64 }
@@ -59,31 +60,12 @@ const (
 	Checker
 )
 
-// Camera looks from Eye toward Target. FOV is the vertical field of view.
-// Orbit turns the eye around the target's vertical axis in degrees per second.
-type Camera struct {
-	Eye, Target Vec
-	FOV, Orbit  float64
-}
-
-// OrbitView offsets the eye around Target in degrees and scales its distance
-// by 1/zoom. It leaves the authored camera's orbit speed and lens unchanged.
-// Pass finite angles and a positive finite zoom (1 for the original distance).
-func (c Camera) OrbitView(yaw, pitch, zoom float64) Camera {
-	if yaw == 0 && pitch == 0 && zoom == 1 {
-		return c
-	}
-	x, y, z := c.Eye.X-c.Target.X, c.Eye.Y-c.Target.Y, c.Eye.Z-c.Target.Z
-	horizontal := math.Hypot(x, z)
-	radius := math.Hypot(horizontal, y) / zoom
-	azimuth := math.Atan2(x, z) + math.Mod(yaw, 360)*radians
-	elevation := math.Atan2(y, horizontal)
-	if pitch != 0 {
-		elevation = min(89.9*radians, max(-89.9*radians, elevation+pitch*radians))
-	}
-	horizontal = radius * math.Cos(elevation)
-	c.Eye = Vec{X: c.Target.X + horizontal*math.Sin(azimuth), Y: c.Target.Y + radius*math.Sin(elevation), Z: c.Target.Z + horizontal*math.Cos(azimuth)}
-	return c
+// CutKey sets the world-space X cutaway plane at a scene time.
+// Ease shapes the sweep that arrives at this key from the one before.
+type CutKey struct {
+	Seconds float64
+	X       float64
+	Ease    Ease
 }
 
 type World struct {
@@ -93,10 +75,31 @@ type World struct {
 	Style      Style
 	Cadence    Cadence
 	FreezeAt   *float64 // optional scene-local time at which the entire 3D pose is held
+	CutX       *float64 // optional world-space X cutaway plane; retains geometry with X <= CutX
+	CutTrack   []CutKey // optional animated X cutaway track (takes precedence over CutX when non-empty)
 	ShadowSpan float64  // width of the sun shadow map in metres, centred on Camera.Target; zero disables it
 	Gravity    float64
 	Objects    []Object
 	Layout     []LayoutNode // authored hierarchy in draw order, when available
+}
+
+func (w *World) cutXAt(t float64) *float64 {
+	if keys := w.CutTrack; len(keys) > 0 {
+		i := sort.Search(len(keys), func(i int) bool { return keys[i].Seconds >= t })
+		k := keys[min(i, len(keys)-1)]
+		x := k.X
+		if i > 0 && i < len(keys) {
+			prev := keys[i-1]
+			linear := (t - prev.Seconds) / (k.Seconds - prev.Seconds)
+			x = prev.X + (k.X-prev.X)*k.Ease.apply(linear)
+		}
+		return &x
+	}
+	if w.CutX != nil {
+		x := *w.CutX
+		return &x
+	}
+	return nil
 }
 
 // Float32 depth and shadow buffers define the coordinate range of the renderer.
@@ -110,9 +113,8 @@ func (w *World) validate() error {
 	if w == nil {
 		return fmt.Errorf("missing 3D world")
 	}
-	c := w.Camera
-	if !c.Eye.valid() || !c.Target.valid() || c.Eye == c.Target || !(c.FOV > 0 && c.FOV < 180) || !representable(c.Orbit) {
-		return fmt.Errorf("camera needs distinct finite eye and target coordinates, a finite orbit and a field of view between 0 and 180 degrees")
+	if err := w.Camera.validate(); err != nil {
+		return err
 	}
 	if !w.Light.valid() || w.Light == (Vec{}) {
 		return fmt.Errorf("the light needs a finite, nonzero direction")
@@ -122,6 +124,14 @@ func (w *World) validate() error {
 	}
 	if w.FreezeAt != nil && (!representable(*w.FreezeAt) || *w.FreezeAt < 0) {
 		return fmt.Errorf("freeze time must be finite and nonnegative")
+	}
+	if w.CutX != nil && !representable(*w.CutX) {
+		return fmt.Errorf("CutX must be finite and representable")
+	}
+	for i, k := range w.CutTrack {
+		if !(k.Seconds >= 0) || !representable(k.Seconds) || (i > 0 && k.Seconds <= w.CutTrack[i-1].Seconds) || !representable(k.X) || k.Ease > EaseInOut {
+			return fmt.Errorf("cut key %d needs finite X, valid ease and increasing nonnegative times", i)
+		}
 	}
 	if w.Style > Clay || w.Cadence > StopMotion {
 		return fmt.Errorf("unknown 3D style or motion cadence")
@@ -191,6 +201,20 @@ func Pendulum(pivot Vec, length, angle, radius float64, col color.RGBA, texture 
 
 func (o *Object) hidden(t float64) bool {
 	return o.placement != nil && o.placement.hidden(t)
+}
+
+func (o *Object) scaleAt(t float64) Vec {
+	if o.placement == nil {
+		return o.Scale
+	}
+	return o.Scale.mul(o.placement.scaleAt(t))
+}
+
+func (o *Object) colorAt(t float64) color.RGBA {
+	if o.placement == nil {
+		return o.Color
+	}
+	return o.placement.colorAt(t, o.Color)
 }
 
 func (o Object) pose(t, gravity float64) (Vec, basis) {

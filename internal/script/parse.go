@@ -127,12 +127,35 @@ func (p *parser) block(n *Node, parent int) {
 			continue
 		}
 		n.Children = append(n.Children, c)
-		if RawKinds[c.Kind] {
+		if RawKinds[c.Kind] || (c.Kind == "table" && p.isPipeTable(l.indent)) {
 			c.Raw = p.raw(l.indent)
 		} else {
 			p.block(c, l.indent)
 		}
+		if c.Kind == "with" && len(c.Children) == 0 {
+			p.errf(c.Pos, "write the step after it, e.g. `with type #t`, or indent steps under `with`", "`with` needs a step")
+			n.Children = n.Children[:len(n.Children)-1]
+		}
 	}
+}
+
+// isPipeTable reports whether the first indented child line under a table
+// uses compact pipe syntax (contains `|` and does not start with `row`).
+func (p *parser) isPipeTable(parent int) bool {
+	for j := p.i; j < len(p.lines); j++ {
+		l := p.lines[j]
+		if blank(l) {
+			continue
+		}
+		if l.indent <= parent {
+			return false
+		}
+		if l.text == "row" || strings.HasPrefix(l.text, "row ") {
+			return false
+		}
+		return strings.Contains(l.text, "|")
+	}
+	return false
 }
 
 func (p *parser) fence(open line) *Node {
@@ -294,7 +317,8 @@ func quoted(s string, tex bool) (string, int, bool) {
 	return b.String(), len(s), false
 }
 
-func isEdgeOp(s string) bool {
+// IsEdgeOp reports whether s is a connector operator.
+func IsEdgeOp(s string) bool {
 	for _, op := range EdgeOps {
 		if s == op {
 			return true
@@ -310,22 +334,34 @@ func (p *parser) parseLine(l line) *Node {
 	}
 	n := &Node{Pos: Pos{Line: l.no, Col: l.indent + 1}}
 	if !toks[0].isKV && !toks[0].quoted && toks[0].text == "with" {
+		if len(toks) == 1 {
+			// Bare `with` block header; block() verifies it has indented children.
+			n.Kind = "with"
+			n.Pos = toks[0].pos
+			return n
+		}
 		n.With = true
 		toks = toks[1:]
-		if len(toks) == 0 {
-			p.errf(n.Pos, "write the step after it, e.g. `with type #t`", "`with` needs a step")
-			return nil
-		}
 	}
-	// connector line: <selector> <op> <selector> ...
-	if len(toks) >= 3 && !toks[1].isKV && !toks[1].quoted && isEdgeOp(toks[1].text) {
+	// connector line: <selector> <op> <selector> [<op> <selector> ...]
+	if len(toks) >= 2 && !toks[1].isKV && !toks[1].quoted && IsEdgeOp(toks[1].text) {
 		n.Kind = "edge"
 		n.Pos = toks[0].pos
 		for _, t := range toks {
 			n.add(t)
 		}
-		if toks[2].isKV || toks[2].quoted {
-			p.errf(toks[2].pos, "e.g. `#web -> #api`", "connector needs a target after %s", toks[1].text)
+		for i := 1; i < len(toks); i += 2 {
+			if toks[i].isKV || toks[i].quoted || !IsEdgeOp(toks[i].text) {
+				break
+			}
+			if i+1 >= len(toks) || toks[i+1].isKV || toks[i+1].quoted || IsEdgeOp(toks[i+1].text) {
+				pos := toks[i].pos
+				if i+1 < len(toks) {
+					pos = toks[i+1].pos
+				}
+				p.errf(pos, "e.g. `#web -> #api`", "connector needs a target after %s", toks[i].text)
+				break
+			}
 		}
 		return n
 	}

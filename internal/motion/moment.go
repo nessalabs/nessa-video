@@ -2,6 +2,9 @@ package motion
 
 import (
 	"math"
+	"regexp"
+	"strconv"
+	"strings"
 
 	c "github.com/nessalabs/nessa-video/internal/composition"
 	"github.com/nessalabs/nessa-video/internal/source"
@@ -12,7 +15,11 @@ type Appearance struct {
 	Opacity float64 // 0 hidden, 1 fully shown
 	Draw    float64 // how much of the outline is traced, 0 to 1
 	FillIn  float64 // fills and text inside a drawn shape, 0 to 1
-	Rise    float64 // upward offset still to travel, in design units
+	Rise    float64 // upward offset still to travel, in design units (kept for backwards compatibility)
+	ShiftX  float64 // horizontal offset in design units (+right, -left)
+	ShiftY  float64 // vertical offset in design units (+down, -up)
+	Scale   float64 // scale multiplier around element center (1.0 default)
+	Pulse   float64 // pulse halo expansion progress in (0, 1] while pulsing, 0 otherwise
 	Reveal  float64 // share of text typed so far, 0 to 1
 	State   string  // the state being moved to
 	From    string  // the state being left
@@ -50,22 +57,38 @@ func applyMode(mode string, p float64, ap *Appearance) {
 			ap.Opacity = 0
 		}
 	case "rise":
-		ap.Opacity = p
+		ap.Opacity = clamp(p)
 		ap.Rise = (1 - p) * 14
+		ap.ShiftY = -(1 - p) * 14
+	case "pop":
+		ap.Opacity = clamp(p)
+		ap.Scale = 0.8 + 0.2*p
+	case "slide-left":
+		ap.Opacity = clamp(p)
+		ap.ShiftX = (1 - p) * 48
+	case "slide-right":
+		ap.Opacity = clamp(p)
+		ap.ShiftX = -(1 - p) * 48
+	case "slide-up":
+		ap.Opacity = clamp(p)
+		ap.ShiftY = (1 - p) * 32
+	case "slide-down":
+		ap.Opacity = clamp(p)
+		ap.ShiftY = -(1 - p) * 32
 	case "none":
 		ap.Opacity = 1
 		if p <= 0 {
 			ap.Opacity = 0
 		}
 	default: // fade, type
-		ap.Opacity = p
+		ap.Opacity = clamp(p)
 	}
 }
 
 // Look returns e's appearance.
 func (m Moment) Look(e *c.Element) Appearance {
 	sp, t := m.plan, m.T
-	ap := Appearance{Opacity: 1, Draw: 1, FillIn: 1, Reveal: 1, Mix: 1}
+	ap := Appearance{Opacity: 1, Draw: 1, FillIn: 1, Scale: 1, Reveal: 1, Mix: 1}
 	if a, ok := sp.enter[e]; ok {
 		if t < a.Start {
 			ap.Opacity, ap.Draw, ap.FillIn = 0, 0, 0
@@ -74,18 +97,40 @@ func (m Moment) Look(e *c.Element) Appearance {
 		}
 	}
 	if a, ok := sp.exit[e]; ok && t >= a.Start {
-		var out Appearance
-		out.Draw, out.FillIn = 1, 1
+		out := Appearance{Opacity: 1, Draw: 1, FillIn: 1, Scale: 1}
 		applyMode(a.Mode, 1-a.progress(t), &out)
 		ap.Opacity = math.Min(ap.Opacity, out.Opacity)
 		ap.Draw = math.Min(ap.Draw, out.Draw)
 		ap.FillIn = math.Min(ap.FillIn, out.FillIn)
 		ap.Rise = math.Max(ap.Rise, out.Rise)
+		ap.ShiftX += out.ShiftX
+		ap.ShiftY += out.ShiftY
+		ap.Scale *= out.Scale
 	}
 	if a, ok := sp.types[e]; ok {
 		ap.Reveal = 0
 		if t >= a.Start {
 			ap.Reveal = clamp((t - a.Start) / a.Dur)
+		}
+	}
+	// attention effects: pulse and shake
+	for _, ef := range sp.effects[e] {
+		if t < ef.Start || ef.Dur <= 0 || t > ef.Start+ef.Dur {
+			continue
+		}
+		raw := clamp((t - ef.Start) / ef.Dur)
+		p := raw
+		if ef.Ease != "" {
+			p = EaseFunc(ef.Ease, raw)
+		}
+		switch ef.Kind {
+		case "pulse":
+			ap.Scale *= 1 + 0.06*math.Sin(math.Pi*clamp(p))
+			if raw > ap.Pulse {
+				ap.Pulse = raw
+			}
+		case "shake":
+			ap.ShiftX += 8 * math.Sin(4*math.Pi*raw) * (1 - raw)
 		}
 	}
 	// state
@@ -103,7 +148,7 @@ func (m Moment) Look(e *c.Element) Appearance {
 		ap.From, ap.State = ch.From, ch.To
 		ap.Mix = 1
 		if ch.Dur > 0 {
-			ap.Mix = Ease((t - ch.Start) / ch.Dur)
+			ap.Mix = clamp(EaseFunc(ch.Ease, (t-ch.Start)/ch.Dur))
 		}
 	}
 	return ap
@@ -121,7 +166,7 @@ func (m Moment) Camera() (from, to *c.Element, mix float64) {
 		from, to = mv.From, mv.To
 		mix = 1
 		if mv.Dur > 0 {
-			mix = Ease((m.T - mv.Start) / mv.Dur)
+			mix = EaseFunc(mv.Ease, (m.T-mv.Start)/mv.Dur)
 		}
 	}
 	return
@@ -202,11 +247,11 @@ func (m Moment) Packets() []Packet {
 			continue
 		}
 		pk := Packet{Edge: s.Edge, Ping: s.Ping, Opacity: 1, Carry: s.Carry, Text: s.Text}
-		edge := func(p float64) float64 { return math.Min(1, math.Min(p, 1-p)*8) }
+		edge := func(p float64) float64 { return clamp(math.Min(p, 1-p) * 8) }
 		switch {
 		case t <= s.Dur:
-			pk.Progress = Ease(t / s.Dur)
-			pk.Opacity = math.Min(1, pk.Progress*8)
+			pk.Progress = EaseFunc(s.Ease, t/s.Dur)
+			pk.Opacity = clamp(pk.Progress * 8)
 			if !s.Reply && !s.Drop {
 				pk.Opacity = edge(pk.Progress)
 			}
@@ -223,8 +268,8 @@ func (m Moment) Packets() []Packet {
 			f := (t - s.Dur) / .5
 			pk.Progress, pk.Fail, pk.Fall, pk.Opacity = 1, math.Min(1, f*3), Ease(f)*14, 1-Ease(f)
 		case s.Reply && t > s.Dur+s.Hold && t <= 2*s.Dur+s.Hold:
-			pk.Progress = 1 - Ease((t-s.Dur-s.Hold)/s.Dur)
-			pk.Opacity = math.Min(1, math.Min(1-pk.Progress, pk.Progress)*8)
+			pk.Progress = 1 - EaseFunc(s.Ease, (t-s.Dur-s.Hold)/s.Dur)
+			pk.Opacity = clamp(math.Min(1-pk.Progress, pk.Progress) * 8)
 		default:
 			continue
 		}
@@ -247,7 +292,7 @@ func (m Moment) Focus(e *c.Element) (from, to source.Selection, mix float64) {
 		from, to = to, mk.Lines
 		mix = 1
 		if mk.Dur > 0 {
-			mix = Ease((m.T - mk.Start) / mk.Dur)
+			mix = clamp(EaseFunc(mk.Ease, (m.T-mk.Start)/mk.Dur))
 		}
 	}
 	return
@@ -264,7 +309,7 @@ func (m Moment) Cells(e *c.Element) (from, to []int, mix float64) {
 		from, to = to, mk.Cells
 		mix = 1
 		if mk.Dur > 0 {
-			mix = Ease((m.T - mk.Start) / mk.Dur)
+			mix = clamp(EaseFunc(mk.Ease, (m.T-mk.Start)/mk.Dur))
 		}
 	}
 	return
@@ -298,7 +343,7 @@ func (m Moment) Pointers(e *c.Element) []PointerPos {
 		}
 		f := 1.0
 		if mv.Dur > 0 {
-			f = Ease((m.T - mv.Start) / mv.Dur)
+			f = EaseFunc(mv.Ease, (m.T-mv.Start)/mv.Dur)
 		}
 		pos[mv.Name] += (float64(mv.To) - pos[mv.Name]) * f
 	}
@@ -332,7 +377,7 @@ func (m Moment) Slots(e *c.Element) []float64 {
 		a, b := in[sw.I], in[sw.J]
 		f := 1.0
 		if sw.Dur > 0 {
-			f = Ease((m.T - sw.Start) / sw.Dur)
+			f = EaseFunc(sw.Ease, (m.T-sw.Start)/sw.Dur)
 		}
 		if f < 1 {
 			for v := range out {
@@ -395,6 +440,10 @@ func (m Moment) Heading() (text, prev string, mix, op float64) {
 		}
 	}
 	if cur < 0 {
+		if sp.Scene.Heading != "" {
+			op = math.Min(clamp(m.T/0.3), clamp((sp.Dur-m.T)/0.3))
+			return sp.Scene.Heading, "", 1, op
+		}
 		return "", "", 0, 0
 	}
 	text, mix = sp.captions[cur].Text, 1
@@ -457,7 +506,7 @@ func (m Moment) Flying() map[*c.Element]FlyAt {
 			if m.T < f.Start {
 				break
 			}
-			p := Ease(clamp((m.T - f.Start) / f.Dur))
+			p := EaseFunc(f.Ease, clamp((m.T-f.Start)/f.Dur))
 			switch {
 			case f.Stay:
 				cur = &FlyAt{A: f.From, B: f.Src, W: p}
@@ -492,3 +541,151 @@ type FlyAt struct {
 // Travellers are the elements send steps carry along connectors in
 // place of a dot; they are seen only while they ride.
 func (m Moment) Travellers() map[*c.Element]bool { return m.plan.travellers }
+
+// NumFormat describes a numeric string with optional prefix, suffix,
+// thousands commas, and decimal precision (e.g. "$1,250.50", "99.5%", "42 ms").
+type NumFormat struct {
+	Prefix   string
+	Suffix   string
+	Value    float64
+	Decimals int
+	Commas   bool
+}
+
+var (
+	numTokenRe = regexp.MustCompile(`^([^\d]*?)([+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)([^\d]*)$`)
+	relDeltaRe = regexp.MustCompile(`^[+-]\d+(?:\.\d+)?$`)
+)
+
+// ParseNumeric parses a string containing a single numeric value with optional
+// prefix, suffix, commas, and decimals. Strings with inline markup or multiple
+// numbers return ok=false.
+func ParseNumeric(s string) (NumFormat, bool) {
+	if s == "" || strings.ContainsAny(s, "{}") || strings.Contains(s, "==") || strings.Contains(s, "__") {
+		return NumFormat{}, false
+	}
+	m := numTokenRe.FindStringSubmatch(s)
+	if m == nil {
+		return NumFormat{}, false
+	}
+	prefix, numStr, suffix := m[1], m[2], m[3]
+	neg := false
+	if strings.HasPrefix(prefix, "-") && isCurrencyPrefix(prefix[1:]) && !strings.HasPrefix(numStr, "-") && !strings.HasPrefix(numStr, "+") {
+		neg = true
+		prefix = prefix[1:]
+	}
+	commas := strings.Contains(numStr, ",")
+	clean := strings.ReplaceAll(numStr, ",", "")
+	val, err := strconv.ParseFloat(clean, 64)
+	if err != nil {
+		return NumFormat{}, false
+	}
+	if neg {
+		val = -val
+	}
+	dec := 0
+	if _, frac, ok := strings.Cut(clean, "."); ok {
+		dec = len(frac)
+	}
+	return NumFormat{Prefix: prefix, Suffix: suffix, Value: val, Decimals: dec, Commas: commas}, true
+}
+
+// FormatNumeric formats val using the prefix, suffix, commas, and decimals of nf.
+func FormatNumeric(nf NumFormat, val float64) string {
+	scale := math.Pow(10, float64(nf.Decimals))
+	rounded := math.Round(val*scale) / scale
+	neg := rounded < 0
+	absVal := math.Abs(rounded)
+	if absVal == 0 {
+		neg = false
+	}
+	raw := strconv.FormatFloat(absVal, 'f', nf.Decimals, 64)
+	intPart, fracPart, hasDot := strings.Cut(raw, ".")
+	if nf.Commas && len(intPart) > 3 {
+		intPart = addCommas(intPart)
+	}
+	numStr := intPart
+	if hasDot {
+		numStr += "." + fracPart
+	}
+	if neg {
+		if isCurrencyPrefix(nf.Prefix) {
+			return "-" + nf.Prefix + numStr + nf.Suffix
+		}
+		return nf.Prefix + "-" + numStr + nf.Suffix
+	}
+	return nf.Prefix + numStr + nf.Suffix
+}
+
+func addCommas(digits string) string {
+	n := len(digits)
+	var b strings.Builder
+	rem := n % 3
+	if rem == 0 {
+		rem = 3
+	}
+	b.WriteString(digits[:rem])
+	for i := rem; i < n; i += 3 {
+		b.WriteByte(',')
+		b.WriteString(digits[i : i+3])
+	}
+	return b.String()
+}
+
+func isCurrencyPrefix(s string) bool {
+	return s == "$" || s == "€" || s == "£" || s == "¥"
+}
+
+func applyRelativeText(cur, next string) string {
+	if !relDeltaRe.MatchString(next) {
+		return next
+	}
+	delta, err := strconv.ParseFloat(next, 64)
+	if err != nil {
+		return next
+	}
+	nf, ok := ParseNumeric(cur)
+	if !ok {
+		return next
+	}
+	if _, frac, hasDot := strings.Cut(next, "."); hasDot && len(frac) > nf.Decimals {
+		nf.Decimals = len(frac)
+	}
+	return FormatNumeric(nf, nf.Value+delta)
+}
+
+// MetricText returns the interpolated display text when a `metric` element is
+// rolling smoothly between two numeric values via a `set` step, with rolling=true.
+// Outside a numeric transition, it returns ("", false).
+func (m Moment) MetricText(e *c.Element) (text string, rolling bool) {
+	if e.Kind() != "metric" {
+		return "", false
+	}
+	cur := e.Text
+	for _, ts := range m.plan.sets {
+		if ts.El != e {
+			continue
+		}
+		if m.T < ts.Start {
+			break
+		}
+		prev := cur
+		cur = ts.Text
+		if ts.Dur > 0 && m.T < ts.Start+ts.Dur {
+			nfA, okA := ParseNumeric(prev)
+			nfB, okB := ParseNumeric(cur)
+			if !okA || !okB || nfA.Prefix != nfB.Prefix || nfA.Suffix != nfB.Suffix {
+				return "", false
+			}
+			f := EaseFunc(ts.Ease, clamp((m.T-ts.Start)/ts.Dur))
+			nf := nfB
+			nf.Commas = nfA.Commas || nfB.Commas
+			if nfA.Decimals > nf.Decimals {
+				nf.Decimals = nfA.Decimals
+			}
+			val := nfA.Value + (nfB.Value-nfA.Value)*f
+			return FormatNumeric(nf, val), true
+		}
+	}
+	return "", false
+}

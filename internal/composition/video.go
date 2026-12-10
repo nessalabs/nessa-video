@@ -35,6 +35,7 @@ type VoiceSpec struct {
 type Scene struct {
 	World    *scene3d.World // scene-local 3D backdrop
 	Name     string
+	Heading  string        // optional sticky heading from `scene name "Heading"`
 	Duration time.Duration // 0 means automatic
 	Root     *Element
 	Steps    []Step
@@ -50,6 +51,7 @@ type Step struct {
 	Text   string
 	Decls  []Decl
 	With   bool // starts together with the previous step
+	Hook   string // "arrive" or "reply" for indented hooks under send
 	Pos    diag.Pos
 	// NoText marks a set step that changes only properties (tone=,
 	// outline=), not the element's text.

@@ -337,7 +337,7 @@ func (s *Stage) frame(sc *c.Scene, lay layout.Result, m motion.Moment, inspect *
 		p.glide[e] = g
 	}
 	backView := p.view
-	p.element(sc.Root, "rest", p.dimAll, 0)
+	p.element(sc.Root, "rest", p.dimAll, 0, 0)
 	sc.Root.Walk(func(e *c.Element) {
 		if e.Edge != nil {
 			p.edge(sc, e)
@@ -354,7 +354,7 @@ func (s *Stage) frame(sc *c.Scene, lay layout.Result, m motion.Moment, inspect *
 	p.drawingAside = true
 	sc.Root.Walk(func(a *c.Element) {
 		if a.Kind() == "aside" {
-			p.element(a, "rest", 1, 0)
+			p.element(a, "rest", 1, 0, 0)
 		}
 	})
 	p.drawingAside = false
@@ -541,6 +541,7 @@ func (p *painter) look(state string) look {
 }
 
 func lerpColor(a, b color.NRGBA, t float64) color.NRGBA {
+	t = math.Max(0, math.Min(1, t))
 	f := func(x, y uint8) uint8 { return uint8(math.Round(float64(x) + (float64(y)-float64(x))*t)) }
 	return color.NRGBA{f(a.R, b.R), f(a.G, b.G), f(a.B, b.B), f(a.A, b.A)}
 }
@@ -560,9 +561,9 @@ func (p *painter) blend(from, to string, mix float64) look {
 }
 
 // element paints e and its children. inherited carries dim and focus down
-// so a dimmed component dims its parts; opacity and rise multiply and add
-// down the tree, so a component fading in fades its parts too.
-func (p *painter) element(e *c.Element, inherited string, opacity, rise float64) {
+// so a dimmed component dims its parts; opacity and shift multiply and add
+// down the tree, so a component fading or sliding in moves its parts too.
+func (p *painter) element(e *c.Element, inherited string, opacity, shiftX, shiftY float64) {
 	if v, ok := e.Computed["hidden"]; ok && v.Value == "true" {
 		return
 	}
@@ -577,7 +578,7 @@ func (p *painter) element(e *c.Element, inherited string, opacity, rise float64)
 		if layout.TreeOf(e) != nil {
 			op := opacity * p.mo.Look(e).Opacity
 			for _, ch := range layout.TreeKids(e) {
-				p.element(ch, inherited, op, rise)
+				p.element(ch, inherited, op, shiftX, shiftY)
 			}
 		}
 		return
@@ -596,7 +597,8 @@ func (p *painter) element(e *c.Element, inherited string, opacity, rise float64)
 	if opacity <= 0.002 {
 		return
 	}
-	rise += ap.Rise + p.rowSlide(e)
+	shiftX += ap.ShiftX
+	shiftY += ap.ShiftY - p.rowSlide(e)
 	eff := func(s string) string {
 		if s == "rest" && (inherited == "dim" || inherited == "focus" || inherited == "down") {
 			return inherited
@@ -608,7 +610,12 @@ func (p *painter) element(e *c.Element, inherited string, opacity, rise float64)
 	r, placed := p.lay.Boxes[e]
 	kind := e.Kind()
 
-	p.m = p.view.Mul(render.Translate(0, -rise))
+	if placed && ap.Scale != 1 && ap.Scale > 0 {
+		saved := p.view
+		p.view = saved.Mul(render.Translate(shiftX, shiftY)).Mul(render.ScaleAt(ap.Scale, r.CX(), r.CY())).Mul(render.Translate(-shiftX, -shiftY))
+		defer func() { p.view = saved }()
+	}
+	p.m = p.view.Mul(render.Translate(shiftX, shiftY))
 	p.opacity = opacity
 	p.draw = ap.Draw
 	if p.inspect != nil && placed && r.W > 0 && r.H > 0 {
@@ -636,8 +643,12 @@ func (p *painter) element(e *c.Element, inherited string, opacity, rise float64)
 		textColor = p.s.col(v.Value)
 	}
 
+	if placed && ap.Pulse > 0 && ap.Pulse < 1 {
+		p.pulseHalo(e, r, opacity, ap.Pulse)
+	}
+
 	// dim fades a block's contents too, not only its outline
-	if e.Code != nil || e.Array != nil || e.Chart != nil || e.Timeline != nil || e.Sequence != nil || e.Git != nil || e.Plot != nil || kind == "math" {
+	if e.Code != nil || e.Array != nil || e.Chart != nil || e.Timeline != nil || e.Sequence != nil || e.Git != nil || e.Plot != nil || kind == "math" || kind == "image" {
 		dimness := 0.0
 		if eff(ap.State) == "dim" {
 			dimness += ap.Mix
@@ -691,6 +702,8 @@ func (p *painter) element(e *c.Element, inherited string, opacity, rise float64)
 		switch kind {
 		case "box", "card", "stack", "decision", "store", "circle":
 			p.shape(e, r, lk, ap)
+		case "image":
+			p.image(e, r, lk, ap, state, eff(ap.From))
 		case "metric":
 			p.metric(e, r, lk, ap, state)
 		case "title", "p", "label", "code":
@@ -734,8 +747,96 @@ func (p *painter) element(e *c.Element, inherited string, opacity, rise float64)
 		if ch.Edge != nil || p.drawingIso && e == p.iso && layout.TreeOf(ch) != nil && ch.Kind() != "badge" {
 			continue
 		}
-		p.element(ch, pass, opacity, rise)
+		p.element(ch, pass, opacity, shiftX, shiftY)
 	}
+}
+
+// image paints a 2D raster image with optional corner radius, opacity, and a
+// crisp highlight border when focused, selected, traced, down, or toned/outlined.
+func (p *painter) image(e *c.Element, r layout.Rect, lk look, ap motion.Appearance, state, from string) {
+	radius := math.Max(0, numProp(e, "r", 0))
+	radius = math.Min(radius, math.Min(r.W, r.H)/2)
+	imgOpacity := math.Max(0, math.Min(1, numProp(e, "opacity", 1.0)))
+	op := p.opacity * ap.FillIn * imgOpacity
+	if e.Image != nil {
+		if op > 0.002 {
+			p.l.Ops = append(p.l.Ops, render.Op{
+				Kind:    render.ImageOp,
+				M:       p.m,
+				Img:     e.Image,
+				X:       r.X,
+				Y:       r.Y,
+				W:       r.W,
+				H:       r.H,
+				R:       radius,
+				Opacity: op,
+			})
+		}
+	} else {
+		p.stroke(rr(r, radius), p.s.col("line-0"), true)
+	}
+	hasBorder := func(s string) bool {
+		return s == "focus" || s == "select" || s == "trace" || s == "down"
+	}
+	borderOp := 0.0
+	if p.mo.Toned(e, "outline") || p.mo.Toned(e, "tone") {
+		borderOp = 1
+	} else {
+		if hasBorder(state) {
+			borderOp += ap.Mix
+		}
+		if hasBorder(from) {
+			borderOp += 1 - ap.Mix
+		}
+	}
+	if borderOp > 0.002 {
+		savedOp := p.opacity
+		p.opacity = savedOp * math.Min(1, borderOp)
+		p.stroke(rr(r, radius), lk.line, lk.dash)
+		if lk.brackets {
+			savedDraw := p.draw
+			p.draw = 1
+			p.stroke(fmt.Sprintf("M%g %gv-8h8M%g %gh8v8M%g %gv8h-8M%g %gh-8v-8",
+				r.X-6, r.Y+2, r.Right()-2, r.Y-6, r.Right()+6, r.Bottom()-2, r.X+2, r.Bottom()+6), p.s.col("line-2"), false)
+			p.draw = savedDraw
+		}
+		p.opacity = savedOp
+	}
+}
+
+// pulseHalo draws an expanding subtle accent ring around e that fades out as pulse progresses.
+func (p *painter) pulseHalo(e *c.Element, r layout.Rect, opacity, pulse float64) {
+	f := motion.EaseFunc("out", pulse)
+	pad := 2 + 18*f
+	haloOp := opacity * (1 - f) * 0.65
+	if haloOp <= 0.002 {
+		return
+	}
+	cl := p.accent()
+	if p.tone != "" {
+		cl = p.s.toneCol(p.tone)
+	}
+	var d string
+	if e.Kind() == "circle" {
+		d = circle(r.CX(), r.CY(), r.W/2+pad)
+	} else {
+		rad := 6.0
+		if e.Kind() == "card" {
+			rad = 10
+		} else if e.Kind() == "image" {
+			rad = numProp(e, "r", 0)
+		} else if v, ok := e.Computed["r"]; ok {
+			if fv, err := strconv.ParseFloat(v.Value, 64); err == nil {
+				rad = fv
+			}
+		}
+		hr := layout.Rect{X: r.X - pad, Y: r.Y - pad, W: r.W + 2*pad, H: r.H + 2*pad}
+		d = rr(hr, rad+pad*0.4)
+	}
+	savedOp, savedDraw := p.opacity, p.draw
+	p.opacity, p.draw = haloOp, 1
+	p.strokeW(d, cl, false, 2.0*(1-0.5*f))
+	p.opacity, p.draw = savedOp, savedDraw
 }
 
 // reveal returns the lines with only the first share of visible characters
@@ -1114,7 +1215,7 @@ func (p *painter) packet(sc *c.Scene, pk motion.Packet) {
 				p.m, p.draw = p.view, 1
 				p.fill(rr(b, 8), p.s.col("bg"))
 				p.drawingCarry = true
-				p.element(pk.Carry, "rest", pk.Opacity*p.dimAll, 0)
+				p.element(pk.Carry, "rest", pk.Opacity*p.dimAll, 0, 0)
 				p.drawingCarry = false
 				p.view = saved
 				return
@@ -1352,17 +1453,24 @@ func (p *painter) metric(e *c.Element, r layout.Rect, lk look, ap motion.Appeara
 	if p.tone != "" {
 		num = s.dimLike(s.toneCol(p.tone), num)
 	}
-	lines, fade := p.linesOf(e)
-	keep := p.opacity
-	p.opacity *= fade
 	y := r.Y + t.Size
-	for i, ln := range lines {
-		p.runs(ln, r.CX(), y+t.Size*1.35*float64(i), t, num, s.col("hi"), render.Middle)
+	displayText, _ := p.textOf(e)
+	if txt, rolling := p.mo.MetricText(e); rolling {
+		displayText = txt
+		p.tab(txt, r.CX(), y, t, num, render.Middle)
+		y += 6
+	} else {
+		lines, fade := p.linesOf(e)
+		keep := p.opacity
+		p.opacity *= fade
+		for i, ln := range lines {
+			p.runs(ln, r.CX(), y+t.Size*1.35*float64(i), t, num, s.col("hi"), render.Middle)
+		}
+		p.opacity = keep
+		y += t.Size*1.35*float64(max(1, len(lines))-1) + 6
 	}
-	p.opacity = keep
-	y += t.Size*1.35*float64(max(1, len(lines))-1) + 6
 	if state == "focus" {
-		w := s.Measure.Measure(layout.Plain(e.Text), t.Font, t.Size)
+		w := s.Measure.Measure(layout.Plain(displayText), t.Font, t.Size)
 		p.stroke(fmt.Sprintf("M%g %gH%g", r.CX()-w/2, y+4, r.CX()+w/2), s.col("line-2"), false)
 	}
 	lab := p.opt.Type["label"]
@@ -1812,6 +1920,8 @@ func (p *painter) isolated(iso *motion.Isolation, f float64, backView, plainView
 	round := 8.0
 	if e.Kind() == "circle" {
 		round = r.W / 2
+	} else if e.Kind() == "image" {
+		round = numProp(e, "r", 0)
 	}
 	// a plot moves its own box rather than lifting a copy, and its old
 	// place often lies under the aside: no outline for it
@@ -1839,7 +1949,7 @@ func (p *painter) isolated(iso *motion.Isolation, f float64, backView, plainView
 		held *= p.mo.Look(x).Opacity
 	}
 	p.drawingIso, p.dimAll = true, 1
-	p.element(e, "rest", held, 0)
+	p.element(e, "rest", held, 0, 0)
 	p.drawingIso = false
 }
 

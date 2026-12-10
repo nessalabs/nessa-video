@@ -2,8 +2,8 @@ package scene3d
 
 import (
 	"fmt"
+	"image/color"
 	"math"
-	"slices"
 	"sort"
 )
 
@@ -19,10 +19,14 @@ type Placement struct {
 
 // PoseKey is a rigid transform in the instance's local axes at a scene time.
 // Ease and Hop shape the move that arrives at this key from the one before.
+// Scale (when > 0) applies a uniform scale multiplier (0 means 1.0).
+// Color (when non-nil) overrides or transitions from the object's base color.
 // Hidden holds from this key until the next one.
 type PoseKey struct {
 	Seconds    float64
 	At, Rotate Vec
+	Scale      float64
+	Color      *color.RGBA
 	Ease       Ease
 	Hop        float64
 	Hidden     bool
@@ -49,20 +53,51 @@ func (e Ease) apply(x float64) float64 {
 	return x
 }
 
-// WithPoses adds a local track to this instance. Translation and unwrapped
-// Euler angles follow each key's ease, and a hop lifts local Y on a parabola
-// that peaks halfway through the move. The first and last poses are held.
+func keyScale(k PoseKey) float64 {
+	if k.Scale > 0 {
+		return k.Scale
+	}
+	return 1
+}
+
+func keyColor(k PoseKey, base color.RGBA) color.RGBA {
+	if k.Color != nil {
+		return *k.Color
+	}
+	return base
+}
+
+func lerpColor(a, b color.RGBA, t float64) color.RGBA {
+	lerp := func(x, y uint8) uint8 {
+		v := math.Round(float64(x) + (float64(y)-float64(x))*t)
+		return uint8(min(255, max(0, v)))
+	}
+	return color.RGBA{lerp(a.R, b.R), lerp(a.G, b.G), lerp(a.B, b.B), lerp(a.A, b.A)}
+}
+
+// WithPoses adds a local track to this instance. Translation, unwrapped Euler
+// angles, uniform scale and color follow each key's ease, and a hop lifts local
+// Y on a parabola that peaks halfway through the move. The first and last poses
+// are held.
 func (p *Placement) WithPoses(keys []PoseKey) (*Placement, error) {
 	if p == nil || len(keys) == 0 {
 		return nil, fmt.Errorf("pose track needs a placement and at least one key")
 	}
+	cloned := make([]PoseKey, len(keys))
 	for i, k := range keys {
-		if !(k.Seconds >= 0) || !representable(k.Seconds) || !k.At.valid() || !k.Rotate.valid() || k.Ease > EaseInOut || !representable(k.Hop) || i > 0 && k.Seconds <= keys[i-1].Seconds {
-			return nil, fmt.Errorf("pose keys need finite transforms and increasing nonnegative times")
+		if !(k.Seconds >= 0) || !representable(k.Seconds) || !k.At.valid() || !k.Rotate.valid() ||
+			k.Scale < 0 || !representable(k.Scale) || k.Ease > EaseInOut || !representable(k.Hop) ||
+			(i > 0 && k.Seconds <= keys[i-1].Seconds) {
+			return nil, fmt.Errorf("pose keys need finite transforms, nonnegative scale and increasing nonnegative times")
+		}
+		cloned[i] = k
+		if k.Color != nil {
+			c := *k.Color
+			cloned[i].Color = &c
 		}
 	}
 	copy := *p
-	copy.keys = slices.Clone(keys)
+	copy.keys = cloned
 	return &copy, nil
 }
 
@@ -73,6 +108,7 @@ func (p *Placement) pose(t float64, at Vec, orient basis) (Vec, basis) {
 	if keys := p.keys; len(keys) != 0 {
 		i := sort.Search(len(keys), func(i int) bool { return keys[i].Seconds >= t })
 		key := keys[min(i, len(keys)-1)]
+		s := keyScale(key)
 		if i > 0 && i < len(keys) {
 			prev := keys[i-1]
 			linear := (t - prev.Seconds) / (key.Seconds - prev.Seconds)
@@ -80,11 +116,59 @@ func (p *Placement) pose(t float64, at Vec, orient basis) (Vec, basis) {
 			key.At = prev.At.add(key.At.sub(prev.At).mul(mix))
 			key.At.Y += 4 * key.Hop * linear * (1 - linear)
 			key.Rotate = prev.Rotate.add(key.Rotate.sub(prev.Rotate).mul(mix))
+			ps := keyScale(prev)
+			s = ps + (s-ps)*mix
 		}
 		r := rotation(key.Rotate)
-		at, orient = key.At.add(r.apply(at)), r.compose(orient)
+		at, orient = key.At.add(r.apply(at.mul(s))), r.compose(orient)
 	}
 	return p.origin.add(p.axes.apply(at.mul(p.scale))), p.axes.compose(orient)
+}
+
+func (p *Placement) scaleAt(t float64) float64 {
+	if p == nil {
+		return 1
+	}
+	s := 1.0
+	if p.inner != nil {
+		s = p.inner.scaleAt(t)
+	}
+	if keys := p.keys; len(keys) != 0 {
+		i := sort.Search(len(keys), func(i int) bool { return keys[i].Seconds >= t })
+		key := keys[min(i, len(keys)-1)]
+		ks := keyScale(key)
+		if i > 0 && i < len(keys) {
+			prev := keys[i-1]
+			linear := (t - prev.Seconds) / (key.Seconds - prev.Seconds)
+			mix := key.Ease.apply(linear)
+			ps := keyScale(prev)
+			ks = ps + (ks-ps)*mix
+		}
+		s *= ks
+	}
+	return s
+}
+
+func (p *Placement) colorAt(t float64, base color.RGBA) color.RGBA {
+	if p == nil {
+		return base
+	}
+	if p.inner != nil {
+		base = p.inner.colorAt(t, base)
+	}
+	if keys := p.keys; len(keys) != 0 {
+		i := sort.Search(len(keys), func(i int) bool { return keys[i].Seconds >= t })
+		key := keys[min(i, len(keys)-1)]
+		col := keyColor(key, base)
+		if i > 0 && i < len(keys) {
+			prev := keys[i-1]
+			linear := (t - prev.Seconds) / (key.Seconds - prev.Seconds)
+			mix := key.Ease.apply(linear)
+			col = lerpColor(keyColor(prev, base), col, mix)
+		}
+		return col
+	}
+	return base
 }
 
 func (p *Placement) hidden(t float64) bool {

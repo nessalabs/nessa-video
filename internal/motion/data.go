@@ -17,6 +17,7 @@ type ChartSet struct {
 	Row        int
 	Values     []float64
 	Start, Dur float64
+	Ease       string
 }
 
 // ChartSort reorders a chart's rows by their last series, largest first
@@ -24,6 +25,7 @@ type ChartSet struct {
 type ChartSort struct {
 	Asc        bool
 	Start, Dur float64
+	Ease       string
 }
 
 // dataPlan is what data steps do to one element in a scene.
@@ -172,6 +174,7 @@ func (sp *ScenePlan) planData(st c.Step, targets []*c.Element, start, dur float6
 	if sp.planPlot(st, targets, start, dur) {
 		return true
 	}
+	ease, _ := st.Lookup("ease")
 	switch st.Verb {
 	case "set":
 		data := c.DataDecls(st.Decls)
@@ -188,7 +191,7 @@ func (sp *ScenePlan) planData(st c.Step, targets []*c.Element, start, dur float6
 				if row < 0 || err != nil {
 					continue
 				}
-				sp.dataOf(e).sets = append(sp.dataOf(e).sets, ChartSet{Row: row, Values: vals, Start: start, Dur: dur})
+				sp.dataOf(e).sets = append(sp.dataOf(e).sets, ChartSet{Row: row, Values: vals, Start: start, Dur: dur, Ease: ease})
 			}
 		}
 		return true
@@ -196,7 +199,7 @@ func (sp *ScenePlan) planData(st c.Step, targets []*c.Element, start, dur float6
 		asc := len(st.Args) > 0 && st.Args[0] == "asc"
 		for _, e := range targets {
 			if e.Chart != nil {
-				sp.dataOf(e).sorts = append(sp.dataOf(e).sorts, ChartSort{Asc: asc, Start: start, Dur: dur})
+				sp.dataOf(e).sorts = append(sp.dataOf(e).sorts, ChartSort{Asc: asc, Start: start, Dur: dur, Ease: ease})
 			}
 		}
 		return true
@@ -332,7 +335,13 @@ func (m Moment) Chart(e *c.Element) ChartNow {
 		}
 		f := 1.0
 		if ev.dur > 0 {
-			f = Ease((m.T - ev.start) / ev.dur)
+			ease := ""
+			if ev.set != nil {
+				ease = ev.set.Ease
+			} else if ev.sort != nil {
+				ease = ev.sort.Ease
+			}
+			f = EaseFunc(ease, (m.T-ev.start)/ev.dur)
 		}
 		if s := ev.set; s != nil {
 			if s.Row >= n {

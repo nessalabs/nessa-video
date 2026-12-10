@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/nessalabs/nessa-video/internal/diag"
 	"github.com/nessalabs/nessa-video/internal/script"
 	"github.com/nessalabs/nessa-video/scene3d"
 )
@@ -30,6 +31,15 @@ func (p worldProps) propertyKeys(allowed string) {
 			p.r.diags.Errorf(prop.Pos, "supported properties: "+allowed, "unknown %s property %q", p.Kind, prop.Key)
 		}
 	}
+}
+
+func (p worldProps) propPos(key string) diag.Pos {
+	for i := len(p.Props) - 1; i >= 0; i-- {
+		if p.Props[i].Key == key {
+			return p.Props[i].Pos
+		}
+	}
+	return p.Pos
 }
 
 func (p worldProps) number(key string, def, min, max float64) float64 {
@@ -139,9 +149,19 @@ func (r *resolver) world(n *script.Node) *scene3d.World {
 	}
 	parts := r.worldParts(n)
 	seenCamera := false
+	seenCut := false
 	groupCounts := map[string]int{}
 	for _, ch := range n.Children {
 		if ch.Kind == "part" {
+			continue
+		}
+		if ch.Kind == "cut" {
+			if seenCut {
+				r.diags.Errorf(ch.Pos, "keep one cut per world", "second 3D cut")
+				continue
+			}
+			seenCut = true
+			r.worldCut(ch, w)
 			continue
 		}
 		if ch.Kind != "camera" {
@@ -159,7 +179,6 @@ func (r *resolver) world(n *script.Node) *scene3d.World {
 			continue
 		}
 		p := worldProps{ch, r}
-		p.noChildren()
 		p.keys("eye target fov orbit")
 		if seenCamera {
 			r.diags.Errorf(ch.Pos, "keep one camera per world", "second 3D camera")
@@ -173,8 +192,187 @@ func (r *resolver) world(n *script.Node) *scene3d.World {
 		}
 		c.FOV = p.number("fov", c.FOV, 1, 175)
 		c.Orbit = p.number("orbit", 0, -36000, 36000)
+		if len(ch.Children) > 0 {
+			r.worldCameraKeys(ch, c)
+		}
 	}
 	return w
+}
+
+func (r *resolver) worldCameraKeys(ch *script.Node, c *scene3d.Camera) {
+	keys := make([]scene3d.CameraKey, 0, len(ch.Children))
+	prevEye, prevTarget, prevFOV := c.Eye, c.Target, c.FOV
+	valid := true
+	for _, kch := range ch.Children {
+		if kch.Kind != "key" {
+			r.diags.Errorf(kch.Pos, "indent key entries, for example key 2s eye=3,1.5,5 fov=24", "unexpected child of camera: %s", kch.Kind)
+			valid = false
+			continue
+		}
+		kp := worldProps{kch, r}
+		kp.noChildren()
+		kp.propertyKeys("eye target fov ease")
+		kp.uniqueProps()
+		if len(kch.Args) != 1 || kch.With {
+			r.diags.Errorf(kch.Pos, "use key 2s eye=3,1.5,5 target=0,0,0 fov=24 ease=in-out", "camera key needs a scene time")
+			valid = false
+			continue
+		}
+		t, ok := r.duration(kch.Args[0].Text, kch.Args[0].Pos, false)
+		if !ok {
+			valid = false
+			continue
+		}
+		if len(keys) > 0 && t.Seconds() <= keys[len(keys)-1].Seconds {
+			r.diags.Errorf(kch.Pos, "give each camera key a later scene time", "camera key times must increase")
+			valid = false
+			continue
+		}
+		eye := kp.vec("eye", prevEye)
+		target := kp.vec("target", prevTarget)
+		fov := kp.number("fov", prevFOV, 1, 175)
+		ease := kp.ease()
+		if eye == target {
+			r.diags.Errorf(kch.Pos, "set eye and target to different points", "camera key has no view direction")
+			valid = false
+		}
+		prevEye, prevTarget, prevFOV = eye, target, fov
+		keys = append(keys, scene3d.CameraKey{
+			Seconds: t.Seconds(),
+			Eye:     eye,
+			Target:  target,
+			FOV:     fov,
+			Ease:    ease,
+		})
+	}
+	if valid && len(keys) > 0 {
+		c.Keys = keys
+	}
+}
+
+func (r *resolver) worldCut(ch *script.Node, w *scene3d.World) {
+	p := worldProps{ch, r}
+	p.uniqueProps()
+	if len(ch.Children) > 0 {
+		if len(ch.Args) > 0 || ch.With || len(ch.Props) > 0 {
+			r.diags.Errorf(ch.Pos, "put x= and ease= on indented key lines, or remove the child keys", "cut with keys cannot also take inline properties")
+		}
+		keys := make([]scene3d.CutKey, 0, len(ch.Children))
+		valid := true
+		for _, kch := range ch.Children {
+			if kch.Kind != "key" {
+				r.diags.Errorf(kch.Pos, "indent key entries, for example key 2s x=0 ease=in-out", "unexpected child of cut: %s", kch.Kind)
+				valid = false
+				continue
+			}
+			kp := worldProps{kch, r}
+			kp.noChildren()
+			kp.propertyKeys("x ease")
+			kp.uniqueProps()
+			if len(kch.Args) != 1 || kch.With {
+				r.diags.Errorf(kch.Pos, "use key 2s x=0 ease=in-out", "cut key needs a scene time and x=")
+				valid = false
+				continue
+			}
+			t, ok := r.duration(kch.Args[0].Text, kch.Args[0].Pos, false)
+			if !ok {
+				valid = false
+				continue
+			}
+			if len(keys) > 0 && t.Seconds() <= keys[len(keys)-1].Seconds {
+				r.diags.Errorf(kch.Pos, "give each cut key a later scene time", "cut key times must increase")
+				valid = false
+				continue
+			}
+			rawX, hasX := kch.Prop("x")
+			if !hasX {
+				r.diags.Errorf(kch.Pos, "use key 2s x=0 ease=in-out", "cut key needs x=")
+				valid = false
+				continue
+			}
+			x, ok := geometryNumber(rawX)
+			if !ok {
+				kp.bad("x", "use a finite number in metres")
+				valid = false
+				continue
+			}
+			ease := kp.ease()
+			keys = append(keys, scene3d.CutKey{Seconds: t.Seconds(), X: x, Ease: ease})
+		}
+		if valid && len(keys) > 0 {
+			w.CutTrack = keys
+		}
+		return
+	}
+
+	p.keys("x from to for at ease")
+	rawX, hasX := ch.Prop("x")
+	rawFrom, hasFrom := ch.Prop("from")
+	rawTo, hasTo := ch.Prop("to")
+	rawFor, hasFor := ch.Prop("for")
+	rawAt, hasAt := ch.Prop("at")
+	_, hasEase := ch.Prop("ease")
+	hasSweep := hasFrom || hasTo || hasFor || hasAt || hasEase
+
+	if hasX && hasSweep {
+		r.diags.Errorf(ch.Pos, "use either cut x=0 or cut from=2 to=0 for=3s", "cut cannot mix x= with sweep properties")
+		return
+	}
+	if hasX {
+		x, ok := geometryNumber(rawX)
+		if !ok {
+			p.bad("x", "use a finite number in metres")
+			return
+		}
+		w.CutX = &x
+		return
+	}
+	if hasSweep {
+		if !hasFrom || !hasTo || !hasFor {
+			r.diags.Errorf(ch.Pos, "use cut from=2 to=0 for=3s [at=0s] [ease=in-out]", "cut sweep needs from=, to= and for=")
+			return
+		}
+		valid := true
+		from, ok := geometryNumber(rawFrom)
+		if !ok {
+			p.bad("from", "use a finite number in metres")
+			valid = false
+		}
+		to, ok := geometryNumber(rawTo)
+		if !ok {
+			p.bad("to", "use a finite number in metres")
+			valid = false
+		}
+		var atSec float64
+		if hasAt {
+			if atDur, ok := r.duration(rawAt, p.propPos("at"), false); !ok {
+				valid = false
+			} else {
+				atSec = atDur.Seconds()
+			}
+		}
+		forDur, ok := r.duration(rawFor, p.propPos("for"), false)
+		if !ok {
+			valid = false
+		} else if forDur <= 0 {
+			p.bad("for", "use a positive duration such as for=3s")
+			valid = false
+		}
+		ease := p.ease()
+		if valid {
+			endSec := atSec + forDur.Seconds()
+			if endSec <= atSec {
+				p.bad("for", "use a positive duration such as for=3s")
+				return
+			}
+			w.CutTrack = []scene3d.CutKey{
+				{Seconds: atSec, X: from},
+				{Seconds: endSec, X: to, Ease: ease},
+			}
+		}
+		return
+	}
+	r.diags.Errorf(ch.Pos, "use cut x=0, cut from=2 to=0 for=3s, or indent key lines under cut", "cut needs x=, a sweep, or key children")
 }
 
 func (p worldProps) noChildren() {
@@ -185,7 +383,7 @@ func (p worldProps) noChildren() {
 
 func (r *resolver) worldObject(ch *script.Node) []scene3d.Object {
 	p := worldProps{ch, r}
-	if ch.Kind != "mesh" && ch.Kind != "loft" && ch.Kind != "lathe" {
+	if ch.Kind != "mesh" && ch.Kind != "loft" && ch.Kind != "lathe" && ch.Kind != "tube" {
 		p.noChildren()
 	}
 	if ch.Kind == "pendulum" {
@@ -225,10 +423,16 @@ func (r *resolver) worldObject(ch *script.Node) []scene3d.Object {
 	} else if ch.Kind == "lathe" {
 		keys += " sides angle"
 		parts = r.latheParts(ch)
+	} else if ch.Kind == "tube" {
+		keys += " radius sides"
+		parts = r.tubeParts(ch)
+	} else if ch.Kind == "arrow3d" {
+		keys += " from to radius sides"
+		parts = r.arrow3DParts(ch)
 	} else if m := scene3d.Primitive(ch.Kind); m != nil {
 		parts = []scene3d.ModelPart{{Mesh: m, Color: scene3d.NewObject(m).Color}}
 	} else {
-		r.diags.Errorf(ch.Pos, "use a primitive, mesh, loft, lathe, pendulum, or a named part with use", "unknown 3D object %q", ch.Kind)
+		r.diags.Errorf(ch.Pos, "use a primitive, mesh, loft, lathe, tube, arrow3d, pendulum, or a named part with use", "unknown 3D object %q", ch.Kind)
 		return nil
 	}
 	p.keys(keys)

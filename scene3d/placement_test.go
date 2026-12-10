@@ -1,6 +1,7 @@
 package scene3d
 
 import (
+	"image/color"
 	"math"
 	"testing"
 )
@@ -156,5 +157,148 @@ func TestEaseCurvesKeepTheirEnds(t *testing.T) {
 	}
 	if !(EaseIn.apply(.5) < .5 && EaseOut.apply(.5) > .5 && EaseInOut.apply(.5) == .5) {
 		t.Fatal("ease curves have the wrong shape")
+	}
+}
+
+func TestPoseKeyScaleInterpolationAndRendering(t *testing.T) {
+	base, _ := NewPlacement(Vec{}, Vec{}, 1, "")
+	// Scale == 0 means unchanged (1.0), smoothly interpolating to Scale == 3.
+	track, err := base.WithPoses([]PoseKey{
+		{Seconds: 1},
+		{Seconds: 3, Scale: 3, Ease: EaseOut},
+		{Seconds: 5, Scale: 1, Ease: EaseLinear},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := track.scaleAt(0); got != 1 {
+		t.Fatalf("before first key scale = %g, want 1", got)
+	}
+	// Halfway between t=1 (scale=1) and t=3 (scale=3) with EaseOut (mix=0.875): 1 + 2*0.875 = 2.75.
+	if got := track.scaleAt(2); math.Abs(got-2.75) > 1e-12 {
+		t.Fatalf("at t=2 scale = %g, want 2.75", got)
+	}
+	if got := track.scaleAt(4); math.Abs(got-2) > 1e-12 {
+		t.Fatalf("at t=4 scale = %g, want 2", got)
+	}
+	if got := track.scaleAt(9); got != 1 {
+		t.Fatalf("after last key scale = %g, want 1", got)
+	}
+
+	// Nested placements compose dynamic scale multiplicatively and scale child offsets.
+	inner, err := base.WithPoses([]PoseKey{{Seconds: 0, Scale: 2}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	outer, err := base.WithPoses([]PoseKey{{Seconds: 0, Scale: 1.5}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	o := NewObject(Primitive("box"))
+	o.At = Vec{X: 1}
+	o.Scale = Vec{2, 2, 2}
+	obj, err := inner.Apply(o)
+	if err != nil {
+		t.Fatal(err)
+	}
+	obj, err = outer.Apply(obj)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := obj.scaleAt(0); got != (Vec{6, 6, 6}) {
+		t.Fatalf("composed scaleAt = %v, want {6 6 6}", got)
+	}
+	if at, _ := obj.pose(0, 0); math.Abs(at.X-3) > 1e-12 {
+		t.Fatalf("composed scaled offset at = %v, want x=3", at)
+	}
+
+	// Rendering and LayoutProjector reflect animated scale.
+	w := NewWorld()
+	w.Camera = Camera{Eye: Vec{Z: 6}, FOV: 40}
+	grow, err := base.WithPoses([]PoseKey{
+		{Seconds: 0, Scale: 0.5},
+		{Seconds: 2, Scale: 2.0},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	scaledObj, err := grow.Apply(NewObject(Primitive("box")))
+	if err != nil {
+		t.Fatal(err)
+	}
+	w.Objects = []Object{scaledObj}
+	var proj LayoutProjector
+	b0, err := proj.Project(w, 160, 120, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b2, err := proj.Project(w, 160, 120, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !(b2[0].W > b0[0].W*3 && b2[0].H > b0[0].H*3) {
+		t.Fatalf("expected 4x scale growth to enlarge projected box: t=0 %+v, t=2 %+v", b0[0], b2[0])
+	}
+
+	// Reject negative or non-representable scales.
+	for _, bad := range []float64{-1, math.NaN(), math.Inf(1)} {
+		if _, err := base.WithPoses([]PoseKey{{Seconds: 0, Scale: bad}}); err == nil {
+			t.Errorf("accepted invalid scale %g", bad)
+		}
+	}
+}
+
+func TestPoseKeyColorInterpolationAndRendering(t *testing.T) {
+	baseCol := color.RGBA{20, 40, 220, 255}
+	red := color.RGBA{220, 40, 20, 255}
+	green := color.RGBA{20, 220, 40, 255}
+
+	base, _ := NewPlacement(Vec{}, Vec{}, 1, "")
+	redCopy := red
+	track, err := base.WithPoses([]PoseKey{
+		{Seconds: 0},
+		{Seconds: 2, Color: &redCopy, Ease: EaseLinear},
+		{Seconds: 4, Color: &green, Ease: EaseLinear},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Mutating caller's color pointer after WithPoses must not affect track.
+	redCopy.R = 0
+
+	if got := track.colorAt(0, baseCol); got != baseCol {
+		t.Fatalf("at t=0 color = %v, want base %v", got, baseCol)
+	}
+	if got := track.colorAt(1, baseCol); got != (color.RGBA{120, 40, 120, 255}) {
+		t.Fatalf("at t=1 color = %v, want {120 40 120 255}", got)
+	}
+	if got := track.colorAt(2, baseCol); got != red {
+		t.Fatalf("at t=2 color = %v, want red %v", got, red)
+	}
+	if got := track.colorAt(3, baseCol); got != (color.RGBA{120, 130, 30, 255}) {
+		t.Fatalf("at t=3 color = %v, want {120 130 30 255}", got)
+	}
+	if got := track.colorAt(10, baseCol); got != green {
+		t.Fatalf("at t=10 color = %v, want held green %v", got, green)
+	}
+
+	// Render with Clay style and verify center pixel transitions from blue to red to green.
+	w := NewWorld()
+	w.Style = Clay
+	w.Camera = Camera{Eye: Vec{Z: 4}, FOV: 40}
+	o := NewObject(Primitive("box"))
+	o.Color = baseCol
+	o.Scale = Vec{1.5, 1.5, 1.5}
+	o, err = track.Apply(o)
+	if err != nil {
+		t.Fatal(err)
+	}
+	w.Objects = []Object{o}
+	var r Renderer
+	p0 := picture(&r, w, 0).RGBAAt(80, 60)
+	p2 := picture(&r, w, 2).RGBAAt(80, 60)
+	p4 := picture(&r, w, 4).RGBAAt(80, 60)
+	if !(p0.B > p0.R && p2.R > p2.B && p4.G > p4.R && p4.G > p4.B) {
+		t.Fatalf("rendered color did not animate as expected: t=0 %v, t=2 %v, t=4 %v", p0, p2, p4)
 	}
 }

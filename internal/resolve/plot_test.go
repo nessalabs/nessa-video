@@ -73,7 +73,7 @@ func TestPlotErrors(t *testing.T) {
 		{"    y = x\n  play #p to=t=3", `no curve with`},
 		{"    y = x\n  note #p \"x\"", `(x, y)`},
 		{"    y = x\n  zoom #p x=2..1", `bad x range`},
-		{"    y = x\n  zoom #b", `not a plot`},
+		{"    y = x\n  zoom #b x=0..1", `not a plot`},
 	} {
 		res := Script("video \"t\"\nscene one\n  box #b \"b\"\n  plot #p x=0..1 a=0\n" + tc.src + "\n")
 		if !res.Diags.HasErrors() || !strings.Contains(fmt.Sprint(res.Diags), tc.want) {

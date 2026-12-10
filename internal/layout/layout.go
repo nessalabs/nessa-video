@@ -763,6 +763,36 @@ func (e *engine) intrinsic(el *c.Element) (float64, float64) {
 		return 100, 80
 	case kind == "stack":
 		return 132, 76
+	case kind == "image":
+		w, h := num(el, "w", 0), num(el, "h", 0)
+		if el.Image != nil {
+			b := el.Image.Bounds()
+			nw, nh := float64(b.Dx()), float64(b.Dy())
+			if nw > 0 && nh > 0 {
+				switch {
+				case w > 0 && h > 0:
+					return w, h
+				case w > 0:
+					return w, w * nh / nw
+				case h > 0:
+					return h * nw / nh, h
+				default:
+					const maxW, maxH = 480.0, 360.0
+					if nw <= maxW && nh <= maxH {
+						return nw, nh
+					}
+					sc := min(maxW/nw, maxH/nh)
+					return nw * sc, nh * sc
+				}
+			}
+		}
+		if w <= 0 {
+			w = 240
+		}
+		if h <= 0 {
+			h = 160
+		}
+		return w, h
 	case kind == "terminal":
 		t := e.opt.Type["code"]
 		w := 520.0
