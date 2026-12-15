@@ -1,0 +1,3 @@
+video "Gem Tide"
+scene play
+  world game=island rules=match seed=29 target=30

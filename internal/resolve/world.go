@@ -115,15 +115,31 @@ func (p worldProps) texture() scene3d.Texture {
 }
 
 func (r *resolver) world(n *script.Node) *scene3d.World {
+	n = numericNode(n)
 	w := scene3d.NewWorld()
 	p := worldProps{n, r}
-	p.keys("style motion bg gravity light shadows freeze")
+	p.keys("game hint seed moves speed jump drive glide impacts cues " + traversalKeys + " style motion bg gravity wind light shadows freeze triangles " + lightingKeys)
+	p.uniqueProps()
+	if p.hasAny(lightingKeys) {
+		l := scene3d.DefaultLighting()
+		l.SunColor = p.color("sun-color", l.SunColor)
+		l.AmbientColor = p.color("ambient-color", l.AmbientColor)
+		l.SunPower = p.number("sun-power", 1, 0, 1e6)
+		l.AmbientPower = p.number("ambient-power", 1, 0, 1e6)
+		l.Exposure = p.number("exposure", 1, .001, 1e6)
+		w.Lighting = l
+	}
 	if _, ok := n.Prop("freeze"); ok {
 		t := p.number("freeze", 0, 0, 1e9)
 		w.FreezeAt = &t
 	}
 	w.Background = p.color("bg", w.Background)
 	w.Gravity = p.number("gravity", w.Gravity, 0, 1e9)
+	w.Wind = p.number("wind", w.Wind, 0, 16)
+	w.Game = p.gameConfig(w.Gravity)
+	if w.Game != nil {
+		w.Game.Wind = w.Wind
+	}
 	w.ShadowSpan = p.number("shadows", 0, 0, 1e6)
 	w.Light = p.vec("light", w.Light)
 	if w.Light == (scene3d.Vec{}) {
@@ -147,12 +163,51 @@ func (r *resolver) world(n *script.Node) *scene3d.World {
 			p.bad("motion", "use smooth or stop-motion")
 		}
 	}
-	parts := r.worldParts(n)
+	parts := r.worldParts(n, w)
 	seenCamera := false
 	seenCut := false
+	hasComposition := false
+	var abilities map[string]bool
+	var follow *script.Node
+	targets := map[string]int{}
 	groupCounts := map[string]int{}
 	for _, ch := range n.Children {
-		if ch.Kind == "part" {
+		if ch.Kind == "part" || ch.Kind == "material" {
+			continue
+		}
+		if compositionPart(ch.Kind) {
+			hasComposition = true
+			continue
+		}
+		if ch.Kind == "ability" {
+			if abilities == nil {
+				abilities = make(map[string]bool)
+			}
+			worldProps{numericNode(ch), r}.ability(w.Game, abilities)
+			continue
+		}
+		if ch.Kind == "point-light" || ch.Kind == "camera" {
+			ch = numericNode(ch)
+		}
+		if ch.Kind == "point-light" {
+			if w.Lighting == nil {
+				w.Lighting = scene3d.DefaultLighting()
+			}
+			l := w.Lighting
+			if len(l.Points) >= scene3d.MaxPointLights {
+				r.diags.Errorf(ch.Pos, "reduce the number of lights", "world supports at most %d point lights", scene3d.MaxPointLights)
+				continue
+			}
+			q := worldProps{ch, r}
+			q.keys("at color power range")
+			q.uniqueProps()
+			q.noChildren()
+			l.Points = append(l.Points, scene3d.PointLight{
+				At:    q.vec("at", scene3d.Vec{}),
+				Color: q.color("color", white),
+				Power: q.number("power", 1, 0, 1e6),
+				Range: q.number("range", 10, .001, 1e6),
+			})
 			continue
 		}
 		if ch.Kind == "cut" {
@@ -165,9 +220,28 @@ func (r *resolver) world(n *script.Node) *scene3d.World {
 			continue
 		}
 		if ch.Kind != "camera" {
+			role := ""
+			original := ch
+			if w.Game != nil {
+				ch, role = gameRole(ch)
+				ch = stripPhysics(ch)
+			}
 			geometry := parts.inScope(ch, parts.visible)
 			if len(geometry.objects) > 0 {
 				node := geometry.node(ch)
+				if id, ok := ch.Prop("id"); ok {
+					index := len(w.Objects)
+					for i, o := range geometry.objects {
+						if o.Inspect == "torso" || o.Inspect == "body" {
+							index += i
+							break
+						}
+					}
+					targets[id] = index
+				}
+				if w.Game != nil {
+					r.gameEntity(w, original, role, node, geometry)
+				}
 				groupCounts[node.Name]++
 				group := node.Group("3d", groupCounts[node.Name])
 				for j := range geometry.objects {
@@ -179,7 +253,10 @@ func (r *resolver) world(n *script.Node) *scene3d.World {
 			continue
 		}
 		p := worldProps{ch, r}
-		p.keys("eye target fov orbit")
+		p.keys("eye target fov orbit follow")
+		if _, ok := ch.Prop("follow"); ok {
+			follow = ch
+		}
 		if seenCamera {
 			r.diags.Errorf(ch.Pos, "keep one camera per world", "second 3D camera")
 			continue
@@ -192,9 +269,113 @@ func (r *resolver) world(n *script.Node) *scene3d.World {
 		}
 		c.FOV = p.number("fov", c.FOV, 1, 175)
 		c.Orbit = p.number("orbit", 0, -36000, 36000)
-		if len(ch.Children) > 0 {
+		if len(ch.Children) > 0 && ch.Children[0].Kind == "key" {
 			r.worldCameraKeys(ch, c)
+			continue
 		}
+		prev := scene3d.CameraKey{Eye: c.Eye, Target: c.Target}
+		for _, node := range ch.Children {
+			key := worldProps{node, r}
+			key.propertyKeys("eye target")
+			key.uniqueProps()
+			key.noChildren()
+			if node.Kind != "pose" || len(node.Args) != 1 || node.With || len(node.Props) == 0 {
+				r.diags.Errorf(node.Pos, "use pose 2s eye=1,2,3 target=0,1,0", "unexpected child of camera")
+				continue
+			}
+			t, ok := r.duration(node.Args[0].Text, node.Args[0].Pos, false)
+			if !ok {
+				continue
+			}
+			next := scene3d.CameraKey{Seconds: t.Seconds(), Eye: key.vec("eye", prev.Eye), Target: key.vec("target", prev.Target)}
+			if !scene3d.ValidCameraSegment(prev, next) {
+				r.diags.Errorf(node.Pos, "increase time and keep eye separate from target", "invalid camera path")
+				continue
+			}
+			w.CameraKeys = append(w.CameraKeys, next)
+			prev = next
+		}
+	}
+	if follow != nil {
+		id, _ := follow.Prop("follow")
+		index, exists := targets[id]
+		if !exists {
+			r.diags.Errorf(follow.Pos, "assign id to a top-level object or motion", "unknown camera follow target %q", id)
+		} else {
+			w.Follow = &scene3d.CameraFollow{Object: index, Center: parts.anchors[id].center()}
+			if w.Game != nil {
+				w.Game.Follow = id
+			}
+		}
+	}
+	if w.Game != nil {
+		p.traversalRules(w.Game, hasComposition)
+	}
+	if !hasComposition || w.Game == nil || w.Game.Rules != "" {
+		p.bad("hint", "set hint on an individual board or on a 3D world with game rules")
+	}
+	if w.Game != nil && w.Game.Rules == "compose" {
+		w.Game.Parts = p.composition("")
+	} else if hasComposition {
+		if w.Game == nil || w.Game.Rules != "" || worldEvents(w.Game) == "" {
+			r.diags.Errorf(n.Pos, "use game=island rules=compose or omit rules on island, meadow, sunset, city or arena", "this world does not support game composition")
+		} else {
+			w.Game.Hint, _ = p.Prop("hint")
+			w.Game.Parts = p.composition(worldEvents(w.Game))
+		}
+	}
+	if w.Game != nil {
+		count := map[string]int{}
+		for _, e := range w.Game.Entities {
+			count[e.Role]++
+			if w.Game.Environment == "city" {
+				switch e.Role {
+				case "officer", "resident", "clerk", "courier", "rival":
+					if e.ID == "" {
+						r.diags.Errorf(n.Pos, "add a stable id for memory", "city NPC needs id")
+					}
+				}
+			}
+		}
+		if w.Game.Environment == "city" {
+			if !hasComposition || count["parcel"]+count["delivery"] > 0 {
+				if count["parcel"] != 1 || count["delivery"] != 1 {
+					r.diags.Errorf(n.Pos, "assign role=parcel and role=delivery", "city requires one parcel and one delivery point")
+				}
+			}
+		}
+		if w.Game.Environment == "arena" && !hasComposition && count["target"] == 0 {
+			r.diags.Errorf(n.Pos, "add asset prism-gem role=target", "an arena needs at least one target")
+		}
+		if hasComposition {
+			p.checkWorldEvents(w.Game.Environment, count)
+			p.checkAirMoves(w.Game)
+		}
+		if w.Game.Environment == "duel" && count["opponent"] != 1 {
+			r.diags.Errorf(n.Pos, "assign role=opponent to a second hero", "a duel needs exactly one opponent, got %d", count["opponent"])
+		}
+		if w.Game.Rules != "" && len(w.Game.Entities) != 0 {
+			r.diags.Errorf(n.Pos, "remove the 3D placements or omit rules", "board rules supply their own pieces")
+		} else if w.Game.Rules == "" && count["player"] != 1 {
+			r.diags.Errorf(n.Pos, "use one hero asset or assign role=player", "a game needs exactly one player, got %d", count["player"])
+		}
+		if len(w.Game.Parts) > 0 && !r.diags.HasErrors() {
+			p.checkReach(w.Game)
+			p.checkGrids(w.Game)
+			if !r.diags.HasErrors() {
+				p.checkShortcuts(w.Game)
+			}
+		}
+	}
+	if raw, ok := n.Prop("triangles"); ok {
+		limit, err := strconv.Atoi(raw)
+		if err != nil || limit < 1 {
+			p.bad("triangles", "use a positive whole number such as 120000")
+		} else {
+			r.budgets = append(r.budgets, triangleBudget{world: w, limit: limit, pos: n.Pos})
+		}
+	} else if w.Follow == nil {
+		parts.simplifyArchitecture(w)
 	}
 	return w
 }
@@ -383,17 +564,19 @@ func (p worldProps) noChildren() {
 
 func (r *resolver) worldObject(ch *script.Node) []scene3d.Object {
 	p := worldProps{ch, r}
+	p.uniqueProps()
 	if ch.Kind != "mesh" && ch.Kind != "loft" && ch.Kind != "lathe" && ch.Kind != "tube" {
 		p.noChildren()
 	}
 	if ch.Kind == "pendulum" {
-		p.keys("at length angle radius color texture release trail counter inspect description")
+		p.keys("at length angle radius color texture release trail counter inspect description " + materialKeys)
 		pivot := p.vec("at", scene3d.Vec{})
 		length := p.number("length", 1, .001, 1e6)
 		angle := p.number("angle", 12, -179, 179)
 		radius := p.number("radius", .2, .001, 1e6)
 		col := p.color("color", color.RGBA{247, 139, 71, 255})
 		pair := scene3d.Pendulum(pivot, length, angle, radius, col, p.texture())
+		p.applyMaterial(&pair[1])
 		pair[1].Trail = p.number("trail", 0, 0, 1e9)
 		if label, ok := ch.Prop("counter"); ok {
 			label = strings.TrimSpace(label)
@@ -412,11 +595,14 @@ func (r *resolver) worldObject(ch *script.Node) []scene3d.Object {
 		return pair
 	}
 
-	keys := "at scale rotate spin bounce color texture release trail inspect description"
+	keys := "at scale rotate spin bounce color surface texture release trail inspect description " + materialKeys
 	var parts []scene3d.ModelPart
 	if ch.Kind == "mesh" {
 		keys += " file"
 		parts = r.modelParts(ch)
+	} else if ch.Kind == "roof-panel" {
+		keys += " width top run rise lift curve courses tiles variation seed"
+		parts = p.roofPanel()
 	} else if ch.Kind == "loft" {
 		keys += " sides"
 		parts = r.loftParts(ch)
@@ -435,6 +621,11 @@ func (r *resolver) worldObject(ch *script.Node) []scene3d.Object {
 		r.diags.Errorf(ch.Pos, "use a primitive, mesh, loft, lathe, tube, arrow3d, pendulum, or a named part with use", "unknown 3D object %q", ch.Kind)
 		return nil
 	}
+	return r.finishWorldObject(ch, keys, parts)
+}
+
+func (r *resolver) finishWorldObject(ch *script.Node, keys string, parts []scene3d.ModelPart) []scene3d.Object {
+	p := worldProps{ch, r}
 	p.keys(keys)
 	if len(parts) == 0 {
 		return nil
@@ -442,6 +633,7 @@ func (r *resolver) worldObject(ch *script.Node) []scene3d.Object {
 	// Each primitive keeps its material. The authored transform and motion
 	// act around the common model origin, including for a multi-part asset.
 	o := scene3d.NewObject(parts[0].Mesh)
+	o.SourceLine = ch.Pos.Line
 	o.Inspect, _ = ch.Prop("inspect")
 	o.Description, _ = ch.Prop("description")
 	o.Release = p.number("release", 0, 0, 1e9)
@@ -450,20 +642,49 @@ func (r *resolver) worldObject(ch *script.Node) []scene3d.Object {
 	o.Trail = p.number("trail", 0, 0, 1e9)
 	_, overrideColor := ch.Prop("color")
 	col := o.Color
-	if ch.Kind == "loft" {
-		overrideColor = false // loftParts applied per-surface paint
+	if ch.Kind == "loft" || ch.Kind == "roof-panel" {
+		overrideColor = false // geometry already applied per-surface paint
 	} else if overrideColor {
 		col = p.color("color", col)
 	}
 	_, overrideTexture := ch.Prop("texture")
+	o.Surface = p.surface()
 	o.Texture = p.texture()
+	_, hasAlbedo := ch.Prop("albedo")
+	if hasAlbedo {
+		for _, part := range parts {
+			if part.BaseColorTexture != nil {
+				p.bad("albedo", "remove albedo to keep the imported texture")
+				return nil
+			}
+		}
+	}
+	p.applyMaterial(&o)
+	authored := o.Material
 	objects := make([]scene3d.Object, 0, len(parts))
 	for _, part := range parts {
 		o.Mesh, o.Color = part.Mesh, part.Color
+		o.Material = authored
+		if part.Material != nil {
+			m := *part.Material
+			if authored != nil {
+				if authored.Metallic >= 0 {
+					m.Metallic = authored.Metallic
+				}
+				if authored.Roughness >= 0 {
+					m.Roughness = authored.Roughness
+				}
+				m.Repeat, m.Emission = authored.Repeat, authored.Emission
+			}
+			o.Material = &m
+		}
 		if overrideColor {
 			o.Color = col
 		}
-		if !overrideTexture {
+		if hasAlbedo && !overrideColor {
+			o.Color = white
+		}
+		if !overrideTexture && !hasAlbedo {
 			o.BaseColorTexture, o.WrapS, o.WrapT = part.BaseColorTexture, part.WrapS, part.WrapT
 			o.MinNearest, o.MagNearest = part.MinNearest, part.MagNearest
 		}
@@ -471,4 +692,18 @@ func (r *resolver) worldObject(ch *script.Node) []scene3d.Object {
 		o.Trail = 0 // all parts share the same motion path
 	}
 	return objects
+}
+
+func (p worldProps) surface() scene3d.Surface {
+	s, ok := p.Prop("surface")
+	if !ok {
+		return scene3d.SurfacePlain
+	}
+	for i, name := range [...]string{"plain", "brick", "timber", "stone", "tile", "gold", "plaster"} {
+		if name == s {
+			return scene3d.Surface(i)
+		}
+	}
+	p.bad("surface", "use plain, brick, timber, stone, tile, gold or plaster")
+	return scene3d.SurfacePlain
 }

@@ -1,0 +1,10 @@
+video "Luna Radio Rescue"
+scene play
+  world game=island rules=compose seed=41 deadline=90
+    counter credits
+    counter signal
+    board studio kind=shop target=4 hint="Tap the bee to start earning. Pay 4 credits to open Ridge."
+    board ridge kind=grid cost=credits:4 map=P..X./.XX../...X./XX.../....G hint="Reach the green flag, then press Broadcast before the blackout."
+    when studio.point add=credits:1
+    when ridge.goal add=signal:1
+    action broadcast need=signal:1 win=true cue=chime

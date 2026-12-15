@@ -1,0 +1,17 @@
+video "Twin Trails"
+scene trails
+  world game=island seed=117 speed=5.6 jump=1.65 gravity=19
+    asset trail-adventurer id=trailblazer at=-.75,0,17
+    asset platform-block id=west-step at=-4,0,10 width=4 depth=4 height=1.1 tint=#FD8643
+    asset platform-block id=east-step at=4,0,10 width=4 depth=4 height=1.1 tint=#36B8C8
+    asset collectible-star id=west-star at=-4,1.8,10
+    asset collectible-star id=east-star at=4,1.8,10
+    asset platform-block id=wall at=0,0,4 width=10 depth=1 height=3.2 tint=#8153A8
+    asset platform-block id=lookout at=-4,0,-3 width=4 depth=4 height=2.6 tint=#FA8652
+    asset ladder id=steps at=-4,0,-.5
+    asset collectible-star id=peak at=-4,3.3,-3
+    asset platform-block id=ledge at=4,0,-4 width=4 depth=4 height=1.35 tint=#38C2BF
+    asset collectible-star id=gem at=4,2,-4
+    asset finish-arch id=gate at=0,0,-12
+    asset hot-air-balloon role=decor at=-22,13,-18
+    asset hot-air-balloon role=decor at=21,15,-21 tint=#FA8162

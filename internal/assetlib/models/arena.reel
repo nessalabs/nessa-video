@@ -1,0 +1,131 @@
+part star-shield tint:color=#285DEC trim:color=#FFBF36
+  socket grip at=0,.61,-.17 diameter=.11
+  box size=.11,.43,.09 at=0,.61,-.17 bevel=.035 segments=2 color=#212747
+  grid rows=2 at=0,.42,-.117 row=0,.38,0
+    box size=.17,.09,.15 bevel=.023 color={trim}
+  extrude depth=.17 bevel=.028 color={trim}
+    point 0 0
+    point -.365 .269
+    point -.54 .604
+    point -.54 1.025
+    point 0 1.2
+    point .54 1.025
+    point .54 .604
+    point .365 .269
+  extrude depth=.055 bevel=.016 at=0,0,.101 color=#192456
+    point 0 .105
+    point -.305 .329
+    point -.455 .625
+    point -.455 .965
+    point 0 1.11
+    point .455 .965
+    point .455 .625
+    point .305 .329
+  extrude depth=.047 bevel=.014 at=0,0,.14 color={tint}
+    point 0 .168
+    point -.269 .362
+    point -.408 .638
+    point -.408 .929
+    point 0 1.06
+    point .408 .929
+    point .408 .638
+    point .269 .362
+  grid cols=2 step=.678,0,0 at=-.339,.88,.17
+    cylinder scale=.06,.028,.06 rotate=90,0,0 color=#FFF4C2
+  extrude at=0,.661,.19 depth=.083 bevel=.013 color={trim}
+    point 0 .324
+    point .099 .106
+    point .329 .08
+    point .16 -.086
+    point .209 -.321
+    point 0 -.202
+    point -.209 -.321
+    point -.16 -.086
+    point -.329 .08
+    point -.099 .106
+  box at=0,.634,.236 size=.131,.131,.026 bevel=.012 rotate=0,0,45 color=#FFF6C9 emission=.2
+
+part arcade-emitter tint:color=#9042ED glow:color=#FFF192
+  socket grip at=0,.1,0 diameter=.055
+  socket spark at=0,.306,.068 diameter=.044
+  cylinder scale=.055,.216,.055 at=0,.108,0 color={tint}
+  grid rows=2 at=0,.02,0 row=0,.159,0
+    cylinder scale=.076,.031,.076 color=#FFB93C
+  ring scale=.243,.105,.243 rotate=90,0,0 at=0,.306,0 color={tint}
+  radial count=4 axis=z at=0,.306,0
+    box at=0,.116,0 size=.037,.037,.048 rotate=0,0,45 bevel=.008 color=#FFB93C
+  extrude at=0,.306,.025 depth=.049 bevel=.006 color={glow} emission=.4
+    point 0 .112
+    point .033 .038
+    point .106 .032
+    point .05 -.026
+    point .067 -.096
+    point 0 -.059
+    point -.067 -.096
+    point -.05 -.026
+    point -.106 .032
+    point -.033 .038
+  sphere at=0,.306,.046 scale=.044 color=#FFFFFF emission=.55
+
+part arena-bumper tint:color=#FF4165 stripe:color=#FFE359
+  socket top at=0,1.25,0 diameter=.87
+  box at=0,.605,0 size=1.86,1.21,1.86 bevel=.18 segments=3 color=#202443
+  grid rows=2 at=0,.24,0 row=0,.77,0
+    box size=2,.32,2 bevel=.14 segments=3 color={tint}
+  box at=0,.625,0 size=1.88,.38,1.88 bevel=.16 segments=2 color=#373D6D
+  radial count=4 axis=y
+    grid cols=5 step=.28,0,0 at=-.56,.625,.941
+      box size=.142,.302,.034 rotate=0,0,-27 bevel=.014 color={stripe}
+    box at=0,1.167,.877 size=.84,.039,.042 bevel=.016 color={stripe}
+  cylinder at=0,1.22,0 scale=1.22,.034,1.22 color={tint}
+  cylinder at=0,1.24,0 scale=.87,.008,.87 color=#202443
+  radial count=4 axis=y
+    box at=0,1.246,.254 scale=.154,.008,.154 rotate=0,45,0 color={stripe}
+
+part dash-boots tint:color=#F54851 wing:color=#FFD044
+  grid cols=2 at=-.239,0,0 step=.478,0,0
+    box at=0,.075,0 size=.398,.15,.748 bevel=.065 segments=2 color=#202443
+    box at=0,.14,0 size=.404,.094,.758 bevel=.043 segments=2 color=#FFF6DB
+    box at=0,.243,.01 size=.39,.231,.708 bevel=.101 segments=3 color={tint}
+    box at=0,.389,-.149 size=.374,.453,.389 bevel=.092 segments=2 color={tint}
+    box at=0,.592,-.149 size=.418,.136,.433 bevel=.054 segments=2 color={wing}
+    box at=0,.65,-.149 size=.297,.044,.31 bevel=.02 color=#292754
+    grid rows=3 at=0,.355,.122 row=0,.064,-.039
+      box size=.245,.038,.094 bevel=.018 color=#FFF6DB
+    box at=0,.258,.339 size=.294,.082,.061 bevel=.03 color={wing}
+  radial count=2 axis=y
+    cylinder at=.43,.378,0 scale=.183,.074,.183 rotate=0,0,90 color={wing}
+    cylinder at=.47,.378,0 scale=.1,.024,.1 rotate=0,0,90 color=#FFF6DB
+  grid cols=2 at=-.424,.38,-.038 step=.848,0,0
+    extrude rotate=0,90,0 depth=.063 bevel=.011 color={wing}
+      point 0 -.081
+      point .258 -.043
+      point .397 .076
+      point .263 .076
+      point .449 .239
+      point .167 .171
+      point 0 .059
+
+part coin-magnet tint:color=#EE355B pole:color=#70F9EC
+  extrude depth=.215 bevel=.031 color={tint}
+    point -.389 .589
+    point -.389 .234
+    point -.303 .092
+    point -.154 0
+    point .154 0
+    point .303 .092
+    point .389 .234
+    point .389 .589
+    point .159 .589
+    point .159 .305
+    point .077 .219
+    point -.077 .219
+    point -.159 .305
+    point -.159 .589
+  grid cols=2 at=-.274,.579,0 step=.548,0,0
+    box size=.255,.096,.239 bevel=.023 color=#232846
+    box at=0,.116,0 size=.249,.167,.234 bevel=.026 color={pole} emission=.23
+    box at=0,.182,0 size=.184,.047,.179 bevel=.018 color=#FBFFF0
+  cylinder at=0,.112,.104 rotate=90,0,0 scale=.203,.048,.203 color=#FFAF21
+  cylinder at=0,.112,.131 rotate=90,0,0 scale=.146,.017,.146 color=#FFDF56
+  box at=0,.112,.141 size=.036,.095,.018 bevel=.007 color=#A64929

@@ -1,0 +1,37 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Reel · Shot review</title>
+<style>
+body{background:#131716;color:#f3efe7;font:15px system-ui;margin:3vw auto;width:94%;max-width:1500px}header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #425149}h1{font:34px Georgia}small{color:#a2d6ba;letter-spacing:2px}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(520px,100%),1fr));gap:24px}article:only-child{max-width:1000px}img{width:100%;display:block}summary{cursor:pointer;color:#bfe0c9;padding:12px 0}h2{font-size:16px;font-weight:500}pre{font:13px/1.15 monospace;overflow:auto}#error,p{color:#ffbf90;white-space:pre-wrap}details{border-bottom:1px solid #37423c}
+</style>
+<header><h1>Shot review</h1><small id="status">REEL</small></header>
+<pre id="error"></pre><main></main>
+<script>
+let revision
+function update(data){
+ if(revision===data.revision)return
+ revision=data.revision
+ const main=document.querySelector('main')
+ document.querySelector('#status').textContent=data.error?'CHECK SCRIPT':data.shots.length+' SHOTS  /  '+new Date().toLocaleTimeString()
+ document.querySelector('#error').textContent=[data.error,...(data.diagnostics||[]).map(x=>x.pos.line+':'+x.pos.col+'  '+x.message+'  '+(x.hint||''))].filter(Boolean).join('\n')
+ if(data.error&&main.children.length)return
+ const open=Array.from(main.querySelectorAll('details'),d=>d.open)
+ main.replaceChildren()
+ function add(parent,tag,text){let el=document.createElement(tag);el.textContent=text||'';parent.append(el);return el}
+ for(const [i,s] of (data.shots||[]).entries()){
+ let a=add(main,'article'),v=s.audit
+ add(a,'h2',s.name+'   ·   '+s.at.toFixed(2)+' s')
+ if(s.image){const link=add(a,'a');link.href=s.image+'?v='+revision
+ add(link,'img').src=link.href}
+ if(v.cost){
+ const c=v.cost
+ add(a,'small',c.triangles.toLocaleString()+' triangles  ·  '+c.objects.toLocaleString()+' objects'+(c.frame_ms?'  ·  '+c.frame_ms.toFixed(2)+' ms/frame':''))
+ add(a,'pre',(c.components||[]).slice(0,5).map(r=>'L'+r.line+'  '+r.name+'  '+r.triangles.toLocaleString()+' triangles'+(r.isolated_ms?'  ·  '+r.isolated_ms.toFixed(2)+' ms isolated':'')).join('\n'))
+ }
+ for(let w of v.warnings||[])add(a,'p',w)
+ let d=add(a,'details');d.open=open[i]??!s.image
+ add(d,'summary','Camera plan  ·  '+(v.conflicts||[]).length+(v.more_conflicts?'+':'')+' surface conflicts')
+ if(v.feedback)add(d,'pre',JSON.stringify(v.feedback,null,2));add(d,'pre',s.tree);add(d,'pre',v.plan);if(v.conflicts?.length)add(d,'pre',JSON.stringify(v.conflicts,null,2))
+ }
+}
+function poll(){let s=document.createElement('script');s.src='review.js?'+Date.now();s.onload=s.onerror=()=>s.remove();document.head.append(s)}
+poll();if(/*WATCH*/false)setInterval(poll,150)
+</script>

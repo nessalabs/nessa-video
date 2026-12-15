@@ -12,6 +12,7 @@ import (
 // Children partition that range in draw order. A part shares its immutable
 // child descriptions with other uses of the same variant.
 type LayoutNode struct {
+	SourceLine        int
 	Name, Kind, Label string
 	ObjectCount       int
 	Children          []LayoutNode

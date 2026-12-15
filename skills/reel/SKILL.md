@@ -14,6 +14,19 @@ for a compact cheatsheet of verbs, components, pacing, and CLI commands; read
 syntax, and [explaining a change](references/explaining.md) for the
 cognitive-load rules behind these guidelines.
 
+For continuous 3D gameplay use [world missions](references/world-only.md). For a mixed game and scripted playtest, start with [the short guide](references/first-game.md). For more objectives and embedded boards, read [game composition](references/composition.md).
+
+For 3D work, read [composable authoring standards](references/authoring-standards.md) and [models and motion](references/assets.md). Search `reel assets` before drawing a new model.
+
+Start large scenes with [whole buildings](references/assemblies.md), then add [carved details](references/carving.md).
+Use [camera-aware triangle budgets](references/budget.md) and `reel review --profile --scene NAME scene.reel` to check cost.
+
+For parametric scenes, see [typed parts, expressions and anchors](references/expressions.md),
+[beams, bevels, sweeps and patterns](references/geometry.md) and
+[architectural components and palettes](references/architecture.md).
+Use named support faces for stacked surfaces and a fixed detail level across multi-shot Metal video.
+Run `reel review --geometry --temporal --reference photo.jpg --scene NAME scene.reel` to compare a matching view.
+
 For a 3D assembly, define each repeated `part` once and place it with `use`. A scene can import a named part from another `.reel` file. Use `loft` for a hull drawn from cross-sections and `lathe` for a revolved profile. For an imported model, put glTF JSON or base64 GLB in a tagged block under `mesh`. Three.js geometry and OBJ can also be authored inline. For a silent physics lesson, start with a prediction, then show it with a pendulum or bouncing object. [3D reference](references/3d.md)
 
 ## How to tell an interactive-feeling story
@@ -124,6 +137,13 @@ for every built-in kind, step, and property.
   videos.
 
 ## Check, look, render
+
+For 3D scenes, use `reel review -o draft video.reel` and look at
+`draft/sheet.png` first when you can read images. Use `--backend metal` for
+supported scenes on macOS. Check individual shots only where needed.
+For text-only review, use `reel review --text --depth 2 video.reel` to get
+assembly names, source lines and an ASCII plan without rendering.
+Add `--scene NAME --watch` for short edit loops. See [two-pass review](references/two-pass.md).
 
 ```sh
 reel check video.reel                     # errors, warnings, and scene lengths

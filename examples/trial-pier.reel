@@ -1,0 +1,13 @@
+video "Pier Dash"
+scene play
+  world game=city moves=dash hint="Press E beside the blue car to enter. Push the crate onto the pad in its parking puzzle, press E to exit, then hold X with a direction to dash. WASD moves."
+    asset cloud-pilot role=player at=0,0,8
+    asset rally-car role=car id=pier at=2,0,8
+    counter entry
+    counter parked
+    counter exited
+    board parking kind=grid map=PBO/.../... cost=entry:1 hint="Push the crate right onto the parking pad. Plan each push; the crate cannot be pulled."
+    when world.drive add=entry:1 open=parking
+    when parking.pad add=parked:1 open=world
+    when world.exit need=parked:1 add=exited:1
+    when world.dash need=parked:1,exited:1 win=true

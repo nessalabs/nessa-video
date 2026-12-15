@@ -1,0 +1,14 @@
+video "Star Meadow"
+scene play
+  world game=meadow seed=17 hint="Collect both stars to unlock the paid hut-building board. Build two connected huts, return here, then jump to win."
+    asset cloud-pilot role=player at=0,0,8
+    asset collectible-star id=star-a at=-3,1,4
+    asset collectible-star id=star-b at=3,1,2
+    counter stars
+    counter hutpass
+    counter built
+    board huts kind=build target=2 cost=hutpass:1 hint="Connect two huts, then return to the meadow."
+    when world.pickup add=stars:1
+    when world.pickup need=stars:2 add=hutpass:1
+    when huts.win add=built:1 open=world
+    when world.jump need=stars:2,built:1 win=true

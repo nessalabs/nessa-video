@@ -1,0 +1,13 @@
+video "Fern's Cloudbreak"
+scene play
+  world game=island moves=jump,glide seed=47 hint="Jump with Space and hold G to glide. Clear the maze, then collect the star."
+    asset cloud-pilot role=player at=0,0,8
+    asset collectible-star role=pickup id=star at=0,1,2
+    counter pass
+    counter seal
+    board maze kind=grid map=P.S/.H./..G lives=3 cost=pass:1 hint="Reach the flag by the safe route. S saves your position; H costs a life."
+    when world.glide add=pass:1 open=maze
+    when maze.goal add=seal:1 open=world
+    when maze.fail fail=true
+    guard world.pickup need=seal:1
+    when world.pickup need=seal:1 win=true

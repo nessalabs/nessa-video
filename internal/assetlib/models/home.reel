@@ -1,0 +1,383 @@
+part sofa seats:int=3 seat:number=.56 arm:number=.17 tint:color=#387C79 trim:color=#593C30 accent:color=#E5B561 pillows:int=2
+  grid cols=2 rows=2 step={seats}*{seat}+2*{arm}-.24,0,0 row=0,0,.67 at=-({seats}*{seat}+2*{arm}-.24)/2,.065,-.335
+    cylinder scale=.08,.13,.08 color={trim}
+  box at=0,.19,0 size={seats}*{seat}+2*{arm}-.04,.15,.82 bevel=.035 segments=2 color={tint}
+  box at=0,.525,-.35 size={seats}*{seat}+2*{arm}-.05,.59,.165 bevel=.066 segments=2 color={tint}
+  grid cols=2 step={seats}*{seat}+{arm},0,0 at=-({seats}*{seat}+{arm})/2,.42,0
+    box size={arm},.41,.86 bevel=.045 segments=2 color={tint}
+  grid cols={seats} step={seat},0,0 at=-({seats}-1)*{seat}/2,0,0
+    box at=0,.352,.079 size={seat}-.009,.18,.69 bevel=.058 segments=2 color={tint}
+    box at=0,.636,-.189 size={seat}-.012,.483,.202 bevel=.078 segments=3 rotate=-9,0,0 color={tint}
+  repeat count={pillows}
+    box at=({index}*2-1)*({seats}*{seat}/2-.202),.61,.095 size=.365,.346,.15 bevel=.068 segments=3 rotate=-12,14-{index}*28,12-{index}*24 color={accent}
+
+part lounge-chair tint:color=#CB714E
+  grid cols=2 rows=2 at=-.315,.115,-.277 step=.63,0,0 row=0,0,.554
+    cylinder scale=.053,.23,.053 color=#674438
+  box at=0,.25,0 size=.784,.124,.68 bevel=.036 segments=2 color=#87523B
+  box at=0,.383,.053 size=.63,.17,.62 bevel=.065 segments=3 color={tint}
+  box at=0,.626,-.23 size=.649,.64,.205 bevel=.083 segments=3 rotate=-13,0,0 color={tint}
+  grid cols=2 at=-.356,0,0 step=.712,0,0
+    grid rows=2 row=0,0,.45 at=0,.413,-.225
+      cylinder scale=.055,.29,.055 color=#87523B
+    box at=0,.575,0 size=.1,.06,.66 bevel=.023 segments=2 color=#BA8050
+  box at=0,.567,.022 size=.48,.2,.145 bevel=.069 segments=3 rotate=-10,0,0 color=#EBC479
+
+part dining-chair tint:color=#517459
+  grid cols=2 step=.384,0,0 at=-.192,0,0
+    box at=0,.213,.188 size=.04,.426,.04 bevel=.006 segments=1 color=#8B583A
+    box at=0,.451,-.189 size=.039,.902,.041 bevel=.006 segments=1 color=#8B583A
+  box at=0,.419,0 size=.465,.043,.46 bevel=.014 segments=2 color=#AC7045
+  box at=0,.456,.018 size=.426,.055,.376 bevel=.024 segments=2 color={tint}
+  grid cols=5 at=-.132,.648,-.19 step=.066,0,0
+    cylinder scale=.016,.43,.016 color=#AA6E48
+  box at=0,.875,-.193 size=.473,.089,.056 bevel=.019 segments=2 color={tint}
+  grid cols=2 at=-.192,.157,0 step=.384,0,0
+    beam from=0,0,-.19 to=0,0,.19 radius=.011 sides=10 color=#8B583A
+
+part bar-stool tint:color=#29686D
+  lathe sides=24 color=#32383F
+    point 0 0
+    point .19 0
+    point .19 .015
+    point .095 .032
+    point .043 .068
+    point .043 .35
+    point .027 .365
+    point .027 .631
+    point .091 .666
+    point 0 .666
+  sweep radius=.012 sides=10 color=#CEAB70
+    point 0 .238 0
+    point -.144 .238 .113
+    point -.129 .238 .192
+    point .12 .238 .192
+    point .144 .238 .113
+    point 0 .238 0
+  cylinder at=0,.674,0 scale=.359,.034,.359 color=#976844
+  lathe sides=28 color={tint}
+    point 0 .69
+    point .165 .69
+    point .182 .706
+    point .178 .741
+    point .149 .754
+    point 0 .758
+
+part dining-table width:number=1.68 depth:number=.912 height:number=.75 tint:color=#B37A48 frame:color=#865237 feet:color=#3F3833
+  grid cols=2 rows=2 at=-{width}/2+.132,0,-{depth}/2+.122 step={width}-.264,0,0 row=0,0,{depth}-.244
+    box at=0,({height}-.014)/2,0 size=.073,{height}-.094,.073 bevel=.006 segments=1 color={frame}
+    box at=0,.02,0 size=.075,.04,.075 bevel=.004 segments=1 color={feet}
+  grid rows=2 at=0,{height}-.0975,-{depth}/2+.122 row=0,0,{depth}-.244
+    box scale={width}-.337,.087,.042 color={frame}
+  grid cols=2 at=-{width}/2+.132,{height}-.0955,0 step={width}-.264,0,0
+    box scale=.038,.083,{depth}-.317 color={frame}
+  box at=0,{height}-.027,0 size={width},.054,{depth} bevel=.015 segments=2 color={tint}
+  socket top at=0,{height},0 width={width}-.03 depth={depth}-.03
+
+part coffee-table diameter:number=.9 height:number=.4 legs:int=3 tint:color=#B98351 frame:color=#463836 feet:color=#DAB479
+  radial count={legs} axis=y
+    cylinder at=0,({height}+.014)/2,{diameter}*.36 scale=.043,{height}-.098,.043 color={frame}
+    cylinder at=0,.028,{diameter}*.36 scale=.045,.056,.045 color={feet}
+  cylinder at=0,{height}*.3275,0 scale={diameter}*.71,.024,{diameter}*.71 color={frame}
+  lathe sides=44 color={tint}
+    point 0 {height}-.042
+    point {diameter}*.465 {height}-.042
+    point {diameter}*.5 {height}-.028
+    point {diameter}*.5 {height}-.006
+    point {diameter}*.493 {height}
+    point 0 {height}
+  socket top at=0,{height},0 diameter={diameter}*.986
+
+part bed width:number=1.6 length:number=2 pillows:int=2 tint:color=#638A95 frame:color=#9A6241 accent:color=#CC8045
+  grid cols=2 rows=2 at=-{width}/2+.09,.09,-{length}/2+.11 step={width}-.18,0,0 row=0,0,{length}-.22
+    cylinder scale=.102,.18,.102 color=#603B2B
+  box at=0,.22,0 size={width}+.068,.182,{length}+.07 bevel=.027 segments=2 color={frame}
+  box at=0,.536,-{length}/2-.021 size={width}+.103,.936,.103 bevel=.042 segments=2 color={frame}
+  box at=0,.725,-{length}/2+.042 size={width}-.032,.418,.075 bevel=.036 segments=2 color={tint}
+  box at=0,.409,0 size={width}+.005,.213,{length}-.027 bevel=.055 segments=2 color=#EEE7D8
+  box at=0,.523,.276 size={width}+.08,.18,{length}-.491 bevel=.079 segments=3 color={tint}
+  box at=0,.612,-{length}/2+.677 size={width}+.079,.063,.292 bevel=.031 segments=2 color=#F2E8D4
+  grid cols={pillows} at=-({pillows}-1)*({width}-.048)/{pillows}/2,.596,-{length}/2+.282 step=({width}-.048)/{pillows},0,0
+    box size=({width}-.048)/{pillows}-.047,.179,.378 bevel=.085 segments=3 rotate=-7,0,0 color=#FFF6E8
+  box at=0,.624,{length}/2-.303 size={width}+.11,.042,.332 bevel=.019 segments=2 color={accent}
+
+part nightstand tint:color=#528E86
+  grid cols=2 rows=2 at=-.179,.054,-.154 step=.358,0,0 row=0,0,.308
+    cylinder scale=.05,.108,.05 color=#74452F
+  box at=0,.277,0 size=.46,.364,.388 bevel=.014 segments=2 color=#815337
+  box at=0,.475,0 size=.485,.035,.413 bevel=.008 segments=1 color=#B98156
+  grid rows=2 at=0,.193,.201 row=0,.17,0
+    box size=.422,.159,.024 bevel=.007 segments=1 color={tint}
+    cylinder at=0,0,.022 scale=.028,.035,.028 rotate=90,0,0 color=#E6BF71
+
+part wardrobe tint:color=#799083
+  box at=0,.058,0 scale=1.024,.116,.477 color=#614839
+  box at=0,1.043,0 size=1.15,1.872,.563 bevel=.017 segments=2 color=#865B41
+  grid cols=2 at=-.276,1.048,.294 step=.552,0,0
+    box size=.545,1.822,.036 bevel=.012 segments=2 color={tint}
+    box at=0,0,.021 size=.457,1.721,.013 bevel=.006 segments=1 color={tint}
+  grid cols=2 at=-.072,1.037,.352 step=.144,0,0
+    beam from=0,-.137,0 to=0,.137,0 radius=.012 sides=12 color=#E6BE7D
+    grid rows=2 row=0,.218,0 at=0,-.109,-.021
+      box scale=.017,.019,.05 color=#BE8D58
+  box at=0,1.996,0 size=1.193,.044,.638 bevel=.009 segments=2 color=#A77349
+
+part bookcase rows:int=5 width:number=.876 depth:number=.31 pitch:number=.348 books:int=6 tint:color=#926344 back:color=#644632 cover:color=#397776 band:color=#F0C789
+  box at=0,({rows}*{pitch}+.06)/2,-{depth}/2+.009 scale={width}-.072,{rows}*{pitch}+.06,.018 color={back}
+  grid cols=2 at=-{width}/2+.018,({rows}*{pitch}+.06)/2,0 step={width}-.036,0,0
+    box size=.036,{rows}*{pitch}+.06,{depth} bevel=.005 segments=1 color={tint}
+  grid rows={rows}+1 at=0,.045,.009 row=0,{pitch},0
+    box scale={width}-.072,.03,{depth}-.018 color={tint} inspect=shelf
+  socket shelf rows={rows} pitch={pitch} at=0,.06,.009 width={width}-.072 height={pitch}-.03 depth={depth}-.018 justify=left
+    repeat count={books}
+      grid at=({index}+.5)*({width}-.072)/(({width}-.072)/.08+{books}),0,0
+        box at=0,({pitch}-.03)*(.42-.06*{index}/{books}),0 scale=.94*({width}-.072)/(({width}-.072)/.08+{books}),({pitch}-.03)*(.84-.12*{index}/{books}),({depth}-.018)*.72 color={cover} inspect=book
+        box at=0,({pitch}-.03)*(.64-.12*{index}/{books}),({depth}-.018)*.365 scale=.71*({width}-.072)/(({width}-.072)/.08+{books}),({pitch}-.03)*.056,({depth}-.018)*.01 color={band}
+        box at=0,({pitch}-.03)*.097,({depth}-.018)*.365 scale=.92*({width}-.072)/(({width}-.072)/.08+{books}),({pitch}-.03)*.027,({depth}-.018)*.01 color={band}
+
+part book-row count:int=6 width:number=.3 height:number=.27 depth:number=.2 tint:color=#BA593B band:color=#E7C780
+  grid cols={count} at=-{width}/2+{width}/(2*{count}),0,0 step={width}/{count},0,0 variation=.26 seed=18
+    box at=0,{height}*.5,{depth}*.455 scale=.95*{width}/{count},{height},{depth}*.07 color={tint} inspect=spine
+    box at=0,{height}*.5,-{depth}*.04 scale=.8*{width}/{count},{height}*.949,{depth}*.918 color=#F2E9CF
+    grid cols=2 at=-.438*{width}/{count},{height}*.5,-{depth}*.04 step=.876*{width}/{count},0,0
+      box scale=.074*{width}/{count},{height},{depth}*.92 color={tint}
+    grid rows=2 at=0,{height}*.1,{depth}*.495 row=0,{height}*.8,0
+      box scale=.92*{width}/{count},{height}*.023,{depth}*.01 color={band}
+    box at=0,{height}*.697,{depth}*.495 scale=.72*{width}/{count},{height}*.093,{depth}*.01 color={band}
+
+part floor-lamp tint:color=#F5DCA3
+  cylinder at=0,.017,0 scale=.327,.034,.327 color=#393739
+  cylinder at=0,.045,0 scale=.135,.025,.135 color=#C59557
+  cylinder at=0,.794,0 scale=.024,1.5,.024 color=#AF7840
+  cylinder at=0,1.352,0 scale=.068,.12,.068 color=#4A3834
+  lathe sides=32 color={tint}
+    point .227 1.325
+    point .233 1.325
+    point .141 1.624
+    point .135 1.624
+    point .227 1.325
+  sphere at=0,1.465,0 scale=.119,.145,.119 color=#FFF4CD
+  radial count=3 axis=y
+    beam from=0,1.375,0 to=0,1.553,.16 radius=.003 sides=6 color=#764733
+
+part desk tint:color=#B47A49
+  grid cols=2 at=-.583,0,0 step=1.166,0,0
+    grid rows=2 at=0,.349,-.262 row=0,0,.524
+      box size=.046,.698,.045 bevel=.005 segments=1 color=#343B42
+    box at=0,.032,0 scale=.041,.041,.524 color=#343B42
+  box at=0,.645,-.256 scale=1.164,.067,.032 color=#343B42
+  box at=0,.719,0 size=1.36,.052,.717 bevel=.012 segments=2 color={tint}
+  box at=.336,.614,.034 size=.408,.164,.523 bevel=.018 segments=2 color=#855639
+  box at=.336,.608,.302 size=.388,.132,.026 bevel=.007 segments=1 color={tint}
+  box at=.336,.621,.32 size=.132,.017,.022 bevel=.005 segments=1 color=#DAB470
+
+part monitor tint:color=#2B6781
+  box at=0,.008,0 size=.227,.016,.181 bevel=.005 segments=2 color=#475461
+  box at=0,.127,-.041 size=.071,.23,.035 bevel=.009 segments=2 color=#64717D
+  box at=0,.271,-.009 size=.566,.337,.036 bevel=.011 segments=2 color=#222B34
+  box at=0,.276,.009 size=.541,.301,.003 bevel=.001 segments=1 color={tint}
+  box at=0,.114,.008 size=.557,.017,.005 bevel=.002 segments=1 color=#48515C
+  sphere at=.257,.114,.011 scale=.003 color=#6BEFD3
+
+part keyboard tint:color=#E2E3D9
+  box at=0,.01,0 size=.324,.02,.126 bevel=.007 segments=2 color=#384955
+  grid cols=14 rows=4 step=.022,0,0 row=0,0,.023 at=-.143,.023,-.047
+    box size=.02,.01,.021 bevel=.003 segments=1 color={tint}
+  grid cols=3 step=.022,0,0 at=-.143,.023,.045
+    box size=.02,.01,.021 bevel=.003 segments=1 color=#8D9CA4
+    box at=.242,0,0 size=.02,.01,.021 bevel=.003 segments=1 color=#8D9CA4
+  box at=0,.023,.045 size=.174,.01,.021 bevel=.003 segments=1 color={tint}
+
+part laptop tint:color=#468891
+  box at=0,.007,0 size=.344,.014,.231 bevel=.006 segments=2 color=#A4B0B6
+  box at=0,.114,-.129 size=.343,.22,.011 bevel=.005 segments=2 rotate=-10,0,0 color=#333742
+  box at=0,.115,-.123 size=.327,.195,.002 bevel=.0008 segments=1 rotate=-10,0,0 color={tint}
+  beam from=-.13,.014,-.109 to=.13,.014,-.109 radius=.006 sides=12 color=#66727E
+  grid cols=15 rows=5 step=.0205,0,0 row=0,0,.019 at=-.1435,.015,-.083
+    box size=.0185,.003,.017 bevel=.001 segments=1 color=#313C47
+  box at=0,.014,.062 size=.122,.0014,.071 bevel=.0005 segments=1 color=#8494A0
+  grid cols=4 step=.0135,0,0 at=-.146,.006,.1155
+    box scale=.009,.002,.0007 color=#313C47
+
+part desk-lamp tint:color=#CE633A
+  lathe sides=20 color={tint}
+    point 0 0
+    point .084 0
+    point .085 .009
+    point .072 .019
+    point .04 .024
+    point 0 .024
+  cylinder at=.041,.023,.037 scale=.018,.013,.018 color=#372E2A
+  grid cols=2 at=-.012,0,0 step=.024,0,0
+    beam from=0,.022,-.023 to=0,.224,-.11 radius=.006 sides=10 color=#A67743
+    beam from=0,.224,-.11 to=0,.331,.083 radius=.006 sides=10 color=#A67743
+  pattern
+    point 0 .224 -.11
+    point 0 .025 -.023
+    point 0 .331 .083
+    cylinder scale=.036,.043,.036 rotate=0,0,90 color=#333A42
+  lathe at=0,.329,.084 rotate=-26,0,0 sides=22 color={tint}
+    point 0 .008
+    point .026 .008
+    point .026 -.026
+    point .045 -.037
+    point .069 -.093
+    point .066 -.094
+    point .042 -.039
+    point .021 -.026
+    point 0 -.025
+  sphere at=0,.258,.119 scale=.061,.062,.061 color=#FFF1BF
+
+part radio tint:color=#B65A35
+  grid cols=2 at=-.104,.008,0 step=.208,0,0
+    box size=.04,.016,.081 bevel=.004 segments=1 color=#393338
+  box at=0,.096,0 size=.313,.173,.104 bevel=.019 segments=3 color={tint}
+  cylinder at=-.066,.096,.054 scale=.145,.013,.145 rotate=90,0,0 color=#DBC690
+  cylinder at=-.066,.096,.062 scale=.128,.007,.128 rotate=90,0,0 color=#372E2C
+  grid rows=9 at=-.066,.052,.066 row=0,.011,0
+    box scale=.091,.0025,.002 color=#917157
+  box at=.076,.135,.054 size=.113,.038,.009 bevel=.004 segments=2 color=#FDE4AE
+  grid cols=10 at=.033,.135,.059 step=.0095,0,0
+    box scale=.001,.015,.002 color=#80583B
+  box at=.096,.135,.06 scale=.003,.03,.002 color=#C6422E
+  grid cols=2 at=.049,.071,.063 step=.058,0,0
+    cylinder scale=.041,.024,.041 rotate=90,0,0 color=#F5CC92
+    box at=0,.011,.012 scale=.002,.013,.001 color=#6D482F
+  sweep radius=.006 sides=10 color=#503A33
+    point -.09 .18 0
+    point -.09 .211 0
+    point -.079 .223 0
+    point .079 .223 0
+    point .09 .211 0
+    point .09 .18 0
+
+part wall-clock tint:color=#286666
+  cylinder at=0,.178,0 scale=.356,.047,.356 rotate=90,0,0 color={tint}
+  cylinder at=0,.178,.023 scale=.317,.009,.317 rotate=90,0,0 color=#FAF2DA
+  radial count=12 axis=z at=0,.178,.029
+    box at=0,.137,0 scale=.006,.019,.004 color=#34333A
+  beam from=0,.178,.033 to=-.076,.222,.033 width=.012 height=.005 color=#34333A
+  beam from=0,.178,.039 to=.104,.238,.039 width=.009 height=.005 color=#34333A
+  beam from=.017,.192,.044 to=-.1,.096,.044 radius=.0018 sides=8 color=#C1553A
+  cylinder at=0,.178,.044 scale=.024,.011,.024 rotate=90,0,0 color=#BD8D48
+
+part refrigerator tint:color=#9AC3B7
+  box at=0,.055,0 scale=.608,.11,.607 color=#3D4148
+  box at=0,.93,-.042 size=.715,1.695,.612 bevel=.037 segments=3 color=#4D5357
+  box at=0,.643,.285 size=.719,1.119,.117 bevel=.035 segments=3 color={tint}
+  box at=0,1.496,.285 size=.719,.56,.117 bevel=.041 segments=3 color={tint}
+  box at=.202,1.649,.345 size=.161,.042,.006 bevel=.002 segments=1 color=#CAC9B8
+  grid rows=2 at=-.259,1.003,.386 row=0,.393,0
+    box size=.032,.236,.036 bevel=.014 segments=2 color=#D9DAD2
+    grid rows=2 row=0,.184,0 at=0,-.092,-.026
+      box scale=.026,.028,.043 color=#969DA0
+
+part stove tint:color=#3B4B55
+  box at=0,.05,0 scale=.54,.1,.515 color=#2C3136
+  box at=0,.47,0 size=.61,.79,.589 bevel=.018 segments=2 color={tint}
+  box at=0,.413,.301 size=.553,.502,.035 bevel=.016 segments=2 color=#8F999C
+  box at=0,.395,.321 size=.482,.355,.014 bevel=.006 segments=2 color=#182532
+  grid cols=2 at=-.204,.616,.335 step=.408,0,0
+    box scale=.025,.024,.059 color=#70797E
+  beam from=-.236,.616,.368 to=.236,.616,.368 radius=.015 sides=12 color=#D7D8CD
+  grid cols=4 at=-.211,.767,.308 step=.14,0,0
+    cylinder scale=.069,.043,.069 rotate=90,0,0 color=#D0D1C8
+    box at=0,.018,.022 scale=.005,.022,.004 color=#343C46
+  box at=0,.869,0 size=.624,.032,.609 bevel=.009 segments=2 color=#ABB2AE
+  grid cols=2 rows=2 at=-.147,.89,-.149 step=.294,0,0 row=0,0,.298
+    cylinder scale=.236,.012,.236 color=#29363D
+    cylinder at=0,.007,0 scale=.181,.009,.181 color=#455157
+    cylinder at=0,.012,0 scale=.138,.006,.138 color=#242F35
+
+part toaster tint:color=#E9A448
+  box at=0,.014,0 size=.243,.028,.145 bevel=.011 segments=2 color=#453E40
+  box at=0,.103,0 size=.281,.166,.162 bevel=.036 segments=3 color={tint}
+  box at=0,.185,0 size=.234,.01,.115 bevel=.004 segments=2 color=#C5C4B6
+  grid rows=2 at=0,.19,-.028 row=0,0,.056
+    box size=.213,.004,.035 bevel=.0015 segments=1 color=#2E3036
+  box at=.141,.108,0 scale=.002,.087,.013 color=#433E3B
+  box at=.153,.141,0 size=.036,.012,.034 bevel=.005 segments=2 color=#453D38
+  cylinder at=.074,.08,.086 scale=.046,.017,.046 rotate=90,0,0 color=#484041
+  box at=.074,.092,.095 scale=.003,.016,.002 color=#FAE4BB
+  grid cols=3 at=-.082,.076,.083 step=.026,0,0
+    cylinder scale=.013,.006,.013 rotate=90,0,0 color=#FBF0DD
+
+part kettle tint:color=#478576
+  lathe sides=28 color={tint}
+    point 0 0
+    point .089 0
+    point .104 .014
+    point .108 .055
+    point .093 .1
+    point .064 .129
+    point 0 .129
+  lathe sides=28 color=#DAB77A
+    point 0 .128
+    point .067 .128
+    point .066 .135
+    point .055 .14
+    point 0 .144
+  sphere at=0,.151,0 scale=.033,.03,.033 color=#393334
+  sweep radius=.019 sides=16 color={tint}
+    point .072 .049 0
+    point .119 .073 0
+    point .147 .125 0
+  cylinder at=.148,.127,0 scale=.032,.002,.032 rotate=0,0,-28 color=#323736
+  sweep radius=.012 sides=12 color=#453635
+    point 0 .093 -.078
+    point 0 .183 -.087
+    point 0 .219 -.064
+    point 0 .231 -.038
+    point 0 .231 .038
+    point 0 .219 .064
+    point 0 .183 .087
+    point 0 .093 .078
+
+part mug tint:color=#CF6850
+  lathe sides=28 color={tint}
+    point 0 0
+    point .032 0
+    point .038 .007
+    point .042 .095
+    point .041 .097
+    point .038 .097
+    point .036 .094
+    point .033 .013
+    point 0 .013
+  sweep radius=.006 sides=12 color={tint}
+    point .039 .077 0
+    point .056 .079 0
+    point .067 .068 0
+    point .067 .046 0
+    point .059 .034 0
+    point .039 .028 0
+
+part vase tint:color=#2B7A78
+  lathe sides=30 color={tint}
+    point 0 0
+    point .044 0
+    point .052 .009
+    point .055 .026
+    point .081 .074
+    point .087 .116
+    point .076 .161
+    point .051 .197
+    point .036 .218
+    point .031 .248
+    point .037 .264
+    point .037 .273
+    point .033 .273
+    point .026 .249
+    point .031 .214
+    point .044 .192
+    point .072 .155
+    point .079 .112
+    point .066 .073
+    point .046 .026
+    point 0 .026
+  lathe sides=30 color=#EDC67F
+    point .036 .266
+    point .038 .266
+    point .038 .272
+    point .036 .272
+    point .036 .266

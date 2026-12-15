@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/nessalabs/nessa-video/internal/assetlib"
 	c "github.com/nessalabs/nessa-video/internal/composition"
 	"github.com/nessalabs/nessa-video/internal/script"
 )
@@ -157,7 +158,9 @@ func (r *resolver) importComponent(m *reelModule, n *script.Node, chain []string
 		r.diags.Errorf(args[last].Pos, `use a local .reel file path, such as "./parts.reel"`, "invalid module path %q", path)
 		return
 	}
-	path = r.assetPath(n, path)
+	if !strings.HasPrefix(path, assetlib.Prefix) {
+		path = r.assetPath(n, path)
+	}
 	other := r.readModule(n, path, chain)
 	if other == nil {
 		return
@@ -194,11 +197,15 @@ func (r *resolver) readModule(n *script.Node, path string, chain []string) *reel
 	if m, seen := r.modules[path]; seen {
 		return m
 	}
-	if r.opt.ReadFile == nil {
+	read := r.opt.ReadFile
+	if strings.HasPrefix(path, assetlib.Prefix) {
+		read = assetlib.Read
+	}
+	if read == nil {
 		r.diags.Errorf(n.Pos, "provide a script directory or declare the component in this script", "module %q cannot be read here", path)
 		return nil
 	}
-	data, err := r.opt.ReadFile(path)
+	data, err := read(path)
 	if err != nil {
 		r.diags.Errorf(n.Pos, "module paths are relative to the file containing the import", "cannot read module %q: %v", path, err)
 		return nil

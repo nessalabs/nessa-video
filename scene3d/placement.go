@@ -30,6 +30,7 @@ type PoseKey struct {
 	Ease       Ease
 	Hop        float64
 	Hidden     bool
+	LocalRoll  bool // Apply roll around the local +Z axis before pitch and yaw (YXZ).
 }
 
 type Ease uint8
@@ -119,7 +120,12 @@ func (p *Placement) pose(t float64, at Vec, orient basis) (Vec, basis) {
 			ps := keyScale(prev)
 			s = ps + (s-ps)*mix
 		}
-		r := rotation(key.Rotate)
+		var r basis
+		if key.LocalRoll {
+			r = rotation(Vec{X: key.Rotate.X, Y: key.Rotate.Y}).compose(rotation(Vec{Z: key.Rotate.Z}))
+		} else {
+			r = rotation(key.Rotate)
+		}
 		at, orient = key.At.add(r.apply(at.mul(s))), r.compose(orient)
 	}
 	return p.origin.add(p.axes.apply(at.mul(p.scale))), p.axes.compose(orient)

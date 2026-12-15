@@ -1,0 +1,3 @@
+video "Clockwork Vault"
+scene play
+  world game=island rules=stealth seed=29 target=2

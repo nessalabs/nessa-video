@@ -10,12 +10,55 @@ import (
 // objects move. Span is explicit so a large backdrop cannot dilute detail.
 const shadowSize = 512
 
+type shadowCaster struct {
+	mesh      *Mesh
+	at, scale Vec
+	rot       basis
+}
+
 type shadowMap struct {
+	casters  []shadowCaster
+	sun      Vec
+	span     float64
+	cut      bool
+	cutX     float64
 	center   Vec
 	axes     basis
 	scale    float64
 	depth    []float32
 	vertices []Vec
+}
+
+// A camera move alone leaves the world-space shadow map intact. Compare
+// actual poses each frame so editing an object in place or seeking backwards
+// invalidates the map just like switching scenes. Mesh geometry is immutable.
+func (s *shadowMap) prepare(w *World, seconds float64, sun Vec, cut *float64) bool {
+	dirty := len(s.depth) == 0 || s.center != w.Camera.Target || s.sun != sun || s.span != w.ShadowSpan || s.cut != (cut != nil) || cut != nil && *cut != s.cutX
+	if len(s.casters) != len(w.Objects) {
+		dirty = true
+		clear(s.casters)
+		s.casters = slices.Grow(s.casters[:0], len(w.Objects))[:len(w.Objects)]
+	}
+	for i := range w.Objects {
+		o := &w.Objects[i]
+		var p shadowCaster
+		if o.Mesh != nil && !o.hidden(seconds) {
+			p.mesh, p.scale = o.Mesh, o.scaleAt(seconds)
+			p.at, p.rot = o.pose(seconds, w.Gravity)
+		}
+		if dirty || s.casters[i] != p {
+			s.casters[i] = p
+			dirty = true
+		}
+	}
+	if dirty {
+		s.sun, s.span, s.cut = sun, w.ShadowSpan, cut != nil
+		if cut != nil {
+			s.cutX = *cut
+		}
+		s.begin(w.Camera.Target, sun, w.ShadowSpan)
+	}
+	return dirty
 }
 
 func (s *shadowMap) begin(center, sun Vec, span float64) {

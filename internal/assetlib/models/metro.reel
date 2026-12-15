@@ -1,0 +1,152 @@
+part master-tape tint:color=#F34F83
+  # Big clear-ish display shell, layered cassette body and vivid label.
+  box at=0,.43,0 scale=1.24,.84,.13 bevel=0.052 segments=3 color=#62D5CD
+  box at=0,.43,-.071 scale=1.14,.74,.045 bevel=0.018 segments=3 color=#F8E6C8
+  box at=0,.405,-.101 scale=1.04,.59,.026 bevel=0.0104 segments=3 color=#22283A
+  box at=0,.62,-.117 scale=.85,.19,.014 bevel=0.0056 segments=2 color={tint}
+  box at=0,.63,-.127 scale=.75,.12,.008 bevel=0.0032 segments=2 color=#FFCA55
+  box at=0,.635,-.133 scale=.48,.027,.006 bevel=0.0024 segments=2 color=#29314A
+  box at=-.32,.633,-.134 scale=.09,.074,.009 bevel=0.0036 segments=2 color=#FFF2D7
+  box at=.32,.633,-.134 scale=.09,.074,.009 bevel=0.0036 segments=2 color=#FFF2D7
+  box at=0,.315,-.119 scale=.62,.15,.012 bevel=0.0048 segments=2 color=#31364B
+  box at=0,.314,-.127 scale=.28,.036,.009 bevel=0.0036 segments=2 color=#FA6E86
+  cylinder at=-.285,.406,-.132 scale=.148,.012,.148 rotate=90,0,0 color=#FFF0CF
+  cylinder at=-.285,.406,-.141 scale=.118,.008,.118 rotate=90,0,0 color=#EF527B
+  cylinder at=-.285,.406,-.148 scale=.047,.009,.047 rotate=90,0,0 color=#FFE16A
+  cylinder at=.285,.406,-.132 scale=.148,.012,.148 rotate=90,0,0 color=#FFF0CF
+  cylinder at=.285,.406,-.141 scale=.118,.008,.118 rotate=90,0,0 color=#EF527B
+  cylinder at=.285,.406,-.148 scale=.047,.009,.047 rotate=90,0,0 color=#FFE16A
+  beam from=-.17,.44,-.145 to=-.08,.47,-.145 radius=.012 sides=8 color=#FFF0CF
+  beam from=-.08,.47,-.145 to=.04,.45,-.145 radius=.012 sides=8 color=#FFF0CF
+  beam from=.04,.45,-.145 to=.17,.43,-.145 radius=.012 sides=8 color=#FFF0CF
+  box at=-.515,.43,-.13 scale=.026,.5,.014 bevel=0.0056 segments=2 color=#FF9C58
+  box at=.515,.43,-.13 scale=.026,.5,.014 bevel=0.0056 segments=2 color=#FF9C58
+  cylinder at=-.5,.14,-.118 scale=.018,.018,.018 color=#F8E6C8
+  cylinder at=.5,.14,-.118 scale=.018,.018,.018 color=#F8E6C8
+  cylinder at=-.5,.72,-.118 scale=.018,.018,.018 color=#F8E6C8
+  cylinder at=.5,.72,-.118 scale=.018,.018,.018 color=#F8E6C8
+  box at=0,.43,.073 scale=.42,.07,.018 bevel=0.0072 segments=2 color=#5ACCC4
+
+part record-stand tint:color=#A85F3D
+  box at=0,.11,0 scale=1.18,.18,.86 bevel=.045 segments=2 color=#6D4036
+  box at=0,.22,-.405 scale=1.14,.26,.055 bevel=.02 segments=2 color={tint}
+  box at=0,.22,.405 scale=1.14,.26,.055 bevel=.02 segments=2 color={tint}
+  box at=-.56,.22,0 scale=.06,.26,.79 bevel=.018 segments=2 color=#C67A4A
+  box at=.56,.22,0 scale=.06,.26,.79 bevel=.018 segments=2 color=#C67A4A
+  box at=0,.07,-.43 scale=1.22,.055,.035 bevel=.014 segments=2 color=#E6B76E
+  box at=0,.07,.43 scale=1.22,.055,.035 bevel=.014 segments=2 color=#E6B76E
+  box at=-.39,.17,-.39 scale=.04,.3,.045 color=#E6B76E
+  box at=-.13,.17,-.39 scale=.04,.3,.045 color=#E6B76E
+  box at=.13,.17,-.39 scale=.04,.3,.045 color=#E6B76E
+  box at=.39,.17,-.39 scale=.04,.3,.045 color=#E6B76E
+  box at=-.39,.17,.39 scale=.04,.3,.045 color=#E6B76E
+  box at=-.13,.17,.39 scale=.04,.3,.045 color=#E6B76E
+  box at=.13,.17,.39 scale=.04,.3,.045 color=#E6B76E
+  box at=.39,.17,.39 scale=.04,.3,.045 color=#E6B76E
+  box at=-.39,.49,-.25 scale=.27,.48,.035 bevel=.014 segments=2 color=#F7D8A5 rotate=0,0,-7
+  box at=-.1,.5,-.21 scale=.27,.5,.035 bevel=.014 segments=2 color=#41A9A2 rotate=0,0,5
+  box at=.19,.48,-.24 scale=.27,.46,.035 bevel=.014 segments=2 color=#EA5C72 rotate=0,0,-4
+  box at=.42,.5,-.2 scale=.18,.5,.035 bevel=.014 segments=2 color=#EFBF4D rotate=0,0,7
+  cylinder at=-.1,.51,-.233 scale=.17,.012,.17 rotate=90,0,0 color=#252A39
+  cylinder at=-.1,.51,-.243 scale=.045,.01,.045 rotate=90,0,0 color=#FFCF58
+  cylinder at=.19,.5,-.265 scale=.16,.012,.16 rotate=90,0,0 color=#252A39
+  cylinder at=.19,.5,-.275 scale=.042,.01,.042 rotate=90,0,0 color=#FFE6B3
+  box at=0,.83,-.31 scale=.72,.035,.018 bevel=0.0072 segments=2 color=#F6DAA8
+  box at=-.48,.84,-.32 scale=.09,.05,.02 bevel=0.008 segments=2 color=#E64962
+
+part studio-sign tint:color=#F34E9A glow:color=#FF5DAE
+  box at=0,.12,0 scale=.78,.16,.62 bevel=.07 segments=3 color=#252A3B
+  box at=0,.2,0 scale=.56,.05,.43 bevel=0.02 segments=2 color=#E4B857
+  cylinder at=0,2.05,0 scale=.085,1.82,.085 color=#303448
+  cylinder at=0,1.18,0 scale=.31,.09,.31 color=#34364B
+  cylinder at=0,2.37,0 scale=.26,.08,.26 color=#E8B854
+  box at=0,2.2,-.08 scale=1.24,1.08,.12 bevel=0.048 segments=3 color=#283047
+  box at=0,2.2,-.15 scale=1.13,.98,.035 bevel=0.014 segments=3 color=#171D32
+  cylinder at=0,2.2,-.19 scale=.44,.035,.44 rotate=90,0,0 color=#F0449B
+  cylinder at=0,2.2,-.215 scale=.385,.025,.385 rotate=90,0,0 color=#22253C
+  cylinder at=0,2.2,-.234 scale=.34,.012,.34 rotate=90,0,0 color=#5A9FEA
+  cylinder at=0,2.2,-.246 scale=.29,.009,.29 rotate=90,0,0 color=#282B40
+  cylinder at=0,2.2,-.258 scale=.22,.012,.22 rotate=90,0,0 color=#EE5DAD
+  cylinder at=0,2.2,-.272 scale=.076,.018,.076 rotate=90,0,0 color=#FFE06A
+  cylinder at=0,2.2,-.286 scale=.026,.018,.026 rotate=90,0,0 color=#252A3B
+  box at=-.37,2.2,-.296 scale=.025,.46,.015 bevel=0.006 segments=2 color=#FF74BF
+  box at=.37,2.2,-.296 scale=.025,.46,.015 bevel=0.006 segments=2 color=#FF74BF
+  box at=0,2.63,-.296 scale=.76,.025,.015 bevel=0.006 segments=2 color=#FF74BF
+  box at=0,1.77,-.296 scale=.76,.025,.015 bevel=0.006 segments=2 color=#FF74BF
+  extrude at=0,2.2,-.31 depth=.022 color=#FFD963
+    point 0 .14
+    point .04 .045
+    point .14 .035
+    point .065 -.025
+    point .09 -.13
+    point 0 -.075
+    point -.09 -.13
+    point -.065 -.025
+    point -.14 .035
+    point -.04 .045
+  box at=0,1.55,-.2 scale=.42,.055,.06 bevel=.02 segments=2 color=#F35BAA
+
+part news-kiosk tint:color=#218F88
+  box at=0,1.1,0 scale=1.72,2.12,1.16 bevel=.12 segments=3 color={tint}
+  box at=0,2.2,0 scale=1.88,.15,1.28 bevel=.07 segments=3 color=#F2C655
+  box at=0,2.36,0 scale=1.98,.16,1.38 bevel=.07 segments=3 color=#D94857
+  box at=0,2.46,-.03 scale=1.68,.06,.98 bevel=.025 segments=2 color=#F7E2B9
+  box at=0,1.48,-.59 scale=1.42,.67,.035 bevel=0.014 segments=2 color=#183347
+  box at=0,1.48,-.617 scale=1.31,.56,.018 bevel=0.0072 segments=2 color=#7ACCD0
+  box at=0,1.43,-.632 scale=1.16,.39,.025 bevel=0.01 segments=2 color=#F0D6A8
+  box at=0,1.48,-.65 scale=1.08,.31,.016 bevel=0.0064 segments=2 color=#26354B
+  box at=-.33,1.48,-.666 scale=.3,.27,.016 bevel=0.0064 segments=2 color=#EA5A65
+  box at=0,1.48,-.666 scale=.3,.27,.016 bevel=0.0064 segments=2 color=#F4CA58
+  box at=.33,1.48,-.666 scale=.3,.27,.016 bevel=0.0064 segments=2 color=#5CA6B9
+  box at=-.33,1.49,-.678 scale=.21,.19,.01 color=#F4DFBF
+  box at=0,1.49,-.678 scale=.21,.19,.01 color=#F8E9CE
+  box at=.33,1.49,-.678 scale=.21,.19,.01 color=#F3D7B4
+  box at=-.33,1.49,-.686 scale=.13,.14,.009 color=#E95D69
+  box at=0,1.49,-.686 scale=.13,.14,.009 color=#5BAAB5
+  box at=.33,1.49,-.686 scale=.13,.14,.009 color=#E5AA47
+  box at=0,.82,-.605 scale=1.47,.07,.04 bevel=0.016 segments=2 color=#F0C95F
+  box at=0,.46,-.594 scale=1.32,.57,.04 bevel=0.016 segments=2 color=#D74B4F
+  box at=0,.46,-.62 scale=1.14,.37,.025 bevel=0.01 segments=2 color=#F5E1B9
+  box at=0,.46,-.638 scale=.98,.25,.016 bevel=0.0064 segments=2 color=#354257
+  box at=0,.46,-.65 scale=.76,.14,.012 bevel=0.0048 segments=2 color=#E2B958
+  box at=-.73,1.05,-.61 scale=.11,.92,.05 bevel=0.02 segments=2 color=#F6D26B
+  box at=.73,1.05,-.61 scale=.11,.92,.05 bevel=0.02 segments=2 color=#F6D26B
+  box at=0,2.36,-.706 scale=1.19,.09,.025 bevel=0.01 segments=2 color=#FFF0CC
+  box at=0,2.37,-.723 scale=.75,.045,.014 bevel=0.0056 segments=2 color=#24334A
+  cylinder at=-.55,.11,-.43 scale=.12,.12,.12 color=#343445
+  cylinder at=.55,.11,-.43 scale=.12,.12,.12 color=#343445
+
+part steam-vent tint:color=#747E89
+  box at=0,.075,0 scale=1.92,.15,1.42 bevel=0.06 segments=3 color=#474F5C
+  box at=0,.16,0 scale=1.78,.09,1.28 bevel=0.036 segments=3 color=#B6A88F
+  box at=0,.215,0 scale=1.68,.045,1.18 bevel=0.018 segments=2 color={tint}
+  box at=0,.25,0 scale=1.53,.045,1.04 bevel=0.018 segments=2 color=#303945
+  box at=0,.28,0 scale=1.44,.035,.96 bevel=0.014 segments=2 color=#86919A
+  box at=-.64,.32,0 scale=.11,.16,.9 bevel=.025 segments=2 color=#59636D
+  box at=-.43,.32,0 scale=.105,.16,.9 bevel=.025 segments=2 color=#424B57
+  box at=-.215,.32,0 scale=.105,.16,.9 bevel=.025 segments=2 color=#59636D
+  box at=0,.32,0 scale=.105,.16,.9 bevel=.025 segments=2 color=#424B57
+  box at=.215,.32,0 scale=.105,.16,.9 bevel=.025 segments=2 color=#59636D
+  box at=.43,.32,0 scale=.105,.16,.9 bevel=.025 segments=2 color=#424B57
+  box at=.64,.32,0 scale=.11,.16,.9 bevel=.025 segments=2 color=#59636D
+  box at=0,.405,-.51 scale=1.42,.045,.08 bevel=.02 segments=2 color=#A9B0B3
+  box at=0,.405,.51 scale=1.42,.045,.08 bevel=.02 segments=2 color=#A9B0B3
+  box at=-.75,.405,0 scale=.08,.045,.94 bevel=.02 segments=2 color=#A9B0B3
+  box at=.75,.405,0 scale=.08,.045,.94 bevel=.02 segments=2 color=#A9B0B3
+  box at=-.83,.15,0 scale=.1,.15,.94 bevel=.025 segments=2 color=#F0B645
+  box at=.83,.15,0 scale=.1,.15,.94 bevel=.025 segments=2 color=#F0B645
+  cylinder at=-.7,.13,-.53 scale=.055,.055,.055 color=#E9D1A5
+  cylinder at=.7,.13,-.53 scale=.055,.055,.055 color=#E9D1A5
+  cylinder at=-.7,.13,.53 scale=.055,.055,.055 color=#E9D1A5
+  cylinder at=.7,.13,.53 scale=.055,.055,.055 color=#E9D1A5
+  # Pale curled steam ribbons rise from the grate, tapered into the street air.
+  beam from=-.39,.43,-.18 to=-.44,.77,-.16 radius=.105 sides=9 color=#DDE4E5
+  beam from=-.44,.77,-.16 to=-.31,1.12,-.2 radius=.09 sides=9 color=#EDF0E8
+  beam from=-.31,1.12,-.2 to=-.35,1.48,-.1 radius=.071 sides=9 color=#DDE5E5
+  beam from=0,.43,.03 to=.08,.78,.04 radius=.12 sides=9 color=#EFF0E7
+  beam from=.08,.78,.04 to=-.02,1.16,.1 radius=.091 sides=9 color=#DCE5E6
+  beam from=-.02,1.16,.1 to=.1,1.55,.18 radius=.066 sides=9 color=#EDF1EB
+  beam from=.36,.43,-.12 to=.43,.76,-.12 radius=.085 sides=9 color=#DDE5E6
+  beam from=.43,.76,-.12 to=.33,1.08,-.05 radius=.064 sides=9 color=#EFF0E8
+  box at=-.88,.24,-.48 scale=.08,.1,.08 bevel=.025 segments=2 color=#E9D4AF
+  box at=.88,.24,.48 scale=.08,.1,.08 bevel=.025 segments=2 color=#E9D4AF

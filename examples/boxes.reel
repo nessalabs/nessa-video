@@ -1,0 +1,3 @@
+video "Dockside Dispatch"
+scene play
+  world game=island rules=boxes seed=29 target=3

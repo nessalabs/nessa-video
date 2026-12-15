@@ -1,0 +1,771 @@
+part commuter-jet tint:color=#168489
+  loft sides=24 at=0,1.41,0 color=#F3EFE6
+    section -6.5 .12 .15
+    section -5.1 .42 .48
+    section -3.4 .82 .82
+    section 3.81 .82 .82
+    section 4.77 .76 .69
+    section 5.62 .52 .45
+    section 6.14 .26 .2
+    section 6.27 .05 .05
+    paint angle=202.5,337.5 color={tint}
+    paint z=-5.1,-3.4 color={tint}
+  loft at=0,1.753,0 sides=14 color=#233D58
+    section 4.38 .666 .25
+    section 4.79 .695 .314
+    section 5.39 .414 .215
+    section 5.53 .23 .118
+  extrude depth=.161 rotate=0,90,0 color={tint}
+    point 3.07 1.74
+    point 5.31 3.68
+    point 6.17 3.68
+    point 6.13 1.476
+  extrude depth=.17 rotate=0,90,0 color=#F8BA4B
+    point 4.36 2.795
+    point 6.16 3.33
+    point 6.16 3.53
+    point 4.76 3.151
+  pattern
+    point 0 0 0
+    point 0 0 0 mirror=x
+    extrude depth=.154 at=0,1.104,0 rotate=90,0,0 color=#D5E0DF
+      point .38 -1.59
+      point 5.61 -2.05
+      point 5.61 -1.331
+      point 1.46 1.21
+      point .38 1.41
+    extrude depth=.12 at=5.58,0,0 rotate=0,90,0 color={tint}
+      point 1.331 1.033
+      point 1.97 1.893
+      point 2.15 1.893
+      point 2.05 1.033
+    extrude depth=.09 at=0,1.802,0 rotate=90,0,0 color=#F1F1E9
+      point .069 -6
+      point 2.086 -6.267
+      point 2.111 -5.91
+      point .06 -4.517
+    grid rows=8 row=0,0,.782 at=.803,1.626,-2.99
+      box size=.077,.274,.324 bevel=.038 segments=2 color=#254464
+    loft at=1.068,1.681,0 sides=16 color={tint}
+      section -4.822 .225 .216
+      section -4.166 .366 .368
+      section -3.074 .354 .36
+      paint z=-3.3,-3.075 color=#5F7686
+    beam from=1.068,1.681,-3.074 to=1.068,1.681,-3.05 radius=.291 sides=16 color=#222C36
+    beam from=.972,.22,-.63 to=.972,1.08,-.63 radius=.063 sides=8 color=#4A5661
+    beam from=.91,.25,-.63 to=1.128,.25,-.63 radius=.25 sides=16 color=#26323D
+    beam from=1.128,.25,-.63 to=1.142,.25,-.63 radius=.118 sides=12 color=#9CABAF
+  beam from=0,.21,4.045 to=0,.84,4.045 radius=.051 sides=8 color=#485560
+  beam from=-.087,.208,4.045 to=.087,.208,4.045 radius=.208 sides=16 color=#26323D
+
+part delta-racer tint:color=#EC493A
+  loft sides=16 at=0,.56,0 color=#F5EADA
+    section -3.72 .535 .525
+    section -1.12 .781 .56
+    section .93 .602 .466
+    section 2.07 .412 .336
+    section 3.43 .186 .145
+    section 4.193 .018 .022
+    paint angle=208,332 color=#384754
+    paint z=3.43,4.193 color={tint}
+  loft sides=12 at=0,.948,0 color=#275775
+    section -.81 .082 .088
+    section .38 .472 .404
+    section .971 .451 .357
+    section 1.64 .288 .183
+    section 1.932 .127 .055
+    paint z=.791,.869 color=#E7D8B9
+  pattern
+    point 0 0 0
+    point 0 0 0 mirror=x
+    extrude depth=.16 at=0,.523,0 rotate=90,0,0 color={tint}
+      point .312 -3.1
+      point 3.853 -3.569
+      point 3.793 -2.926
+      point .38 2.304
+    extrude depth=.018 at=0,.605,0 rotate=90,0,0 color=#FFE0A3
+      point .824 .984
+      point 3.327 -3.081
+      point 3.677 -3.238
+      point 1.046 .94
+    extrude depth=.106 at=.834,0,0 rotate=0,90,0 color=#333E5D
+      point .65 .581
+      point 2.74 2.016
+      point 3.335 2.016
+      point 3.018 .58
+    extrude depth=.112 at=.834,0,0 rotate=0,90,0 color={tint}
+      point 2.412 1.733
+      point 3.265 1.733
+      point 3.318 1.954
+      point 2.702 1.954
+  beam from=0,.56,-3.72 to=0,.56,-3.938 radius=.463 sides=16 color=#45566D
+  beam from=0,.56,-3.938 to=0,.56,-3.956 radius=.351 sides=16 color=#67E8EF
+
+part space-racer tint:color=#8365D7
+  loft at=0,.61,0 sides=8 color={tint}
+    section -2.13 .517 .408
+    section -.94 1.146 .55
+    section .491 .86 .566
+    section 2.33 .112 .098
+    paint angle=195,345 color=#25324B
+  loft at=0,.985,0 sides=10 color=#285173
+    section -.99 .172 .207
+    section -.42 .604 .455
+    section .366 .562 .371
+    section 1.061 .174 .05
+    paint z=-.664,-.54 color=#9CECED
+  pattern
+    point 0 0 0
+    point 0 0 0 mirror=x
+    extrude at=0,.536,0 depth=.224 rotate=90,0,0 color=#445378
+      point .543 -1.608
+      point 1.88 -2.19
+      point 1.885 .616
+      point .518 .371
+    loft at=1.913,.58,0 sides=8 color={tint}
+      section -2.39 .456 .525
+      section -1.08 .576 .58
+      section .829 .404 .35
+      section 2.671 .056 .079
+      paint z=-2.39,-2.11 color=#EBEBF5
+      paint angle=184,354 color=#1E3145
+    beam from=1.913,.58,-2.389 to=1.913,.58,-2.594 radius=.382 sides=12 color=#213143
+    beam from=1.913,.58,-2.593 to=1.913,.58,-2.609 radius=.324 sides=12 color=#4DFFF7
+    extrude at=1.997,0,0 depth=.148 rotate=0,90,0 color=#EFF8EC
+      point -.159 .76
+      point 2.01 1.738
+      point 2.495 1.705
+      point 2.242 .796
+    beam from=1.903,.956,.401 to=1.901,.681,2.524 radius=.066 sides=6 color=#5CFEF0
+    grid rows=4 row=0,0,.29 at=1.283,.689,-1.3
+      box at=0,0,0 scale=.298,.097,.105 rotate=0,-20,0 color=#EAF1FF
+
+part prop-plane tint:color=#E6B741 blades:int=3
+  loft sides=16 at=0,1.05,0 color={tint}
+    section -2.967 .088 .118
+    section -2.082 .141 .252
+    section .149 .452 .532
+    section 1.904 .466 .469
+    section 2.221 .375 .381
+    paint angle=204,336 color=#F3E6D4
+    paint z=1.907,2.22 color=#345466
+  loft sides=8 at=0,1.446,0 color=#3B667B
+    section -.692 .127 .143
+    section -.147 .419 .497
+    section .716 .421 .501
+    section 1.205 .276 .111
+    paint z=.248,.329 color=#EFEAD9
+  box size=7.391,.151,1.46 bevel=.071 segments=2 at=0,1.901,.29 color={tint}
+  box size=2.39,.084,.754 bevel=.036 segments=2 at=0,1.094,-2.52 color=#F5EBD4
+  extrude depth=.091 rotate=0,90,0 color={tint}
+    point 1.66 1.116
+    point 2.49 2.054
+    point 2.936 2.054
+    point 3.068 1.14
+  radial count={blades} axis=z at=0,1.05,2.31
+    extrude depth=.059 color=#342D32 inspect=propeller
+      point -.048 0
+      point .079 0
+      point .122 .59
+      point .051 .898
+      point -.045 .898
+      point -.093 .58
+    box scale=.105,.077,.063 at=0,.848,0 color=#E8D5B5 inspect=propeller
+  lathe at=0,1.05,2.24 rotate=90,0,0 sides=12 color=#D35B41 inspect=propeller
+    point 0 0
+    point .154 0
+    point .133 .17
+    point 0 .302
+  pattern
+    point 0 0 0
+    point 0 0 0 mirror=x
+    box size=.314,.162,1.464 bevel=.076 segments=2 at=3.297,1.901,.29 color=#E05D44
+    beam from=.259,.819,.411 to=2.191,1.859,.31 radius=.038 sides=7 color=#E9D9B9
+    beam from=.267,.818,1.04 to=.846,.209,1.011 radius=.058 sides=8 color=#374551
+    beam from=.757,.196,1.011 to=.923,.196,1.011 radius=.196 sides=16 color=#323D45 inspect=main-wheels
+    beam from=.924,.196,1.011 to=.943,.196,1.011 radius=.085 sides=10 color=#F1DCAB inspect=main-wheels
+    box at=.925,.322,1.011 scale=.012,.082,.036 color=#F1DCAB inspect=main-wheels
+  beam from=0,.932,-2.457 to=0,.153,-2.616 radius=.04 sides=7 color=#374551
+  beam from=-.06,.153,-2.616 to=.06,.153,-2.616 radius=.153 sides=12 color=#33373E inspect=tail-wheel
+  grid cols=2 at=-.061,.238,-2.616 step=.122,0,0
+    box scale=.009,.072,.034 color=#F1DCAB inspect=tail-wheel
+
+part helicopter tint:color=#D95637 blades:int=4
+  loft at=0,1.41,.86 sides=16 color={tint}
+    section -2.174 .28 .385
+    section -1.056 .979 .893
+    section .718 1.005 1.036
+    section 1.774 .863 .816
+    section 2.362 .424 .452
+    section 2.485 .118 .16
+    paint angle=231,309 color=#F0E3C5
+  loft at=0,1.671,1.076 sides=16 color=#24485F
+    section .025 .816 .712
+    section .748 1.011 .831
+    section 1.58 .911 .741
+    section 2.16 .483 .396
+    section 2.294 .209 .141
+    paint angle=86,94 color=#DAE3EA
+  loft at=0,1.613,0 sides=8 color={tint}
+    section -5.467 .11 .132
+    section -4.205 .163 .169
+    section -.596 .396 .372
+    paint z=-4.2,-3.868 color=#F1D7A1
+  extrude rotate=0,90,0 depth=.093 color={tint}
+    point 4.06 1.58
+    point 5.264 2.739
+    point 5.607 2.724
+    point 5.476 1.061
+    point 5.13 1.047
+  beam from=0,1.846,-5.196 to=.163,1.846,-5.196 radius=.077 sides=10 color=#939DA2
+  radial count=3 axis=x at=.106,1.846,-5.196
+    box at=0,.413,0 scale=.052,.811,.128 color=#2F3B43 inspect=tail-rotor
+    box at=0,.754,0 scale=.058,.103,.135 color=#FCE289 inspect=tail-rotor
+  box at=0,2.263,.369 size=1.089,.472,1.866 bevel=.153 segments=2 color={tint}
+  beam from=0,2.476,.416 to=0,2.964,.416 radius=.097 sides=10 color=#445363
+  radial count={blades} at=0,2.934,.416
+    box at=0,0,2.295 scale=.24,.046,4.59 color=#2B3B46 inspect=main-rotor
+    box at=0,0,4.374 scale=.241,.051,.253 color=#FFCD72 inspect=main-rotor
+  beam from=0,2.934,.416 to=0,3.108,.416 radius=.206 sides=12 color=#939DA2 inspect=main-rotor
+  pattern
+    point 0 0 0
+    point 0 0 0 mirror=x
+    box at=.945,1.673,.476 size=.104,.659,.768 bevel=.051 segments=1 color=#2D5067
+    sweep sides=8 radius=.069 color=#384657
+      point 1 .069 -.716
+      point 1 .069 2.34
+      point 1 .229 2.69
+    pattern
+      point 0 0 .089
+      point 0 0 1.683
+      beam from=.561,.961,0 to=1,.069,0 radius=.059 sides=8 color=#526677
+
+part quadcopter tint:color=#407F98
+  box at=0,.115,0 size=.207,.102,.286 bevel=.043 segments=2 color={tint}
+  box at=0,.16,0 size=.122,.052,.181 bevel=.023 segments=2 color=#D7E6DD
+  box at=0,.066,.115 size=.099,.065,.092 bevel=.021 segments=2 color=#2C3947
+  beam from=0,.061,.157 to=0,.061,.18 radius=.029 sides=12 color=#6FBED2
+  beam from=0,.061,.18 to=0,.061,.182 radius=.019 sides=12 color=#243154
+  radial count=4 start=45
+    beam from=0,.113,.066 to=0,.131,.249 width=.047 height=.034 color=#2F414D
+    beam from=0,.074,.249 to=0,.167,.249 radius=.037 sides=10 color={tint}
+    beam from=0,0,.249 to=0,.076,.249 radius=.018 sides=8 color=#2D333D
+    beam from=0,.167,.249 to=0,.202,.249 radius=.013 sides=10 color=#E9B055
+    radial count=3 at=0,.181,.249
+      box size=.027,.008,.126 bevel=.003 segments=1 at=0,0,.065 color=#233343
+
+part hot-air-balloon tint:color=#DD5949
+  box size=1.812,1.238,1.454 at=0,.619,0 bevel=.138 segments=2 color=#A46432
+  box size=1.884,.157,1.562 at=0,1.191,0 bevel=.072 segments=2 color=#59392F
+  box size=1.602,.051,1.278 at=0,1.253,0 bevel=.025 segments=1 color=#473834
+  grid rows=4 row=0,.204,0 at=0,.294,0
+    box size=1.839,.066,1.48 bevel=.027 segments=1 color=#DB9B4F
+  pattern
+    point .798 0 .61
+    point .798 0 -.61 mirror=z
+    point -.798 0 .61 mirror=x
+    point -.798 0 -.61 rotate=0,180,0
+    beam from=0,1.151,0 to=.597,4.21,.545 radius=.046 sides=7 color=#543F34
+  lathe sides=16 color=#833843
+    point 0 3.686
+    point 1.597 3.686
+    point 2.335 4.985
+    point 0 4.985
+  lathe sides=16 color=#F7CA6C
+    point 0 4.234
+    point 1.936 4.234
+    point 4.67 7.111
+    point 6.349 10.541
+    point 6.516 13.21
+    point 5.664 15.637
+    point 3.522 17.411
+    point 0 18.24
+  radial count=8
+    lathe sides=5 angle=0,22.5 color={tint}
+      point 1.957 4.234
+      point 4.708 7.111
+      point 6.408 10.541
+      point 6.587 13.21
+      point 5.722 15.637
+      point 3.563 17.411
+      point 0 18.258
+  lathe sides=32 color=#FCE2A4
+    point 5.312 8.121
+    point 5.718 8.944
+  lathe sides=32 color=#853744
+    point 5.836 9.199
+    point 6.024 9.599
+  lathe sides=16 color=#D78B44
+    point 1.121 18.01
+    point .916 18.172
+    point 0 18.35
+
+part airship tint:color=#137B85
+  loft at=0,3.831,0 sides=24 color=#F4E3B8
+    section -8.501 .2 .21
+    section -6.52 1.344 1.424
+    section -3.433 2.511 2.609
+    section .215 2.831 2.954
+    section 3.687 2.766 2.757
+    section 6.124 2.109 2.074
+    section 7.339 1.389 1.362
+    section 8.085 .184 .174
+    paint angle=0,15 color={tint}
+    paint angle=165,180 color={tint}
+    paint angle=195,210 color=#D99A48
+    paint angle=330,345 color=#D99A48
+    paint z=-6.52,-6.029 color={tint}
+    paint z=6.104,6.374 color={tint}
+    paint z=7.913,8.085 color=#BC723D
+  radial count=4 axis=z at=0,3.831,0
+    extrude depth=.151 rotate=0,90,0 color={tint}
+      point 4.172 1.687
+      point 6.773 3.526
+      point 8.865 3.526
+      point 8.322 .112
+  box size=1.657,1.15,4.713 at=0,.575,.505 bevel=.329 segments=2 color=#654F43
+  box size=1.841,.233,4.872 at=0,.981,.505 bevel=.114 segments=2 color={tint}
+  pattern
+    point 0 0 0
+    point 0 0 0 mirror=x
+    grid rows=6 row=0,0,.643 at=.809,.597,-1.11
+      box size=.071,.426,.486 bevel=.035 segments=1 color=#76B2BE
+    beam from=.674,.87,.332 to=1.946,.992,.332 radius=.114 sides=10 color=#494C4A
+    loft at=1.924,.991,0 sides=12 color={tint}
+      section -.669 .2 .216
+      section .371 .396 .396
+      section 1.003 .188 .188
+    radial count=3 axis=z at=1.924,.991,1.043
+      box at=0,.374,0 size=.146,.805,.086 bevel=.038 segments=1 color=#673D2B
+
+part speedboat tint:color=#CF4939
+  profile-loft color={tint}
+    section -2.526
+      point -.563 .049
+      point .563 .049
+      point .963 .829
+      point -.963 .829
+    section -.521
+      point -.544 0
+      point .544 0
+      point 1.082 .853
+      point -1.082 .853
+    section 1.287
+      point -.381 .133
+      point .381 .133
+      point .844 .966
+      point -.844 .966
+    section 2.679
+      point -.038 .673
+      point .038 .673
+      point .077 1.038
+      point -.077 1.038
+  extrude at=0,.861,-.526 depth=.094 rotate=90,0,0 color=#FCEDD0
+    point -.95 -2.021
+    point .95 -2.021
+    point 1.061 .006
+    point .809 1.916
+    point -.809 1.916
+    point -1.061 .006
+  profile-loft color=#FBF2D8
+    section .474
+      point -.952 .856
+      point .952 .856
+      point .883 1.132
+      point -.883 1.132
+    section 1.31
+      point -.809 .911
+      point .809 .911
+      point .784 1.071
+      point -.784 1.071
+    section 2.669
+      point -.068 1.009
+      point .068 1.009
+      point .071 1.073
+      point -.071 1.073
+  box at=0,1.219,.451 rotate=-36,0,0 size=1.611,.527,.092 bevel=.042 segments=1 color=#316A83
+  box at=0,1.032,-2.546 size=.464,.677,.466 bevel=.103 segments=2 color=#253D4D
+  pattern
+    point -.421 0 0
+    point .421 0 0
+    box at=0,1.015,-.34 size=.603,.224,.645 bevel=.08 segments=2 color=#CA9C66
+    box at=0,1.257,-.633 rotate=-8,0,0 size=.619,.614,.184 bevel=.062 segments=2 color=#F4DFC0
+    beam from=0,1.046,.551 to=0,1.428,.301 radius=.023 sides=7 color=#E8DDC1
+  box at=0,1.03,-1.88 size=1.659,.265,.766 bevel=.113 segments=2 color=#E4BB86
+
+part sailboat tint:color=#E49B41
+  profile-loft color=#245167
+    section -2.956
+      point -.494 .184
+      point .494 .184
+      point .855 .922
+      point -.855 .922
+    section -.272
+      point -.604 0
+      point .604 0
+      point 1.146 .811
+      point -1.146 .811
+    section 1.681
+      point -.355 .102
+      point .355 .102
+      point .719 .856
+      point -.719 .856
+    section 3.037
+      point -.027 .664
+      point .027 .664
+      point .046 .989
+      point -.046 .989
+  extrude at=0,.907,0 depth=.142 rotate=90,0,0 color=#D8AD72
+    point -.801 -2.921
+    point .801 -2.921
+    point 1.101 -.273
+    point .691 1.711
+    point .038 3.021
+    point -.038 3.021
+    point -.691 1.711
+    point -1.101 -.273
+  box size=1.334,.453,1.882 at=0,1.142,-.614 bevel=.188 segments=2 color=#F5E6CA
+  pattern
+    point -.647 1.182 -.618
+    point .647 1.182 -.618
+    grid rows=3 row=0,0,.361 at=0,0,-.361
+      beam from=-.044,0,0 to=.044,0,0 radius=.094 sides=10 color=#355462
+  beam from=0,.931,.287 to=0,7.348,.287 radius=.055 sides=10 color=#845938
+  beam inspect=boom from=0,1.537,.287 to=0,1.537,-2.696 radius=.06 sides=10 color=#72452E
+  extrude inspect=sail depth=.049 rotate=0,90,0 color=#FFEDCE
+    point -.239 1.575
+    point 2.648 1.575
+    point 1.770846 3.281
+    point -.239 3.281
+  extrude inspect=sail depth=.049 rotate=0,90,0 color={tint}
+    point -.239 3.281
+    point 1.770846 3.281
+    point 1.482917 3.841
+    point -.239 3.841
+  extrude inspect=sail depth=.049 rotate=0,90,0 color=#FFEDCE
+    point -.239 3.841
+    point 1.482917 3.841
+    point -.239 7.19
+  beam from=0,7.29,.287 to=0,.995,2.968 radius=.014 sides=6 color=#826046
+  beam from=0,1.538,.472 to=0,1.538,.287 radius=.022 sides=6 color=#826046
+  extrude depth=.043 rotate=0,90,0 color={tint}
+    point -2.907 1.092
+    point -.472 1.538
+    point -.406 6.697
+  extrude depth=.063 rotate=0,90,0 color=#CA5241
+    point -.256 7.224
+    point .691 7.338
+    point -.256 7.5
+
+part kayak tint:color=#E86538
+  profile-loft color=#273A4A
+    section -1.944
+      point -0.0107 0.15
+      point 0.0107 0.15
+      point 0.0213 0.1726
+      point 0.026 0.191
+      point -0.026 0.191
+      point -0.0213 0.1726
+    section -1.323
+      point -0.107 0.067
+      point 0.107 0.067
+      point 0.214 0.1352
+      point 0.261 0.191
+      point -0.261 0.191
+      point -0.214 0.1352
+    section -0.491
+      point -0.1513 0.012
+      point 0.1513 0.012
+      point 0.3026 0.1105
+      point 0.369 0.191
+      point -0.369 0.191
+      point -0.3026 0.1105
+    section -0.226
+      point -0.1599 0
+      point 0.1599 0
+      point 0.3198 0.1051
+      point 0.39 0.191
+      point -0.39 0.191
+      point -0.3198 0.1051
+    section 0.362
+      point -0.1595 0
+      point 0.1595 0
+      point 0.319 0.1051
+      point 0.389 0.191
+      point -0.389 0.191
+      point -0.319 0.1051
+    section 0.939
+      point -0.1296 0.028
+      point 0.1296 0.028
+      point 0.2591 0.1177
+      point 0.316 0.191
+      point -0.316 0.191
+      point -0.2591 0.1177
+    section 1.327
+      point -0.0976 0.052
+      point 0.0976 0.052
+      point 0.1952 0.1285
+      point 0.238 0.191
+      point -0.238 0.191
+      point -0.1952 0.1285
+    section 2.064
+      point -0.0098 0.173
+      point 0.0098 0.173
+      point 0.0197 0.1829
+      point 0.024 0.191
+      point -0.024 0.191
+      point -0.0197 0.1829
+  profile-loft color={tint}
+    section -1.944
+      point -0.026 0.191
+      point 0.026 0.191
+      point 0.0234 0.253
+      point 0.014 0.285
+      point -0.014 0.285
+      point -0.0234 0.253
+    section -1.323
+      point -0.261 0.191
+      point 0.261 0.191
+      point 0.2349 0.296
+      point 0.1409 0.328
+      point -0.1409 0.328
+      point -0.2349 0.296
+    section -0.491
+      point -0.369 0.191
+      point 0.369 0.191
+      point 0.3321 0.324
+      point 0.1993 0.356
+      point -0.1993 0.356
+      point -0.3321 0.324
+  profile-loft color={tint}
+    section 0.939
+      point -0.316 0.191
+      point 0.316 0.191
+      point 0.2844 0.285
+      point 0.1706 0.317
+      point -0.1706 0.317
+      point -0.2844 0.285
+    section 1.327
+      point -0.238 0.191
+      point 0.238 0.191
+      point 0.2142 0.282
+      point 0.1285 0.314
+      point -0.1285 0.314
+      point -0.2142 0.282
+    section 2.064
+      point -0.024 0.191
+      point 0.024 0.191
+      point 0.0216 0.307
+      point 0.013 0.339
+      point -0.013 0.339
+      point -0.0216 0.307
+  pattern
+    point 0 0 0
+    point 0 0 0 mirror=x
+    profile-loft color={tint}
+      section -0.491
+        point 0.275 0.191
+        point 0.369 0.191
+        point 0.3321 0.324
+        point 0.2952 0.356
+        point 0.275 0.348
+      section -0.226
+        point 0.296 0.191
+        point 0.39 0.191
+        point 0.351 0.336
+        point 0.312 0.368
+        point 0.296 0.36
+      section 0.362
+        point 0.295 0.191
+        point 0.389 0.191
+        point 0.3501 0.323
+        point 0.3112 0.355
+        point 0.295 0.347
+      section 0.939
+        point 0.222 0.191
+        point 0.316 0.191
+        point 0.2844 0.285
+        point 0.2528 0.317
+        point 0.222 0.309
+    sweep radius=.015 sides=8 color=#354658
+      point .287 .347 -.492
+      point .309 .359 -.226
+      point .306 .348 .362
+      point .229 .308 .933
+  box at=0,.182,.239 size=.441,.02,1.389 bevel=.009 segments=1 color=#36495E
+  box at=0,.25,0 size=.431,.12,.412 bevel=.048 segments=2 color=#283342
+  box at=0,.404,-.263 size=.398,.278,.086 bevel=.041 segments=2 color=#374F62
+  box at=0,.526,-.263 size=.411,.049,.091 bevel=.023 segments=1 color=#253443
+  pattern
+    point 0 0 1.151
+    point 0 0 -1.145 mirror=z
+    beam from=-.155,.313,-.163 to=.133,.327,.169 radius=.012 sides=6 color=#FBE4A3
+    beam from=.155,.313,-.163 to=-.133,.327,.169 radius=.012 sides=6 color=#FBE4A3
+  box at=0,.426,0 size=.396,.231,.312 bevel=.068 color=#2E4056
+  box inspect=paddler at=0,.697,0 size=.426,.443,.308 bevel=.08 color=#FFC64F
+  box inspect=paddler at=0,.727,.155 scale=.392,.063,.017 color=#2A394F
+  box inspect=paddler at=0,1.062,0 size=.418,.385,.38 bevel=.091 color=#B97950
+  box inspect=paddler at=0,1.218,0 size=.469,.186,.446 bevel=.075 color=#258C93
+  box inspect=paddler at=0,1.161,.196 size=.461,.046,.266 bevel=.018 color=#166071
+  box inspect=paddler at=0,1.075,.185 size=.386,.093,.055 bevel=.024 color=#252740
+  pattern
+    point -.1 0 0
+    point .1 0 0
+    beam from=0,.408,.088 to=0,.409,.415 radius=.087 color=#263958
+    beam from=0,.409,.415 to=0,.269,.788 radius=.083 color=#263958
+    box at=0,.27,.805 size=.154,.156,.201 bevel=.052 color=#192944
+  beam inspect=paddle from=-.87,.81,.26 to=.87,.81,.26 radius=.022 sides=12 color=#1F3054
+  box inspect=paddle at=.938,.81,.26 size=.388,.19,.045 bevel=.021 color=#F9C341
+  box inspect=paddle at=-.938,.81,.26 size=.388,.19,.045 bevel=.021 color=#F9C341
+  sphere inspect=paddle at=.29,.81,.26 scale=.139,.139,.139 color=#B97950
+  sphere inspect=paddle at=-.29,.81,.26 scale=.139,.139,.139 color=#B97950
+  beam inspect=sleeve-l from=.19,.81,0 to=.29,.81,.26 radius=.073 color=#264967
+  beam inspect=sleeve-r from=-.19,.81,0 to=-.29,.81,.26 radius=.073 color=#264967
+
+part kayak-paddle tint:color=#FBA93F
+  beam from=-.796,.09,0 to=.796,.09,0 radius=.017 sides=12 color=#24354A
+  pattern
+    point 0 0 0
+    point 0 0 0 mirror=x
+    beam from=.256,.09,0 to=.444,.09,0 radius=.019 sides=12 color=#506275
+    beam from=.561,.09,0 to=.597,.09,0 radius=.022 sides=12 color={tint}
+    extrude depth=.029 bevel=.005 color={tint}
+      point .64 .075
+      point .731 .034
+      point .914 0
+      point 1.074 .008
+      point 1.125 .054
+      point 1.125 .142
+      point 1.056 .18
+      point .873 .166
+      point .64 .105
+    beam from=.633,.09,.009 to=.996,.091,.009 radius=.011 sides=8 color=#F5E8BF
+
+part harbor-tug tint:color=#D15940
+  profile-loft color=#173E55
+    section -3.817
+      point -1.077 .241
+      point 1.077 .241
+      point 1.259 1.154
+      point -1.259 1.154
+    section -1.281
+      point -1.272 0
+      point 1.272 0
+      point 1.583 1.173
+      point -1.583 1.173
+    section 2.274
+      point -1.26 .122
+      point 1.26 .122
+      point 1.561 1.376
+      point -1.561 1.376
+    section 3.711
+      point -.469 .427
+      point .469 .427
+      point .623 1.541
+      point -.623 1.541
+  extrude depth=.264 at=0,1.329,0 rotate=90,0,0 color={tint}
+    point -1.2 -3.741
+    point 1.2 -3.741
+    point 1.529 -1.3
+    point 1.502 2.216
+    point .589 3.679
+    point -.589 3.679
+    point -1.502 2.216
+    point -1.529 -1.3
+  box at=0,1.954,.074 size=2.071,1.047,3.434 bevel=.171 segments=2 color=#EBDDAD
+  box at=0,2.453,.077 size=2.229,.136,3.534 bevel=.058 segments=1 color={tint}
+  box at=0,2.996,.507 size=1.739,1.027,2.206 bevel=.121 segments=1 color=#F6E9BD
+  box at=0,3.546,.513 size=2.053,.166,2.465 bevel=.068 segments=1 color={tint}
+  grid cols=3 step=.514,0,0 at=-.514,3.031,1.607
+    box size=.446,.576,.08 bevel=.038 segments=1 color=#254B64
+  pattern
+    point 0 0 0
+    point 0 0 0 mirror=x
+    grid rows=3 row=0,0,.639 at=.867,3.031,.512-.639
+      box size=.08,.576,.539 bevel=.038 segments=1 color=#254B64
+    grid rows=3 row=0,0,.891 at=1.03,1.966,-.843
+      beam from=-.02,0,0 to=.046,0,0 radius=.219 sides=12 color=#345773
+    grid rows=3 row=0,0,1.848 at=1.555,1.002,-1.848
+      ring scale=.798,.988,.798 rotate=0,0,90 color=#242E37
+      beam from=-.088,.348,0 to=-.088,.483,0 radius=.029 sides=6 color=#B5905E
+  beam from=0,2.5,-1.143 to=0,3.647,-1.143 radius=.4 sides=14 color=#BB5139
+  beam from=0,3.647,-1.143 to=0,3.951,-1.143 radius=.449 sides=14 color=#293847
+  beam from=0,3.587,.638 to=0,4.617,.638 radius=.071 sides=8 color=#E7D395
+  beam from=-.516,4.219,.638 to=.516,4.219,.638 radius=.045 sides=8 color=#D4AF6F
+  beam from=0,4.57,.638 to=0,4.804,.638 radius=.11 sides=10 color=#F39E46
+  ring at=0,1.997,1.813 rotate=90,0,0 scale=.698,.644,.698 color=#DB693A
+  radial axis=z count=4 at=0,1.997,1.813
+    box at=0,.269,0 size=.112,.161,.148 bevel=.042 segments=1 color=#FFEDC9
+
+part sea-glider tint:color=#F3C448
+  loft at=0,.83,0 sides=16 color={tint}
+    section -2.157 .212 .218
+    section -1.102 .674 .583
+    section .228 .799 .769
+    section 1.013 .734 .657
+    section 1.547 .488 .476
+    section 1.781 .254 .253
+    paint z=-1.99,-1.737 color=#13465C
+    paint z=1.481,1.686 color=#13465C
+  loft at=0,1.213,.586 sides=16 color=#2D6A82
+    section -.806 .151 .233
+    section -.313 .597 .713
+    section .27 .63 .641
+    section .827 .392 .312
+    section 1.018 .166 .158
+  beam from=0,.831,1.768 to=0,.831,1.812 radius=.197 sides=12 color=#274A62
+  beam from=0,.831,1.812 to=0,.831,1.829 radius=.157 sides=12 color=#6FE7DC
+  pattern
+    point 0 0 0
+    point 0 0 0 mirror=x
+    extrude depth=.099 at=0,.778,0 rotate=90,0,0 color={tint}
+      point .543 -.416
+      point 1.857 -1.146
+      point 1.749 -.432
+      point .572 .698
+    beam from=.51,.069,-.943 to=.51,.069,1.089 radius=.069 sides=8 color=#324657
+    pattern
+      point .51 0 -.702
+      point .51 0 .721
+      beam from=0,.064,0 to=0,.511,0 radius=.049 sides=7 color=#455A65
+    beam from=1.226,.768,-.854 to=1.226,.768,.047 radius=.202 sides=12 color=#27475A
+    beam from=1.226,.768,.047 to=1.226,.768,.095 radius=.153 sides=12 color=#56CEC7
+  extrude depth=.104 rotate=0,90,0 color=#19465B
+    point .791 1.226
+    point 1.742 1.873
+    point 1.963 1.804
+    point 1.761 .868
+
+part rescue-raft tint:color=#F17830
+  extrude depth=.109 at=0,.214,0 rotate=90,0,0 color=#324554
+    point -.84 -1.342
+    point .84 -1.342
+    point .84 .981
+    point .379 1.409
+    point -.379 1.409
+    point -.84 .981
+  pattern
+    point 0 0 0
+    point 0 0 0 mirror=x
+    sweep radius=.219 sides=12 color={tint}
+      point .841 .219 -1.527
+      point .841 .219 .865
+      point .732 .251 1.144
+      point .466 .312 1.374
+      point -.016 .348 1.491
+    pattern
+      point .841 .227 -.971
+      point .841 .227 .612
+      beam from=0,0,-.089 to=0,0,.089 radius=.227 sides=12 color=#364D58
+    sweep radius=.019 sides=6 color=#E8D4A9
+      point 1.011 .371 -.971
+      point 1.094 .267 -.222
+      point 1.011 .371 .612
+    beam from=.841,.219,-1.525 to=.841,.219,-1.637 radius=.176 sides=12 color=#314450
+  box size=1.329,.332,.094 at=0,.277,-1.299 bevel=.041 segments=1 color=#3D4D55
+  pattern
+    point 0 .371 -.642
+    point 0 .371 .316
+    box size=1.389,.076,.304 bevel=.034 segments=1 color=#B48051
+  beam from=-.888,.496,-.979 to=.869,.496,.848 radius=.019 sides=7 color=#F1D9AD
+  box at=.739,.496,.711 rotate=0,44,0 size=.177,.043,.542 bevel=.019 segments=1 color=#2E4754

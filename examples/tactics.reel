@@ -1,0 +1,3 @@
+video "Coral Crossing"
+scene play
+  world game=island rules=tactics seed=29 target=15

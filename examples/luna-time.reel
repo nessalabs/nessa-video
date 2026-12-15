@@ -1,0 +1,15 @@
+video "Luna Time"
+scene play
+  world game=island rules=compose seed=41
+    counter charge
+    counter rhythm-clear
+    counter build-clear
+    board beat kind=rhythm target=2 hint="Press Start. Hit two matching arrows as they turn yellow, then open Town with 2 charge."
+    board town kind=build target=2 cost=charge:2 hint="Tap adjacent empty plots to build twice. Finish both boards to win."
+    timer refill every=5 add=charge:1
+    when beat.point add=charge:1 cue=chime
+    when town.point need=charge:1 spend=charge:1 cue=boost
+    when beat.win add=rhythm-clear:1
+    when beat.win need=build-clear:1 win=true
+    when town.win add=build-clear:1
+    when town.win need=rhythm-clear:1 win=true

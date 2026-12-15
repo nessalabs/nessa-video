@@ -1,0 +1,3 @@
+video "Cloud Sync"
+scene play
+  world game=island rules=rhythm seed=29 target=12

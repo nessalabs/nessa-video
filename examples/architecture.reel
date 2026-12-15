@@ -1,0 +1,22 @@
+video "Temple construction"
+  size 1280x720 fps 24
+
+part pavilion
+  stack
+    box scale=6,.72,6 color=#AE5438 surface=brick inspect="Brick base"
+    box scale=6.16,.16,6.16 color=#C69F7F surface=stone inspect="Stone cap"
+    box scale=4.2,2.2,4.2 color=#A76040 surface=brick
+  radial count=4 axis=y
+    grid cols=5 step=1.28,0,0 at=-2.56,1.98,2.56
+      box scale=.16,2.2,.16 color=#5B3429 surface=timber
+    roof-panel at=0,3.08,3.3 width=6.6 top=1.2 run=2.7 rise=1.55 lift=.24 curve=1.35 tiles=24 courses=10 variation=.14 seed=7 color=#864E35 surface=tile
+  box at=0,4.69,0 scale=1.21,.12,1.21 color=#71432E surface=timber
+  stairs at=0,0,4.58 count=5 height=.88 width=1.8 run=1.5 color=#D0B397 surface=stone nosing=#977555
+
+scene approach 5s
+  world style=clay shadows=18
+    camera eye=7,3,12 target=0,2,0 fov=38
+      pose 5s eye=2,2,10 target=0,2,0
+    use pavilion
+    grid cols=32 rows=24 at=-12.4,-.05,-9.2 step=.8,0,0 row=0,0,.8 stagger=.4,0,0 variation=.06 seed=42
+      box scale=.79,.1,.79 color=#C4AD94 surface=stone

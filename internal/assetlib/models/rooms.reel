@@ -1,0 +1,127 @@
+part record-shop tint:color=#9B5745
+  pattern
+    point 0 2.6 0
+    # 18 x 5.2 x 18 m shell, floor at y=0. The west entry is kept open.
+    box inspect=floor at=0,-2.52,0 size=18,.16,18 bevel=.025 segments=2 color=#443B3C
+    box at=0,-2.427,0 scale=17.72,.035,17.72 color=#8E745E
+    grid cols=9 rows=9 step=1.92,0,0 row=0,0,1.92 at=-7.68,-2.397,-7.68
+      box size=1.82,.025,1.82 bevel=.012 segments=1 color=#66554C
+    grid cols=8 rows=8 step=1.92,0,0 row=0,0,1.92 at=-6.72,-2.377,-6.72
+      box size=.42,.018,.42 bevel=.007 segments=1 color=#77614F
+    # Fine brass perimeter inlay and a clear, uncluttered central floor.
+    box at=0,-2.367,-8.38 scale=16.5,.022,.075 color=#D4A966
+    box at=0,-2.367,8.38 scale=16.5,.022,.075 color=#D4A966
+    box at=-8.38,-2.367,0 scale=.075,.022,16.5 color=#D4A966
+    box at=8.38,-2.367,0 scale=.075,.022,16.5 color=#D4A966
+
+    # Ceiling slab and dark perimeter cornice.
+    box inspect=ceiling at=0,2.535,0 scale=18,.13,18 color=#3B3C45
+    box at=0,2.425,0 scale=17.66,.09,17.66 color=#D8C9AE
+    box at=0,2.34,-8.53 scale=17.2,.16,.22 color=#654D43
+    box at=0,2.34,8.53 scale=17.2,.16,.22 color=#654D43
+    box at=-8.53,2.34,0 scale=.22,.16,17.2 color=#654D43
+    box at=8.53,2.34,0 scale=.22,.16,17.2 color=#654D43
+
+    # Rear, north and south masonry walls with warm brick courses.
+    box inspect=wall at=8.9,0,0 scale=.2,5.2,18 color={tint}
+    box at=0,0,-8.9 scale=18,5.2,.2 color=#A45A45
+    box at=0,0,8.9 scale=18,5.2,.2 color=#895044
+    # West shopfront: solid return, two display glazing bays and the 3.6 m door cut.
+    box inspect=shopfront at=-8.9,0,-6.9 scale=.2,5.2,4.2 color={tint}
+    box at=-8.9,-1.84,3.9 scale=.2,1.44,10.2 color={tint}
+    box at=-8.9,2,3.9 scale=.2,1.2,10.2 color={tint}
+    # Thick storefront mullions leave the entrance clear from floor to lintel.
+    grid cols=5 at=-8.9,-.05,-.7 step=0,0,2.06
+      box scale=.22,3.35,.16 color=#653F3A
+    # Glazed display panes along the west façade.
+    box at=-8.785,-.03,1.15 scale=.035,3.28,1.78 color=#285360
+    box at=-8.785,-.03,5.62 scale=.035,3.28,2.55 color=#285360
+    box at=-8.76,-.03,1.15 scale=.025,2.94,1.48 color=#6EA2A1
+    box at=-8.76,-.03,5.62 scale=.025,2.94,2.25 color=#74A7A1
+    # Bronze jambs, threshold, transom and generous header around the opening.
+    grid cols=2 at=-8.73,-.54,-4.78 step=0,0,3.56
+      box size=.3,4.12,.16 bevel=.025 segments=2 color=#D0A05B
+    box at=-8.70,-2.42,-3 size=.58,.16,3.6 bevel=.018 segments=2 color=#D5AB70
+    box at=-8.74,1.47,-3 size=.36,.14,3.6 bevel=.02 segments=2 color=#E3B46F
+    box at=-8.73,1.73,-3 scale=.28,.18,3.3 color=#37565B
+    # Vertical fluting on the entrance header and frontage.
+    grid cols=15 at=-8.73,1.73,-4.52 step=0,0,.22
+      box scale=.07,.28,.035 color=#E6BE7C
+
+    # Interior wainscot, corner pilasters, and decorative wood rails.
+    box at=8.77,-1.38,0 scale=.08,1.86,17.52 color=#603F38
+    box at=0,-1.38,-8.77 scale=17.52,1.86,.08 color=#603F38
+    box at=0,-1.38,8.77 scale=17.52,1.86,.08 color=#583C37
+    box at=8.72,-.42,0 scale=.07,.075,17.48 color=#D7A55D
+    box at=0,-.42,-8.72 scale=17.48,.075,.07 color=#D7A55D
+    box at=0,-.42,8.72 scale=17.48,.075,.07 color=#D7A55D
+    grid cols=2 at=8.65,0,-8.58 step=0,0,17.16
+      box size=.26,5.05,.26 bevel=.025 segments=2 color=#6D433A
+    grid cols=2 at=-8.65,0,-8.58 step=0,0,17.16
+      box size=.26,5.05,.26 bevel=.025 segments=2 color=#6D433A
+    # Acoustic wall panels add a tailored listening-room finish.
+    grid cols=5 rows=2 at=8.76,.83,-6.65 step=0,0,3.2 row=0,-1.34,0
+      box size=.035,.96,2.42 bevel=.012 segments=2 color=#304851
+    grid cols=5 rows=2 at=-6.4,.83,-8.76 step=3.2,0,0 row=0,-1.34,0
+      box size=2.42,.96,.035 bevel=.012 segments=2 color=#354951
+    grid cols=5 rows=2 at=-6.4,.83,8.76 step=3.2,0,0 row=0,-1.34,0
+      box size=2.42,.96,.035 bevel=.012 segments=2 color=#3B454C
+    # Slatted timber accents break up the brick and carry the music motif.
+    grid cols=22 at=8.72,.25,-7.9 step=0,0,.72
+      box scale=.07,1.2,.075 color=#B7794C
+    grid cols=22 at=-7.56,.25,-8.72 step=.72,0,0
+      box scale=.075,1.2,.07 color=#B7794C
+    grid cols=22 at=-7.56,.25,8.72 step=.72,0,0
+      box scale=.075,1.2,.07 color=#A86B49
+
+    # Framed, abstract sleeve art and wall-mounted vinyl records.
+    grid cols=3 at=8.63,1.45,-5.9 step=0,0,4.85
+      box size=.11,1.48,2.18 bevel=.035 segments=2 color=#D1AE78
+      box at=-.07,0,0 scale=.035,1.3,2 color=#202D3D
+      box at=-.095,.2,0 scale=.022,.48,1.62 color=#C45B51
+      box at=-.11,-.38,0 scale=.025,.07,1.65 color=#F0C06D
+      cylinder at=-.13,.02,0 scale=.39,.025,.39 rotate=0,0,90 color=#171E2A
+      cylinder at=-.15,.02,0 scale=.075,.018,.075 rotate=0,0,90 color=#EBAE54
+    grid cols=3 at=-4.85,1.45,-8.63 step=4.85,0,0
+      box size=2.18,1.48,.11 bevel=.035 segments=2 color=#D1AE78
+      box at=0,0,.07 scale=2,1.3,.035 color=#202D3D
+      box at=0,.2,.095 scale=1.62,.48,.022 color=#BD594E
+      cylinder at=0,.02,.13 scale=.39,.025,.39 rotate=90,0,0 color=#171E2A
+      cylinder at=0,.02,.15 scale=.075,.018,.075 rotate=90,0,0 color=#EBAE54
+    # Fine vertical equalizer bars form a quiet, continuous graphic band.
+    repeat count=33
+      box at=({index}-16)*.38,1.82,-8.69 scale=.12,.28,.045 color=#D5A658
+    repeat count=31
+      box at=8.69,1.81,({index}-15)*.4 scale=.045,.36,.12 color=#D5A658
+
+    # Warm recessed ceiling coffers and suspended linear light fixtures.
+    grid cols=4 rows=4 step=4.22,0,0 row=0,0,4.22 at=-6.33,2.39,-6.33
+      box scale=3.56,.035,3.56 color=#B8A98F
+      box at=0,-.025,0 scale=3.25,.025,3.25 color=#FFF0D1
+      grid cols=2 rows=2 at=-1.22,-.047,-1.22 step=2.44,0,0 row=0,0,2.44
+        cylinder scale=.09,.018,.09 color=#F7D99E
+    grid cols=3 at=-5.8,2.29,0 step=5.8,0,0
+      box scale=.075,.05,13.8 color=#493F48
+      box at=0,-.035,0 scale=.16,.035,11.8 color=#F3DDAE
+    # Decorative perimeter lighting and slim brass coves.
+    box at=0,2.28,-8.34 scale=16.7,.045,.06 color=#EAC47E
+    box at=0,2.28,8.34 scale=16.7,.045,.06 color=#EAC47E
+    box at=-8.34,2.28,0 scale=.06,.045,16.7 color=#EAC47E
+    box at=8.34,2.28,0 scale=.06,.045,16.7 color=#EAC47E
+
+    # Tall pilaster caps, door-side pendants and small speaker-like wall grilles.
+    grid cols=2 at=8.62,1.88,-4.25 step=0,0,8.5
+      box size=.22,.22,.42 bevel=.045 segments=2 color=#D6A965
+      box at=-.035,-.19,0 scale=.12,.14,.24 color=#FFF0CB
+    grid cols=5 at=-6.4,1.94,-8.68 step=3.2,0,0
+      box scale=.35,.18,.08 color=#38434D
+      grid cols=3 step=.1,0,0 at=-.1,-.16,.05
+        cylinder scale=.025,.025,.016 color=#D1A15E
+    # Floor-level entry guide and understated record-groove medallions at walls.
+    box at=-7.9,-2.36,-3 scale=1.5,.026,3.45 color=#B68A59
+    box at=-7.9,-2.34,-3 scale=.92,.018,2.9 color=#4F4144
+    grid cols=5 at=8.58,.04,-5.4 step=0,0,2.7
+      cylinder scale=.38,.026,.38 color=#202832
+      cylinder at=-.03,0,0 scale=.31,.018,.31 color=#5F3442
+      cylinder at=-.055,0,0 scale=.24,.018,.24 color=#292935
+      cylinder at=-.08,0,0 scale=.075,.019,.075 color=#E7B75F

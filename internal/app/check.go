@@ -59,7 +59,11 @@ func CheckIn(src, dir string) CheckReport { return CheckWith(src, dir, nil) }
 // CheckWith is CheckIn with a voice used only for lines it can answer
 // without speaking (an offline cache), so timings match the render.
 func CheckWith(src, dir string, vo func(*c.VoiceSpec) voice.Voice) CheckReport {
-	var opt resolve.Options
+	return CheckSession(src, dir, vo, nil)
+}
+
+func CheckSession(src, dir string, vo func(*c.VoiceSpec) voice.Voice, session *resolve.Session) CheckReport {
+	opt := resolve.Options{Session: session}
 	if dir != "" {
 		opt.ReadFile = func(p string) ([]byte, error) {
 			if !filepath.IsAbs(p) {

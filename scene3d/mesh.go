@@ -18,6 +18,7 @@ type face = [3]int
 type Mesh struct {
 	vertices []Vertex
 	faces    []face
+	radius   float64 // conservative origin-centred culling bound, zero when unavailable
 }
 
 // NewMesh copies indexed triangles for reuse by any number of objects.
@@ -52,6 +53,7 @@ func NewMesh(vertices []Vertex, triangles [][3]int) (*Mesh, error) {
 	for i := range m.vertices {
 		m.vertices[i].Normal = m.vertices[i].Normal.unit()
 	}
+	m.measureRadius()
 	return m, nil
 }
 
@@ -96,12 +98,7 @@ var primitives = sync.OnceValue(func() map[string]*Mesh {
 				})
 			}
 		case "sphere":
-			m.grid(40, 24, func(u, v float64) Vertex {
-				s, c := math.Sincos(2 * math.Pi * u)
-				sy, r := math.Sincos(math.Pi * (v - .5))
-				n := Vec{r * c, sy, r * s}
-				return Vertex{n.mul(.5), n, u, v}
-			})
+			m.sphere(40, 24)
 		case "ring":
 			m.grid(48, 12, func(u, v float64) Vertex {
 				s, c := math.Sincos(2 * math.Pi * u)
@@ -128,6 +125,7 @@ var primitives = sync.OnceValue(func() map[string]*Mesh {
 				})
 			}
 		}
+		m.measureRadius()
 		shapes[name] = m
 	}
 	return shapes
@@ -136,3 +134,37 @@ var primitives = sync.OnceValue(func() map[string]*Mesh {
 // Primitive returns a shared unit mesh, or nil for an unknown name.
 // Rings and planes lie in XZ. Cylinders and cones point up.
 func Primitive(name string) *Mesh { return primitives()[name] }
+
+func (m *Mesh) measureRadius() {
+	var sq float64
+	for _, v := range m.vertices {
+		sq = max(sq, v.Position.dot(v.Position))
+	}
+	m.radius = math.Sqrt(sq) * (1 + 1e-9)
+}
+
+func (m *Mesh) sphere(cols, rows int) {
+	m.grid(cols, rows, func(u, v float64) Vertex {
+		s, c := math.Sincos(2 * math.Pi * u)
+		sy, r := math.Sincos(math.Pi * (v - .5))
+		n := Vec{r * c, sy, r * s}
+		return Vertex{n.mul(.5), n, u, v}
+	})
+
+}
+
+var lowSphere = sync.OnceValue(func() *Mesh {
+	m := new(Mesh)
+	m.sphere(12, 8)
+	m.measureRadius()
+	return m
+})
+
+// CoarsePrimitive returns a shared budget alternative with matching axes,
+// UV orientation and silhouette extents. Other meshes have no fallback.
+func (o *Object) CoarsePrimitive() *Mesh {
+	if o.Mesh == Primitive("sphere") {
+		return lowSphere()
+	}
+	return nil
+}

@@ -27,6 +27,8 @@ type Renderer struct {
 	trailCoverage         []uint8   // reused for the visible bounds of one trail
 	shadow                shadowMap
 	vertices              []corner
+	palettes              map[paletteKey]*palette
+	palettePool           []*palette
 }
 
 // ObjectAt returns the index in World.Objects of the nearest mesh surface at
@@ -72,7 +74,7 @@ func (v view) project(a cameraVertex) sample {
 }
 
 func (w *World) view(width, height int, t float64) view {
-	c := w.Camera.At(t)
+	c := w.CameraAt(t)
 	f := c.Target.sub(c.Eye).unit()
 	right := f.cross(Vec{Y: 1}).unit()
 	if right.dot(right) < .5 {
@@ -130,31 +132,58 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 	r.depth = slices.Grow(r.depth[:0], width*height)[:width*height]
 	clear(r.depth)
 	v := w.view(width, height, seconds)
+	// The frustum side-plane normals have lengths lx and ly. Test the
+	// entire mesh before touching vertex data on camera-only frames.
+	tx, ty := v.cx/v.focal, v.cy/v.focal
+	lx, ly := math.Sqrt(1+tx*tx), math.Sqrt(1+ty*ty)
+	cast := false
 	if w.ShadowSpan > 0 {
 		r.illumination = slices.Grow(r.illumination[:0], width*height)[:width*height]
-		r.shadow.begin(v.target, v.sun, w.ShadowSpan)
+		cast = r.shadow.prepare(w, seconds, v.sun, r.CutX)
 	} else {
 		r.illumination = r.illumination[:0]
+		// Release references to the previous scene's meshes.
+		clear(r.shadow.casters)
+		r.shadow.casters = r.shadow.casters[:0]
+		r.shadow.depth = r.shadow.depth[:0]
 	}
 	for i := range w.Objects {
 		r.currentID = i + 1
 		o := &w.Objects[i]
-		if o.Mesh == nil || o.hidden(seconds) {
-			continue
+		var at Vec
+		var rot basis
+		if w.ShadowSpan > 0 {
+			p := &r.shadow.casters[i]
+			if p.mesh == nil {
+				continue
+			}
+			at, rot = p.at, p.rot
+		} else {
+			if o.Mesh == nil || o.hidden(seconds) {
+				continue
+			}
+			at, rot = o.pose(seconds, w.Gravity)
 		}
-		at, rot := o.pose(seconds, w.Gravity)
 		scale := o.scaleAt(seconds)
+		// Offscreen objects can still cast visible shadows.
+		if !cast && o.Mesh.radius > 0 {
+			pos := v.cameraPoint(at)
+			radius := o.Mesh.radius*max(scale.X, scale.Y, scale.Z) + 1e-8
+			if pos.Z+radius < near || math.Abs(pos.X) > pos.Z*tx+radius*lx || math.Abs(pos.Y) > pos.Z*ty+radius*ly {
+				continue
+			}
+		}
 		m := basis{rot.x.mul(scale.X), rot.y.mul(scale.Y), rot.z.mul(scale.Z)}
 		// Inverse transpose preserves normals under non-uniform scale.
 		normal := basis{rot.x.mul(1 / scale.X), rot.y.mul(1 / scale.Y), rot.z.mul(1 / scale.Z)}
 		mesh := o.Mesh
 		r.vertices = slices.Grow(r.vertices[:0], len(mesh.vertices))[:len(mesh.vertices)]
-		if w.ShadowSpan > 0 {
+		if cast {
 			r.shadow.vertices = slices.Grow(r.shadow.vertices[:0], len(mesh.vertices))[:len(mesh.vertices)]
 		}
 		for j, a := range mesh.vertices {
 			worldPos := m.apply(a.Position).add(at)
-			if w.ShadowSpan > 0 {
+			if cast {
 				r.shadow.vertices[j] = r.shadow.project(worldPos)
 			}
 			src := cameraVertex{v.cameraPoint(worldPos), (normal.apply(a.Normal).unit().dot(v.sun) + 1) * .5, a.U, a.V}
@@ -165,7 +194,8 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 			r.vertices[j] = pt
 		}
 		col := o.colorAt(seconds)
-		paint := material(w.Style, o.Texture, col)
+		paint := r.palette(w.Style, col)
+		paint.texture = o.Texture
 		paint.imageMap.img, paint.imageMap.s, paint.imageMap.t, paint.imageMap.tint = o.BaseColorTexture, o.WrapS, o.WrapT, col
 		paint.imageMap.minNearest, paint.imageMap.magNearest = o.MinNearest, o.MagNearest
 		for _, f := range mesh.faces {
@@ -174,16 +204,17 @@ func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
 				x := *cutX
 				if a.worldX > x || b.worldX > x || c.worldX > x {
 					if a.worldX <= x || b.worldX <= x || c.worldX <= x {
-						r.cutTriangle(dst, &paint, v, f, x, w.ShadowSpan > 0)
+						r.cutTriangle(dst, paint, v, f, x, cast)
 					}
 					continue
 				}
 			}
-			if w.ShadowSpan > 0 {
+			if cast {
 				r.shadow.cast(f)
 			}
-			r.drawFace(dst, &paint, v, a, b, c)
+			r.drawFace(dst, paint, v, a, b, c)
 		}
+		paint.imageMap.img = nil
 	}
 	if w.ShadowSpan > 0 {
 		r.shadow.shade(dst, v, r.depth, r.illumination)
@@ -282,8 +313,31 @@ type palette struct {
 	colors   [2][128]color.RGBA
 }
 
-func material(style Style, texture Texture, base color.RGBA) palette {
-	p := palette{texture: texture}
+type paletteKey struct {
+	style Style
+	color color.RGBA
+}
+
+// Share the light tables across repeated materials. Texture bindings are
+// installed by Draw for each object and released before the next lookup.
+func (r *Renderer) palette(style Style, base color.RGBA) *palette {
+	key := paletteKey{style, base}
+	if p := r.palettes[key]; p != nil {
+		return p
+	}
+	if r.palettes == nil {
+		r.palettes = make(map[paletteKey]*palette)
+	}
+	// Bound retained memory even for scenes with animated colours.
+	if len(r.palettes) >= 256 {
+		clear(r.palettes)
+	}
+	i := len(r.palettes)
+	if len(r.palettePool) == i {
+		r.palettePool = append(r.palettePool, new(palette))
+	}
+	p := r.palettePool[i]
+	r.palettes[key] = p
 	for variant := range p.colors {
 		for i := range p.colors[variant] {
 			t := float64(i) / 127
@@ -343,7 +397,19 @@ func (r *Renderer) triangle(dst *image.RGBA, paint *palette, a, b, c sample) {
 	}
 	for y := y0; y <= y1; y++ {
 		u, v := rowU, rowV
-		for x := x0; x <= x1; x++ {
+		start, end := x0, x1
+		if x1-x0 >= 64 {
+			lo, hi := rowSpan(rowU, rowV, ux, vx, x1-x0)
+			start, end = x0+lo, x0+hi
+			// Preserve the exact rounding of the original edge walk.
+			if start <= end {
+				for x := x0; x < start; x++ {
+					u += ux
+					v += vx
+				}
+			}
+		}
+		for x := start; x <= end; x++ {
 			if u >= -1e-10 && v >= -1e-10 && u+v <= 1+1e-10 {
 				q := a.q + u*(b.q-a.q) + v*(c.q-a.q)
 				zi := y*width + x
@@ -406,4 +472,30 @@ func (r *Renderer) ink(dst *image.RGBA) {
 			}
 		}
 	}
+}
+
+// rowSpan trims long scanlines against the three barycentric half-planes.
+// Each edge is affine. Pad by a conservative bound on n floating-point
+// additions (including cancellation in 1-u-v) plus the coverage tolerance.
+// The inner loop still makes the final coverage decision at each pixel.
+func rowSpan(u, v, du, dv float64, n int) (int, int) {
+	width := float64(n)
+	pad := 1e-10 + 1e-15*width*(1+math.Abs(u)+math.Abs(v)+width*(math.Abs(du)+math.Abs(dv)))
+	lo, hi := 0, n
+	clip := func(start, step float64) {
+		end := start + width*step
+		if start < -pad {
+			if end < -pad {
+				hi = -1
+				return
+			}
+			lo = max(lo, int((-pad-start)/step)-1)
+		} else if end < -pad {
+			hi = min(hi, int((-pad-start)/step)+1)
+		}
+	}
+	clip(u, du)
+	clip(v, dv)
+	clip(1-u-v, -du-dv)
+	return lo, hi
 }

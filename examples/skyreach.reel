@@ -1,0 +1,70 @@
+video "Skyreach Isles"
+scene skyreach
+  world game=expedition seed=29 speed=8 jump=2.1 drive=23 gravity=16 glide=2.6
+    asset cloud-pilot id=pilot role=player at=0,0,7 tint=#F05B7F
+    asset sports-car id=coral-runner role=car at=-4,0,7 tint=#FF6B42
+    asset rally-car id=blue-comet role=car at=4,0,7 tint=#328CFF
+    asset finish-arch id=home-gate role=finish at=0,0,-8 tint=#FFD24A
+
+    # North: the Skyglass Observatory, a bright ruin with a clear approach.
+    asset stone-arch id=observatory-gate at=0,0,-67 tint=#E7D5A5
+    asset mossy-column id=observatory-pillar-west at=-5,0,-64 tint=#79B99A
+    asset mossy-column id=observatory-pillar-east at=5,0,-64 tint=#79B99A
+    asset rune-obelisk id=observatory-rune at=0,0,-61 tint=#6DE4E0
+    asset crystal-cluster id=observatory-crystal at=-3,0,-70 tint=#86E9FF
+    asset collectible-star id=skyglass-star at=0,0,-59 tint=#59DFF5
+
+    # South: a welcoming cloud village and its little lantern square.
+    asset village-healer id=village-guide role=solid at=0,0,62 tint=#FFAC52
+    asset canvas-tent id=village-home at=-5,0,65 tint=#F56F8C
+    asset canvas-tent id=village-market at=5,0,65 tint=#42B9A4
+    asset picket-fence id=village-fence at=-5,0,58 tint=#EAD2A5
+    asset path-lantern id=village-lamp at=5,0,58 tint=#FFE383
+    asset collectible-star id=lantern-square-star at=0,0,55 tint=#FFD25A
+
+    # West: a ferny lantern grove around an old stone crossing.
+    asset stone-arch id=grove-arch at=-65,0,-3 tint=#B4C89B
+    asset ancient-bridge id=grove-bridge at=-60,0,-3 tint=#A99072
+    asset cedar-tree id=grove-cedar at=-69,0,3 tint=#38896D
+    asset fern id=grove-fern at=-56,0,2 tint=#60C982
+    asset fairy-lantern id=grove-lantern at=-64,0,5 tint=#FFE587
+    asset collectible-star id=fern-grove-star at=-54,0,-6 tint=#8CEB9C
+
+    # East: a crystal shrine tucked between carved standing stones.
+    asset shrine-stone id=crystal-shrine at=61,0,-1 tint=#D3B790
+    asset rune-obelisk id=shrine-obelisk at=65,0,-4 tint=#71E2D8
+    asset crystal-cluster id=shrine-crystal-a at=57,0,-5 tint=#8AB7FF
+    asset crystal-cluster id=shrine-crystal-b at=67,0,3 tint=#CF8AFF
+    asset wild-grass id=shrine-grass at=57,0,3 tint=#76C96A
+    asset collectible-star id=prism-shrine-star at=55,0,-1 tint=#A98CFF
+
+    # Northwest: a quiet cloud lookout with a high, easy stair approach.
+    asset stone-stairs id=cloud-lookout-stairs at=-45,0,-47 tint=#E8D0A6
+    asset stone-arch id=cloud-lookout at=-43,0,-52 tint=#D7C49F
+    asset signal-flag id=lookout-flag at=-40,0,-49 tint=#FF796B
+    asset wildflower-clump id=lookout-flowers at=-49,0,-52 tint=#FF9DB8
+    asset collectible-star id=cloud-lookout-star at=-38,0,-45 tint=#FFE16E
+
+    # Northeast: a breezy airship mooring above a flowered landing.
+    asset airship id=windhaven-airship at=45,0,-48 tint=#FFB34F
+    asset path-lantern id=windhaven-lantern at=40,0,-44 tint=#FFE388
+    asset wildflower-clump id=windhaven-flowers at=50,0,-44 tint=#F48FC1
+    asset trail-sign id=windhaven-sign at=42,0,-53 tint=#70C9FF
+    asset collectible-star id=windhaven-star at=38,0,-48 tint=#FFCF78
+
+    # Southwest: a storybook camp beside an ancient bridge and campfire.
+    asset ancient-bridge id=ember-bridge at=-46,0,43 tint=#9E8066
+    asset canvas-tent id=ember-camp at=-42,0,48 tint=#FF7761
+    asset campfire id=ember-fire at=-50,0,48 tint=#FF9A44
+    asset camping-lantern id=ember-lantern at=-39,0,42 tint=#FFE27A
+    asset boulder id=ember-stone at=-51,0,41 tint=#8E9DA8
+    asset collectible-star id=ember-camp-star at=-38,0,48 tint=#FFC052
+
+    # Southeast: a sunlit orchard terrace of flowers, benches and trees.
+    asset orchard-tree id=sun-orchard-one at=42,0,45 tint=#54B77A
+    asset orchard-tree id=sun-orchard-two at=49,0,48 tint=#83C95D
+    asset park-bench id=sun-orchard-bench at=43,0,51 tint=#B47A53
+    asset sunflower id=sun-orchard-flower at=52,0,42 tint=#FFCF42
+    asset picnic-table id=sun-orchard-table at=38,0,43 tint=#D49A59
+    asset collectible-star id=golden-orchard-star at=37,0,53 tint=#FFD34F
+    asset motorcycle id=sun-bike role=car at=-7,0,11 tint=#FFBD28

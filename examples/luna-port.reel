@@ -1,0 +1,9 @@
+video "Luna Port"
+scene play
+  world game=island rules=compose seed=17
+    counter coins
+    counter letters
+    board harbor kind=grid map=P.C../.X.F./.C.X./T...G hint="Take both coins, fetch the letter, deliver it at the dock, then reach the flag"
+    when harbor.pickup add=coins:1
+    when harbor.deliver add=letters:1
+    when harbor.goal need=coins:2,letters:1 win=true

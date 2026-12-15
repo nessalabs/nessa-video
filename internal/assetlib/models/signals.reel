@@ -1,0 +1,14 @@
+part signal-flag tint:color=#DA3C42 stripe:color=#FFE58C
+  cylinder at=0,.045,0 scale=.54,.09,.54 color=#20384B
+  cylinder at=0,.137,0 scale=.32,.094,.32 color=#486579
+  beam from=0,.18,0 to=0,3.27,0 radius=.041 sides=16 color=#B8CFD5
+  beam from=0,.18,0 to=0,.46,0 radius=.064 sides=16 color=#29455A
+  sphere at=0,3.31,0 scale=.164,.164,.164 color=#F5B145
+  pattern
+    point 0 3.16 0
+    point 0 2.36 0
+    cylinder scale=.119,.059,.119 color=#EAB45E
+  repeat 16
+    box inspect=cloth-{i} at={index}*.1+.05,2.76,0 scale=.106,.9,.018 color={tint}
+    box inspect=cloth-{i} at={index}*.1+.05,2.46,0 scale=.106,.084,.021 color={stripe}
+    box inspect=cloth-{i} at={index}*.1+.05,3.06,0 scale=.106,.084,.021 color={stripe}

@@ -1,0 +1,3 @@
+video "Castle Common"
+scene play
+  world game=island rules=build seed=29 target=3

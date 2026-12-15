@@ -1,0 +1,10 @@
+video "City Glide Build"
+scene play
+  world game=city moves=jump,glide,dash seed=37 hint="Jump with Space and hold G to glide. Build two huts, then dash with W and X."
+    asset cloud-pilot role=player at=0,0,8
+    counter pass
+    counter huts
+    board build kind=build target=2 cost=pass:1 hint="Place two huts on plots connected to the starting hut."
+    when world.glide add=pass:1 open=build
+    when build.win add=huts:1 open=world
+    when world.dash need=huts:1 win=true

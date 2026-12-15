@@ -1,0 +1,3 @@
+video "Orchard Market"
+scene play
+  world game=island rules=shop seed=29 target=10

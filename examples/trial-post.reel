@@ -1,0 +1,10 @@
+video "Letter Run"
+scene play
+  world game=arena seed=17 moves=jump,dash hint="Dash to open the letter route. Deliver the letter, return here, then jump to finish."
+    asset cloud-pilot role=player at=0,0,8
+    counter pass
+    counter letters
+    board mail kind=grid map=P..../.X.../..F../...T./..... cost=pass:1 hint="Take the letter at F, then deliver it at T."
+    when world.dash add=pass:1 open=mail
+    when mail.deliver add=letters:1 open=world
+    when world.jump need=letters:1 win=true

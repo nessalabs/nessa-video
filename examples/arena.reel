@@ -1,0 +1,15 @@
+video "Prism Run"
+scene arena
+  world game=arena seed=29 speed=6
+    # Override just the settings you want. All six abilities have defaults.
+    ability flight climb=7 bank=.45
+    ability arc height=4.5
+    asset cloud-pilot id=pilot at=0,0,7 tint=#FF7459
+    asset prism-gem role=target id=launch at=0,1,4 tint=#FFE35C
+    asset prism-gem role=target id=west at=-6,1,-2 tint=#46E8FF
+    asset prism-gem role=target id=east at=6,1,-2 tint=#FF73AF
+    asset prism-gem role=target id=center at=0,1,-8 tint=#A1FF68
+    asset prism-gem role=target id=orchid at=-8,2,-11 tint=#C485FF
+    asset prism-gem role=target id=lagoon at=8,1,-11 tint=#3FEED2
+    asset prism-gem role=target id=sun at=-4,5,-14 tint=#FFAF35
+    asset prism-gem role=target id=ice at=4,7,-15 tint=#61CCFF

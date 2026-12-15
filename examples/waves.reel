@@ -1,0 +1,3 @@
+video "Spark Tide"
+scene play
+  world game=island rules=waves seed=29 target=3

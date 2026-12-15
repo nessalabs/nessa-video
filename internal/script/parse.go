@@ -70,15 +70,20 @@ type line struct {
 // Parse parses src into top-level nodes. It always returns as much of the
 // tree as it could, plus every problem it found.
 func Parse(src string) ([]*Node, diag.List) {
+	return ParseAt(src, 1)
+}
+
+// ParseAt parses a top-level block with the original source line numbers.
+func ParseAt(src string, first int) ([]*Node, diag.List) {
 	var diags diag.List
 	var lines []line
 	for i, s := range strings.Split(strings.ReplaceAll(src, "\r\n", "\n"), "\n") {
 		trimmed := strings.TrimLeft(s, " \t")
 		ind := len(s) - len(trimmed)
 		if strings.ContainsRune(s[:ind], '\t') {
-			diags.Errorf(Pos{Line: i + 1, Col: 1}, "indent with spaces", "tab used for indentation")
+			diags.Errorf(Pos{Line: i + first, Col: 1}, "indent with spaces", "tab used for indentation")
 		}
-		lines = append(lines, line{i + 1, ind, strings.TrimRight(trimmed, " \t")})
+		lines = append(lines, line{i + first, ind, strings.TrimRight(trimmed, " \t")})
 	}
 
 	p := &parser{lines: lines}

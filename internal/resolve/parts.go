@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/nessalabs/nessa-video/internal/assetlib"
 	"github.com/nessalabs/nessa-video/internal/script"
 	"github.com/nessalabs/nessa-video/scene3d"
 )
@@ -30,12 +31,20 @@ func (p worldProps) declaredPartName() string {
 	if len(p.Children) == 0 && name != "" {
 		p.r.diags.Errorf(p.Pos, "indent the objects belonging to this part", "empty part %q", name)
 	}
-	p.uniqueProps()
+	seen := map[string]bool{}
 	for _, prop := range p.Props {
+		key, typ, typed := strings.Cut(prop.Key, ":")
+		if seen[key] {
+			p.r.diags.Errorf(prop.Pos, "declare each parameter once", "duplicate part property %q", key)
+		}
+		seen[key] = true
+		if typed && !strings.Contains(" number int color vec3 bool string ", " "+typ+" ") {
+			p.r.diags.Errorf(prop.Pos, "use number, int, color, vec3, bool or string", "unknown part parameter type %q", typ)
+		}
 		switch {
-		case !identifierRE.MatchString(prop.Key):
+		case !identifierRE.MatchString(key):
 			p.r.diags.Errorf(prop.Pos, "use a name such as hullColor or boltCount", "invalid part prop %q", prop.Key)
-		case strings.Contains(" "+placementProps+" ", " "+prop.Key+" "):
+		case strings.Contains(" "+placementProps+" ", " "+key+" "):
 			p.r.diags.Errorf(prop.Pos, "choose a name distinct from instance placement properties", "part prop %q is reserved", prop.Key)
 		case varRe.MatchString(prop.Value):
 			p.r.diags.Errorf(prop.Pos, "give the prop a literal default and forward values on use", "part prop %q needs a literal default", prop.Key)
@@ -71,29 +80,43 @@ type partGeometry struct {
 // Definitions retain their lexical scope. A nested use in an imported part
 // sees the names in its own module, even if the caller defines the same names.
 type worldParts struct {
-	r       *resolver
-	visible map[string]*script.Node
-	local   map[*script.Node]bool
-	cache   map[partVariant]partGeometry
-	active  map[*script.Node]bool
+	wind, gravity  float64
+	anchors        map[string]anchorBounds
+	materials      map[string]*script.Node
+	worldMaterials map[string]*script.Node
+	r              *resolver
+	visible        map[string]*script.Node
+	local          map[*script.Node]bool
+	cache          map[partVariant]partGeometry
+	active         map[*script.Node]bool
+	slots          *slotBindings
 }
 
 // Compile entry declarations and named imports once for all scenes. Private
 // module helpers are reached through their declaring module's own bindings.
 func (r *resolver) checkModuleParts() {
 	r.partObjects = make(map[partVariant]partGeometry)
-	parts := &worldParts{r: r, active: map[*script.Node]bool{}}
+	defaults := scene3d.NewWorld()
+	parts := &worldParts{r: r, wind: defaults.Wind, gravity: defaults.Gravity, active: map[*script.Node]bool{}}
 	for _, name := range slices.Sorted(maps.Keys(r.entry.parts)) {
-		parts.definition(r.entry.parts[name], nil)
+		parts.definition(r.entry.parts[name], nil, nil)
 	}
 }
 
-func (r *resolver) worldParts(world *script.Node) *worldParts {
+func (r *resolver) worldParts(world *script.Node, w *scene3d.World) *worldParts {
 	p := &worldParts{
-		r: r, visible: map[string]*script.Node{}, local: map[*script.Node]bool{},
+		wind: w.Wind, gravity: w.Gravity, r: r, visible: map[string]*script.Node{}, local: map[*script.Node]bool{},
 		cache: map[partVariant]partGeometry{}, active: map[*script.Node]bool{},
 	}
 	maps.Copy(p.visible, r.partScope(world))
+	p.anchors = map[string]anchorBounds{}
+	p.materials = map[string]*script.Node{}
+	p.worldMaterials = p.materials
+	for _, ch := range world.Children {
+		if ch.Kind == "material" {
+			p.declareMaterial(numericNode(ch))
+		}
+	}
 	for _, n := range world.Children {
 		if n.Kind != "part" {
 			continue
@@ -114,25 +137,37 @@ func (r *resolver) worldParts(world *script.Node) *worldParts {
 	// definition rather than waiting for an agent to place its first instance.
 	for _, n := range world.Children {
 		if p.local[n] {
-			p.definition(n, nil)
+			p.definition(n, nil, nil)
 		}
 	}
 	return p
 }
 
-func (p *worldParts) definition(n, call *script.Node) partGeometry {
+func (p *worldParts) definition(n, call *script.Node, caller map[string]*script.Node) partGeometry {
 	// Quote values in declaration order so embedded separators, override order,
 	// and explicitly passing a default cannot produce conflicting cache keys.
 	var signature strings.Builder
+	// A nested motion may inherit wind and gravity even when the enclosing part has no parameters.
+	signature.WriteString(strconv.FormatFloat(p.wind, 'g', -1, 64))
+	signature.WriteByte('/')
+	signature.WriteString(strconv.FormatFloat(p.gravity, 'g', -1, 64))
 	vars := make(map[string]string, len(n.Props))
 	for _, prop := range n.Props {
-		value := prop.Value
+		key, typ, _ := strings.Cut(prop.Key, ":")
+		value, pos := prop.Value, prop.Pos
 		if call != nil {
-			if override, ok := call.Prop(prop.Key); ok {
-				value = override
+			if override, ok := call.Prop(key); ok {
+				value, pos = override, call.Pos
 			}
 		}
-		vars[prop.Key] = value
+		if typ == "number" || typ == "int" || typ == "vec3" {
+			value = arithmetic(value)
+		}
+		if !validParameter(typ, value) {
+			p.r.diags.Errorf(pos, "supply a value of the declared type", "invalid %s parameter %s=%q", typ, key, value)
+			return partGeometry{}
+		}
+		vars[key] = value
 		signature.WriteString(strconv.Quote(value))
 	}
 	key := partVariant{n, signature.String()}
@@ -140,13 +175,37 @@ func (p *worldParts) definition(n, call *script.Node) partGeometry {
 	if !p.local[n] {
 		scope, cache = p.r.partScope(n), p.r.partObjects
 	}
-	if objects, ok := cache[key]; ok {
-		return objects
+	slots := p.bindSlots(n, call, caller)
+	// Slot overrides have their own lexical scope and contents. The ordinary
+	// part cache is keyed only by declared parameters. Never reuse it across fills.
+	custom := slots != nil && slots.custom
+	var save func(partGeometry)
+	if !custom {
+		if objects, ok := cache[key]; ok {
+			return objects
+		}
+		old, reuse, store := p.sessionPart(key)
+		save = store
+		if reuse {
+			cache[key] = old
+			return old
+		}
 	}
 	p.active[n] = true
-	geometry := p.children(n, scope, vars)
+	local := *p
+	local.slots = slots
+	local.materials = nil
+	if p.local[n] {
+		local.materials = p.worldMaterials
+	}
+	geometry := local.children(n, scope, vars)
 	delete(p.active, n)
-	cache[key] = geometry
+	if save != nil {
+		save(geometry)
+	}
+	if !custom {
+		cache[key] = geometry
+	}
 	return geometry
 }
 
@@ -157,6 +216,10 @@ func (p *worldParts) bindPartBody(n *script.Node, vars map[string]string) *scrip
 		return n
 	}
 	copy := subst(n, vars, &p.r.diags, false)
+	if n.Kind == "repeat" {
+		vars = maps.Clone(vars)
+		vars["i"], vars["index"] = "{i}", "{index}"
+	}
 	copy.Children = make([]*script.Node, len(n.Children))
 	for i, ch := range n.Children {
 		copy.Children[i] = p.bindPartBody(ch, vars)
@@ -165,9 +228,61 @@ func (p *worldParts) bindPartBody(n *script.Node, vars map[string]string) *scrip
 }
 
 func (p *worldParts) inScope(ch *script.Node, scope map[string]*script.Node) partGeometry {
+	ch = numericNode(ch)
+	if ch.Kind == "material" {
+		p.declareMaterial(ch)
+		return partGeometry{}
+	}
+	if ch.Kind == "anchor" {
+		p.declareAnchor(ch)
+		return partGeometry{}
+	}
+	return p.position(ch, scope)
+}
+
+func (p *worldParts) geometry(ch *script.Node, scope map[string]*script.Node) partGeometry {
+	if g, ok := p.assembly(ch, scope); ok {
+		return g
+	}
+	if g, ok := p.carving(ch, scope); ok {
+		return g
+	}
+	if g, ok := p.architecture(ch, scope); ok {
+		return g
+	}
+	if g, ok := p.modelGeometry(ch, scope); ok {
+		return g
+	}
 	switch ch.Kind {
+	case "asset":
+		name := (worldProps{ch, p.r}).partName()
+		if name == "" {
+			return partGeometry{}
+		}
+		path, err := assetlib.Path(name)
+		if err != nil {
+			p.r.diags.Errorf(ch.Pos, "run reel assets for available names", "%v", err)
+			return partGeometry{}
+		}
+		mod := p.r.readModule(ch, path, nil)
+		if mod == nil {
+			return partGeometry{}
+		}
+		return p.use(ch, mod.parts, scope)
+	case "motion":
+		return p.motion(ch, scope)
+	case "terrain":
+		return p.terrain(ch, scope)
+	case "repeat":
+		return p.repeat(ch, scope)
 	case "use":
-		return p.use(ch, scope)
+		return p.use(ch, scope, scope)
+	case "stack":
+		return p.stack(ch)
+	case "stairs":
+		return p.stairs(ch)
+	case "grid":
+		return p.grid(ch, scope)
 	case "radial":
 		return p.radial(ch, scope)
 	case "part", "camera", "cut":
@@ -180,23 +295,35 @@ func (p *worldParts) inScope(ch *script.Node, scope map[string]*script.Node) par
 
 func (g partGeometry) node(ch *script.Node) scene3d.LayoutNode {
 	name, kind := ch.Kind, ch.Kind
-	if ch.Kind == "use" {
+	if ch.Kind == "use" || ch.Kind == "asset" {
 		name, kind = ch.Args[0].Text, "part"
 	}
 	label := name
 	if inspect, ok := ch.Prop("inspect"); ok && inspect != "" {
 		label = inspect
 	}
-	return scene3d.LayoutNode{Name: name, Kind: kind, Label: label, ObjectCount: len(g.objects), Children: g.children}
+	return scene3d.LayoutNode{SourceLine: ch.Pos.Line, Name: name, Kind: kind, Label: label, ObjectCount: len(g.objects), Children: g.children}
 }
 
 func (p *worldParts) children(n *script.Node, scope map[string]*script.Node, vars map[string]string) partGeometry {
+	local := *p
+	local.anchors = make(map[string]anchorBounds)
+	local.materials = make(map[string]*script.Node)
+	maps.Copy(local.materials, p.materials)
+	if n.Kind != "part" {
+		maps.Copy(local.anchors, p.anchors)
+	}
 	var g partGeometry
 	for _, child := range n.Children {
 		if vars != nil {
 			child = p.bindPartBody(child, vars)
 		}
-		childGeometry := p.inScope(child, scope)
+		var childGeometry partGeometry
+		if child.Kind == "socket" && n.Kind == "part" {
+			childGeometry = local.socket(numericNode(child), scope)
+		} else {
+			childGeometry = local.inScope(child, scope)
+		}
 		if len(childGeometry.objects) != 0 {
 			g.objects = append(g.objects, childGeometry.objects...)
 			g.children = append(g.children, childGeometry.node(child))
@@ -229,6 +356,9 @@ func (p worldProps) withPoses(placement *scene3d.Placement) *scene3d.Placement {
 	}
 	keys := make([]scene3d.PoseKey, 0, len(p.Children))
 	for _, child := range p.Children {
+		if child.Kind == "slot" {
+			continue
+		}
 		if child.Kind != "pose" {
 			p.r.diags.Errorf(child.Pos, "indent pose keys, for example pose 1s at=0,1,0", "unexpected child of use: %s", child.Kind)
 			return nil
@@ -284,6 +414,9 @@ func (p worldProps) withPoses(placement *scene3d.Placement) *scene3d.Placement {
 			Hop:     key.number("hop", 0, -100, 100),
 			Hidden:  key.flag("hidden"),
 		})
+	}
+	if len(keys) == 0 {
+		return placement
 	}
 	result, err := placement.WithPoses(keys)
 	if err != nil {
@@ -357,7 +490,7 @@ func (p worldProps) flag(key string) bool {
 	return s == "true"
 }
 
-func (p *worldParts) use(ch *script.Node, scope map[string]*script.Node) partGeometry {
+func (p *worldParts) use(ch *script.Node, scope, caller map[string]*script.Node) partGeometry {
 	props := worldProps{ch, p.r}
 	name := props.partName()
 	props.uniqueProps()
@@ -421,14 +554,15 @@ func (p *worldParts) use(ch *script.Node, scope map[string]*script.Node) partGeo
 	}
 	allowed := placementProps
 	for _, param := range def.Props {
-		allowed += " " + param.Key
+		key, _, _ := strings.Cut(param.Key, ":")
+		allowed += " " + key
 	}
 	props.propertyKeys(allowed)
 	if p.active[def] {
 		p.r.diags.Errorf(ch.Pos, "remove a use that refers back to an enclosing part", "cyclic use of part %q", name)
 		return partGeometry{}
 	}
-	children := p.definition(def, ch)
+	children := p.definition(def, ch, caller)
 	if !p.reserve(ch, 1, len(children.objects)) {
 		return partGeometry{}
 	}

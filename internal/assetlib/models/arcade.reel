@@ -1,0 +1,533 @@
+part ace-card tint:color=#E52949
+  box at=0,.075,0 size=.105,.15,.003 bevel=.0012 segments=1 color=#FFF2D7
+  box at=0,.075,-.00165 size=.098,.143,.00068 bevel=.0003 segments=1 color={tint}
+  box at=0,.075,-.0021 size=.089,.132,.00041 bevel=.00015 segments=1 color=#FFF2D7
+  box at=0,.075,-.0024 size=.082,.125,.00031 bevel=.00013 segments=1 color={tint}
+  box at=0,.049,-.00262 size=.033,.033,.00024 bevel=.00011 segments=1 rotate=0,0,45 color=#F9BD51
+  box at=0,.049,-.00279 size=.019,.019,.00021 bevel=9e-05 segments=1 rotate=0,0,45 color=#25273C
+  box at=-.046,.075,.00162 scale=.0013,.087,.00049 color=#F9BD51
+  box at=0,.007,.00162 scale=.047,.0013,.00049 color=#F9BD51
+  beam from=.045,.02,.00179 to=.04,.008,.00179 radius=.00117 sides=8 color={tint}
+  beam from=.04,.008,.00192 to=.035,.02,.00192 radius=.00117 sides=8 color={tint}
+  beam from=.043,.015,.00205 to=.037,.015,.00205 radius=.00117 sides=8 color={tint}
+  box at=0,.101,-.00262 size=.033,.033,.00024 bevel=.00011 segments=1 rotate=0,0,45 color=#F9BD51
+  box at=0,.101,-.00279 size=.019,.019,.00021 bevel=9e-05 segments=1 rotate=0,0,45 color=#25273C
+  box at=.046,.075,.00162 scale=.0013,.087,.00049 color=#F9BD51
+  box at=0,.143,.00162 scale=.047,.0013,.00049 color=#F9BD51
+  beam from=-.045,.13,.00179 to=-.04,.142,.00179 radius=.00117 sides=8 color={tint}
+  beam from=-.04,.142,.00192 to=-.035,.13,.00192 radius=.00117 sides=8 color={tint}
+  beam from=-.043,.135,.00205 to=-.037,.135,.00205 radius=.00117 sides=8 color={tint}
+  extrude at=0,.072,.00185 depth=.00112 color={tint}
+    point 0 -.029
+    point .031 .004
+    point .031 .016
+    point .023 .024
+    point .011 .024
+    point 0 .013
+    point -.011 .024
+    point -.023 .024
+    point -.031 .016
+    point -.031 .004
+  box at=-.016,.09,.00251 size=.011,.0034,.00057 bevel=.00021 segments=1 color=#FFD8C7
+  extrude at=-.039,.121,.00192 depth=.00094 color={tint}
+    point 0 -.004
+    point -.004 0
+    point -.004 .002
+    point -.003 .003
+    point -.001 .003
+    point 0 .002
+    point .001 .003
+    point .003 .003
+    point .004 .002
+    point .004 0
+  extrude at=.039,.029,.00192 depth=.00094 color={tint}
+    point 0 .004
+    point .004 0
+    point .004 -.002
+    point .003 -.003
+    point .001 -.003
+    point 0 -.002
+    point -.001 -.003
+    point -.003 -.003
+    point -.004 -.002
+    point -.004 0
+
+part king-card tint:color=#2740A5
+  box at=0,.075,0 size=.105,.15,.003 bevel=.0012 segments=1 color=#FFF2D7
+  box at=0,.075,-.00165 size=.098,.143,.00068 bevel=.0003 segments=1 color={tint}
+  box at=0,.075,-.0021 size=.089,.132,.00041 bevel=.00015 segments=1 color=#FFF2D7
+  box at=0,.075,-.0024 size=.082,.125,.00031 bevel=.00013 segments=1 color={tint}
+  box at=0,.049,-.00262 size=.033,.033,.00024 bevel=.00011 segments=1 rotate=0,0,45 color=#F9BD51
+  box at=0,.049,-.00279 size=.019,.019,.00021 bevel=9e-05 segments=1 rotate=0,0,45 color=#25273C
+  box at=-.046,.075,.00162 scale=.0013,.087,.00049 color=#F9BD51
+  box at=0,.007,.00162 scale=.047,.0013,.00049 color=#F9BD51
+  beam from=.044,.02,.00179 to=.044,.008,.00179 radius=.00117 sides=8 color={tint}
+  beam from=.044,.014,.00192 to=.036,.008,.00192 radius=.00117 sides=8 color={tint}
+  beam from=.044,.014,.00205 to=.036,.02,.00205 radius=.00117 sides=8 color={tint}
+  box at=0,.101,-.00262 size=.033,.033,.00024 bevel=.00011 segments=1 rotate=0,0,45 color=#F9BD51
+  box at=0,.101,-.00279 size=.019,.019,.00021 bevel=9e-05 segments=1 rotate=0,0,45 color=#25273C
+  box at=.046,.075,.00162 scale=.0013,.087,.00049 color=#F9BD51
+  box at=0,.143,.00162 scale=.047,.0013,.00049 color=#F9BD51
+  beam from=-.044,.13,.00179 to=-.044,.142,.00179 radius=.00117 sides=8 color={tint}
+  beam from=-.044,.136,.00192 to=-.036,.142,.00192 radius=.00117 sides=8 color={tint}
+  beam from=-.044,.136,.00205 to=-.036,.13,.00205 radius=.00117 sides=8 color={tint}
+  box at=0,.071,.00177 size=.042,.042,.00091 bevel=.00028 segments=1 rotate=0,0,45 color={tint}
+  box at=0,.071,.00226 size=.028,.028,.00039 bevel=.00015 segments=1 rotate=0,0,45 color=#FFF2D7
+  extrude at=0,.078,.00243 depth=.00104 color=#F9BD51
+    point -.022 -.014
+    point -.031 .018
+    point -.014 .004
+    point 0 .028
+    point .014 .004
+    point .031 .018
+    point .022 -.014
+  box at=0,.076,.00303 size=.011,.011,.00053 bevel=.00017 segments=1 rotate=0,0,45 color=#D94361
+  box at=0,.06,.0024 size=.045,.004,.0012 bevel=.00024 segments=1 color={tint}
+  box at=-.039,.121,.00192 size=.0064,.0064,.00094 bevel=.0003 segments=1 rotate=0,0,45 color={tint}
+  box at=.039,.029,.00192 size=.0064,.0064,.00094 bevel=.0003 segments=1 rotate=0,0,45 color={tint}
+
+part joker-card tint:color=#7D35AE
+  box at=0,.075,0 size=.105,.15,.003 bevel=.0012 segments=1 color=#FFF2D7
+  box at=0,.075,-.00165 size=.098,.143,.00068 bevel=.0003 segments=1 color={tint}
+  box at=0,.075,-.0021 size=.089,.132,.00041 bevel=.00015 segments=1 color=#FFF2D7
+  box at=0,.075,-.0024 size=.082,.125,.00031 bevel=.00013 segments=1 color={tint}
+  box at=0,.049,-.00262 size=.033,.033,.00024 bevel=.00011 segments=1 rotate=0,0,45 color=#F9BD51
+  box at=0,.049,-.00279 size=.019,.019,.00021 bevel=9e-05 segments=1 rotate=0,0,45 color=#25273C
+  box at=-.046,.075,.00162 scale=.0013,.087,.00049 color=#F9BD51
+  box at=0,.007,.00162 scale=.047,.0013,.00049 color=#F9BD51
+  beam from=.044,.008,.00179 to=.035,.008,.00179 radius=.00117 sides=8 color={tint}
+  beam from=.038,.008,.00192 to=.038,.018,.00192 radius=.00117 sides=8 color={tint}
+  beam from=.038,.018,.00205 to=.041,.02,.00205 radius=.00117 sides=8 color={tint}
+  beam from=.041,.02,.00218 to=.045,.017,.00218 radius=.00117 sides=8 color={tint}
+  box at=0,.101,-.00262 size=.033,.033,.00024 bevel=.00011 segments=1 rotate=0,0,45 color=#F9BD51
+  box at=0,.101,-.00279 size=.019,.019,.00021 bevel=9e-05 segments=1 rotate=0,0,45 color=#25273C
+  box at=.046,.075,.00162 scale=.0013,.087,.00049 color=#F9BD51
+  box at=0,.143,.00162 scale=.047,.0013,.00049 color=#F9BD51
+  beam from=-.044,.142,.00179 to=-.035,.142,.00179 radius=.00117 sides=8 color={tint}
+  beam from=-.038,.142,.00192 to=-.038,.132,.00192 radius=.00117 sides=8 color={tint}
+  beam from=-.038,.132,.00205 to=-.041,.13,.00205 radius=.00117 sides=8 color={tint}
+  beam from=-.041,.13,.00218 to=-.045,.133,.00218 radius=.00117 sides=8 color={tint}
+  cylinder at=0,.065,.00179 scale=.043,.001,.043 rotate=90,0,0 color={tint}
+  cylinder at=0,.065,.0023 scale=.036,.00049,.036 rotate=90,0,0 color=#FFF0CC
+  cylinder at=-.008,.068,.00255 scale=.005,.00036,.005 rotate=90,0,0 color=#25273C
+  beam from=0,.056,.00256 to=-.006,.058,.00256 radius=.00105 sides=8 color=#D94361
+  extrude at=0,.076,.0028 depth=.00095 color={tint}
+    point 0 0
+    point -.022 0
+    point -.031 .007
+    point -.038 .005
+    point -.027 .019
+    point -.012 .017
+  cylinder at=-.037,.081,.0031 scale=.008,.00109,.008 rotate=90,0,0 color=#F9BD51
+  cylinder at=.008,.068,.00255 scale=.005,.00036,.005 rotate=90,0,0 color=#25273C
+  beam from=0,.056,.00256 to=.006,.058,.00256 radius=.00105 sides=8 color=#D94361
+  extrude at=0,.076,.0028 depth=.00095 color={tint}
+    point 0 0
+    point .022 0
+    point .031 .007
+    point .038 .005
+    point .027 .019
+    point .012 .017
+  cylinder at=.037,.081,.0031 scale=.008,.00109,.008 rotate=90,0,0 color=#F9BD51
+  extrude at=0,.075,.0033 depth=.00088 color=#D94361
+    point -.011 0
+    point -.006 .024
+    point .008 .033
+    point .018 .029
+    point .007 .025
+    point .011 0
+  cylinder at=.018,.104,.0036 scale=.008,.00094,.008 rotate=90,0,0 color=#F9BD51
+  box at=0,.076,.0038 size=.044,.004,.00093 bevel=.00027 segments=1 color=#F9BD51
+  cylinder at=0,.063,.003 scale=.006,.0012,.006 rotate=90,0,0 color=#D94361
+
+part card-deck tint:color=#3071AE
+  grid rows=6 row=0,.005,0
+    box at=0,.002,0 size=.105,.004,.15 bevel=.001 segments=1 color=#FFF2D7
+    box at=0,.0045,0 scale=.103,.001,.148 color={tint}
+  box at=0,.0303,0 size=.105,.0013,.15 bevel=.00055 segments=1 color=#FFF2D7
+  box at=0,.031,0 size=.098,.00045,.143 bevel=.00018 segments=1 color={tint}
+  box at=0,.0313,0 size=.087,.00041,.131 bevel=.00016 segments=1 color=#F9BD51
+  box at=0,.0316,0 size=.082,.00041,.126 bevel=.00015 segments=1 color={tint}
+  box at=0,.0319,-.027 size=.034,.00041,.034 bevel=.00013 segments=1 rotate=0,45,0 color=#FFF2D7
+  box at=0,.0322,-.027 size=.022,.00041,.022 bevel=.00013 segments=1 rotate=0,45,0 color=#F9BD51
+  box at=0,.0319,.027 size=.034,.00041,.034 bevel=.00013 segments=1 rotate=0,45,0 color=#FFF2D7
+  box at=0,.0322,.027 size=.022,.00041,.022 bevel=.00013 segments=1 rotate=0,45,0 color=#F9BD51
+
+part six-sided-die tint:color=#EE514E
+  box at=0,.055,0 size=.11,.109,.11 bevel=.014 segments=3 color={tint}
+  cylinder at=0,.055,.05535 scale=.016,.0013,.016 rotate=90,0,0 color=#FFF2D7
+  cylinder at=.05535,.083,-.028 scale=.016,.0013,.016 rotate=0,0,90 color=#FFF2D7
+  cylinder at=.05535,.027,.028 scale=.016,.0013,.016 rotate=0,0,90 color=#FFF2D7
+  cylinder at=-.028,.1097,-.028 scale=.016,.0006,.016 color=#FFF2D7
+  cylinder at=0,.1097,0 scale=.016,.0006,.016 color=#FFF2D7
+  cylinder at=.028,.1097,.028 scale=.016,.0006,.016 color=#FFF2D7
+  cylinder at=-.028,.0003,-.028 scale=.016,.0006,.016 color=#FFF2D7
+  cylinder at=.028,.0003,.028 scale=.016,.0006,.016 color=#FFF2D7
+  cylinder at=-.028,.0003,.028 scale=.016,.0006,.016 color=#FFF2D7
+  cylinder at=.028,.0003,-.028 scale=.016,.0006,.016 color=#FFF2D7
+  cylinder at=-.05535,.027,-.028 scale=.016,.0013,.016 rotate=0,0,90 color=#FFF2D7
+  cylinder at=-.05535,.083,.028 scale=.016,.0013,.016 rotate=0,0,90 color=#FFF2D7
+  cylinder at=-.05535,.083,-.028 scale=.016,.0013,.016 rotate=0,0,90 color=#FFF2D7
+  cylinder at=-.05535,.027,.028 scale=.016,.0013,.016 rotate=0,0,90 color=#FFF2D7
+  cylinder at=-.05535,.055,0 scale=.016,.0013,.016 rotate=0,0,90 color=#FFF2D7
+  cylinder at=-.028,.027,-.05535 scale=.016,.0013,.016 rotate=90,0,0 color=#FFF2D7
+  cylinder at=-.028,.055,-.05535 scale=.016,.0013,.016 rotate=90,0,0 color=#FFF2D7
+  cylinder at=-.028,.083,-.05535 scale=.016,.0013,.016 rotate=90,0,0 color=#FFF2D7
+  cylinder at=.028,.027,-.05535 scale=.016,.0013,.016 rotate=90,0,0 color=#FFF2D7
+  cylinder at=.028,.055,-.05535 scale=.016,.0013,.016 rotate=90,0,0 color=#FFF2D7
+  cylinder at=.028,.083,-.05535 scale=.016,.0013,.016 rotate=90,0,0 color=#FFF2D7
+
+part gamepad tint:color=#6151AD
+  box at=0,0.07653550,0 size=.211,.09,.051 bevel=.022 segments=3 color={tint}
+  box at=-.088,0.04953550,0 size=.06,.098,.055 bevel=.024 segments=3 rotate=0,0,-20 color={tint}
+  box at=-.073,0.11953550,-.004 size=.052,.022,.039 bevel=.008 segments=1 color=#232639
+  cylinder at=-.039,0.06053550,.026 scale=.042,.014,.042 rotate=90,0,0 color=#25273C
+  cylinder at=-.039,0.06053550,.034 scale=.032,.009,.032 rotate=90,0,0 color=#596685
+  box at=.088,0.04953550,0 size=.06,.098,.055 bevel=.024 segments=3 rotate=0,0,20 color={tint}
+  box at=.073,0.11953550,-.004 size=.052,.022,.039 bevel=.008 segments=1 color=#232639
+  cylinder at=.039,0.06053550,.026 scale=.042,.014,.042 rotate=90,0,0 color=#25273C
+  cylinder at=.039,0.06053550,.034 scale=.032,.009,.032 rotate=90,0,0 color=#596685
+  box at=-.012,0.10053550,.026 size=.016,.006,.005 bevel=.002 segments=1 color=#232639
+  box at=.012,0.10053550,.026 size=.016,.006,.005 bevel=.002 segments=1 color=#232639
+  box at=-.073,0.08753550,.029 size=.047,.014,.009 bevel=.001 segments=1 color=#25273C
+  box at=-.073,0.08753550,.03 size=.014,.047,.009 bevel=.001 segments=1 color=#25273C
+  cylinder at=.055,0.08753550,.03 scale=.014,.011,.014 rotate=90,0,0 color=#66A8EB
+  cylinder at=.072,0.10453550,.03 scale=.014,.011,.014 rotate=90,0,0 color=#F9BD51
+  cylinder at=.089,0.08753550,.03 scale=.014,.011,.014 rotate=90,0,0 color=#D94361
+  cylinder at=.072,0.07053550,.03 scale=.014,.011,.014 rotate=90,0,0 color=#5DE3DA
+
+part energy-orb tint:color=#29DBF1
+  cylinder at=0,.046,0 scale=.653,.092,.653 color=#25273C
+  cylinder at=0,.099,0 scale=.577,.033,.577 color={tint} emission=.45
+  cylinder at=0,.136,0 scale=.461,.061,.461 color=#39405B
+  sphere at=0,.458,0 scale=.531 color={tint} emission=.51
+  ring at=0,.46,0 scale=.88,.14,.88 rotate=14,-11,-38 color=#D5FFFF emission=.65
+  ring at=0,.46,0 scale=.88,.14,.88 rotate=14,11,38 color=#D5FFFF emission=.65
+  box at=-.316,.733,.102 size=.07,.07,.07 bevel=.004 segments=1 rotate=0,0,45 color=#FFF2D7 emission=.55
+  box at=.324,.632,.203 size=.07,.07,.07 bevel=.004 segments=1 rotate=0,0,45 color=#FFF2D7 emission=.55
+  box at=.221,.806,-.148 size=.07,.07,.07 bevel=.004 segments=1 rotate=0,0,45 color=#FFF2D7 emission=.55
+  box at=-.181,.296,.328 size=.07,.07,.07 bevel=.004 segments=1 rotate=0,0,45 color=#FFF2D7 emission=.55
+  extrude at=0,.469,.263 depth=.028 color=#FFF2D7 emission=.71
+    point 0 .119
+    point .02404 .02404
+    point .119 0
+    point .02404 -.02404
+    point 0 -.119
+    point -.02404 -.02404
+    point -.119 0
+    point -.02404 .02404
+
+part star-burst tint:color=#FFAC28
+  extrude at=0,.475,0 depth=.106 color=#EA513A emission=.13
+    point 0 .475
+    point .08113 .1959
+    point .3359 .3359
+    point .1959 .08113
+    point .475 0
+    point .1959 -.08113
+    point .3359 -.3359
+    point .08113 -.1959
+    point 0 -.475
+    point -.08113 -.1959
+    point -.3359 -.3359
+    point -.1959 -.08113
+    point -.475 0
+    point -.1959 .08113
+    point -.3359 .3359
+    point -.08113 .1959
+  extrude at=0,.475,.052 depth=.062 color={tint} emission=.42
+    point 0 .395
+    point .06582 .1589
+    point .2793 .2793
+    point .1589 .06582
+    point .395 0
+    point .1589 -.06582
+    point .2793 -.2793
+    point .06582 -.1589
+    point 0 -.395
+    point -.06582 -.1589
+    point -.2793 -.2793
+    point -.1589 -.06582
+    point -.395 0
+    point -.1589 .06582
+    point -.2793 .2793
+    point -.06582 .1589
+  extrude at=0,.475,.086 depth=.043 color=#FFF2D7 emission=.8
+    point 0 .315
+    point .06505 .06505
+    point .315 0
+    point .06505 -.06505
+    point 0 -.315
+    point -.06505 -.06505
+    point -.315 0
+    point -.06505 .06505
+  extrude at=-.353,.807,.063 depth=.03 color={tint} emission=.43
+    point 0 .067
+    point .01414 .01414
+    point .067 0
+    point .01414 -.01414
+    point 0 -.067
+    point -.01414 -.01414
+    point -.067 0
+    point -.01414 .01414
+  extrude at=-.362,.203,.063 depth=.028 color=#F9BD51 emission=.43
+    point 0 .039
+    point .01061 .01061
+    point .039 0
+    point .01061 -.01061
+    point 0 -.039
+    point -.01061 -.01061
+    point -.039 0
+    point -.01061 .01061
+  extrude at=.353,.807,.063 depth=.03 color={tint} emission=.43
+    point 0 .067
+    point .01414 .01414
+    point .067 0
+    point .01414 -.01414
+    point 0 -.067
+    point -.01414 -.01414
+    point -.067 0
+    point -.01414 .01414
+  extrude at=.362,.203,.063 depth=.028 color=#F9BD51 emission=.43
+    point 0 .039
+    point .01061 .01061
+    point .039 0
+    point .01061 -.01061
+    point 0 -.039
+    point -.01061 -.01061
+    point -.039 0
+    point -.01061 .01061
+
+part bubble-blaster tint:color=#3BBEC9
+  box at=0,.163,0 size=.406,.295,.325 bevel=.1372 segments=3 color={tint}
+  box at=0,.079,.021 size=.343,.158,.32 bevel=.07347 segments=3 color=#FFF2D7
+  box at=-.199,.113,.019 size=.157,.066,.118 bevel=.03069 segments=2 rotate=0,0,32 color={tint}
+  cylinder at=-.093,.189,.158 scale=.053,.031,.053 rotate=90,0,0 color=#232639
+  cylinder at=-.099,.196,.175 scale=.017,.01,.017 rotate=90,0,0 color=#FFF2D7
+  cylinder at=-.13,.142,.142 scale=.052,.023,.052 rotate=90,0,0 color=#FE9EAA
+  beam from=0,.106,.176 to=-.034,.12,.177 radius=.005 sides=8 color=#232639
+  box at=-.049,.213,-.192 size=.138,.074,.092 bevel=.03441 segments=2 rotate=0,0,-42 color={tint}
+  box at=.199,.113,.019 size=.157,.066,.118 bevel=.03069 segments=2 rotate=0,0,-32 color={tint}
+  cylinder at=.093,.189,.158 scale=.053,.031,.053 rotate=90,0,0 color=#232639
+  cylinder at=.087,.196,.175 scale=.017,.01,.017 rotate=90,0,0 color=#FFF2D7
+  cylinder at=.13,.142,.142 scale=.052,.023,.052 rotate=90,0,0 color=#FE9EAA
+  beam from=0,.106,.176 to=.034,.12,.177 radius=.005 sides=8 color=#232639
+  box at=.049,.213,-.192 size=.138,.074,.092 bevel=.03441 segments=2 rotate=0,0,42 color={tint}
+  beam from=0,.293,0 to=-.073,.401,0 radius=.014 sides=8 color=#72DDF5
+  box at=-.094,.412,0 size=.074,.074,.074 bevel=.0333 segments=2 color=#A7E9F5
+  beam from=0,.293,0 to=.073,.401,0 radius=.014 sides=8 color=#72DDF5
+  box at=.094,.412,0 size=.074,.074,.074 bevel=.0333 segments=2 color=#A7E9F5
+  box at=0,.483,0 size=.093,.093,.093 bevel=.04185 segments=2 color=#D7F2FF
+  box at=-.078,.557,.021 size=.04,.04,.04 bevel=.018 segments=2 color=#C5EDF7
+
+part magic-wand tint:color=#B35AF7
+  cylinder at=0,.246,0 scale=.046,.452,.046 color={tint}
+  cylinder at=0,.033,0 scale=.066,.066,.066 color=#F9BD51
+  cylinder at=0,.381,0 scale=.068,.018,.068 color=#F9BD51
+  cylinder at=0,.418,0 scale=.068,.018,.068 color=#F9BD51
+  cylinder at=0,.455,0 scale=.068,.018,.068 color=#F9BD51
+  extrude at=0,.557,0 depth=.052 color=#F9BD51
+    point 0 .17
+    point .0482 .06634
+    point .1617 .05253
+    point .07799 -.02534
+    point .09992 -.1375
+    point 0 -.082
+    point -.09992 -.1375
+    point -.07799 -.02534
+    point -.1617 .05253
+    point -.0482 .06634
+  extrude at=0,.557,.027 depth=.027 color={tint} emission=.3
+    point 0 .128
+    point .03703 .05097
+    point .1217 .03955
+    point .05992 -.01947
+    point .07524 -.1036
+    point 0 -.063
+    point -.07524 -.1036
+    point -.05992 -.01947
+    point -.1217 .03955
+    point -.03703 .05097
+  extrude at=0,.557,.043 depth=.015 color=#FFF2D7 emission=.7
+    point 0 .064
+    point .01556 .01556
+    point .064 0
+    point .01556 -.01556
+    point 0 -.064
+    point -.01556 -.01556
+    point -.064 0
+    point -.01556 .01556
+
+part poker-chip tint:color=#E73759
+  cylinder at=0,.012,0 scale=.174,.024,.174 color={tint}
+  cylinder at=0,.0246,0 scale=.133,.0027,.133 color=#FFF2D7
+  cylinder at=0,.026,0 scale=.119,.0021,.119 color={tint}
+  cylinder at=0,.0273,0 scale=.077,.0016,.077 color=#F9BD51
+  radial axis=y count=8
+    box at=0,.012,.078 scale=.024,.024,.019 color=#FFF5DB
+    box at=0,.027,.05 scale=.009,.002,.006 color=#FFF5DB
+  box at=0,.0282,0 scale=.034,.0017,.034 rotate=0,45,0 color={tint}
+
+part chess-rook tint:color=#F2DFBB
+  lathe at=0,0,0 sides=24 color={tint}
+    point 0 0
+    point .081 0
+    point .09 .013
+    point .09 .026
+    point .075 .035
+    point .075 .053
+    point .064 .06
+    point .051 .074
+    point .048 .164
+    point .064 .179
+    point .079 .183
+    point .079 .214
+    point 0 .214
+  radial count=6 axis=y
+    box at=0,.228,.061 size=.046,.041,.034 bevel=.004 segments=1 color={tint}
+  cylinder at=0,.046,0 scale=.154,.011,.154 color=#AE7450
+  cylinder at=0,.174,0 scale=.136,.009,.136 color=#AE7450
+
+part hourglass tint:color=#F8B74C
+  grid rows=2 row=0,.558,0
+    cylinder at=0,.024,0 scale=.417,.048,.417 color=#79433C
+    cylinder at=0,.024,0 scale=.431,.011,.431 color=#EDB352
+  radial count=4 axis=y start=45
+    cylinder at=0,.303,.184 scale=.028,.535,.028 color=#845346
+    grid rows=2 row=0,.409,0 at=0,.097,.184
+      cylinder scale=.044,.059,.044 color=#DFA547
+  lathe at=0,0,0 sides=18 color={tint}
+    point 0 .046
+    point .109 .046
+    point .129 .082
+    point .119 .133
+    point .053 .236
+    point .012 .283
+    point .012 .322
+    point .086 .414
+    point .135 .503
+    point .117 .561
+    point 0 .561
+  cylinder at=0,.306,0 scale=.062,.041,.062 color=#FFF2D7
+  cylinder at=0,.131,0 scale=.245,.013,.245 color=#FFF2D7
+  cylinder at=0,.502,0 scale=.276,.013,.276 color=#FFF2D7
+
+part puzzle-cube tint:color=#2AABD5
+  box at=0,.188,0 size=.367,.367,.367 bevel=.026 segments=2 color=#232639
+  box at=-.119,.069,.184 size=.111,.111,.008 bevel=.003 segments=1 color={tint}
+  box at=-.119,.188,.184 size=.111,.111,.008 bevel=.003 segments=1 color=#F9BD51
+  box at=-.119,.307,.184 size=.111,.111,.008 bevel=.003 segments=1 color={tint}
+  box at=0,.069,.184 size=.111,.111,.008 bevel=.003 segments=1 color=#D94361
+  box at=0,.188,.184 size=.111,.111,.008 bevel=.003 segments=1 color={tint}
+  box at=0,.307,.184 size=.111,.111,.008 bevel=.003 segments=1 color={tint}
+  box at=.119,.069,.184 size=.111,.111,.008 bevel=.003 segments=1 color={tint}
+  box at=.119,.188,.184 size=.111,.111,.008 bevel=.003 segments=1 color={tint}
+  box at=.119,.307,.184 size=.111,.111,.008 bevel=.003 segments=1 color={tint}
+  box at=-.119,.069,-.184 size=.111,.111,.008 bevel=.003 segments=1 color=#D94361
+  box at=-.119,.188,-.184 size=.111,.111,.008 bevel=.003 segments=1 color=#FFF2D7
+  box at=-.119,.307,-.184 size=.111,.111,.008 bevel=.003 segments=1 color=#D94361
+  box at=0,.069,-.184 size=.111,.111,.008 bevel=.003 segments=1 color=#F9BD51
+  box at=0,.188,-.184 size=.111,.111,.008 bevel=.003 segments=1 color=#D94361
+  box at=0,.307,-.184 size=.111,.111,.008 bevel=.003 segments=1 color=#D94361
+  box at=.119,.069,-.184 size=.111,.111,.008 bevel=.003 segments=1 color=#D94361
+  box at=.119,.188,-.184 size=.111,.111,.008 bevel=.003 segments=1 color=#D94361
+  box at=.119,.307,-.184 size=.111,.111,.008 bevel=.003 segments=1 color=#D94361
+  box at=.184,.069,-.119 size=.008,.111,.111 bevel=.003 segments=1 color=#F9BD51
+  box at=.184,.188,-.119 size=.008,.111,.111 bevel=.003 segments=1 color=#48C399
+  box at=.184,.307,-.119 size=.008,.111,.111 bevel=.003 segments=1 color=#F9BD51
+  box at=.184,.069,0 size=.008,.111,.111 bevel=.003 segments=1 color=#FFF2D7
+  box at=.184,.188,0 size=.008,.111,.111 bevel=.003 segments=1 color=#F9BD51
+  box at=.184,.307,0 size=.008,.111,.111 bevel=.003 segments=1 color=#F9BD51
+  box at=.184,.069,.119 size=.008,.111,.111 bevel=.003 segments=1 color=#F9BD51
+  box at=.184,.188,.119 size=.008,.111,.111 bevel=.003 segments=1 color=#F9BD51
+  box at=.184,.307,.119 size=.008,.111,.111 bevel=.003 segments=1 color=#F9BD51
+  box at=-.184,.069,-.119 size=.008,.111,.111 bevel=.003 segments=1 color=#FFF2D7
+  box at=-.184,.188,-.119 size=.008,.111,.111 bevel=.003 segments=1 color=#EF8635
+  box at=-.184,.307,-.119 size=.008,.111,.111 bevel=.003 segments=1 color=#FFF2D7
+  box at=-.184,.069,0 size=.008,.111,.111 bevel=.003 segments=1 color=#48C399
+  box at=-.184,.188,0 size=.008,.111,.111 bevel=.003 segments=1 color=#FFF2D7
+  box at=-.184,.307,0 size=.008,.111,.111 bevel=.003 segments=1 color=#FFF2D7
+  box at=-.184,.069,.119 size=.008,.111,.111 bevel=.003 segments=1 color=#FFF2D7
+  box at=-.184,.188,.119 size=.008,.111,.111 bevel=.003 segments=1 color=#FFF2D7
+  box at=-.184,.307,.119 size=.008,.111,.111 bevel=.003 segments=1 color=#FFF2D7
+  box at=-.119,.372,-.119 size=.111,.008,.111 bevel=.003 segments=1 color=#48C399
+  box at=-.119,.372,0 size=.111,.008,.111 bevel=.003 segments=1 color={tint}
+  box at=-.119,.372,.119 size=.111,.008,.111 bevel=.003 segments=1 color=#48C399
+  box at=0,.372,-.119 size=.111,.008,.111 bevel=.003 segments=1 color=#EF8635
+  box at=0,.372,0 size=.111,.008,.111 bevel=.003 segments=1 color=#48C399
+  box at=0,.372,.119 size=.111,.008,.111 bevel=.003 segments=1 color=#48C399
+  box at=.119,.372,-.119 size=.111,.008,.111 bevel=.003 segments=1 color=#48C399
+  box at=.119,.372,0 size=.111,.008,.111 bevel=.003 segments=1 color=#48C399
+  box at=.119,.372,.119 size=.111,.008,.111 bevel=.003 segments=1 color=#48C399
+  box at=-.119,.004,-.119 size=.111,.008,.111 bevel=.003 segments=1 color=#EF8635
+  box at=-.119,.004,0 size=.111,.008,.111 bevel=.003 segments=1 color=#D94361
+  box at=-.119,.004,.119 size=.111,.008,.111 bevel=.003 segments=1 color=#EF8635
+  box at=0,.004,-.119 size=.111,.008,.111 bevel=.003 segments=1 color={tint}
+  box at=0,.004,0 size=.111,.008,.111 bevel=.003 segments=1 color=#EF8635
+  box at=0,.004,.119 size=.111,.008,.111 bevel=.003 segments=1 color=#EF8635
+  box at=.119,.004,-.119 size=.111,.008,.111 bevel=.003 segments=1 color=#EF8635
+  box at=.119,.004,0 size=.111,.008,.111 bevel=.003 segments=1 color=#EF8635
+  box at=.119,.004,.119 size=.111,.008,.111 bevel=.003 segments=1 color=#EF8635
+
+part joystick tint:color=#DF344E
+  box at=0,.056,0 size=.536,.112,.345 bevel=.035 segments=2 color=#25273C
+  box at=0,.104,0 size=.495,.043,.301 bevel=.018 segments=1 color={tint}
+  box at=0,.132,0 size=.48,.027,.288 bevel=.011 segments=1 color=#74849D
+  cylinder at=-.117,.148,0 scale=.156,.025,.156 color=#25273C
+  cylinder at=-.117,.171,0 scale=.122,.025,.122 color=#25273C
+  cylinder at=-.117,.194,0 scale=.088,.025,.088 color=#25273C
+  cylinder at=-.117,.245,0 scale=.039,.147,.039 color=#A0B9D3
+  box at=-.117,.334,0 size=.151,.151,.151 bevel=.06795 segments=3 color={tint}
+  cylinder at=.069,.15,-.049 scale=.077,.019,.077 color=#25273C
+  cylinder at=.069,.168,-.049 scale=.059,.022,.059 color={tint}
+  cylinder at=.16,.15,-.031 scale=.077,.019,.077 color=#25273C
+  cylinder at=.16,.168,-.031 scale=.059,.022,.059 color=#5DE3DA
+  cylinder at=.069,.15,.046 scale=.077,.019,.077 color=#25273C
+  cylinder at=.069,.168,.046 scale=.059,.022,.059 color=#F9BD51
+  cylinder at=.16,.15,.064 scale=.077,.019,.077 color=#25273C
+  cylinder at=.16,.168,.064 scale=.059,.022,.059 color=#FBFAE7
+
+part prize-cup tint:color=#FFB52E
+  box at=0,.061,0 size=.442,.122,.371 bevel=.017 segments=1 color=#25273C
+  box at=0,.061,.187 size=.246,.061,.014 bevel=.005 segments=1 color=#F9BD51
+  lathe at=0,0,0 sides=24 color={tint}
+    point 0 .121
+    point .19 .121
+    point .19 .144
+    point .077 .175
+    point .052 .311
+    point .179 .387
+    point .236 .475
+    point .254 .734
+    point .264 .751
+    point .264 .779
+    point .237 .779
+    point .21 .481
+    point .163 .402
+    point 0 .341
+  sweep radius=.033 sides=12 color={tint}
+    point -.237 .666 0
+    point -.352 .688 0
+    point -.434 .616 0
+    point -.41 .507 0
+    point -.315 .423 0
+    point -.206 .447 0
+  sweep radius=.033 sides=12 color={tint}
+    point .237 .666 0
+    point .352 .688 0
+    point .434 .616 0
+    point .41 .507 0
+    point .315 .423 0
+    point .206 .447 0
+  cylinder at=0,.601,.239 scale=.225,.031,.225 rotate=90,0,0 color=#AE5F18
+  extrude at=0,.601,.259 depth=.026 color=#FFF2D7
+    point 0 .105
+    point .03115 .04288
+    point .09986 .03245
+    point .05041 -.01638
+    point .06172 -.08495
+    point 0 -.053
+    point -.06172 -.08495
+    point -.05041 -.01638
+    point -.09986 .03245
+    point -.03115 .04288

@@ -216,3 +216,23 @@ func TestGLTFSparseAndImplicitAccessors(t *testing.T) {
 		}
 	}
 }
+
+func TestGLTFMaterialMaps(t *testing.T) {
+	js, bin := texturedModel(t)
+	a, b := strings.Index(js, `"materials":`), strings.Index(js, `"textures":`)
+	js = js[:a] + `"materials":[{"pbrMetallicRoughness":{"metallicFactor":0.3,"roughnessFactor":0.4,"metallicRoughnessTexture":{"index":0,"texCoord":1}},"normalTexture":{"index":0,"texCoord":1,"scale":0.7},"occlusionTexture":{"index":0,"texCoord":1,"strength":0.8}},{}],` + js[b:]
+	parts, err := ReadGLTF(bytes.NewReader(testGLB(js, bin)), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := parts[0].Material
+	if m == nil || m.Metallic != .3 || m.Roughness != .4 || m.NormalScale != .7 || m.OcclusionStrength != .8 ||
+		m.NormalMap.Image == nil || m.NormalMap != m.MetallicRoughnessMap || m.NormalMap != m.OcclusionMap || m.NormalMap.WrapS != WrapClamp || m.NormalMap.WrapT != WrapMirror {
+		t.Fatalf("incorrect glTF material %+v", m)
+	}
+	for _, bad := range []string{strings.Replace(js, `"texCoord":1`, `"texCoord":0`, 1), strings.Replace(js, `"strength":0.8`, `"strength":2`, 1), strings.Replace(js, `"metallicFactor":0.3`, `"metallicFactor":-1`, 1)} {
+		if _, err := ReadGLTF(bytes.NewReader(testGLB(bad, bin)), nil); err == nil {
+			t.Fatal("accepted invalid map", bad)
+		}
+	}
+}

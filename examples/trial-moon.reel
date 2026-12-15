@@ -1,0 +1,12 @@
+video "Moonlit Meadow"
+scene play
+  world game=meadow seed=31 moves=flight deadline=90 hint="Fly with F, then land to open the paid coin garden. Collect both coins, reach its flag, return, and take off again before time runs out."
+    asset cloud-pilot role=player at=0,0,8
+    counter pass
+    counter coins
+    counter seal
+    board garden kind=grid map=XXXXX/X...X/PC.CG/XXXXX cost=pass:1 hint="Collect both coins and reach the flag. Both coins are required."
+    when world.land add=pass:1 open=garden
+    when garden.pickup add=coins:1
+    when garden.goal need=coins:2 add=seal:1 open=world
+    when world.takeoff need=seal:1 win=true

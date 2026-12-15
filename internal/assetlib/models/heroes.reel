@@ -1,0 +1,518 @@
+part forest-archer tint:color=#258C60
+  box inspect=left-foot at=.157,.13,.04 size=.281,.26,.401 bevel=.057 segments=2 color=#6B3F2B
+  box inspect=left-leg at=.157,.383,0 size=.246,.35,.287 bevel=.044 segments=1 color=#365344
+  box inspect=left-arm at=.393,.845,.002 size=.198,.385,.302 bevel=.069 segments=2 rotate=0,0,9 color={tint}
+  box inspect=left-hand at=.43,.62,.032 size=.19,.196,.224 bevel=.075 segments=2 color=#844B2E
+  box inspect=right-foot at=-.157,.13,.04 size=.281,.26,.401 bevel=.057 segments=2 color=#6B3F2B
+  box inspect=right-leg at=-.157,.383,0 size=.246,.35,.287 bevel=.044 segments=1 color=#365344
+  box inspect=right-arm at=-.393,.845,.002 size=.198,.385,.302 bevel=.069 segments=2 rotate=0,0,-9 color={tint}
+  box inspect=right-hand at=-.43,.62,.032 size=.19,.196,.224 bevel=.075 segments=2 color=#844B2E
+  box inspect=torso at=0,.79,0 size=.616,.574,.416 bevel=.084 segments=2 color={tint}
+  box at=0,.601,0 size=.634,.114,.436 bevel=.035 segments=1 color=#6B3F2B
+  box at=0,.6,.229 size=.153,.109,.041 bevel=.019 segments=1 color=#F9BD51
+  box at=0,.6,.25 scale=.079,.049,.013 color=#232639
+  box inspect=head at=0,1.36,.01 size=.65,.574,.558 bevel=.139 segments=3 color=#C28458
+  box at=-.132,1.337,.291 size=.056,.087,.028 bevel=.01302 segments=2 color=#232639
+  box at=-.14,1.357,.306 scale=.016,.019,.009 color=#FFF2D7
+  box at=-.212,1.279,.283 size=.068,.024,.016 bevel=.00744 segments=1 color=#E8937D
+  box at=.132,1.337,.291 size=.056,.087,.028 bevel=.01302 segments=2 color=#232639
+  box at=.124,1.357,.306 scale=.016,.019,.009 color=#FFF2D7
+  box at=.212,1.279,.283 size=.068,.024,.016 bevel=.00744 segments=1 color=#E8937D
+  beam from=-.049,1.26,.291 to=-.016,1.239,.291 radius=.009 sides=8 color=#232639
+  beam from=-.016,1.239,.291 to=.018,1.239,.291 radius=.009 sides=8 color=#232639
+  beam from=.018,1.239,.291 to=.05,1.26,.291 radius=.009 sides=8 color=#232639
+  box at=0,.734,-.275 size=.77,.811,.137 bevel=.042 segments=1 rotate=11,0,0 color=#25654A
+  box at=0,1.393,-.166 size=.697,.51,.365 bevel=.114 segments=2 color=#53302B
+  box at=0,1.584,0 size=.713,.2,.59 bevel=.093 segments=2 color=#53302B
+  box at=-.31,1.431,.093 size=.081,.274,.274 bevel=.036 segments=1 color=#53302B
+  box at=.31,1.431,.093 size=.081,.274,.274 bevel=.036 segments=1 color=#53302B
+  box at=-.135,1.505,.23 size=.343,.126,.152 bevel=.05859 segments=2 rotate=0,0,14 color=#53302B
+  box at=.127,1.524,.227 size=.312,.12,.148 bevel=.0558 segments=2 rotate=0,0,-8 color=#53302B
+  box at=0,.831,.212 size=.091,.629,.039 bevel=.012 segments=1 rotate=0,0,-42 color=#6B3F2B
+  box at=.079,.931,.24 size=.125,.11,.022 bevel=.008 segments=1 rotate=0,0,-42 color=#F9BD51
+  box at=0,1.079,.019 size=.667,.138,.506 bevel=.059 segments=2 color=#A1CA66
+  box at=0,1.606,0 size=.744,.144,.666 bevel=.065 segments=2 rotate=0,0,-6 color={tint}
+  box at=.092,1.69,0 size=.539,.164,.487 bevel=.07626 segments=2 rotate=0,0,-13 color={tint}
+  box at=.31,1.766,.062 size=.094,.386,.073 bevel=.03395 segments=2 rotate=0,0,-33 color=#E49841
+  box at=.28,1.633,.253 size=.121,.123,.088 bevel=.022 segments=1 rotate=0,0,45 color=#F9BD51
+  box at=-.221,.651,.218 size=.131,.167,.094 bevel=.024 segments=1 color=#8C582F
+  box at=-.221,.694,.257 size=.142,.068,.054 bevel=.014 segments=1 color=#C2894F
+
+part hooded-scout tint:color=#434269
+  box inspect=left-foot at=.157,.13,.04 size=.281,.26,.401 bevel=.057 segments=2 color=#252637
+  box inspect=left-leg at=.157,.383,0 size=.246,.35,.287 bevel=.044 segments=1 color=#2A2B44
+  box inspect=left-arm at=.393,.845,.002 size=.198,.385,.302 bevel=.069 segments=2 rotate=0,0,9 color={tint}
+  box inspect=left-hand at=.43,.62,.032 size=.19,.196,.224 bevel=.075 segments=2 color=#232639
+  box inspect=right-foot at=-.157,.13,.04 size=.281,.26,.401 bevel=.057 segments=2 color=#252637
+  box inspect=right-leg at=-.157,.383,0 size=.246,.35,.287 bevel=.044 segments=1 color=#2A2B44
+  box inspect=right-arm at=-.393,.845,.002 size=.198,.385,.302 bevel=.069 segments=2 rotate=0,0,-9 color={tint}
+  box inspect=right-hand at=-.43,.62,.032 size=.19,.196,.224 bevel=.075 segments=2 color=#232639
+  box inspect=torso at=0,.79,0 size=.616,.574,.416 bevel=.084 segments=2 color={tint}
+  box at=0,.601,0 size=.634,.114,.436 bevel=.035 segments=1 color=#252637
+  box at=0,.6,.229 size=.153,.109,.041 bevel=.019 segments=1 color=#F9BD51
+  box at=0,.6,.25 scale=.079,.049,.013 color=#232639
+  box inspect=head at=0,1.36,.01 size=.65,.574,.558 bevel=.139 segments=3 color=#DDA275
+  box at=-.132,1.337,.291 size=.056,.087,.028 bevel=.01302 segments=2 color=#232639
+  box at=-.14,1.357,.306 scale=.016,.019,.009 color=#FFF2D7
+  box at=-.13,1.414,.289 size=.097,.021,.024 bevel=.008 segments=1 rotate=0,0,-13 color=#232639
+  box at=.132,1.337,.291 size=.056,.087,.028 bevel=.01302 segments=2 color=#232639
+  box at=.124,1.357,.306 scale=.016,.019,.009 color=#FFF2D7
+  box at=.13,1.414,.289 size=.097,.021,.024 bevel=.008 segments=1 rotate=0,0,13 color=#232639
+  box at=0,.734,-.275 size=.77,.811,.137 bevel=.042 segments=1 rotate=11,0,0 color=#333154
+  box at=0,.831,.212 size=.091,.629,.039 bevel=.012 segments=1 rotate=0,0,-42 color=#936046
+  box at=.079,.931,.24 size=.125,.11,.022 bevel=.008 segments=1 rotate=0,0,-42 color=#F9BD51
+  box at=0,1.378,-.123 size=.843,.754,.604 bevel=.194 segments=3 color={tint}
+  box at=0,1.63,.043 size=.775,.193,.593 bevel=.08975 segments=3 color={tint}
+  box at=-.344,1.35,.126 size=.145,.503,.395 bevel=.06742 segments=2 color={tint}
+  box at=.344,1.35,.126 size=.145,.503,.395 bevel=.06742 segments=2 color={tint}
+  box at=0,1.207,.218 size=.58,.181,.199 bevel=.072 segments=2 color=#232639
+  box at=0,1.079,.019 size=.667,.138,.506 bevel=.059 segments=2 color=#EB8442
+  box at=.144,.911,.225 size=.143,.365,.065 bevel=.025 segments=1 rotate=0,0,16 color=#DA6139
+  box at=0,1.581,.34 size=.124,.124,.028 bevel=.008 segments=1 rotate=0,0,45 color=#F3BB60
+  box at=0,1.581,.359 size=.056,.056,.016 bevel=.005 segments=1 rotate=0,0,45 color=#232639
+
+part alpine-climber tint:color=#F16937
+  box inspect=left-foot at=.157,.13,.04 size=.281,.26,.401 bevel=.057 segments=2 color=#37405C
+  box inspect=left-leg at=.157,.383,0 size=.246,.35,.287 bevel=.044 segments=1 color=#35506C
+  box inspect=left-arm at=.393,.845,.002 size=.198,.385,.302 bevel=.069 segments=2 rotate=0,0,9 color={tint}
+  box inspect=left-hand at=.43,.62,.032 size=.19,.196,.224 bevel=.075 segments=2 color=#232639
+  box inspect=right-foot at=-.157,.13,.04 size=.281,.26,.401 bevel=.057 segments=2 color=#37405C
+  box inspect=right-leg at=-.157,.383,0 size=.246,.35,.287 bevel=.044 segments=1 color=#35506C
+  box inspect=right-arm at=-.393,.845,.002 size=.198,.385,.302 bevel=.069 segments=2 rotate=0,0,-9 color={tint}
+  box inspect=right-hand at=-.43,.62,.032 size=.19,.196,.224 bevel=.075 segments=2 color=#232639
+  box inspect=torso at=0,.79,0 size=.616,.574,.416 bevel=.084 segments=2 color={tint}
+  box inspect=head at=0,1.36,.01 size=.65,.574,.558 bevel=.139 segments=3 color=#91583D
+  box at=-.132,1.337,.291 size=.056,.087,.028 bevel=.01302 segments=2 color=#232639
+  box at=-.14,1.357,.306 scale=.016,.019,.009 color=#FFF2D7
+  box at=-.212,1.279,.283 size=.068,.024,.016 bevel=.00744 segments=1 color=#E8937D
+  box at=.132,1.337,.291 size=.056,.087,.028 bevel=.01302 segments=2 color=#232639
+  box at=.124,1.357,.306 scale=.016,.019,.009 color=#FFF2D7
+  box at=.212,1.279,.283 size=.068,.024,.016 bevel=.00744 segments=1 color=#E8937D
+  beam from=-.049,1.26,.291 to=-.016,1.239,.291 radius=.009 sides=8 color=#232639
+  beam from=-.016,1.239,.291 to=.018,1.239,.291 radius=.009 sides=8 color=#232639
+  beam from=.018,1.239,.291 to=.05,1.26,.291 radius=.009 sides=8 color=#232639
+  box at=0,.854,-.298 size=.508,.596,.326 bevel=.085 segments=2 color=#173F54
+  box at=0,1.559,-.019 size=.776,.297,.671 bevel=.1381 segments=3 color=#F9BD51
+  box at=-.332,1.391,-.083 size=.117,.371,.421 bevel=.053 segments=2 color=#F9BD51
+  box at=.332,1.391,-.083 size=.117,.371,.421 bevel=.053 segments=2 color=#F9BD51
+  box at=0,1.079,.019 size=.667,.138,.506 bevel=.059 segments=2 color=#316099
+  box at=0,1.575,.291 size=.262,.095,.089 bevel=.021 segments=1 color=#232639
+  cylinder at=0,1.575,.346 scale=.126,.043,.126 rotate=90,0,0 color=#FFF2D7
+  box at=-.185,.81,.211 size=.071,.473,.053 bevel=.015 segments=1 rotate=0,0,7 color=#223957
+  box at=.185,.81,.211 size=.071,.473,.053 bevel=.015 segments=1 rotate=0,0,-7 color=#223957
+  box at=0,.629,0 size=.642,.097,.464 bevel=.023 segments=1 color=#223957
+  box at=-.164,.63,.238 size=.103,.096,.042 bevel=.014 segments=1 color=#A0B9D3
+  box at=.164,.63,.238 size=.103,.096,.042 bevel=.014 segments=1 color=#A0B9D3
+  cylinder at=.34,.73,-.327 scale=.35,.043,.35 color=#ECC047
+  cylinder at=.34,.791,-.327 scale=.35,.043,.35 color=#ECC047
+  cylinder at=.34,.852,-.327 scale=.35,.043,.35 color=#ECC047
+  box at=.404,.793,-.24 size=.076,.212,.091 bevel=.014 segments=1 color=#232639
+  box at=0,.855,.214 size=.026,.324,.021 bevel=.007 segments=1 color=#FFF2D7
+
+part royal-knight tint:color=#4966C5
+  box inspect=left-foot at=.157,.13,.04 size=.281,.26,.401 bevel=.057 segments=2 color=#3F4B62
+  box inspect=left-leg at=.157,.383,0 size=.246,.35,.287 bevel=.044 segments=1 color=#4B576B
+  box inspect=left-arm at=.393,.845,.002 size=.198,.385,.302 bevel=.069 segments=2 rotate=0,0,9 color=#A0B9D3
+  box inspect=left-hand at=.43,.62,.032 size=.19,.196,.224 bevel=.075 segments=2 color=#A0B9D3
+  box inspect=right-foot at=-.157,.13,.04 size=.281,.26,.401 bevel=.057 segments=2 color=#3F4B62
+  box inspect=right-leg at=-.157,.383,0 size=.246,.35,.287 bevel=.044 segments=1 color=#4B576B
+  box inspect=right-arm at=-.393,.845,.002 size=.198,.385,.302 bevel=.069 segments=2 rotate=0,0,-9 color=#A0B9D3
+  box inspect=right-hand at=-.43,.62,.032 size=.19,.196,.224 bevel=.075 segments=2 color=#A0B9D3
+  box inspect=torso at=0,.79,0 size=.616,.574,.416 bevel=.084 segments=2 color=#A0B9D3
+  box at=0,.601,0 size=.634,.114,.436 bevel=.035 segments=1 color=#3F4B62
+  box at=0,.6,.229 size=.153,.109,.041 bevel=.019 segments=1 color=#F9BD51
+  box at=0,.6,.25 scale=.079,.049,.013 color=#232639
+  box at=0,.734,-.275 size=.77,.811,.137 bevel=.042 segments=1 rotate=11,0,0 color={tint}
+  box at=0,1.079,.019 size=.667,.138,.506 bevel=.059 segments=2 color={tint}
+  box inspect=head at=0,1.389,0 size=.74,.639,.638 bevel=.139 segments=3 color=#A0B9D3
+  box at=0,1.408,.318 size=.601,.102,.064 bevel=.022 segments=1 color=#233447
+  box at=-.372,1.013,0 size=.312,.22,.435 bevel=.077 segments=2 color=#A0B9D3
+  box at=-.372,.956,0 size=.326,.063,.456 bevel=.028 segments=1 color=#F9BD51
+  box at=-.141,1.404,.354 size=.105,.027,.012 bevel=.005 segments=1 rotate=0,0,-9 color=#DFEDFF
+  box at=.372,1.013,0 size=.312,.22,.435 bevel=.077 segments=2 color=#A0B9D3
+  box at=.372,.956,0 size=.326,.063,.456 bevel=.028 segments=1 color=#F9BD51
+  box at=.141,1.404,.354 size=.105,.027,.012 bevel=.005 segments=1 rotate=0,0,9 color=#DFEDFF
+  box at=0,1.239,.307 size=.411,.196,.105 bevel=.04883 segments=1 color=#72869E
+  box at=-.138,1.243,.361 size=.024,.104,.014 bevel=.005 segments=1 color=#232639
+  box at=-.069,1.243,.361 size=.024,.104,.014 bevel=.005 segments=1 color=#232639
+  box at=0,1.243,.361 size=.024,.104,.014 bevel=.005 segments=1 color=#232639
+  box at=.069,1.243,.361 size=.024,.104,.014 bevel=.005 segments=1 color=#232639
+  box at=.138,1.243,.361 size=.024,.104,.014 bevel=.005 segments=1 color=#232639
+  box at=0,1.58,.296 size=.103,.175,.091 bevel=.03 segments=1 color=#F9BD51
+  box at=0,1.763,-.033 size=.114,.278,.553 bevel=.05301 segments=2 rotate=-12,0,0 color={tint}
+  box at=0,.835,.211 size=.132,.132,.04 bevel=.013 segments=1 rotate=0,0,45 color={tint}
+  box at=0,.835,.232 size=.067,.067,.022 bevel=.009 segments=1 rotate=0,0,45 color=#FFF2D7
+
+part star-wizard tint:color=#6147AB
+  box inspect=left-foot at=.157,.13,.04 size=.281,.26,.401 bevel=.057 segments=2 color=#633732
+  box inspect=left-leg at=.157,.383,0 size=.246,.35,.287 bevel=.044 segments=1 color=#43335B
+  box inspect=left-arm at=.393,.845,.002 size=.198,.385,.302 bevel=.069 segments=2 rotate=0,0,9 color={tint}
+  box inspect=left-hand at=.43,.62,.032 size=.19,.196,.224 bevel=.075 segments=2 color=#B37B5B
+  box inspect=right-foot at=-.157,.13,.04 size=.281,.26,.401 bevel=.057 segments=2 color=#633732
+  box inspect=right-leg at=-.157,.383,0 size=.246,.35,.287 bevel=.044 segments=1 color=#43335B
+  box inspect=right-arm at=-.393,.845,.002 size=.198,.385,.302 bevel=.069 segments=2 rotate=0,0,-9 color={tint}
+  box inspect=right-hand at=-.43,.62,.032 size=.19,.196,.224 bevel=.075 segments=2 color=#B37B5B
+  box inspect=torso at=0,.79,0 size=.616,.574,.416 bevel=.084 segments=2 color={tint}
+  box at=0,.601,0 size=.634,.114,.436 bevel=.035 segments=1 color=#633732
+  box at=0,.6,.229 size=.153,.109,.041 bevel=.019 segments=1 color=#F9BD51
+  box at=0,.6,.25 scale=.079,.049,.013 color=#232639
+  box inspect=head at=0,1.36,.01 size=.65,.574,.558 bevel=.139 segments=3 color=#B37B5B
+  box at=-.132,1.337,.291 size=.056,.087,.028 bevel=.01302 segments=2 color=#232639
+  box at=-.14,1.357,.306 scale=.016,.019,.009 color=#FFF2D7
+  box at=-.212,1.279,.283 size=.068,.024,.016 bevel=.00744 segments=1 color=#E8937D
+  box at=.132,1.337,.291 size=.056,.087,.028 bevel=.01302 segments=2 color=#232639
+  box at=.124,1.357,.306 scale=.016,.019,.009 color=#FFF2D7
+  box at=.212,1.279,.283 size=.068,.024,.016 bevel=.00744 segments=1 color=#E8937D
+  beam from=-.049,1.26,.291 to=-.016,1.239,.291 radius=.009 sides=8 color=#232639
+  beam from=-.016,1.239,.291 to=.018,1.239,.291 radius=.009 sides=8 color=#232639
+  beam from=.018,1.239,.291 to=.05,1.26,.291 radius=.009 sides=8 color=#232639
+  box at=0,.734,-.275 size=.77,.811,.137 bevel=.042 segments=1 rotate=11,0,0 color={tint}
+  box at=0,1.153,.248 size=.48,.237,.183 bevel=.085 segments=2 color=#FFF2D7
+  box at=0,1.045,.262 size=.271,.263,.151 bevel=.065 segments=2 rotate=0,0,45 color=#FFF2D7
+  box at=-.089,1.274,.322 size=.209,.07,.073 bevel=.03255 segments=2 rotate=0,0,18 color=#FFF2D7
+  box at=.089,1.274,.322 size=.209,.07,.073 bevel=.03255 segments=2 rotate=0,0,-18 color=#FFF2D7
+  lathe at=0,1.474,0 sides=16 color={tint}
+    point 0 0
+    point .52 0
+    point .525 .051
+    point .34 .096
+    point .265 .225
+    point .117 .41
+    point 0 .616
+  cylinder at=0,1.585,0 scale=.693,.078,.693 color=#EBB651
+  box at=0,1.592,.348 size=.14,.14,.051 bevel=.02371 segments=1 rotate=0,0,45 color=#F9BD51
+  box at=0,1.592,.374 size=.089,.089,.022 bevel=.008 segments=1 rotate=0,0,45 color=#72C7CC
+  box at=0,.789,.212 size=.046,.284,.026 bevel=.008 segments=1 color=#F9BD51
+  box at=-.244,.781,.19 size=.069,.069,.048 bevel=.013 segments=1 rotate=0,0,45 color=#F9BD51
+  box at=.244,.781,.19 size=.069,.069,.048 bevel=.013 segments=1 rotate=0,0,45 color=#F9BD51
+
+part trail-adventurer tint:color=#E3BC69
+  box inspect=left-foot at=.157,.13,.04 size=.281,.26,.401 bevel=.057 segments=2 color=#7A422A
+  box inspect=left-leg at=.157,.383,0 size=.246,.35,.287 bevel=.044 segments=1 color=#564438
+  box inspect=left-arm at=.393,.845,.002 size=.198,.385,.302 bevel=.069 segments=2 rotate=0,0,9 color={tint}
+  box inspect=left-hand at=.43,.62,.032 size=.19,.196,.224 bevel=.075 segments=2 color=#AA6943
+  box inspect=right-foot at=-.157,.13,.04 size=.281,.26,.401 bevel=.057 segments=2 color=#7A422A
+  box inspect=right-leg at=-.157,.383,0 size=.246,.35,.287 bevel=.044 segments=1 color=#564438
+  box inspect=right-arm at=-.393,.845,.002 size=.198,.385,.302 bevel=.069 segments=2 rotate=0,0,-9 color={tint}
+  box inspect=right-hand at=-.43,.62,.032 size=.19,.196,.224 bevel=.075 segments=2 color=#AA6943
+  box inspect=torso at=0,.79,0 size=.616,.574,.416 bevel=.084 segments=2 color={tint}
+  box at=0,.601,0 size=.634,.114,.436 bevel=.035 segments=1 color=#7A422A
+  box at=0,.6,.229 size=.153,.109,.041 bevel=.019 segments=1 color=#F9BD51
+  box at=0,.6,.25 scale=.079,.049,.013 color=#232639
+  box inspect=head at=0,1.36,.01 size=.65,.574,.558 bevel=.139 segments=3 color=#935539
+  box at=-.132,1.337,.291 size=.056,.087,.028 bevel=.01302 segments=2 color=#232639
+  box at=-.14,1.357,.306 scale=.016,.019,.009 color=#FFF2D7
+  box at=-.212,1.279,.283 size=.068,.024,.016 bevel=.00744 segments=1 color=#E8937D
+  box at=.132,1.337,.291 size=.056,.087,.028 bevel=.01302 segments=2 color=#232639
+  box at=.124,1.357,.306 scale=.016,.019,.009 color=#FFF2D7
+  box at=.212,1.279,.283 size=.068,.024,.016 bevel=.00744 segments=1 color=#E8937D
+  beam from=-.049,1.26,.291 to=-.016,1.239,.291 radius=.009 sides=8 color=#232639
+  beam from=-.016,1.239,.291 to=.018,1.239,.291 radius=.009 sides=8 color=#232639
+  beam from=.018,1.239,.291 to=.05,1.26,.291 radius=.009 sides=8 color=#232639
+  box at=0,.854,-.298 size=.508,.596,.326 bevel=.085 segments=2 color=#754735
+  box at=0,1.393,-.166 size=.697,.51,.365 bevel=.114 segments=2 color=#362737
+  box at=0,1.584,0 size=.713,.2,.59 bevel=.093 segments=2 color=#362737
+  box at=-.31,1.431,.093 size=.081,.274,.274 bevel=.036 segments=1 color=#362737
+  box at=.31,1.431,.093 size=.081,.274,.274 bevel=.036 segments=1 color=#362737
+  box at=-.135,1.505,.23 size=.343,.126,.152 bevel=.05859 segments=2 rotate=0,0,14 color=#362737
+  box at=.127,1.524,.227 size=.312,.12,.148 bevel=.0558 segments=2 rotate=0,0,-8 color=#362737
+  box at=0,.831,.212 size=.091,.629,.039 bevel=.012 segments=1 rotate=0,0,42 color=#844629
+  box at=-.079,.931,.24 size=.125,.11,.022 bevel=.008 segments=1 rotate=0,0,42 color=#F9BD51
+  box at=0,1.079,.019 size=.667,.138,.506 bevel=.059 segments=2 color=#CB4339
+  cylinder at=0,1.576,0 scale=.977,.064,.883 color=#A46E3C
+  lathe at=0,1.584,0 sides=16 color={tint}
+    point 0 0
+    point .356 0
+    point .344 .128
+    point .291 .201
+    point 0 .201
+  cylinder at=0,1.638,0 scale=.726,.061,.726 color=#875133
+  box at=.123,.679,.244 size=.17,.162,.078 bevel=.026 segments=1 color=#F9BD51
+  cylinder at=.123,.682,.29 scale=.124,.037,.124 rotate=90,0,0 color=#5C8F88
+  box at=.123,.682,.312 size=.02,.093,.016 bevel=.005 segments=1 rotate=0,0,-32 color=#FFF2D7
+
+part cloud-pilot tint:color=#A65031
+  box inspect=left-foot at=.157,.13,.04 size=.281,.26,.401 bevel=.057 segments=2 color=#523128
+  box inspect=left-leg at=.157,.383,0 size=.246,.35,.287 bevel=.044 segments=1 color=#495679
+  box inspect=left-arm at=.393,.845,.002 size=.198,.385,.302 bevel=.069 segments=2 rotate=0,0,9 color={tint}
+  box inspect=left-hand at=.43,.62,.032 size=.19,.196,.224 bevel=.075 segments=2 color=#634332
+  box inspect=right-foot at=-.157,.13,.04 size=.281,.26,.401 bevel=.057 segments=2 color=#523128
+  box inspect=right-leg at=-.157,.383,0 size=.246,.35,.287 bevel=.044 segments=1 color=#495679
+  box inspect=right-arm at=-.393,.845,.002 size=.198,.385,.302 bevel=.069 segments=2 rotate=0,0,-9 color={tint}
+  box inspect=right-hand at=-.43,.62,.032 size=.19,.196,.224 bevel=.075 segments=2 color=#634332
+  box inspect=torso at=0,.79,0 size=.616,.574,.416 bevel=.084 segments=2 color={tint}
+  box at=0,.601,0 size=.634,.114,.436 bevel=.035 segments=1 color=#523128
+  box at=0,.6,.229 size=.153,.109,.041 bevel=.019 segments=1 color=#F9BD51
+  box at=0,.6,.25 scale=.079,.049,.013 color=#232639
+  box inspect=head at=0,1.36,.01 size=.65,.574,.558 bevel=.139 segments=3 color=#E9B288
+  box at=0,1.559,-.019 size=.776,.297,.671 bevel=.1381 segments=3 color=#653A2D
+  box at=-.332,1.391,-.083 size=.117,.371,.421 bevel=.053 segments=2 color=#653A2D
+  box at=.332,1.391,-.083 size=.117,.371,.421 bevel=.053 segments=2 color=#653A2D
+  box at=0,1.079,.019 size=.667,.138,.506 bevel=.059 segments=2 color=#F1D3A0
+  box at=0,1.364,.016 size=.731,.127,.423 bevel=.052 segments=1 color=#F9BD51
+  box at=0,1.351,.323 size=.204,.08,.063 bevel=.014 segments=1 color=#F9BD51
+  cylinder at=-.148,1.36,.302 scale=.239,.085,.239 rotate=90,0,0 color=#F9BD51
+  cylinder at=-.148,1.36,.353 scale=.191,.038,.191 rotate=90,0,0 color=#408CAB
+  box at=-.175,1.39,.374 size=.032,.078,.011 bevel=.005 segments=1 rotate=0,0,-35 color=#FFF2D7
+  cylinder at=.148,1.36,.302 scale=.239,.085,.239 rotate=90,0,0 color=#F9BD51
+  cylinder at=.148,1.36,.353 scale=.191,.038,.191 rotate=90,0,0 color=#408CAB
+  box at=.121,1.39,.374 size=.032,.078,.011 bevel=.005 segments=1 rotate=0,0,-35 color=#FFF2D7
+  box at=0,1.216,.284 size=.078,.023,.022 bevel=.009 segments=1 color=#562F25
+  cylinder at=-.364,1.349,-.015 scale=.221,.091,.221 rotate=0,0,90 color=#F9BD51
+  cylinder at=.364,1.349,-.015 scale=.221,.091,.221 rotate=0,0,90 color=#F9BD51
+  box at=0,.84,.21 size=.054,.346,.037 bevel=.015 segments=1 color=#F3D6A7
+  box at=.081,.716,.223 size=.038,.038,.019 bevel=.008835 segments=1 color=#F9BD51
+  box at=.081,.818,.223 size=.038,.038,.019 bevel=.008835 segments=1 color=#F9BD51
+  box at=.081,.92,.223 size=.038,.038,.019 bevel=.008835 segments=1 color=#F9BD51
+
+part service-robot tint:color=#4A9CCC
+  box inspect=left-foot at=.157,.13,.04 size=.281,.26,.401 bevel=.057 segments=2 color=#334058
+  box inspect=left-leg at=.157,.383,0 size=.246,.35,.287 bevel=.044 segments=1 color=#60728A
+  box inspect=left-arm at=.393,.845,.002 size=.198,.385,.302 bevel=.069 segments=2 rotate=0,0,9 color={tint}
+  box inspect=left-hand at=.43,.62,.032 size=.19,.196,.224 bevel=.075 segments=2 color=#39405B
+  box inspect=right-foot at=-.157,.13,.04 size=.281,.26,.401 bevel=.057 segments=2 color=#334058
+  box inspect=right-leg at=-.157,.383,0 size=.246,.35,.287 bevel=.044 segments=1 color=#60728A
+  box inspect=right-arm at=-.393,.845,.002 size=.198,.385,.302 bevel=.069 segments=2 rotate=0,0,-9 color={tint}
+  box inspect=right-hand at=-.43,.62,.032 size=.19,.196,.224 bevel=.075 segments=2 color=#39405B
+  box inspect=torso at=0,.79,0 size=.616,.574,.416 bevel=.084 segments=2 color={tint}
+  box inspect=head at=0,1.342,0 size=.789,.53,.567 bevel=.108 segments=3 color={tint}
+  box at=0,1.341,.273 size=.68,.361,.125 bevel=.05813 segments=2 color=#232639
+  box at=-.153,1.36,.342 size=.072,.159,.042 bevel=.019 segments=2 color=#5DE3DA
+  cylinder at=-.389,1.345,0 scale=.248,.11,.248 rotate=0,0,90 color=#446075
+  box at=.153,1.36,.342 size=.072,.159,.042 bevel=.019 segments=2 color=#5DE3DA
+  cylinder at=.389,1.345,0 scale=.248,.11,.248 rotate=0,0,90 color=#446075
+  beam from=0,1.59,0 to=0,1.778,0 radius=.02 sides=8 color=#232639
+  box at=0,1.776,0 size=.139,.139,.139 bevel=.06464 segments=2 color=#F9BD51
+  box at=0,.793,.218 size=.399,.314,.065 bevel=.029 segments=1 color=#2E4057
+  box at=-.1,.832,.253 size=.054,.123,.021 bevel=.009 segments=1 color=#5DE3DA
+  box at=0,.832,.253 size=.054,.123,.021 bevel=.009 segments=1 color=#F9BD51
+  box at=.1,.832,.253 size=.054,.123,.021 bevel=.009 segments=1 color=#ED826A
+  box at=0,.711,.254 size=.279,.03,.021 bevel=.009 segments=1 color=#A0B9D3
+
+part village-healer tint:color=#57AD93
+  box inspect=left-foot at=.157,.13,.04 size=.281,.26,.401 bevel=.057 segments=2 color=#854C38
+  box inspect=left-leg at=.157,.383,0 size=.246,.35,.287 bevel=.044 segments=1 color=#6C5960
+  box inspect=left-arm at=.393,.845,.002 size=.198,.385,.302 bevel=.069 segments=2 rotate=0,0,9 color={tint}
+  box inspect=left-hand at=.43,.62,.032 size=.19,.196,.224 bevel=.075 segments=2 color=#F0B58D
+  box inspect=right-foot at=-.157,.13,.04 size=.281,.26,.401 bevel=.057 segments=2 color=#854C38
+  box inspect=right-leg at=-.157,.383,0 size=.246,.35,.287 bevel=.044 segments=1 color=#6C5960
+  box inspect=right-arm at=-.393,.845,.002 size=.198,.385,.302 bevel=.069 segments=2 rotate=0,0,-9 color={tint}
+  box inspect=right-hand at=-.43,.62,.032 size=.19,.196,.224 bevel=.075 segments=2 color=#F0B58D
+  box inspect=torso at=0,.79,0 size=.616,.574,.416 bevel=.084 segments=2 color={tint}
+  box at=0,.601,0 size=.634,.114,.436 bevel=.035 segments=1 color=#854C38
+  box at=0,.6,.229 size=.153,.109,.041 bevel=.019 segments=1 color=#F9BD51
+  box at=0,.6,.25 scale=.079,.049,.013 color=#232639
+  box inspect=head at=0,1.36,.01 size=.65,.574,.558 bevel=.139 segments=3 color=#F0B58D
+  box at=-.132,1.337,.291 size=.056,.087,.028 bevel=.01302 segments=2 color=#232639
+  box at=-.14,1.357,.306 scale=.016,.019,.009 color=#FFF2D7
+  box at=-.212,1.279,.283 size=.068,.024,.016 bevel=.00744 segments=1 color=#E8937D
+  box at=.132,1.337,.291 size=.056,.087,.028 bevel=.01302 segments=2 color=#232639
+  box at=.124,1.357,.306 scale=.016,.019,.009 color=#FFF2D7
+  box at=.212,1.279,.283 size=.068,.024,.016 bevel=.00744 segments=1 color=#E8937D
+  beam from=-.049,1.26,.291 to=-.016,1.239,.291 radius=.009 sides=8 color=#232639
+  beam from=-.016,1.239,.291 to=.018,1.239,.291 radius=.009 sides=8 color=#232639
+  beam from=.018,1.239,.291 to=.05,1.26,.291 radius=.009 sides=8 color=#232639
+  box at=0,1.393,-.166 size=.697,.51,.365 bevel=.114 segments=2 color=#613238
+  box at=0,1.584,0 size=.713,.2,.59 bevel=.093 segments=2 color=#613238
+  box at=-.31,1.431,.093 size=.081,.274,.274 bevel=.036 segments=1 color=#613238
+  box at=.31,1.431,.093 size=.081,.274,.274 bevel=.036 segments=1 color=#613238
+  box at=-.135,1.505,.23 size=.343,.126,.152 bevel=.05859 segments=2 rotate=0,0,14 color=#613238
+  box at=.127,1.524,.227 size=.312,.12,.148 bevel=.0558 segments=2 rotate=0,0,-8 color=#613238
+  box at=.255,1.685,-.097 size=.27,.27,.264 bevel=.117 segments=2 color=#613238
+  box at=0,1.56,.111 size=.728,.109,.509 bevel=.05069 segments=2 color=#FFF2D7
+  box at=0,1.586,.36 size=.189,.154,.036 bevel=.015 segments=1 color=#FFF2D7
+  box at=0,1.587,.383 size=.088,.088,.016 bevel=.006 segments=1 rotate=0,0,45 color={tint}
+  box at=0,.743,.21 size=.409,.45,.054 bevel=.021 segments=1 color=#FFF2D7
+  box at=-.176,.971,.195 size=.073,.175,.075 bevel=.023 segments=1 rotate=0,0,14 color=#FFF2D7
+  box at=-.041,.799,.247 size=.057,.106,.023 bevel=.009 segments=1 rotate=0,0,37 color=#59B496
+  box at=.176,.971,.195 size=.073,.175,.075 bevel=.023 segments=1 rotate=0,0,-14 color=#FFF2D7
+  box at=.041,.799,.247 size=.057,.106,.023 bevel=.009 segments=1 rotate=0,0,-37 color=#59B496
+  box at=0,.613,.247 size=.323,.109,.047 bevel=.018 segments=1 color=#C9905F
+  box at=0,1.079,.019 size=.667,.138,.506 bevel=.059 segments=2 color=#FFF6EF
+
+part reef-diver tint:color=#F7BE3C
+  box inspect=left-foot at=.157,.13,.04 size=.281,.26,.401 bevel=.057 segments=2 color=#162939
+  box inspect=left-leg at=.157,.383,0 size=.246,.35,.287 bevel=.044 segments=1 color=#253852
+  box inspect=left-arm at=.393,.845,.002 size=.198,.385,.302 bevel=.069 segments=2 rotate=0,0,9 color=#39405B
+  box inspect=left-hand at=.43,.62,.032 size=.19,.196,.224 bevel=.075 segments=2 color=#232639
+  box inspect=right-foot at=-.157,.13,.04 size=.281,.26,.401 bevel=.057 segments=2 color=#162939
+  box inspect=right-leg at=-.157,.383,0 size=.246,.35,.287 bevel=.044 segments=1 color=#253852
+  box inspect=right-arm at=-.393,.845,.002 size=.198,.385,.302 bevel=.069 segments=2 rotate=0,0,-9 color=#39405B
+  box inspect=right-hand at=-.43,.62,.032 size=.19,.196,.224 bevel=.075 segments=2 color=#232639
+  box inspect=torso at=0,.79,0 size=.616,.574,.416 bevel=.084 segments=2 color=#39405B
+  box at=0,.601,0 size=.634,.114,.436 bevel=.035 segments=1 color=#162939
+  box at=0,.6,.229 size=.153,.109,.041 bevel=.019 segments=1 color=#F9BD51
+  box at=0,.6,.25 scale=.079,.049,.013 color=#232639
+  box inspect=head at=0,1.36,.01 size=.65,.574,.558 bevel=.139 segments=3 color=#9D6348
+  cylinder at=-.168,.924,-.301 scale=.232,.71,.232 color={tint}
+  cylinder at=-.168,.928,-.301 scale=.248,.105,.248 color=#364C68
+  box at=-.16,.836,.21 size=.06,.447,.044 bevel=.016 segments=1 color={tint}
+  cylinder at=.168,.924,-.301 scale=.232,.71,.232 color={tint}
+  cylinder at=.168,.928,-.301 scale=.248,.105,.248 color=#364C68
+  box at=.16,.836,.21 size=.06,.447,.044 bevel=.016 segments=1 color={tint}
+  box at=0,1.559,-.019 size=.776,.297,.671 bevel=.1381 segments=3 color=#243654
+  box at=-.332,1.391,-.083 size=.117,.371,.421 bevel=.053 segments=2 color=#243654
+  box at=.332,1.391,-.083 size=.117,.371,.421 bevel=.053 segments=2 color=#243654
+  box at=0,1.364,.016 size=.731,.127,.423 bevel=.052 segments=1 color={tint}
+  box at=0,1.351,.323 size=.204,.08,.063 bevel=.014 segments=1 color={tint}
+  cylinder at=-.148,1.36,.302 scale=.239,.085,.239 rotate=90,0,0 color={tint}
+  cylinder at=-.148,1.36,.353 scale=.191,.038,.191 rotate=90,0,0 color=#54A6B6
+  box at=-.175,1.39,.374 size=.032,.078,.011 bevel=.005 segments=1 rotate=0,0,-35 color=#FFF2D7
+  cylinder at=.148,1.36,.302 scale=.239,.085,.239 rotate=90,0,0 color={tint}
+  cylinder at=.148,1.36,.353 scale=.191,.038,.191 rotate=90,0,0 color=#54A6B6
+  box at=.121,1.39,.374 size=.032,.078,.011 bevel=.005 segments=1 rotate=0,0,-35 color=#FFF2D7
+  cylinder at=0,1.183,.282 scale=.171,.117,.171 rotate=90,0,0 color=#232639
+  cylinder at=0,1.183,.352 scale=.104,.044,.104 rotate=90,0,0 color=#A0B9D3
+  sweep radius=.033 sides=8 color=#20293C
+    point 0 1.164 .306
+    point .212 1.052 .303
+    point .418 1.159 .268
+    point .443 1.211 .003
+    point .341 1.237 -.201
+    point .186 1.202 -.316
+
+part moon-astronaut tint:color=#E87132
+  box inspect=left-foot at=.157,.13,.04 size=.281,.26,.401 bevel=.057 segments=2 color=#51627D
+  box inspect=left-leg at=.157,.383,0 size=.246,.35,.287 bevel=.044 segments=1 color=#B3BED2
+  box inspect=left-arm at=.393,.845,.002 size=.198,.385,.302 bevel=.069 segments=2 rotate=0,0,9 color=#E4E6EC
+  box inspect=left-hand at=.43,.62,.032 size=.19,.196,.224 bevel=.075 segments=2 color=#607599
+  box inspect=right-foot at=-.157,.13,.04 size=.281,.26,.401 bevel=.057 segments=2 color=#51627D
+  box inspect=right-leg at=-.157,.383,0 size=.246,.35,.287 bevel=.044 segments=1 color=#B3BED2
+  box inspect=right-arm at=-.393,.845,.002 size=.198,.385,.302 bevel=.069 segments=2 rotate=0,0,-9 color=#E4E6EC
+  box inspect=right-hand at=-.43,.62,.032 size=.19,.196,.224 bevel=.075 segments=2 color=#607599
+  box inspect=torso at=0,.79,0 size=.616,.574,.416 bevel=.084 segments=2 color=#E4E6EC
+  box at=0,.854,-.298 size=.508,.596,.326 bevel=.085 segments=2 color=#ADBACD
+  box inspect=head at=0,1.411,-.016 size=.826,.766,.707 bevel=.242 segments=3 color=#F6F4F0
+  box at=0,1.403,.291 size=.737,.533,.209 bevel=.09719 segments=3 color=#243753
+  box at=0,1.403,.353 size=.641,.454,.157 bevel=.073 segments=3 color=#D4842F
+  box at=-.168,1.487,.432 size=.188,.053,.028 bevel=.013 segments=1 rotate=0,0,20 color=#FFF3AD
+  cylinder at=-.391,1.379,0 scale=.266,.128,.266 rotate=0,0,90 color={tint}
+  box at=-.378,.93,.012 size=.223,.083,.324 bevel=.023 segments=1 rotate=0,0,-9 color={tint}
+  cylinder at=.391,1.379,0 scale=.266,.128,.266 rotate=0,0,90 color={tint}
+  box at=.378,.93,.012 size=.223,.083,.324 bevel=.023 segments=1 rotate=0,0,9 color={tint}
+  box at=0,.795,.219 size=.397,.292,.067 bevel=.031 segments=1 color=#869AB6
+  box at=0,.851,.264 size=.284,.081,.023 bevel=.01 segments=1 color=#232639
+  box at=-.108,.729,.263 size=.069,.056,.031 bevel=.012 segments=1 color={tint}
+  box at=0,.729,.263 size=.069,.056,.031 bevel=.012 segments=1 color=#F9BD51
+  box at=.108,.729,.263 size=.069,.056,.031 bevel=.012 segments=1 color=#5DE3DA
+
+part bamboo-monk tint:color=#DA6529
+  box inspect=left-foot at=.157,.13,.04 size=.281,.26,.401 bevel=.057 segments=2 color=#4B3230
+  box inspect=left-leg at=.157,.383,0 size=.246,.35,.287 bevel=.044 segments=1 color=#4B3230
+  box inspect=left-arm at=.393,.845,.002 size=.198,.385,.302 bevel=.069 segments=2 rotate=0,0,9 color={tint}
+  box inspect=left-hand at=.43,.62,.032 size=.19,.196,.224 bevel=.075 segments=2 color=#B16D42
+  box inspect=right-foot at=-.157,.13,.04 size=.281,.26,.401 bevel=.057 segments=2 color=#4B3230
+  box inspect=right-leg at=-.157,.383,0 size=.246,.35,.287 bevel=.044 segments=1 color=#4B3230
+  box inspect=right-arm at=-.393,.845,.002 size=.198,.385,.302 bevel=.069 segments=2 rotate=0,0,-9 color={tint}
+  box inspect=right-hand at=-.43,.62,.032 size=.19,.196,.224 bevel=.075 segments=2 color=#B16D42
+  box inspect=torso at=0,.79,0 size=.616,.574,.416 bevel=.084 segments=2 color={tint}
+  box inspect=head at=0,1.36,.01 size=.65,.574,.558 bevel=.139 segments=3 color=#B16D42
+  box at=-.132,1.337,.291 size=.056,.087,.028 bevel=.01302 segments=2 color=#232639
+  box at=-.14,1.357,.306 scale=.016,.019,.009 color=#FFF2D7
+  box at=-.212,1.279,.283 size=.068,.024,.016 bevel=.00744 segments=1 color=#E8937D
+  box at=.132,1.337,.291 size=.056,.087,.028 bevel=.01302 segments=2 color=#232639
+  box at=.124,1.357,.306 scale=.016,.019,.009 color=#FFF2D7
+  box at=.212,1.279,.283 size=.068,.024,.016 bevel=.00744 segments=1 color=#E8937D
+  beam from=-.049,1.26,.291 to=-.016,1.239,.291 radius=.009 sides=8 color=#232639
+  beam from=-.016,1.239,.291 to=.018,1.239,.291 radius=.009 sides=8 color=#232639
+  beam from=.018,1.239,.291 to=.05,1.26,.291 radius=.009 sides=8 color=#232639
+  box at=0,.831,.212 size=.091,.629,.039 bevel=.012 segments=1 rotate=0,0,-42 color=#F4B74B
+  box at=.079,.931,.24 size=.125,.11,.022 bevel=.008 segments=1 rotate=0,0,-42 color=#F9BD51
+  box at=0,.628,0 size=.63,.104,.438 bevel=.037 segments=1 color=#682F25
+  box at=-.222,1.031,.224 size=.084,.084,.084 bevel=.03906 segments=2 color=#693F31
+  box at=-.148,.936,.224 size=.084,.084,.084 bevel=.03906 segments=2 color=#693F31
+  box at=-.074,.879,.224 size=.084,.084,.084 bevel=.03906 segments=2 color=#693F31
+  box at=0,.86,.224 size=.084,.084,.084 bevel=.03906 segments=2 color=#693F31
+  box at=.074,.879,.224 size=.084,.084,.084 bevel=.03906 segments=2 color=#693F31
+  box at=.148,.936,.224 size=.084,.084,.084 bevel=.03906 segments=2 color=#693F31
+  box at=.222,1.031,.224 size=.084,.084,.084 bevel=.03906 segments=2 color=#693F31
+  box at=0,.793,.232 size=.093,.093,.068 bevel=.022 segments=1 rotate=0,0,45 color=#F9BD51
+  cylinder at=0,1.524,0 scale=1.057,.043,1.057 color=#EBB96D
+  lathe at=0,1.541,0 sides=20 color=#CEA05F
+    point 0 0
+    point .529 0
+    point .12 .239
+    point .046 .241
+    point 0 .241
+  cylinder at=0,1.785,0 scale=.204,.048,.204 color=#653925
+  box at=0,1.473,.153 size=.643,.069,.336 bevel=.027 segments=1 color=#FFF2D7
+  box at=0,1.469,.322 size=.064,.064,.014 bevel=.006 segments=1 rotate=0,0,45 color=#A64631
+
+part frost-ranger tint:color=#347DA1
+  box inspect=left-foot at=.157,.13,.04 size=.281,.26,.401 bevel=.057 segments=2 color=#43313A
+  box inspect=left-leg at=.157,.383,0 size=.246,.35,.287 bevel=.044 segments=1 color=#394B65
+  box inspect=left-arm at=.393,.845,.002 size=.198,.385,.302 bevel=.069 segments=2 rotate=0,0,9 color={tint}
+  box inspect=left-hand at=.43,.62,.032 size=.19,.196,.224 bevel=.075 segments=2 color=#764B3D
+  box inspect=right-foot at=-.157,.13,.04 size=.281,.26,.401 bevel=.057 segments=2 color=#43313A
+  box inspect=right-leg at=-.157,.383,0 size=.246,.35,.287 bevel=.044 segments=1 color=#394B65
+  box inspect=right-arm at=-.393,.845,.002 size=.198,.385,.302 bevel=.069 segments=2 rotate=0,0,-9 color={tint}
+  box inspect=right-hand at=-.43,.62,.032 size=.19,.196,.224 bevel=.075 segments=2 color=#764B3D
+  box inspect=torso at=0,.79,0 size=.616,.574,.416 bevel=.084 segments=2 color={tint}
+  box at=0,.601,0 size=.634,.114,.436 bevel=.035 segments=1 color=#43313A
+  box at=0,.6,.229 size=.153,.109,.041 bevel=.019 segments=1 color=#F9BD51
+  box at=0,.6,.25 scale=.079,.049,.013 color=#232639
+  box inspect=head at=0,1.36,.01 size=.65,.574,.558 bevel=.139 segments=3 color=#9D6348
+  box at=-.132,1.337,.291 size=.056,.087,.028 bevel=.01302 segments=2 color=#232639
+  box at=-.14,1.357,.306 scale=.016,.019,.009 color=#FFF2D7
+  box at=-.212,1.279,.283 size=.068,.024,.016 bevel=.00744 segments=1 color=#E8937D
+  box at=.132,1.337,.291 size=.056,.087,.028 bevel=.01302 segments=2 color=#232639
+  box at=.124,1.357,.306 scale=.016,.019,.009 color=#FFF2D7
+  box at=.212,1.279,.283 size=.068,.024,.016 bevel=.00744 segments=1 color=#E8937D
+  beam from=-.049,1.26,.291 to=-.016,1.239,.291 radius=.009 sides=8 color=#232639
+  beam from=-.016,1.239,.291 to=.018,1.239,.291 radius=.009 sides=8 color=#232639
+  beam from=.018,1.239,.291 to=.05,1.26,.291 radius=.009 sides=8 color=#232639
+  box at=0,1.377,-.14 size=.862,.762,.605 bevel=.211 segments=3 color={tint}
+  box at=0,1.68,.141 size=.206,.186,.301 bevel=.08649 segments=2 color=#F2E6D5
+  box at=.1493,1.652,.141 size=.206,.186,.301 bevel=.08649 segments=2 rotate=0,0,-24 color=#F2E6D5
+  box at=.2727,1.574,.141 size=.206,.186,.301 bevel=.08649 segments=2 rotate=0,0,-48 color=#F2E6D5
+  box at=.349,1.46,.141 size=.206,.186,.301 bevel=.08649 segments=2 rotate=0,0,-72 color=#F2E6D5
+  box at=.365,1.328,.141 size=.206,.186,.301 bevel=.08649 segments=2 rotate=0,0,-96 color=#F2E6D5
+  box at=.3178,1.202,.141 size=.206,.186,.301 bevel=.08649 segments=2 rotate=0,0,-120 color=#F2E6D5
+  box at=.2157,1.103,.141 size=.206,.186,.301 bevel=.08649 segments=2 rotate=0,0,-144 color=#F2E6D5
+  box at=.0763,1.049,.141 size=.206,.186,.301 bevel=.08649 segments=2 rotate=0,0,-168 color=#F2E6D5
+  box at=-.0763,1.049,.141 size=.206,.186,.301 bevel=.08649 segments=2 rotate=0,0,-192 color=#F2E6D5
+  box at=-.2157,1.103,.141 size=.206,.186,.301 bevel=.08649 segments=2 rotate=0,0,-216 color=#F2E6D5
+  box at=-.3178,1.201,.141 size=.206,.186,.301 bevel=.08649 segments=2 rotate=0,0,-240 color=#F2E6D5
+  box at=-.365,1.328,.141 size=.206,.186,.301 bevel=.08649 segments=2 rotate=0,0,-264 color=#F2E6D5
+  box at=-.349,1.46,.141 size=.206,.186,.301 bevel=.08649 segments=2 rotate=0,0,-288 color=#F2E6D5
+  box at=-.2727,1.574,.141 size=.206,.186,.301 bevel=.08649 segments=2 rotate=0,0,-312 color=#F2E6D5
+  box at=-.1493,1.652,.141 size=.206,.186,.301 bevel=.08649 segments=2 rotate=0,0,-336 color=#F2E6D5
+  box at=0,1.079,.019 size=.667,.138,.506 bevel=.059 segments=2 color=#A63940
+  box at=-.124,.863,.247 size=.163,.414,.053 bevel=.024 segments=1 rotate=0,0,-17 color=#A63940
+  box at=-.066,.707,.277 size=.157,.047,.03 bevel=.011 segments=1 rotate=0,0,-17 color=#F9BD51
+  box at=.09,.72,.221 size=.102,.039,.042 bevel=.016 segments=1 color=#D9E1EB
+  box at=.09,.825,.221 size=.102,.039,.042 bevel=.016 segments=1 color=#D9E1EB
+  box at=.09,.93,.221 size=.102,.039,.042 bevel=.016 segments=1 color=#D9E1EB
+
+part desert-nomad tint:color=#D47B3B
+  box inspect=left-foot at=.157,.13,.04 size=.281,.26,.401 bevel=.057 segments=2 color=#694734
+  box inspect=left-leg at=.157,.383,0 size=.246,.35,.287 bevel=.044 segments=1 color=#613E46
+  box inspect=left-arm at=.393,.845,.002 size=.198,.385,.302 bevel=.069 segments=2 rotate=0,0,9 color={tint}
+  box inspect=left-hand at=.43,.62,.032 size=.19,.196,.224 bevel=.075 segments=2 color=#75412F
+  box inspect=right-foot at=-.157,.13,.04 size=.281,.26,.401 bevel=.057 segments=2 color=#694734
+  box inspect=right-leg at=-.157,.383,0 size=.246,.35,.287 bevel=.044 segments=1 color=#613E46
+  box inspect=right-arm at=-.393,.845,.002 size=.198,.385,.302 bevel=.069 segments=2 rotate=0,0,-9 color={tint}
+  box inspect=right-hand at=-.43,.62,.032 size=.19,.196,.224 bevel=.075 segments=2 color=#75412F
+  box inspect=torso at=0,.79,0 size=.616,.574,.416 bevel=.084 segments=2 color={tint}
+  box at=0,.601,0 size=.634,.114,.436 bevel=.035 segments=1 color=#694734
+  box at=0,.6,.229 size=.153,.109,.041 bevel=.019 segments=1 color=#F9BD51
+  box at=0,.6,.25 scale=.079,.049,.013 color=#232639
+  box inspect=head at=0,1.36,.01 size=.65,.574,.558 bevel=.139 segments=3 color=#75412F
+  box at=-.132,1.337,.291 size=.056,.087,.028 bevel=.01302 segments=2 color=#232639
+  box at=-.14,1.357,.306 scale=.016,.019,.009 color=#FFF2D7
+  box at=-.13,1.414,.289 size=.097,.021,.024 bevel=.008 segments=1 rotate=0,0,-13 color=#232639
+  box at=.132,1.337,.291 size=.056,.087,.028 bevel=.01302 segments=2 color=#232639
+  box at=.124,1.357,.306 scale=.016,.019,.009 color=#FFF2D7
+  box at=.13,1.414,.289 size=.097,.021,.024 bevel=.008 segments=1 rotate=0,0,13 color=#232639
+  box at=0,.734,-.275 size=.77,.811,.137 bevel=.042 segments=1 rotate=11,0,0 color=#CE9B5A
+  box at=0,1.45,-.167 size=.761,.52,.394 bevel=.151 segments=2 color={tint}
+  box at=0,1.586,0 size=.814,.261,.681 bevel=.1214 segments=3 rotate=0,0,-8 color=#FFF2D7
+  box at=0,1.592,.053 size=.796,.117,.641 bevel=.053 segments=2 rotate=0,0,9 color={tint}
+  box at=0,1.614,.37 size=.173,.173,.056 bevel=.023 segments=1 rotate=0,0,45 color=#F9BD51
+  box at=0,1.614,.399 size=.111,.111,.027 bevel=.01 segments=1 rotate=0,0,45 color=#389485
+  box at=0,1.191,.166 size=.623,.174,.334 bevel=.078 segments=2 color=#28637D
+  box at=0,1.079,.019 size=.667,.138,.506 bevel=.059 segments=2 color=#337D94
+  box at=0,.831,.212 size=.091,.629,.039 bevel=.012 segments=1 rotate=0,0,-42 color=#976141
+  box at=.079,.931,.24 size=.125,.11,.022 bevel=.008 segments=1 rotate=0,0,-42 color=#F9BD51
+  box at=.177,.645,.218 size=.159,.165,.108 bevel=.036 segments=1 color=#4C9FAE
+  box at=.177,.649,.274 size=.072,.072,.025 bevel=.01 segments=1 rotate=0,0,45 color=#F9BD51

@@ -1,0 +1,1 @@
+{"private":true,"type":"module","dependencies":{"three":"0.160.1","esbuild":"0.28.2"},"scripts":{"build":"esbuild walk.js --bundle --minify --outfile=bundle.js && gzip -nf bundle.js && esbuild rules/main.js --bundle --minify --outfile=board.js && gzip -nf board.js"}}

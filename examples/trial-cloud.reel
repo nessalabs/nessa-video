@@ -1,0 +1,10 @@
+video "Sky Key"
+scene play
+  world game=arena seed=17 hint="Take off to pay for entry. Find the key, unlock the door, return, then land."
+    asset cloud-pilot role=player at=0,0,8
+    counter pass
+    counter seal
+    board vault kind=grid map=XXXXX/X.XXX/PKD.G/X.XXX/XXXXX cost=pass:1 hint="Take the key, pass through the door and reach the flag."
+    when world.takeoff add=pass:1 open=vault cue=boost
+    when vault.goal add=seal:1 open=world cue=chime
+    when world.land need=seal:1 win=true cue=chime

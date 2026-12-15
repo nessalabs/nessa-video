@@ -1,0 +1,11 @@
+video "Luna Skies: Power Station"
+scene play
+  world game=island deadline=55
+    asset cloud-pilot at=0,0,8
+    asset collectible-star at=-4,1,2
+    asset collectible-star at=0,1,-5
+    asset collectible-star at=4,1,2
+    asset power-cell at=0,0,-10
+    counter charge
+    when world.pickup add=charge:1 cue=pickup
+    action energize need=charge:3 spend=charge:3 win=true cue=boost

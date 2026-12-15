@@ -30,6 +30,7 @@ const (
 // Color is the material's base colour factor encoded in sRGB. Texture rows
 // start at v=0 at the top of the image.
 type ModelPart struct {
+	Material               *Material
 	Mesh                   *Mesh
 	Color                  color.RGBA
 	BaseColorTexture       *image.NRGBA
@@ -205,7 +206,7 @@ func (l *gltfLoader) node(idx int, parent gltfTransform) error {
 			if err != nil {
 				return fmt.Errorf("glTF node %d mesh %d primitive %d: %w", idx, *n.Mesh, i, err)
 			}
-			l.parts = append(l.parts, part)
+			l.parts = append(l.parts, part...)
 		}
 	}
 	for _, child := range n.Children {

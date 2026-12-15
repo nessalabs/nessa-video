@@ -1,0 +1,15 @@
+video "Parcel Sorter"
+scene play
+  world game=city seed=17 hint="Find the parcel on the street and press F. Sort the mail to unlock delivery, then return and deliver."
+    asset cloud-pilot role=player at=0,0,8
+    asset master-tape role=parcel id=letter at=0,0,5
+    asset studio-sign role=delivery id=home at=0,0,1
+    counter pass
+    counter sorted
+    counter stamps
+    board sorter kind=grid map=P.C/..C/..G cost=pass:1 hint="Collect both stamps and reach the flag to sort the route."
+    when world.pickup add=pass:1 open=sorter
+    when sorter.pickup add=stamps:1
+    when sorter.goal need=stamps:2 add=sorted:1 open=world
+    guard world.delivered need=sorted:1
+    when world.delivered win=true

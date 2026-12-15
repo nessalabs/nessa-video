@@ -1,0 +1,10 @@
+video "Sky Vault"
+scene play
+  world game=arena seed=41 deadline=60 hint="Press F to take off. Slide the crate onto its pad, then land."
+    asset cloud-pilot role=player at=0,0,8
+    counter pass
+    counter seal
+    board vault kind=grid map=..../P.BO/.... cost=pass:1 hint="Push the crate onto the pad to earn the return seal."
+    when world.takeoff add=pass:1 open=vault
+    when vault.pad add=seal:1 open=world
+    when world.land need=seal:1 win=true

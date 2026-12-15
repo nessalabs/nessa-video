@@ -33,6 +33,15 @@ var version = "dev"
 
 const usage = `reel turns .reel scripts into explainer videos (MP4).
 
+3D tools:
+  reel assets [--json | --source | --scene] [QUERY]   Search bundled models
+  reel assets --game [QUERY ...]       Game placements by role, alias or name
+  reel review [--text] [--watch] [--scene NAME] [-o DIR] FILE   Image sheets or text-only 3D plans
+  reel check --surfaces [--json] FILE       Detect coincident box faces
+  reel export --web -o walk.html FILE      Offline walk (add --serve for shared sessions)
+  reel export-scene -o model.glb FILE       Export a static 3D pose
+  reel export-scene -o instances.json FILE  Export shared geometry and transforms
+
 Workflow for agents and people:
   1. Learn the script format:   reel skill          (compact quick reference; add 2d|3d|audio|web|craft|all)
                                 reel ref            (every element, step signature and property)
@@ -54,9 +63,10 @@ Commands:
                 each property of an element came from.
   still [--scene NAME | --at SECONDS] [--scale FACTOR] [-o PATH] FILE|-
                 Render how each scene looks once its steps have run, as PNG.
-  render [-o OUT.mp4] [--draft] [--scale FACTOR] [--crf N] [--preset NAME] [--mute] FILE|-
+  render [--backend cpu|metal|metal-video] [-o OUT.mp4] [--draft] [--scale FACTOR] [--crf N] [--preset NAME] [--mute] FILE|-
                 Render the whole video. --draft previews fast (scale=0.5,
                 preset=ultrafast, crf=28). --mute skips narration.
+  worker        Render silent Metal movies from JSON lines on stdin (reel ref worker).
   float [--timeout 12s] [--mute] FILE
                 Play a narrated 3D model over the macOS desktop. Esc dismisses it.
   skill [2d|3d|audio|web|craft|all]
@@ -66,6 +76,7 @@ Commands:
   ref           Print the built-in kinds, step signatures and properties.
   ref 3d        Show 3D parts, component imports, lofts, meshes and motion presets.
   ref audio     Set up local narration, time speech to a scene and export audio.
+  ref worker    Use the persistent macOS Metal movie worker.
   ref web       Build and embed an interactive WebAssembly viewer in a chat host.
   3d --help     Quick guide to authoring, inspecting, previewing and exporting 3D.
   inspect [--at SEC | --from SEC --to SEC --every-frames N] [--summary] [--focus NAME|PATH]
@@ -124,6 +135,12 @@ func main() {
 		os.Exit(2)
 	}
 	switch os.Args[1] {
+	case "assets":
+		os.Exit(assetsCommand(os.Args[2:], os.Stdout, os.Stderr))
+	case "export":
+		os.Exit(exportWeb(os.Args[2:]))
+	case "export-scene":
+		os.Exit(exportScene(os.Args[2:]))
 	case "check":
 		os.Exit(check(os.Args[2:]))
 	case "inspect":
@@ -132,10 +149,25 @@ func main() {
 		os.Exit(threeDHelp(os.Args[2:], os.Stdout, os.Stderr))
 	case "import":
 		os.Exit(importCmd(os.Args[2:]))
+	case "review":
+		os.Exit(review(os.Args[2:]))
 	case "still":
 		os.Exit(still(os.Args[2:]))
 	case "render":
 		os.Exit(renderCmd(os.Args[2:]))
+	case "worker":
+		if len(os.Args) > 2 {
+			if len(os.Args) == 3 && (os.Args[2] == "--help" || os.Args[2] == "-h") {
+				fmt.Println("usage: reel worker < jobs.jsonl (see reel ref worker)")
+				return
+			}
+			fmt.Fprintln(os.Stderr, "usage: reel worker < jobs.jsonl (see reel ref worker)")
+			os.Exit(2)
+		}
+		if err := runWorker(); err != nil {
+			fmt.Fprintln(os.Stderr, "reel worker:", err)
+			os.Exit(1)
+		}
 	case "float":
 		os.Exit(floatCmd(os.Args[2:], os.Stdout, os.Stderr))
 	case "themes":
@@ -149,7 +181,7 @@ func main() {
 	case "theme":
 		os.Exit(themeCmd(os.Args[2:]))
 	case "ref":
-		if len(os.Args) == 3 && (os.Args[2] == "3d" || os.Args[2] == "web" || os.Args[2] == "audio") {
+		if len(os.Args) == 3 && (os.Args[2] == "3d" || os.Args[2] == "web" || os.Args[2] == "audio" || os.Args[2] == "worker") {
 			b, err := skill.Files.ReadFile("references/" + os.Args[2] + ".md")
 			if err != nil {
 				fmt.Fprintln(os.Stderr, err)
@@ -159,7 +191,7 @@ func main() {
 		} else if len(os.Args) == 2 {
 			ref()
 		} else {
-			fmt.Fprintln(os.Stderr, "usage: reel ref [3d|web|audio]")
+			fmt.Fprintln(os.Stderr, "usage: reel ref [3d|web|audio|worker]")
 			os.Exit(2)
 		}
 	case "skill":
@@ -192,6 +224,7 @@ func checkTo(args []string, stdin io.Reader, out, errs io.Writer) int {
 	fs.SetOutput(errs)
 	asJSON := fs.Bool("json", false, "print JSON")
 	explain := fs.String("explain", "", "show where each property of matching elements came from")
+	surfaces := fs.Bool("surfaces", false, "check coincident, differently coloured box faces at scene start")
 	timeline := fs.Bool("timeline", false, "list when every step runs")
 	layoutCheck := fs.Bool("layout", false, "check each scene for overlaps and offscreen clipping")
 	if err := fs.Parse(args); err != nil {
@@ -201,7 +234,7 @@ func checkTo(args []string, stdin io.Reader, out, errs io.Writer) int {
 		return 2
 	}
 	if fs.NArg() != 1 {
-		fmt.Fprintln(errs, "usage: reel check [--json] [--timeline] [--layout] [--explain SELECTOR] FILE|-")
+		fmt.Fprintln(errs, "usage: reel check [--json] [--timeline] [--layout] [--surfaces] [--explain SELECTOR] FILE|-")
 		return 2
 	}
 	file := fs.Arg(0)
@@ -212,6 +245,26 @@ func checkTo(args []string, stdin io.Reader, out, errs io.Writer) int {
 	}
 	rep := app.CheckWith(string(src), dir, offlineVoice)
 
+	if *surfaces && rep.OK {
+		issues := rep.CheckSurfaces()
+		if *asJSON {
+			printJSON(issues)
+		} else {
+			for name, hits := range issues {
+				fmt.Fprintf(os.Stderr, "%s: %d potential surface conflicts (max 10000). Use stack for adjoining layers.\n", name, len(hits))
+				for _, h := range hits[:min(8, len(hits))] {
+					fmt.Fprintf(os.Stderr, "  %d %q / %d %q on %s at %.4fm (%.4f m²)\n", h.A, h.LabelA, h.B, h.LabelB, h.Axis, h.Plane, h.Area)
+				}
+			}
+			if len(issues) == 0 {
+				fmt.Println("ok: no conflicting axis-aligned box colours at scene start")
+			}
+		}
+		if len(issues) > 0 {
+			return 1
+		}
+		return 0
+	}
 	if *explain != "" {
 		ex, err := rep.Explain(*explain)
 		if err != nil {
@@ -447,6 +500,7 @@ func writeJSON(out io.Writer, v any) {
 func still(args []string) int {
 	fs := flag.NewFlagSet("still", flag.ContinueOnError)
 	fs.SetOutput(os.Stderr)
+	backend := fs.String("backend", "cpu", "3D backend: cpu or metal")
 	scale := fs.Float64("scale", 1, "output resolution multiplier, e.g. 0.25 for a draft or 2 for double size")
 	scene := fs.String("scene", "", "render only this scene")
 	at := fs.Float64("at", -1, "render the frame at this many seconds into the video instead")
@@ -458,7 +512,7 @@ func still(args []string) int {
 		return 2
 	}
 	if fs.NArg() != 1 {
-		fmt.Fprintln(os.Stderr, "usage: reel still [--at SEC | --scene NAME] [--scale FACTOR] [-o PATH] FILE|-")
+		fmt.Fprintln(os.Stderr, "usage: reel still [--backend cpu|metal] [--at SEC | --scene NAME] [--scale FACTOR] [-o PATH] FILE|-")
 		return 2
 	}
 	file := fs.Arg(0)
@@ -472,6 +526,11 @@ func still(args []string) int {
 		fmt.Fprintln(os.Stderr, "reel:", err)
 		return 1
 	}
+	if err := cv.SetBackend(*backend); err != nil {
+		fmt.Fprintln(os.Stderr, "reel:", err)
+		return 1
+	}
+	defer cv.Close()
 	defaultStem := strings.TrimSuffix(filepath.Base(file), filepath.Ext(file))
 	if file == "-" {
 		defaultStem = "stdin"
@@ -545,18 +604,22 @@ func still(args []string) int {
 }
 
 type renderFlags struct {
-	file   string
-	out    string
-	scale  float64
-	crf    float64
-	preset string
-	mute   bool
-	draft  bool
+	file    string
+	out     string
+	scale   float64
+	crf     float64
+	preset  string
+	mute    bool
+	draft   bool
+	backend string
+	cache   bool
 }
 
 func parseRenderFlags(args []string, errs io.Writer) (renderFlags, int) {
 	fs := flag.NewFlagSet("render", flag.ContinueOnError)
 	fs.SetOutput(errs)
+	backend := fs.String("backend", "cpu", "3D backend: cpu, metal or metal-video")
+	cache := fs.Bool("cache", true, "reuse compiled scene packets for metal-video")
 	scale := fs.Float64("scale", 1, "output resolution multiplier, e.g. 0.25 for a draft or 2 for double size")
 	out := fs.String("o", "", "output file (default: the script name with .mp4, or out.mp4 for stdin)")
 	crf := fs.Float64("crf", 18, "quality: lower is better and larger, 14 to 28 is useful")
@@ -570,7 +633,7 @@ func parseRenderFlags(args []string, errs io.Writer) (renderFlags, int) {
 		return renderFlags{}, 2
 	}
 	if fs.NArg() != 1 {
-		fmt.Fprintln(errs, "usage: reel render [--draft] [--scale FACTOR] [-o OUT.mp4] [--crf N] [--preset NAME] [--mute] FILE|-")
+		fmt.Fprintln(errs, "usage: reel render [--draft] [--backend cpu|metal|metal-video] [--scale FACTOR] [-o OUT.mp4] [--crf N] [--preset NAME] [--mute] FILE|-")
 		return renderFlags{}, 2
 	}
 	seen := map[string]bool{}
@@ -595,7 +658,16 @@ func parseRenderFlags(args []string, errs io.Writer) (renderFlags, int) {
 			outPath = strings.TrimSuffix(file, filepath.Ext(file)) + ".mp4"
 		}
 	}
+	if *backend == "metal-video" {
+		for _, name := range []string{"preset", "crf", "scale", "draft"} {
+			if seen[name] {
+				fmt.Fprintf(errs, "reel: --%s is unavailable for metal-video\n", name)
+				return renderFlags{}, 2
+			}
+		}
+	}
 	return renderFlags{
+		backend: *backend, cache: *cache,
 		file:   file,
 		out:    outPath,
 		scale:  *scale,
@@ -624,11 +696,23 @@ func renderCmd(args []string) int {
 	} else {
 		loadDotEnv(dotEnvPaths(opts.file)...)
 	}
+	if opts.backend == "metal-video" {
+		if err := renderMovie(src, opts.file, opts.out, opts.cache); err != nil {
+			fmt.Fprintln(os.Stderr, "reel:", err)
+			return 1
+		}
+		return 0
+	}
 	cv, err := canvas.New()
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "reel:", err)
 		return 1
 	}
+	if err := cv.SetBackend(opts.backend); err != nil {
+		fmt.Fprintln(os.Stderr, "reel:", err)
+		return 1
+	}
+	defer cv.Close()
 	tmp := opts.out + ".partial"
 	f, err := os.Create(tmp)
 	if err != nil {

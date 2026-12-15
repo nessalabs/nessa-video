@@ -1,0 +1,11 @@
+video "Skyline Loft Fest"
+scene play
+  world game=city hint="Jump with Space to open the festival. Build two huts, then enter the blue car with E."
+    asset cloud-pilot role=player at=0,0,8
+    asset rally-car role=car id=loft at=2,0,8
+    counter pass
+    counter huts
+    board festival kind=build target=2 cost=pass:1 hint="Build two connected huts. Start with the glowing plot, then choose a neighboring plot."
+    when world.jump add=pass:1 open=festival
+    when festival.win add=huts:2 open=world
+    when world.drive need=huts:2 win=true

@@ -1,0 +1,30 @@
+video "Night Shift"
+scene harbor
+  world game=city seed=78 speed=6.5 drive=24 gravity=16 jump=1.7
+    asset cloud-pilot role=player id=rook at=0,0,15 tint=#FF4A38
+    asset sports-car role=car id=ember at=-3.8,0,12 tint=#FF6438
+    asset city-car role=car id=cab at=4,0,-12 tint=#FFBF29
+    asset rally-car role=car id=rapid at=39,0,-35 tint=#3FC5EF
+    asset village-healer role=clerk id=mira at=12,0,12 tint=#ED4A87
+    asset trail-adventurer role=resident id=jules at=10.7,0,17 tint=#48CEC7
+    asset hooded-scout role=rival id=kit at=2,0,2 tint=#D266E7
+    asset forest-archer role=courier id=sol at=6,0,-65 tint=#72DC8F
+    asset frost-ranger role=officer id=park at=-5,0,-25 tint=#3571EF
+    asset alpine-climber role=officer id=ellis at=4,0,-16 tint=#3C70B3
+    asset master-tape role=parcel id=master-tape at=12,0,15
+    asset studio-sign role=delivery id=studio at=7,0,-65
+    asset bamboo-monk role=resident id=ren at=-6,0,28
+    asset desert-nomad role=resident id=nico at=-7,0,-38
+    asset royal-knight role=resident id=omar at=42,0,-32
+    asset cloud-pilot role=resident id=avery at=-30,0,20
+    asset trail-adventurer role=resident id=jo at=-64,0,-34
+
+    asset record-stand role=solid at=14,0,12
+    asset record-stand role=solid at=16,0,12
+    asset record-stand role=solid at=18,0,12
+    asset record-stand role=solid at=14,0,19
+    asset record-stand role=solid at=16,0,19
+    asset record-stand role=solid at=18,0,19
+    asset news-kiosk role=solid at=-7,0,-15
+    asset steam-vent role=decor at=-6,0,-22
+    asset record-shop role=room id=nova at=18,0,18

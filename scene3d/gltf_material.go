@@ -41,7 +41,13 @@ func (l *gltfLoader) material(index *int) (ModelPart, gltfUV, error) {
 	}
 	pbr := m.PBRMetallicRoughness
 	if pbr == nil {
-		return p, uv, nil
+		pbr = &gltf.PBRMetallicRoughness{}
+	}
+	mat := DefaultMaterial()
+	p.Material = mat
+	mat.Metallic, mat.Roughness = pbr.MetallicFactorOrDefault(), pbr.RoughnessFactorOrDefault()
+	if mat.Metallic < 0 || mat.Metallic > 1 || mat.Roughness < 0 || mat.Roughness > 1 {
+		return p, uv, fmt.Errorf("metallic and roughness factors must be in [0,1]")
 	}
 	f := pbr.BaseColorFactorOrDefault()
 	for _, v := range f {
@@ -57,10 +63,58 @@ func (l *gltfLoader) material(index *int) (ModelPart, gltfUV, error) {
 		return uint8(math.Round(255 * (1.055*math.Pow(v, 1/2.4) - .055)))
 	}
 	p.Color = color.RGBA{srgb(f[0]), srgb(f[1]), srgb(f[2]), 255}
-	info := pbr.BaseColorTexture
-	if info == nil {
-		return p, uv, nil
+	// Mesh vertices carry one UV pair. Each sampler can still wrap independently.
+	hasUV := false
+	load := func(info *gltf.TextureInfo, dst *MaterialMap) error {
+		if info == nil {
+			return nil
+		}
+		tex, mapping, err := l.texture(info)
+		if err != nil {
+			return err
+		}
+		if hasUV && uv != mapping {
+			return fmt.Errorf("material textures must share a TEXCOORD set and texture transform")
+		}
+		hasUV, uv = true, mapping
+		if dst == nil {
+			p.BaseColorTexture, p.WrapS, p.WrapT = tex.BaseColorTexture, tex.WrapS, tex.WrapT
+			p.MinNearest, p.MagNearest = tex.MinNearest, tex.MagNearest
+		} else {
+			*dst = MaterialMap{tex.BaseColorTexture, tex.WrapS, tex.WrapT}
+		}
+		return nil
 	}
+	if err := load(pbr.BaseColorTexture, nil); err != nil {
+		return p, uv, err
+	}
+	if err := load(pbr.MetallicRoughnessTexture, &mat.MetallicRoughnessMap); err != nil {
+		return p, uv, err
+	}
+	if n := m.NormalTexture; n != nil {
+		mat.NormalScale = n.ScaleOrDefault()
+		if n.Index == nil || !representable(mat.NormalScale) {
+			return p, uv, fmt.Errorf("invalid normal texture index or scale")
+		}
+		if err := load(&gltf.TextureInfo{Index: *n.Index, TexCoord: n.TexCoord, Extensions: n.Extensions}, &mat.NormalMap); err != nil {
+			return p, uv, err
+		}
+	}
+	if o := m.OcclusionTexture; o != nil {
+		mat.OcclusionStrength = o.StrengthOrDefault()
+		if o.Index == nil || mat.OcclusionStrength < 0 || mat.OcclusionStrength > 1 {
+			return p, uv, fmt.Errorf("invalid occlusion texture index or strength")
+		}
+		if err := load(&gltf.TextureInfo{Index: *o.Index, TexCoord: o.TexCoord, Extensions: o.Extensions}, &mat.OcclusionMap); err != nil {
+			return p, uv, err
+		}
+	}
+	return p, uv, nil
+}
+
+func (l *gltfLoader) texture(info *gltf.TextureInfo) (ModelPart, gltfUV, error) {
+	var p ModelPart
+	uv := gltfUV{scale: [2]float64{1, 1}, cos: 1}
 	uv.set = info.TexCoord
 	if tx, ok := info.Extensions[texturetransform.ExtensionName].(*texturetransform.TextureTransform); ok {
 		uv.offset, uv.scale = tx.Offset, tx.Scale

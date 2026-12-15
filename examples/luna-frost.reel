@@ -1,0 +1,12 @@
+video "Luna Frost Camp"
+scene play
+  world game=island rules=compose seed=73 deadline=75
+    counter fuel
+    counter trail
+    counter camp
+    board glacier kind=grid map=......./P.C.C../.X...C./...X.../C...X../..C...G hint="Explore the ice and collect all 5 fuel caches. The exit costs 5 fuel. Arrows move; watch the 75-second clock."
+    board town kind=build target=2 cost=trail:1 hint="Build twice by tapping neighboring empty plots to connect each new building."
+    when glacier.pickup add=fuel:1 cue=pickup
+    when glacier.goal need=fuel:5 spend=fuel:5 add=trail:1 open=town cue=checkpoint
+    when town.point add=camp:1 cue=boost
+    when town.win win=true cue=chime

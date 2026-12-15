@@ -1,0 +1,11 @@
+video "Bell Isle Post"
+scene play
+  world game=island seed=41 hint="Find the star to unlock the paid post office. Deliver its letter, return to the island, then jump to win."
+    asset cloud-pilot role=player at=0,0,8
+    asset collectible-star id=star at=0,1,3
+    counter pass
+    counter letters
+    board post kind=delivery target=1 cost=pass:1 hint="Guide the courier through the route and deliver the letter."
+    when world.pickup add=pass:1 open=post
+    when post.win add=letters:1 open=world
+    when world.jump need=letters:1 win=true

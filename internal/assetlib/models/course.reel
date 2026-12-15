@@ -1,0 +1,349 @@
+part ladder tint:color=#F2AB3B height:number=3 rungs:int=10
+  pattern
+    point -.536 0 0
+    point .536 0 0
+    box size=.128,{height},.131 at=0,{height}/2,-.0045 bevel=.018 segments=1 color={tint}
+    pattern
+      point 0 .085 0
+      point 0 {height}-.085 0
+      box at=0,0,.062 scale=.109,.112,.009 color=#2A3C4D
+      beam from=0,0,.066 to=0,0,.07 radius=.026 sides=8 color=#B1C9DC
+  repeat {rungs}
+    beam from=-.48,{height}*{i}/({rungs}+1),0 to=.48,{height}*{i}/({rungs}+1),0 radius=.046 sides=10 color=#405469
+    beam from=-.361,{height}*{i}/({rungs}+1),0 to=.361,{height}*{i}/({rungs}+1),0 radius=.048 sides=10 color=#B7CFD9
+
+part swing-frame tint:color=#E05B3B
+  pattern
+    point 0 0 0
+    point 0 0 0 mirror=x
+    box size=.3,.202,.9 at=2.65,.101,0 bevel=.028 segments=1 color=#233851
+    box size=.271,3.907,.278 at=2.65,2.0685,0 bevel=.043 segments=1 color={tint}
+    pattern
+      point 2.65 .429 0
+      point 2.65 3.712 0
+      box size=.29,.233,.309 bevel=.032 segments=1 color=#26384B
+      beam from=0,0,.145 to=0,0,.172 radius=.061 sides=8 color=#AABAD4
+    beam from=2.505,4,0 to=2.788,4,0 radius=.16 sides=12 color=#253952
+    beam from=2.788,4,0 to=2.8,4,0 radius=.094 sides=12 color=#F8B63E
+  beam from=-2.536,4,0 to=2.536,4,0 radius=.108 sides=16 color=#43566D
+  beam from=-.79,4,0 to=.79,4,0 radius=.118 sides=16 color=#FFC451
+  pattern
+    point -.789 4 0
+    point .789 4 0
+    beam from=-.042,0,0 to=.042,0,0 radius=.131 sides=12 color=#E1863D
+
+part race-checkpoint tint:color=#D94743
+  pattern
+    point 0 0 0
+    point 0 0 0 mirror=x
+    box at=3.25,.198,0 size=.5,.396,1 bevel=.071 segments=1 color=#1F2B42
+    box at=3.25,2.211,0 size=.454,3.737,.66 bevel=.061 segments=1 color={tint}
+    pattern
+      point 3.25 .69 0
+      point 3.25 3.67 0
+      box size=.472,.269,.682 bevel=.032 segments=1 color=#F9D68A
+    box at=3.25,2.142,0 size=.282,2.223,.708 bevel=.065 segments=1 color=#263750
+    pattern
+      point 3.25 1.513 0
+      point 3.25 2.133 0
+      point 3.25 2.753 0
+      box size=.14,.382,.738 bevel=.065 segments=1 color=#69ECCA
+  box at=0,4.4,0 size=7,.8,.77 bevel=.087 segments=2 color={tint}
+  box at=0,4.4,0 size=5.68,.65,.792 bevel=.039 segments=1 color=#172B41
+  repeat 9
+    box at=-2.55+{index}*.6,4.55,0 scale=.3,.3,.8 color=#FFFAE8
+    box at=-2.25+{index}*.6,4.25,0 scale=.3,.3,.8 color=#FFFAE8
+  pattern
+    point -3.167 4.4 0
+    point 3.167 4.4 0
+    beam from=0,0,-.412 to=0,0,.412 radius=.192 sides=12 color=#162D41
+    beam from=0,0,-.426 to=0,0,.426 radius=.13 sides=12 color=#FBD550
+
+part ramp tint:color=#EF7B43
+  extrude depth=2.964 rotate=0,90,0 color={tint}
+    point -2 0
+    point 2 0
+    point 2 1.5
+  pattern
+    point 1.4875 0 0
+    point -1.4875 0 0
+    extrude depth=.025 rotate=0,90,0 color=#293B54
+      point -1.244 .104
+      point 1.881 .104
+      point 1.881 1.277
+    pattern
+      point 0 .354 -.161 scale=.35
+      point 0 .477 -.767 scale=.53
+      point 0 .599 -1.44 scale=.74
+      extrude depth=.031 rotate=0,90,0 color=#FFD268
+        point -.317 -.458
+        point -.088 -.458
+        point .254 0
+        point -.088 .458
+        point -.317 .458
+        point .025 0
+  repeat 3
+    extrude depth=.008 at=0,.381+{index}*.376,.996-{index} rotate=-69.444,0,0 color=#FFF1C9
+      point -.876 -.257
+      point 0 .121
+      point .876 -.257
+      point .876 -.073
+      point 0 .305
+      point -.876 -.073
+
+part platform-block tint:color=#397CB4 width:number=3 height:number=1 depth:number=3
+  box at=0,{height}*.5,0 scale={width}*.952,{height}*.876,{depth}*.952 color=#203954
+  box at=0,{height}*.08,0 scale={width}*.97,{height}*.16,{depth}*.97 color=#46596D
+  box at=0,{height}*.853,0 scale={width}*.981,{height}*.122,{depth}*.981 color=#59D9E6
+  box at=0,{height}*.937,0 scale={width},{height}*.126,{depth} color={tint}
+  pattern
+    point 0 0 0
+    point 0 0 0 mirror=x
+    pattern
+      point 0 0 0
+      point 0 0 0 mirror=z
+      box at={width}*.416,{height}*.48,{depth}*.416 scale={width}*.144,{height}*.595,{depth}*.144 color={tint}
+      box at={width}*.416,{height}*.48,{depth}*.489 scale={width}*.071,{height}*.138,{depth}*.006 color=#FFBD52
+      box at={width}*.489,{height}*.48,{depth}*.416 scale={width}*.006,{height}*.138,{depth}*.071 color=#FFBD52
+
+part collectible-star tint:color=#FFD349
+  extrude depth=.172 bevel=.012 color=#D37823
+    point -.5 .587785
+    point -.118034 .587785
+    point 0 .951057
+    point .118034 .587785
+    point .5 .587785
+    point .190983 .363271
+    point .309017 0
+    point 0 .138757
+    point -.309017 0
+    point -.190983 .363271
+  extrude depth=.19 at=0,.425325,0 scale=.812,.812,1 bevel=.016 color={tint}
+    point -.5 .16246
+    point -.118034 .16246
+    point 0 .525732
+    point .118034 .16246
+    point .5 .16246
+    point .190983 -.062054
+    point .309017 -.425325
+    point 0 -.286568
+    point -.309017 -.425325
+    point -.190983 -.062054
+  extrude depth=.2 at=0,.457,0 color=#FFF8CE
+    point 0 .196
+    point .041 .038
+    point .128 0
+    point .041 -.038
+    point 0 -.152
+    point -.041 -.038
+    point -.128 0
+    point -.041 .038
+
+part spring-trampoline tint:color=#F09B35
+  radial count=8
+    box size=.144,.065,.354 at=0,.0325,1.061 bevel=.026 segments=1 color=#384960
+    beam from=0,.065,1.061 to=0,.444,1.061 radius=.051 sides=10 color=#456580
+  lathe sides=40 color={tint}
+    point 1.07 .362
+    point 1.186 .362
+    point 1.236 .412
+    point 1.235 .483
+    point 1.181 .535
+    point 1.046 .535
+    point 1.011 .489
+    point 1.011 .412
+    point 1.07 .362
+  radial count=24
+    beam from=0,.437,.827 to=0,.437,1.04 radius=.025 sides=7 color=#7B96A9
+  beam from=0,.409,0 to=0,.468,0 radius=.852 sides=36 color=#21425C
+  lathe sides=32 color=#79DFD3
+    point .609 .471
+    point .682 .471
+  radial count=3
+    extrude depth=.009 at=0,.472,.362 rotate=90,0,0 color=#FFEAAF
+      point -.182 .087
+      point 0 -.111
+      point .182 .087
+      point .091 .087
+      point 0 .014
+      point -.091 .087
+
+part climbing-wall tint:color=#396692
+  box at=0,1.944,0 size=2.94,3.888,.328 bevel=.046 segments=1 color={tint}
+  pattern
+    point 1.455 0 0
+    point -1.455 0 0
+    box at=0,1.947,0 size=.121,3.894,.39 bevel=.018 segments=1 color=#2A374F
+    box at=0,.131,0 size=.194,.262,.736 bevel=.033 segments=1 color=#46637A
+  box at=0,3.906,0 size=3.067,.188,.389 bevel=.026 segments=1 color=#23354B
+  grid cols=9 rows=12 step=.312,0,0 row=0,.305,0 at=-1.248,.218,.165
+    beam from=0,0,-.005 to=0,0,.005 radius=.016 sides=6 color=#263954
+  pattern
+    point -.929 .531 .161
+    point -.344 .919 .161 rotate=0,0,-22
+    point .612 1.475 .161
+    point .948 2.377 .161 rotate=0,0,15
+    point .309 2.915 .161 rotate=0,0,18
+    point -.309 3.52 .161
+    extrude depth=.194 bevel=.027 color=#FFC25A
+      point -.17 -.091
+      point .098 -.089
+      point .181 .012
+      point .093 .112
+      point -.152 .072
+  pattern
+    point .927 .297 .161
+    point .311 .811 .161 rotate=0,0,-14
+    point -.616 1.529 .161
+    point -1.065 1.991 .161 rotate=0,0,23
+    point -.533 2.648 .161
+    point -1.162 3.267 .161
+    point 1.06 3.522 .161
+    box size=.267,.182,.202 bevel=.068 segments=2 color=#EF604D
+  pattern
+    point .049 .243 .161
+    point -1.102 1.133 .161
+    point .958 1.079 .161
+    point .048 2.033 .161
+    point .521 2.272 .161
+    point .047 2.511 .161
+    point .651 3.423 .161
+    beam from=0,0,0 to=0,0,.102 radius=.106 sides=7 color=#67D5BE
+
+part slalom-gate tint:color=#E65C40
+  pattern
+    point -1.19 0 0
+    point 1.19 0 0 mirror=x
+    lathe sides=12 color=#23374D
+      point 0 0
+      point .172 0
+      point .172 .085
+      point .093 .166
+      point 0 .166
+    beam from=0,.149,0 to=0,1.887,0 radius=.047 sides=10 color=#F4EFE1
+    repeat 4
+      beam from=0,.191+{index}*.377,0 to=0,.387+{index}*.377,0 radius=.049 sides=10 color={tint}
+    beam from=0,1.83,0 to=0,1.93,0 radius=.067 sides=10 color=#3B4760
+    extrude depth=.031 color={tint}
+      point 0 1.224
+      point 0 1.804
+      point -.669 1.758
+      point -.419 1.512
+      point -.649 1.288
+    extrude depth=.039 color=#FFE7A2
+      point -.113 1.314
+      point -.213 1.314
+      point -.371 1.509
+      point -.209 1.717
+      point -.108 1.717
+      point -.241 1.509
+
+part bounce-mushroom tint:color=#E75551
+  lathe sides=16 color=#FEEAC6
+    point 0 0
+    point .438 0
+    point .492 .134
+    point .312 .762
+    point .389 .964
+    point 0 1.062
+  lathe sides=24 color=#F4C489
+    point 0 .947
+    point .75 .963
+    point 1.083 1.088
+    point 1.091 1.181
+    point 0 1.181
+  lathe sides=24 color={tint}
+    point 0 1.112
+    point 1.143 1.129
+    point 1.118 1.289
+    point .874 1.522
+    point .516 1.707
+    point .209 1.775
+    point 0 1.784
+  radial count=7
+    beam from=0,1.329,.941 to=0,1.446,.992 radius=.157 sides=12 color=#FFF5DF
+  radial count=5 start=19
+    beam from=0,1.637,.483 to=0,1.748,.512 radius=.108 sides=10 color=#FFF5DF
+  pattern
+    point .117 .487 .368
+    point -.117 .487 .368
+    box size=.064,.156,.066 bevel=.03 segments=2 color=#4F3841
+  radial count=6
+    extrude depth=.054 at=0,0,.331 rotate=0,23,0 color=#68AB5B
+      point 0 0
+      point .389 .046
+      point .753 .284
+      point .368 .239
+
+part racing-tire tint:color=#FAC552
+  lathe sides=24 at=0,.445,0 rotate=90,0,0 color=#26303F
+    point .261 -.151
+    point .356 -.151
+    point .424 -.104
+    point .424 .104
+    point .356 .151
+    point .261 .151
+    point .261 -.151
+  radial count=24 axis=z at=0,.445,0
+    box at=0,.418,0 size=.087,.054,.221 bevel=.011 segments=1 color=#394457
+  lathe sides=24 at=0,.445,0 rotate=90,0,0 color=#91AABB
+    point .213 -.156
+    point .269 -.156
+    point .269 .156
+    point .213 .156
+    point .213 -.156
+  radial count=6 axis=z at=0,.445,0
+    box at=0,.127,0 size=.073,.192,.27 bevel=.012 segments=1 color={tint}
+    beam from=0,.325,-.155 to=0,.325,.155 radius=.026 sides=7 color={tint}
+  beam from=0,.445,-.153 to=0,.445,.153 radius=.107 sides=12 color=#BACBD4
+  beam from=0,.445,-.162 to=0,.445,.162 radius=.061 sides=8 color=#24374D
+
+part jump-hoop tint:color=#FBBC44
+  lathe sides=32 rotate=90,0,0 at=0,1.692,0 color={tint}
+    point 1.255 -.088
+    point 1.327 -.153
+    point 1.478 -.153
+    point 1.562 -.084
+    point 1.562 .084
+    point 1.478 .153
+    point 1.327 .153
+    point 1.255 .088
+    point 1.255 -.088
+  radial axis=z count=12 at=0,1.692,0
+    box at=0,1.405,0 size=.144,.139,.349 bevel=.026 segments=1 color=#FFF4C6
+  lathe sides=32 rotate=90,0,0 at=0,1.692,0 color=#57DED4
+    point 1.237 -.061
+    point 1.266 -.061
+    point 1.266 .061
+    point 1.237 .061
+    point 1.237 -.061
+  box at=0,.131,0 size=1.621,.262,.712 bevel=.075 segments=2 color=#243959
+  pattern
+    point .613 .165 0
+    point -.613 .165 0
+    box at=0,.085,0 size=.262,.337,.577 bevel=.061 segments=2 color=#456280
+
+part takeoff-marker tint:color=#F47738 accent:color=#FFF3BC
+  box at=0,.022,0 size=1.8,.044,1.32 bevel=.019 segments=2 color=#192F48
+  box at=0,.05,0 scale=1.72,.016,1.23 color={tint}
+  repeat 2
+    pattern
+      point 0 0 0
+      point 0 0 0 mirror=x
+      beam from=0,.079,-.45+{index}*.48 to=.53,.079,-.11+{index}*.48 radius=.061 sides=8 color={accent}
+  pattern
+    point -.76 .068 0
+    point .76 .068 0
+    box scale=.053,.022,1.06 color=#283D5A
+
+part route-beacon tint:color=#27BBAA accent:color=#FFEC89 height:number=1.5
+  box at=0,.09,0 size=.55,.18,.55 bevel=.055 segments=2 color=#24364D
+  beam from=0,.18,0 to=0,{height},0 radius=.096 sides=10 color=#425879
+  beam from=0,.21,0 to=0,.4,0 radius=.127 sides=10 color={tint}
+  box size=.91,.91,.19 at=0,{height},0 rotate=0,0,45 bevel=.074 segments=2 color=#20334D
+  box size=.8,.8,.21 at=0,{height},0 rotate=0,0,45 bevel=.05 segments=2 color={tint}
+  pattern
+    point 0 {height} .124
+    point 0 {height} -.124
+    beam from=-.14,.27,0 to=.14,0,0 radius=.06 sides=8 color={accent}
+    beam from=.14,0,0 to=-.14,-.27,0 radius=.06 sides=8 color={accent}

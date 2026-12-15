@@ -1,0 +1,10 @@
+video "Star Court"
+scene arena
+  world game=duel seed=29 speed=5
+    asset forest-archer role=player at=-6,0,0 tint=#FF9D29
+    asset frost-ranger role=opponent at=6,0,0 tint=#24C6D5
+    asset star-shield id=north at=0,0,-4
+    asset star-shield id=south at=0,0,4
+    asset dash-boots id=swift at=0,0,0
+    asset arena-bumper at=-3,0,-2.5
+    asset arena-bumper at=3,0,2.5

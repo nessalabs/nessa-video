@@ -21,9 +21,30 @@ import (
 	"github.com/nessalabs/nessa-video/scene3d"
 )
 
-// Canvas is the pure-Go backend built on github.com/tdewolff/canvas.
-// Canvas implements render.Rasterizer.
+// SetBackend selects the world renderer before rendering begins.
+func (c *Canvas) SetBackend(name string) error {
+	c.Close()
+	switch name {
+	case "cpu":
+		return nil
+	case "metal":
+		m, err := scene3d.NewMetalRenderer()
+		c.metal = m
+		return err
+	default:
+		return fmt.Errorf("unknown backend %q (use cpu or metal)", name)
+	}
+}
+func (c *Canvas) Close() {
+	if c.metal != nil {
+		c.metal.Close()
+		c.metal = nil
+	}
+}
+
+// Canvas composites vector overlays with CPU or Metal world images.
 type Canvas struct {
+	metal   *scene3d.MetalRenderer
 	shapeMu sync.Mutex // the font shaper updates its glyph cache while measuring and shaping text
 	worlds  sync.Pool  // renderer scratch is exclusive to the frame being drawn
 	math    sync.Map   // tex -> mathResult
@@ -63,7 +84,12 @@ func (c *Canvas) Measure(s, font string, size float64) float64 {
 	return f.Face(size / mmPerPt).TextWidth(s)
 }
 
-func (c *Canvas) Name() string { return "canvas (pure Go)" }
+func (c *Canvas) Name() string {
+	if c.metal != nil {
+		return "canvas (Metal 3D)"
+	}
+	return "canvas (pure Go)"
+}
 
 func (c *Canvas) path(d string) *canvas.Path {
 	if v, ok := c.paths.Load(d); ok {
@@ -87,14 +113,20 @@ func toMatrix(m render.Affine) canvas.Matrix {
 
 func (c *Canvas) Rasterize(l *render.List, dst *image.RGBA) error {
 	if l.World != nil {
-		r, _ := c.worlds.Get().(*scene3d.Renderer)
-		if r == nil {
-			r = new(scene3d.Renderer)
-		}
-		err := r.Draw(dst, l.World, l.Seconds)
-		c.worlds.Put(r)
-		if err != nil {
-			return err
+		if c.metal != nil {
+			if err := c.metal.Draw(dst, l.World, l.Seconds); err != nil {
+				return err
+			}
+		} else {
+			r, _ := c.worlds.Get().(*scene3d.Renderer)
+			if r == nil {
+				r = new(scene3d.Renderer)
+			}
+			err := r.Draw(dst, l.World, l.Seconds)
+			c.worlds.Put(r)
+			if err != nil {
+				return err
+			}
 		}
 		if len(l.Ops) == 0 {
 			return nil

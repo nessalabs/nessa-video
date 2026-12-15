@@ -6,6 +6,7 @@ package resolve
 
 import (
 	"fmt"
+	"image"
 	"maps"
 	"regexp"
 	"sort"
@@ -31,6 +32,7 @@ type Result struct {
 
 // Options configure resolution.
 type Options struct {
+	Session *Session
 	// ReadFile reads component modules and assets relative to the entry script.
 	// nil means files cannot be read, which is reported as an error.
 	ReadFile func(path string) ([]byte, error)
@@ -42,7 +44,7 @@ func Script(src string) Result { return ScriptWith(src, Options{}) }
 // ScriptWith resolves a .reel source.
 func ScriptWith(src string, opt Options) Result {
 	r := &resolver{entry: newModule(nil), modules: map[string]*reelModule{}, opt: opt}
-	nodes, pd := script.Parse(src)
+	nodes, pd := opt.Session.parse(src)
 	r.diags = append(r.diags, pd...)
 	r.resolveVariables(nodes)
 	v := &c.Video{Width: 1920, Height: 1080, FPS: 30, Theme: theme.Default}
@@ -90,6 +92,7 @@ func ScriptWith(src string, opt Options) Result {
 	// author put their definitions below the scene that uses them.
 	r.themeDefs = maps.Clone(r.entry.defs)
 	r.collectModule(r.entry, nodes, nil)
+	r.budgeted = hasBudget(nodes)
 	r.checkModuleParts()
 	for _, n := range nodes {
 		switch n.Kind {
@@ -118,6 +121,7 @@ func ScriptWith(src string, opt Options) Result {
 		r.diags.Errorf(video.Pos, "add a block such as `scene intro`", "the script has no scenes")
 	}
 
+	r.applyBudgets()
 	v.Style()
 	for _, s := range v.Scenes {
 		r.windowCode(s)
@@ -142,6 +146,11 @@ type seq struct {
 }
 
 type resolver struct {
+	beveledBoxes       map[boxSpec]*scene3d.Mesh
+	architectureLOD    map[*scene3d.Mesh]architectureDetail
+	budgeted           bool
+	budgets            []triangleBudget
+	albedos            map[string]*image.NRGBA
 	generatedInstances int
 	partObjects        map[partVariant]partGeometry
 	models             map[string][]scene3d.ModelPart

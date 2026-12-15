@@ -1,0 +1,3 @@
+video "Touchline"
+scene play
+  world game=island rules=carry seed=29 target=3

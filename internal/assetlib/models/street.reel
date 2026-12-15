@@ -1,0 +1,477 @@
+part city-car tint:color=#E75736
+  box at=0,0.5734,0 size=1.69,0.6222,3.65 color={tint} bevel=0.115 segments=2
+  box at=0,0.27755,0 size=1.5717,0.16,3.7 color=#232B38 bevel=0.06 segments=2
+  cylinder at=-0.8112,0.305,-1.168 scale=0.61,0.24,0.61 color=#232B38 rotate=0,0,90 inspect=wheel-rear
+  box at=-0.9332,0.55266,-1.168 scale=.008,0.06466,0.03904 color=#C9D5D3 inspect=wheel-rear
+  cylinder at=-0.9382,0.305,-1.168 scale=0.3843,0.028,0.3843 color=#93ADB0 rotate=0,0,90 inspect=wheel-rear
+  cylinder at=-0.9612,0.305,-1.168 scale=0.1891,0.025,0.1891 color=#232B38 rotate=0,0,90 inspect=wheel-rear
+  box at=-0.59826,0.5795,-1.835 size=0.2873,0.16,0.065 color=#ED493A bevel=0.025 segments=2
+  cylinder at=-0.8112,0.305,1.168 scale=0.61,0.24,0.61 color=#232B38 rotate=0,0,90 inspect=wheel-front
+  box at=-0.9332,0.55266,1.168 scale=.008,0.06466,0.03904 color=#C9D5D3 inspect=wheel-front
+  cylinder at=-0.9382,0.305,1.168 scale=0.3843,0.028,0.3843 color=#93ADB0 rotate=0,0,90 inspect=wheel-front
+  cylinder at=-0.9612,0.305,1.168 scale=0.1891,0.025,0.1891 color=#232B38 rotate=0,0,90 inspect=wheel-front
+  box at=-0.59826,0.5795,1.835 size=0.2873,0.16,0.065 color=#FFF2D5 bevel=0.025 segments=2
+  cylinder at=0.8112,0.305,-1.168 scale=0.61,0.24,0.61 color=#232B38 rotate=0,0,90 inspect=wheel-rear
+  box at=0.9332,0.55266,-1.168 scale=.008,0.06466,0.03904 color=#C9D5D3 inspect=wheel-rear
+  cylinder at=0.9382,0.305,-1.168 scale=0.3843,0.028,0.3843 color=#93ADB0 rotate=0,0,90 inspect=wheel-rear
+  cylinder at=0.9612,0.305,-1.168 scale=0.1891,0.025,0.1891 color=#232B38 rotate=0,0,90 inspect=wheel-rear
+  box at=0.59826,0.5795,-1.835 size=0.2873,0.16,0.065 color=#ED493A bevel=0.025 segments=2
+  cylinder at=0.8112,0.305,1.168 scale=0.61,0.24,0.61 color=#232B38 rotate=0,0,90 inspect=wheel-front
+  box at=0.9332,0.55266,1.168 scale=.008,0.06466,0.03904 color=#C9D5D3 inspect=wheel-front
+  cylinder at=0.9382,0.305,1.168 scale=0.3843,0.028,0.3843 color=#93ADB0 rotate=0,0,90 inspect=wheel-front
+  cylinder at=0.9612,0.305,1.168 scale=0.1891,0.025,0.1891 color=#232B38 rotate=0,0,90 inspect=wheel-front
+  box at=0.59826,0.5795,1.835 size=0.2873,0.16,0.065 color=#FFF2D5 bevel=0.025 segments=2
+  box at=0,0.5185,1.834 size=0.6929,0.22,0.055 color=#232B38 bevel=0.02 segments=2
+  box at=0,0.4685,1.865 scale=0.6253,0.023,0.015 color=#93ADB0
+  box at=0,0.5385,1.865 scale=0.6253,0.023,0.015 color=#93ADB0
+  box at=0,0.305,-1.857 scale=0.4,0.12,0.025 color=#FFF2D5
+  box at=0,1.1747,-0.20075 size=1.5379,0.61299,2.263 color={tint} bevel=0.085 segments=2
+  box at=0,1.455,-0.20075 size=1.5886,0.11,2.295 color=#FFF2D5 bevel=0.047 segments=2
+  box at=0,1.1847,-1.3382 size=1.352,0.42534,0.042 color=#294958 bevel=0.017 segments=2
+  box at=-0.77233,1.191,-0.7665 size=0.04,0.42534,1.0165 color=#294958 bevel=0.018 segments=2
+  box at=-0.81965,0.7545,-0.9065 scale=0.065,0.048,0.18 color=#232B38
+  box at=-0.77233,1.191,0.365 size=0.04,0.42534,1.0165 color=#294958 bevel=0.018 segments=2
+  box at=-0.81965,0.7545,0.225 scale=0.065,0.048,0.18 color=#232B38
+  box at=-0.88894,1.0345,0.76102 size=0.2704,0.123,0.2 color=#232B38 bevel=0.05 segments=2
+  box at=0,1.1847,0.93675 size=1.352,0.42534,0.042 color=#294958 bevel=0.017 segments=2
+  box at=0.77233,1.191,-0.7665 size=0.04,0.42534,1.0165 color=#294958 bevel=0.018 segments=2
+  box at=0.81965,0.7545,-0.9065 scale=0.065,0.048,0.18 color=#232B38
+  box at=0.77233,1.191,0.365 size=0.04,0.42534,1.0165 color=#294958 bevel=0.018 segments=2
+  box at=0.81965,0.7545,0.225 scale=0.065,0.048,0.18 color=#232B38
+  box at=0.88894,1.0345,0.76102 size=0.2704,0.123,0.2 color=#232B38 bevel=0.05 segments=2
+
+part delivery-van tint:color=#36999D
+  box at=0,0.6768,0 size=1.95,0.7344,4.65 color={tint} bevel=0.115 segments=2
+  box at=0,0.3276,0 size=1.8135,0.16,4.7 color=#232B38 bevel=0.06 segments=2
+  cylinder at=-0.936,0.36,-1.488 scale=0.72,0.24,0.72 color=#232B38 rotate=0,0,90 inspect=wheel-rear
+  box at=-1.058,0.65232,-1.488 scale=.008,0.07632,0.04608 color=#C9D5D3 inspect=wheel-rear
+  cylinder at=-1.063,0.36,-1.488 scale=0.4536,0.028,0.4536 color=#93ADB0 rotate=0,0,90 inspect=wheel-rear
+  cylinder at=-1.086,0.36,-1.488 scale=0.2232,0.025,0.2232 color=#232B38 rotate=0,0,90 inspect=wheel-rear
+  box at=-0.6903,0.684,-2.335 size=0.3315,0.16,0.065 color=#ED493A bevel=0.025 segments=2
+  cylinder at=-0.936,0.36,1.488 scale=0.72,0.24,0.72 color=#232B38 rotate=0,0,90 inspect=wheel-front
+  box at=-1.058,0.65232,1.488 scale=.008,0.07632,0.04608 color=#C9D5D3 inspect=wheel-front
+  cylinder at=-1.063,0.36,1.488 scale=0.4536,0.028,0.4536 color=#93ADB0 rotate=0,0,90 inspect=wheel-front
+  cylinder at=-1.086,0.36,1.488 scale=0.2232,0.025,0.2232 color=#232B38 rotate=0,0,90 inspect=wheel-front
+  box at=-0.6903,0.684,2.335 size=0.3315,0.16,0.065 color=#FFF2D5 bevel=0.025 segments=2
+  cylinder at=0.936,0.36,-1.488 scale=0.72,0.24,0.72 color=#232B38 rotate=0,0,90 inspect=wheel-rear
+  box at=1.058,0.65232,-1.488 scale=.008,0.07632,0.04608 color=#C9D5D3 inspect=wheel-rear
+  cylinder at=1.063,0.36,-1.488 scale=0.4536,0.028,0.4536 color=#93ADB0 rotate=0,0,90 inspect=wheel-rear
+  cylinder at=1.086,0.36,-1.488 scale=0.2232,0.025,0.2232 color=#232B38 rotate=0,0,90 inspect=wheel-rear
+  box at=0.6903,0.684,-2.335 size=0.3315,0.16,0.065 color=#ED493A bevel=0.025 segments=2
+  cylinder at=0.936,0.36,1.488 scale=0.72,0.24,0.72 color=#232B38 rotate=0,0,90 inspect=wheel-front
+  box at=1.058,0.65232,1.488 scale=.008,0.07632,0.04608 color=#C9D5D3 inspect=wheel-front
+  cylinder at=1.063,0.36,1.488 scale=0.4536,0.028,0.4536 color=#93ADB0 rotate=0,0,90 inspect=wheel-front
+  cylinder at=1.086,0.36,1.488 scale=0.2232,0.025,0.2232 color=#232B38 rotate=0,0,90 inspect=wheel-front
+  box at=0.6903,0.684,2.335 size=0.3315,0.16,0.065 color=#FFF2D5 bevel=0.025 segments=2
+  box at=0,0.612,2.334 size=0.7995,0.22,0.055 color=#232B38 bevel=0.02 segments=2
+  box at=0,0.562,2.365 scale=0.7215,0.023,0.015 color=#93ADB0
+  box at=0,0.632,2.365 scale=0.7215,0.023,0.015 color=#93ADB0
+  box at=0,0.36,-2.357 scale=0.4,0.12,0.025 color=#FFF2D5
+  box at=0,1.6657,0.9765 size=1.7745,1.2897,1.488 color={tint} bevel=0.085 segments=2
+  box at=0,2.305,0.9765 size=1.833,0.11,1.52 color=#FFF2D5 bevel=0.047 segments=2
+  box at=0,1.6757,0.2265 size=1.56,0.89488,0.042 color=#294958 bevel=0.017 segments=2
+  box at=-0.89115,1.6888,0.9765 size=0.04,0.89488,1.373 color=#294958 bevel=0.018 segments=2
+  box at=-0.94575,0.914,0.8365 scale=0.065,0.048,0.18 color=#232B38
+  box at=-1.0257,1.194,1.6089 size=0.312,0.123,0.2 color=#232B38 bevel=0.05 segments=2
+  box at=0,1.6757,1.7265 size=1.56,0.89488,0.042 color=#294958 bevel=0.017 segments=2
+  box at=0.89115,1.6888,0.9765 size=0.04,0.89488,1.373 color=#294958 bevel=0.018 segments=2
+  box at=0.94575,0.914,0.8365 scale=0.065,0.048,0.18 color=#232B38
+  box at=1.0257,1.194,1.6089 size=0.312,0.123,0.2 color=#232B38 bevel=0.05 segments=2
+  box at=0,1.6494,-1.116 size=1.8954,1.4081,2.3994 color=#FFF2D5 bevel=0.065 segments=2
+  box at=-0.96135,1.344,-1.116 scale=0.036,0.21,2.3715 color={tint}
+  box at=0.96135,1.344,-1.116 scale=0.036,0.21,2.3715 color={tint}
+  box at=0,1.6099,-2.325 scale=0.033,1.316,0.04 color=#232B38
+
+part city-bus tint:color=#FFB634
+  box at=0,0.8648,0 size=2.36,0.9384,8.2 color={tint} bevel=0.115 segments=2
+  box at=0,0.4186,0 size=2.1948,0.16,8.25 color=#232B38 bevel=0.06 segments=2
+  cylinder at=-1.1328,0.46,-2.624 scale=0.92,0.24,0.92 color=#232B38 rotate=0,0,90 inspect=wheel-rear
+  box at=-1.2548,0.83352,-2.624 scale=.008,0.09752,0.05888 color=#C9D5D3 inspect=wheel-rear
+  cylinder at=-1.2598,0.46,-2.624 scale=0.5796,0.028,0.5796 color=#93ADB0 rotate=0,0,90 inspect=wheel-rear
+  cylinder at=-1.2828,0.46,-2.624 scale=0.2852,0.025,0.2852 color=#232B38 rotate=0,0,90 inspect=wheel-rear
+  box at=-0.83544,0.874,-4.11 size=0.4012,0.16,0.065 color=#ED493A bevel=0.025 segments=2
+  cylinder at=-1.1328,0.46,2.624 scale=0.92,0.24,0.92 color=#232B38 rotate=0,0,90 inspect=wheel-front
+  box at=-1.2548,0.83352,2.624 scale=.008,0.09752,0.05888 color=#C9D5D3 inspect=wheel-front
+  cylinder at=-1.2598,0.46,2.624 scale=0.5796,0.028,0.5796 color=#93ADB0 rotate=0,0,90 inspect=wheel-front
+  cylinder at=-1.2828,0.46,2.624 scale=0.2852,0.025,0.2852 color=#232B38 rotate=0,0,90 inspect=wheel-front
+  box at=-0.83544,0.874,4.11 size=0.4012,0.16,0.065 color=#FFF2D5 bevel=0.025 segments=2
+  cylinder at=1.1328,0.46,-2.624 scale=0.92,0.24,0.92 color=#232B38 rotate=0,0,90 inspect=wheel-rear
+  box at=1.2548,0.83352,-2.624 scale=.008,0.09752,0.05888 color=#C9D5D3 inspect=wheel-rear
+  cylinder at=1.2598,0.46,-2.624 scale=0.5796,0.028,0.5796 color=#93ADB0 rotate=0,0,90 inspect=wheel-rear
+  cylinder at=1.2828,0.46,-2.624 scale=0.2852,0.025,0.2852 color=#232B38 rotate=0,0,90 inspect=wheel-rear
+  box at=0.83544,0.874,-4.11 size=0.4012,0.16,0.065 color=#ED493A bevel=0.025 segments=2
+  cylinder at=1.1328,0.46,2.624 scale=0.92,0.24,0.92 color=#232B38 rotate=0,0,90 inspect=wheel-front
+  box at=1.2548,0.83352,2.624 scale=.008,0.09752,0.05888 color=#C9D5D3 inspect=wheel-front
+  cylinder at=1.2598,0.46,2.624 scale=0.5796,0.028,0.5796 color=#93ADB0 rotate=0,0,90 inspect=wheel-front
+  cylinder at=1.2828,0.46,2.624 scale=0.2852,0.025,0.2852 color=#232B38 rotate=0,0,90 inspect=wheel-front
+  box at=0.83544,0.874,4.11 size=0.4012,0.16,0.065 color=#FFF2D5 bevel=0.025 segments=2
+  box at=0,0.782,4.109 size=0.9676,0.22,0.055 color=#232B38 bevel=0.02 segments=2
+  box at=0,0.732,4.14 scale=0.8732,0.023,0.015 color=#93ADB0
+  box at=0,0.802,4.14 scale=0.8732,0.023,0.015 color=#93ADB0
+  box at=0,0.46,-4.132 scale=0.4,0.12,0.025 color=#FFF2D5
+  box at=0,2.1861,0 size=2.1476,1.7601,7.954 color={tint} bevel=0.085 segments=2
+  box at=0,3.075,0 size=2.2184,0.11,7.986 color=#FFF2D5 bevel=0.047 segments=2
+  box at=0,2.1961,-3.983 size=1.888,1.2213,0.042 color=#294958 bevel=0.017 segments=2
+  box at=-1.0785,2.214,-3.4089 size=0.04,1.2213,1.0213 color=#294958 bevel=0.018 segments=2
+  box at=-1.1446,1.204,-3.5489 scale=0.065,0.048,0.18 color=#232B38
+  box at=-1.0785,2.214,-2.2726 size=0.04,1.2213,1.0213 color=#294958 bevel=0.018 segments=2
+  box at=-1.1446,1.204,-2.4126 scale=0.065,0.048,0.18 color=#232B38
+  box at=-1.0785,2.214,-1.1363 size=0.04,1.2213,1.0213 color=#294958 bevel=0.018 segments=2
+  box at=-1.1446,1.204,-1.2763 scale=0.065,0.048,0.18 color=#232B38
+  box at=-1.0785,2.214,0 size=0.04,1.2213,1.0213 color=#294958 bevel=0.018 segments=2
+  box at=-1.1446,1.204,-0.14 scale=0.065,0.048,0.18 color=#232B38
+  box at=-1.0785,2.214,1.1363 size=0.04,1.2213,1.0213 color=#294958 bevel=0.018 segments=2
+  box at=-1.1446,1.204,0.99629 scale=0.065,0.048,0.18 color=#232B38
+  box at=-1.0785,2.214,2.2726 size=0.04,1.2213,1.0213 color=#294958 bevel=0.018 segments=2
+  box at=-1.1446,1.204,2.1326 scale=0.065,0.048,0.18 color=#232B38
+  box at=-1.0785,2.214,3.4089 size=0.04,1.2213,1.0213 color=#294958 bevel=0.018 segments=2
+  box at=-1.1446,1.204,3.2689 scale=0.065,0.048,0.18 color=#232B38
+  box at=-1.2414,1.484,3.3804 size=0.3776,0.123,0.2 color=#232B38 bevel=0.05 segments=2
+  box at=0,2.1961,3.983 size=1.888,1.2213,0.042 color=#294958 bevel=0.017 segments=2
+  box at=1.0785,2.214,-3.4089 size=0.04,1.2213,1.0213 color=#294958 bevel=0.018 segments=2
+  box at=1.1446,1.204,-3.5489 scale=0.065,0.048,0.18 color=#232B38
+  box at=1.0785,2.214,-2.2726 size=0.04,1.2213,1.0213 color=#294958 bevel=0.018 segments=2
+  box at=1.1446,1.204,-2.4126 scale=0.065,0.048,0.18 color=#232B38
+  box at=1.0785,2.214,-1.1363 size=0.04,1.2213,1.0213 color=#294958 bevel=0.018 segments=2
+  box at=1.1446,1.204,-1.2763 scale=0.065,0.048,0.18 color=#232B38
+  box at=1.0785,2.214,0 size=0.04,1.2213,1.0213 color=#294958 bevel=0.018 segments=2
+  box at=1.1446,1.204,-0.14 scale=0.065,0.048,0.18 color=#232B38
+  box at=1.0785,2.214,1.1363 size=0.04,1.2213,1.0213 color=#294958 bevel=0.018 segments=2
+  box at=1.1446,1.204,0.99629 scale=0.065,0.048,0.18 color=#232B38
+  box at=1.0785,2.214,2.2726 size=0.04,1.2213,1.0213 color=#294958 bevel=0.018 segments=2
+  box at=1.1446,1.204,2.1326 scale=0.065,0.048,0.18 color=#232B38
+  box at=1.0785,2.214,3.4089 size=0.04,1.2213,1.0213 color=#294958 bevel=0.018 segments=2
+  box at=1.1446,1.204,3.2689 scale=0.065,0.048,0.18 color=#232B38
+  box at=1.2414,1.484,3.3804 size=0.3776,0.123,0.2 color=#232B38 bevel=0.05 segments=2
+  box at=0,2.87,4.003 scale=1.44,0.23,0.05 color=#232B38
+  box at=0,2.87,4.035 scale=0.86,0.09,0.03 color=#FFC34A
+  box at=0,3.235,-0.9 size=1.5,0.225,2.23 color=#93ADB0 bevel=0.08 segments=2
+
+part pickup-truck tint:color=#5575BB
+  box at=0,0.7708,0 size=2,0.8364,4.9 color={tint} bevel=0.115 segments=2
+  box at=0,0.3731,0 size=1.86,0.16,4.95 color=#232B38 bevel=0.06 segments=2
+  cylinder at=-0.96,0.41,-1.568 scale=0.82,0.24,0.82 color=#232B38 rotate=0,0,90 inspect=wheel-rear
+  box at=-1.082,0.74292,-1.568 scale=.008,0.08692,0.05248 color=#C9D5D3 inspect=wheel-rear
+  cylinder at=-1.087,0.41,-1.568 scale=0.5166,0.028,0.5166 color=#93ADB0 rotate=0,0,90 inspect=wheel-rear
+  cylinder at=-1.11,0.41,-1.568 scale=0.2542,0.025,0.2542 color=#232B38 rotate=0,0,90 inspect=wheel-rear
+  box at=-0.708,0.779,-2.46 size=0.34,0.16,0.065 color=#ED493A bevel=0.025 segments=2
+  cylinder at=-0.96,0.41,1.568 scale=0.82,0.24,0.82 color=#232B38 rotate=0,0,90 inspect=wheel-front
+  box at=-1.082,0.74292,1.568 scale=.008,0.08692,0.05248 color=#C9D5D3 inspect=wheel-front
+  cylinder at=-1.087,0.41,1.568 scale=0.5166,0.028,0.5166 color=#93ADB0 rotate=0,0,90 inspect=wheel-front
+  cylinder at=-1.11,0.41,1.568 scale=0.2542,0.025,0.2542 color=#232B38 rotate=0,0,90 inspect=wheel-front
+  box at=-0.708,0.779,2.46 size=0.34,0.16,0.065 color=#FFF2D5 bevel=0.025 segments=2
+  cylinder at=0.96,0.41,-1.568 scale=0.82,0.24,0.82 color=#232B38 rotate=0,0,90 inspect=wheel-rear
+  box at=1.082,0.74292,-1.568 scale=.008,0.08692,0.05248 color=#C9D5D3 inspect=wheel-rear
+  cylinder at=1.087,0.41,-1.568 scale=0.5166,0.028,0.5166 color=#93ADB0 rotate=0,0,90 inspect=wheel-rear
+  cylinder at=1.11,0.41,-1.568 scale=0.2542,0.025,0.2542 color=#232B38 rotate=0,0,90 inspect=wheel-rear
+  box at=0.708,0.779,-2.46 size=0.34,0.16,0.065 color=#ED493A bevel=0.025 segments=2
+  cylinder at=0.96,0.41,1.568 scale=0.82,0.24,0.82 color=#232B38 rotate=0,0,90 inspect=wheel-front
+  box at=1.082,0.74292,1.568 scale=.008,0.08692,0.05248 color=#C9D5D3 inspect=wheel-front
+  cylinder at=1.087,0.41,1.568 scale=0.5166,0.028,0.5166 color=#93ADB0 rotate=0,0,90 inspect=wheel-front
+  cylinder at=1.11,0.41,1.568 scale=0.2542,0.025,0.2542 color=#232B38 rotate=0,0,90 inspect=wheel-front
+  box at=0.708,0.779,2.46 size=0.34,0.16,0.065 color=#FFF2D5 bevel=0.025 segments=2
+  box at=0,0.697,2.459 size=0.82,0.22,0.055 color=#232B38 bevel=0.02 segments=2
+  box at=0,0.647,2.49 scale=0.74,0.023,0.015 color=#93ADB0
+  box at=0,0.717,2.49 scale=0.74,0.023,0.015 color=#93ADB0
+  box at=0,0.41,-2.482 scale=0.4,0.12,0.025 color=#FFF2D5
+  box at=0,1.5347,0.3675 size=1.82,0.72618,1.764 color={tint} bevel=0.085 segments=2
+  box at=0,1.875,0.3675 size=1.88,0.11,1.796 color={tint} bevel=0.047 segments=2
+  box at=0,1.5447,-0.5205 size=1.6,0.50388,0.042 color=#294958 bevel=0.017 segments=2
+  box at=-0.914,1.5521,-0.0735 size=0.04,0.50388,0.767 color=#294958 bevel=0.018 segments=2
+  box at=-0.97,1.059,-0.2135 scale=0.065,0.048,0.18 color=#232B38
+  box at=-0.914,1.5521,0.8085 size=0.04,0.50388,0.767 color=#294958 bevel=0.018 segments=2
+  box at=-0.97,1.059,0.6685 scale=0.065,0.048,0.18 color=#232B38
+  box at=-1.052,1.339,1.1172 size=0.32,0.123,0.2 color=#232B38 bevel=0.05 segments=2
+  box at=0,1.5447,1.2555 size=1.6,0.50388,0.042 color=#294958 bevel=0.017 segments=2
+  box at=0.914,1.5521,-0.0735 size=0.04,0.50388,0.767 color=#294958 bevel=0.018 segments=2
+  box at=0.97,1.059,-0.2135 scale=0.065,0.048,0.18 color=#232B38
+  box at=0.914,1.5521,0.8085 size=0.04,0.50388,0.767 color=#294958 bevel=0.018 segments=2
+  box at=0.97,1.059,0.6685 scale=0.065,0.048,0.18 color=#232B38
+  box at=1.052,1.339,1.1172 size=0.32,0.123,0.2 color=#232B38 bevel=0.05 segments=2
+  box at=0,1.199,-1.5239 scale=1.82,0.05,1.666 color=#232B38
+  box at=-0.904,1.289,-1.5239 scale=0.14,0.28,1.7346 color={tint}
+  box at=0.904,1.289,-1.5239 scale=0.14,0.28,1.7346 color={tint}
+  box at=0,1.289,-2.38 scale=2,0.28,0.14 color={tint}
+
+part traffic-cone tint:color=#F96824
+  box at=0,0.04,0 size=0.46,0.08,0.46 color=#232B38 bevel=0.035 segments=2
+  lathe sides=24 color={tint}
+    point 0 0.078
+    point 0.19 0.078
+    point 0.048 0.73
+    point 0 0.73
+  cylinder at=0,0.33,0 scale=0.27513,0.099,0.27513 color=#FFF2D5
+  cylinder at=0,0.51,0 scale=0.19665,0.099,0.19665 color=#FFF2D5
+
+part street-light tint:color=#284D55
+  lathe sides=24 color={tint}
+    point 0 0
+    point 0.23 0
+    point 0.23 0.12
+    point 0.15 0.17
+    point 0.105 0.55
+    point 0.068 0.67
+    point 0.061 3.6
+    point 0 3.6
+  beam from=0,3.54,0 to=0,3.94,0.56 width=0.115 height=0.115 color={tint}
+  box at=0,3.94,0.86 size=0.4,0.145,0.9 color={tint} bevel=0.06 segments=2
+  box at=0,3.86,0.88 size=0.31,0.052,0.7 color=#FFF2D5 bevel=0.02 segments=2
+
+part traffic-light tint:color=#273341
+  cylinder at=0,1.32,0 scale=0.115,2.64,0.115 color=#93ADB0
+  cylinder at=0,0.1,0 scale=0.3,0.2,0.3 color=#232B38
+  box at=0,2.85,0 size=0.46,1.28,0.32 color={tint} bevel=0.072 segments=2
+  cylinder at=0,3.215,0.17 scale=0.329,0.056,0.329 color=#232B38 rotate=90,0,0
+  cylinder at=0,3.215,0.21 scale=0.25,0.044,0.25 color=#ED493A rotate=90,0,0
+  box at=0,3.372,0.244 scale=0.32,0.035,0.232 color={tint}
+  cylinder at=0,2.855,0.17 scale=0.329,0.056,0.329 color=#232B38 rotate=90,0,0
+  cylinder at=0,2.855,0.21 scale=0.25,0.044,0.25 color=#87562C rotate=90,0,0
+  box at=0,3.012,0.244 scale=0.32,0.035,0.232 color={tint}
+  cylinder at=0,2.495,0.17 scale=0.329,0.056,0.329 color=#232B38 rotate=90,0,0
+  cylinder at=0,2.495,0.21 scale=0.25,0.044,0.25 color=#265344 rotate=90,0,0
+  box at=0,2.652,0.244 scale=0.32,0.035,0.232 color={tint}
+
+part hydrant tint:color=#D44236
+  lathe sides=24 color={tint}
+    point 0 0
+    point 0.235 0
+    point 0.235 0.092
+    point 0.16 0.132
+    point 0.16 0.68
+    point 0.212 0.71
+    point 0.212 0.78
+    point 0.17 0.79
+    point 0.13 0.87
+    point 0 0.91
+  cylinder at=0,0.921,0 scale=0.11,0.084,0.11 color=#93ADB0
+  cylinder at=0,0.492,0 scale=0.16,0.58,0.16 color={tint} rotate=0,0,90
+  cylinder at=-0.284,0.492,0 scale=0.212,0.087,0.212 color=#232B38 rotate=0,0,90
+  cylinder at=0.284,0.492,0 scale=0.212,0.087,0.212 color=#232B38 rotate=0,0,90
+  cylinder at=0,0.436,0.18 scale=0.196,0.14,0.196 color=#FFF2D5 rotate=90,0,0
+
+part mailbox tint:color=#3972B6
+  cylinder at=0,0.495,0 scale=0.096,0.99,0.096 color=#232B38
+  cylinder at=0,0.048,0 scale=0.258,0.096,0.258 color=#232B38
+  box at=0,1,0 scale=0.4,0.08,0.65 color=#232B38
+  box at=0,1.23,0 size=0.4,0.42,0.62 color={tint} bevel=0.09 segments=2
+  box at=0,1.23,0.321 size=0.36,0.372,0.048 color=#FFF2D5 bevel=0.023 segments=2
+  box at=0,1.296,0.35 scale=0.25,0.048,0.02 color=#232B38
+  box at=0.222,1.381,0 scale=0.035,0.386,0.044 color=#ED493A
+  box at=0.222,1.542,0.076 scale=0.036,0.074,0.157 color=#ED493A
+
+part bollard tint:color=#ECAA34
+  cylinder at=0,0.04,0 scale=0.285,0.08,0.285 color=#232B38
+  cylinder at=0,0.526,0 scale=0.158,0.91,0.158 color={tint}
+  cylinder at=0,0.975,0 scale=0.17,0.046,0.17 color=#232B38
+  cylinder at=0,0.67,0 scale=0.163,0.084,0.163 color=#FFF2D5
+  cylinder at=0,0.84,0 scale=0.163,0.084,0.163 color=#FFF2D5
+
+part road-barrier tint:color=#EE6E3E
+  box at=-0.71,0.045,0 size=0.18,0.09,0.68 color=#232B38 bevel=0.033 segments=2
+  box at=-0.71,0.55,0 scale=0.095,1,0.095 color=#FFF2D5
+  cylinder at=-0.71,1.082,0 scale=0.145,0.136,0.145 color=#FFC34A
+  box at=0.71,0.045,0 size=0.18,0.09,0.68 color=#232B38 bevel=0.033 segments=2
+  box at=0.71,0.55,0 scale=0.095,1,0.095 color=#FFF2D5
+  cylinder at=0.71,1.082,0 scale=0.145,0.136,0.145 color=#FFC34A
+  box at=0,0.72,0 size=1.94,0.32,0.12 color=#FFF2D5 bevel=0.029 segments=2
+  box at=-0.78,0.72,0 scale=0.134,0.311,0.128 color={tint} rotate=0,0,-23
+  box at=-0.52,0.72,0 scale=0.134,0.311,0.128 color={tint} rotate=0,0,-23
+  box at=-0.26,0.72,0 scale=0.134,0.311,0.128 color={tint} rotate=0,0,-23
+  box at=0,0.72,0 scale=0.134,0.311,0.128 color={tint} rotate=0,0,-23
+  box at=0.26,0.72,0 scale=0.134,0.311,0.128 color={tint} rotate=0,0,-23
+  box at=0.52,0.72,0 scale=0.134,0.311,0.128 color={tint} rotate=0,0,-23
+  box at=0.78,0.72,0 scale=0.134,0.311,0.128 color={tint} rotate=0,0,-23
+
+part bike-rack tint:color=#34827C
+  cylinder at=-0.47,0.05,0 scale=0.18,0.1,0.18 color=#93ADB0
+  cylinder at=-0.47,0.474,0 scale=0.077,0.871,0.077 color={tint}
+  cylinder at=0.47,0.05,0 scale=0.18,0.1,0.18 color=#93ADB0
+  cylinder at=0.47,0.474,0 scale=0.077,0.871,0.077 color={tint}
+  cylinder at=0,0.913,0 scale=0.077,0.936,0.077 color={tint} rotate=0,0,90
+  cylinder at=-0.215,0.61,0 scale=0.06,0.59,0.06 color={tint}
+  cylinder at=0,0.61,0 scale=0.06,0.59,0.06 color={tint}
+  cylinder at=0.215,0.61,0 scale=0.06,0.59,0.06 color={tint}
+  cylinder at=0,0.32,0 scale=0.06,0.94,0.06 color={tint} rotate=0,0,90
+
+part waste-bin tint:color=#31806D
+  cylinder at=-0.281,0.104,-0.226 scale=0.208,0.086,0.208 color=#232B38 rotate=0,0,90
+  cylinder at=0.281,0.104,-0.226 scale=0.208,0.086,0.208 color=#232B38 rotate=0,0,90
+  box at=0,0.513,0 size=0.603,0.848,0.59 color={tint} bevel=0.055 segments=2
+  box at=0,0.95,0 size=0.673,0.105,0.684 color=#232B38 bevel=0.04 segments=2
+  box at=0,0.972,0.334 scale=0.29,0.079,0.109 color=#93ADB0
+  box at=0,0.69,0.299 scale=0.318,0.181,0.022 color=#FFF2D5
+  box at=0,0.69,0.315 scale=0.205,0.038,0.015 color={tint}
+
+part parking-meter tint:color=#36757B
+  cylinder at=0,0.553,0 scale=0.082,1.106,0.082 color=#93ADB0
+  cylinder at=0,0.06,0 scale=0.19,0.12,0.19 color=#232B38
+  box at=0,1.283,0 size=0.32,0.49,0.23 color={tint} bevel=0.071 segments=2
+  box at=0,1.352,0.12 scale=0.228,0.147,0.038 color=#232B38
+  box at=0,1.352,0.142 scale=0.19,0.11,0.012 color=#A8EACA
+  box at=0,1.202,0.122 scale=0.14,0.027,0.026 color=#232B38
+  cylinder at=0.092,1.143,0.117 scale=0.052,0.041,0.052 color=#FFC34A rotate=90,0,0
+
+part bus-shelter tint:color=#397B82
+  box at=-1.51,1.214,-0.68 scale=0.085,2.428,0.085 color={tint}
+  box at=-1.51,1.214,0.68 scale=0.085,2.428,0.085 color={tint}
+  box at=-1.51,2.22,0 scale=0.071,0.078,1.4 color={tint}
+  box at=-0.89,0.227,-0.243 scale=0.077,0.454,0.412 color=#232B38
+  box at=1.51,1.214,-0.68 scale=0.085,2.428,0.085 color={tint}
+  box at=1.51,1.214,0.68 scale=0.085,2.428,0.085 color={tint}
+  box at=1.51,2.22,0 scale=0.071,0.078,1.4 color={tint}
+  box at=0.89,0.227,-0.243 scale=0.077,0.454,0.412 color=#232B38
+  box at=0,1.323,-0.68 scale=3,0.13,0.078 color={tint}
+  box at=0,1.67,-0.609 scale=1.1,1.02,0.055 color=#FFF2D5
+  box at=0,1.39,-0.571 scale=0.73,0.037,0.023 color=#294958
+  box at=0,1.53,-0.571 scale=0.73,0.037,0.023 color=#294958
+  box at=0,1.67,-0.571 scale=0.73,0.037,0.023 color=#294958
+  box at=0,1.81,-0.571 scale=0.73,0.037,0.023 color=#294958
+  box at=0,1.95,-0.571 scale=0.73,0.037,0.023 color=#ED493A
+  box at=0,0.484,-0.421 scale=2.45,0.065,0.152 color=#B86D3D
+  box at=0,0.484,-0.245 scale=2.45,0.065,0.152 color=#B86D3D
+  box at=0,0.484,-0.069 scale=2.45,0.065,0.152 color=#B86D3D
+  box at=0,2.468,0 size=3.37,0.143,1.781 color={tint} bevel=0.05 segments=2
+  box at=0,2.387,0.227 scale=2.68,0.03,0.19 color=#FFF2D5
+
+part parcel tint:color=#CA8F55
+  box at=0,0.205,0 size=0.642,0.41,0.47 color={tint} bevel=0.012 segments=2
+  box at=0,0.208,0 scale=0.122,0.424,0.477 color=#EBC48F
+  box at=0.179,0.257,0.238 scale=0.204,0.128,0.01 color=#FFF2D5
+  box at=0.129,0.256,0.245 scale=0.009,0.064,0.007 color=#232B38
+  box at=0.149,0.256,0.245 scale=0.009,0.064,0.007 color=#232B38
+  box at=0.169,0.256,0.245 scale=0.009,0.064,0.007 color=#232B38
+  box at=0.189,0.256,0.245 scale=0.009,0.064,0.007 color=#232B38
+  box at=0.209,0.256,0.245 scale=0.009,0.064,0.007 color=#232B38
+  box at=0.229,0.256,0.245 scale=0.009,0.064,0.007 color=#232B38
+
+part shipping-container tint:color=#BF5139
+  box at=0,1.295,0 size=6.06,2.59,2.39 color={tint} bevel=0.036 segments=2
+  box at=-2.79,1.295,-1.21 scale=0.112,2.39,0.052 color={tint}
+  box at=-2.524,1.295,-1.21 scale=0.112,2.39,0.052 color={tint}
+  box at=-2.258,1.295,-1.21 scale=0.112,2.39,0.052 color={tint}
+  box at=-1.992,1.295,-1.21 scale=0.112,2.39,0.052 color={tint}
+  box at=-1.726,1.295,-1.21 scale=0.112,2.39,0.052 color={tint}
+  box at=-1.46,1.295,-1.21 scale=0.112,2.39,0.052 color={tint}
+  box at=-1.194,1.295,-1.21 scale=0.112,2.39,0.052 color={tint}
+  box at=-0.928,1.295,-1.21 scale=0.112,2.39,0.052 color={tint}
+  box at=-0.662,1.295,-1.21 scale=0.112,2.39,0.052 color={tint}
+  box at=-0.396,1.295,-1.21 scale=0.112,2.39,0.052 color={tint}
+  box at=-0.13,1.295,-1.21 scale=0.112,2.39,0.052 color={tint}
+  box at=0.136,1.295,-1.21 scale=0.112,2.39,0.052 color={tint}
+  box at=0.402,1.295,-1.21 scale=0.112,2.39,0.052 color={tint}
+  box at=0.668,1.295,-1.21 scale=0.112,2.39,0.052 color={tint}
+  box at=0.934,1.295,-1.21 scale=0.112,2.39,0.052 color={tint}
+  box at=1.2,1.295,-1.21 scale=0.112,2.39,0.052 color={tint}
+  box at=1.466,1.295,-1.21 scale=0.112,2.39,0.052 color={tint}
+  box at=1.732,1.295,-1.21 scale=0.112,2.39,0.052 color={tint}
+  box at=1.998,1.295,-1.21 scale=0.112,2.39,0.052 color={tint}
+  box at=2.264,1.295,-1.21 scale=0.112,2.39,0.052 color={tint}
+  box at=2.53,1.295,-1.21 scale=0.112,2.39,0.052 color={tint}
+  box at=2.796,1.295,-1.21 scale=0.112,2.39,0.052 color={tint}
+  box at=0,0.058,-1.214 scale=6.055,0.116,0.082 color=#232B38
+  box at=0,2.532,-1.214 scale=6.055,0.116,0.082 color=#232B38
+  cylinder at=-3.049,1.29,-0.91 scale=0.051,2.42,0.051 color=#93ADB0
+  cylinder at=-3.049,1.29,-0.304 scale=0.051,2.42,0.051 color=#93ADB0
+  cylinder at=-3.049,1.29,0.302 scale=0.051,2.42,0.051 color=#93ADB0
+  cylinder at=-3.049,1.29,0.908 scale=0.051,2.42,0.051 color=#93ADB0
+  box at=-3.033,1.295,0 scale=0.022,2.58,0.044 color=#232B38
+  box at=-2.79,1.295,1.21 scale=0.112,2.39,0.052 color={tint}
+  box at=-2.524,1.295,1.21 scale=0.112,2.39,0.052 color={tint}
+  box at=-2.258,1.295,1.21 scale=0.112,2.39,0.052 color={tint}
+  box at=-1.992,1.295,1.21 scale=0.112,2.39,0.052 color={tint}
+  box at=-1.726,1.295,1.21 scale=0.112,2.39,0.052 color={tint}
+  box at=-1.46,1.295,1.21 scale=0.112,2.39,0.052 color={tint}
+  box at=-1.194,1.295,1.21 scale=0.112,2.39,0.052 color={tint}
+  box at=-0.928,1.295,1.21 scale=0.112,2.39,0.052 color={tint}
+  box at=-0.662,1.295,1.21 scale=0.112,2.39,0.052 color={tint}
+  box at=-0.396,1.295,1.21 scale=0.112,2.39,0.052 color={tint}
+  box at=-0.13,1.295,1.21 scale=0.112,2.39,0.052 color={tint}
+  box at=0.136,1.295,1.21 scale=0.112,2.39,0.052 color={tint}
+  box at=0.402,1.295,1.21 scale=0.112,2.39,0.052 color={tint}
+  box at=0.668,1.295,1.21 scale=0.112,2.39,0.052 color={tint}
+  box at=0.934,1.295,1.21 scale=0.112,2.39,0.052 color={tint}
+  box at=1.2,1.295,1.21 scale=0.112,2.39,0.052 color={tint}
+  box at=1.466,1.295,1.21 scale=0.112,2.39,0.052 color={tint}
+  box at=1.732,1.295,1.21 scale=0.112,2.39,0.052 color={tint}
+  box at=1.998,1.295,1.21 scale=0.112,2.39,0.052 color={tint}
+  box at=2.264,1.295,1.21 scale=0.112,2.39,0.052 color={tint}
+  box at=2.53,1.295,1.21 scale=0.112,2.39,0.052 color={tint}
+  box at=2.796,1.295,1.21 scale=0.112,2.39,0.052 color={tint}
+  box at=0,0.058,1.214 scale=6.055,0.116,0.082 color=#232B38
+  box at=0,2.532,1.214 scale=6.055,0.116,0.082 color=#232B38
+  cylinder at=3.049,1.29,-0.91 scale=0.051,2.42,0.051 color=#93ADB0
+  cylinder at=3.049,1.29,-0.304 scale=0.051,2.42,0.051 color=#93ADB0
+  cylinder at=3.049,1.29,0.302 scale=0.051,2.42,0.051 color=#93ADB0
+  cylinder at=3.049,1.29,0.908 scale=0.051,2.42,0.051 color=#93ADB0
+  box at=3.033,1.295,0 scale=0.022,2.58,0.044 color=#232B38
+
+part wood-pallet tint:color=#C08A51
+  box at=-0.46,0.023,0 scale=0.135,0.046,1 color={tint}
+  box at=0,0.087,-0.426 scale=1.2,0.082,0.138 color=#95633C
+  box at=0,0.023,0 scale=0.135,0.046,1 color={tint}
+  box at=0,0.087,0 scale=1.2,0.082,0.138 color=#95633C
+  box at=0.46,0.023,0 scale=0.135,0.046,1 color={tint}
+  box at=0,0.087,0.426 scale=1.2,0.082,0.138 color=#95633C
+  box at=-0.528,0.145,0 scale=0.143,0.034,1 color={tint}
+  box at=-0.352,0.145,0 scale=0.143,0.034,1 color={tint}
+  box at=-0.176,0.145,0 scale=0.143,0.034,1 color={tint}
+  box at=0,0.145,0 scale=0.143,0.034,1 color={tint}
+  box at=0.176,0.145,0 scale=0.143,0.034,1 color={tint}
+  box at=0.352,0.145,0 scale=0.143,0.034,1 color={tint}
+  box at=0.528,0.145,0 scale=0.143,0.034,1 color={tint}
+
+part loading-cart tint:color=#DC6745
+  cylinder at=-0.289,0.088,-0.455 scale=0.176,0.067,0.176 color=#232B38 rotate=0,0,90
+  cylinder at=-0.289,0.088,0.455 scale=0.176,0.067,0.176 color=#232B38 rotate=0,0,90
+  cylinder at=-0.286,0.591,-0.479 scale=0.046,0.779,0.046 color=#93ADB0
+  cylinder at=0.289,0.088,-0.455 scale=0.176,0.067,0.176 color=#232B38 rotate=0,0,90
+  cylinder at=0.289,0.088,0.455 scale=0.176,0.067,0.176 color=#232B38 rotate=0,0,90
+  cylinder at=0.286,0.591,-0.479 scale=0.046,0.779,0.046 color=#93ADB0
+  box at=0,0.186,0 size=0.754,0.112,1.208 color={tint} bevel=0.04 segments=2
+  box at=0,0.245,0 scale=0.675,0.02,0.909 color=#294958
+  cylinder at=0,0.976,-0.479 scale=0.068,0.615,0.068 color=#232B38 rotate=0,0,90
+
+part newsstand tint:color=#218079
+  box at=0,0.506,0 size=2.38,1.012,1.41 color={tint} bevel=0.045 segments=2
+  box at=-1.13,1.65,-0.637 scale=0.095,1.31,0.095 color=#FFF2D5
+  box at=-1.13,1.65,0.637 scale=0.095,1.31,0.095 color=#FFF2D5
+  box at=1.13,1.65,-0.637 scale=0.095,1.31,0.095 color=#FFF2D5
+  box at=1.13,1.65,0.637 scale=0.095,1.31,0.095 color=#FFF2D5
+  box at=0,1.049,0.667 scale=2.59,0.096,0.46 color=#C27842
+  box at=0,1.65,-0.631 scale=2.2,1.29,0.098 color=#294958
+  box at=-0.936,1.764,-0.537 scale=0.255,0.377,0.099 color=#ED493A
+  box at=-0.936,1.83,-0.48 scale=0.2,0.055,0.022 color=#232B38
+  box at=-0.626,1.764,-0.537 scale=0.255,0.377,0.099 color=#FFC34A
+  box at=-0.626,1.83,-0.48 scale=0.2,0.055,0.022 color=#232B38
+  box at=-0.316,1.764,-0.537 scale=0.255,0.377,0.099 color=#FFF2D5
+  box at=-0.316,1.83,-0.48 scale=0.2,0.055,0.022 color=#232B38
+  box at=-0.006,1.764,-0.537 scale=0.255,0.377,0.099 color=#93ADB0
+  box at=-0.006,1.83,-0.48 scale=0.2,0.055,0.022 color=#232B38
+  box at=0.304,1.764,-0.537 scale=0.255,0.377,0.099 color=#ED493A
+  box at=0.304,1.83,-0.48 scale=0.2,0.055,0.022 color=#232B38
+  box at=0.614,1.764,-0.537 scale=0.255,0.377,0.099 color=#FFC34A
+  box at=0.614,1.83,-0.48 scale=0.2,0.055,0.022 color=#232B38
+  box at=0.924,1.764,-0.537 scale=0.255,0.377,0.099 color=#FFF2D5
+  box at=0.924,1.83,-0.48 scale=0.2,0.055,0.022 color=#232B38
+  box at=-1.19,2.37,0 scale=0.238,0.1,1.96 color={tint} rotate=7,0,0
+  box at=-1.19,2.14,0.962 scale=0.238,0.235,0.048 color={tint}
+  box at=-0.952,2.37,0 scale=0.238,0.1,1.96 color=#FFF2D5 rotate=7,0,0
+  box at=-0.952,2.14,0.962 scale=0.238,0.235,0.048 color=#FFF2D5
+  box at=-0.714,2.37,0 scale=0.238,0.1,1.96 color={tint} rotate=7,0,0
+  box at=-0.714,2.14,0.962 scale=0.238,0.235,0.048 color={tint}
+  box at=-0.476,2.37,0 scale=0.238,0.1,1.96 color=#FFF2D5 rotate=7,0,0
+  box at=-0.476,2.14,0.962 scale=0.238,0.235,0.048 color=#FFF2D5
+  box at=-0.238,2.37,0 scale=0.238,0.1,1.96 color={tint} rotate=7,0,0
+  box at=-0.238,2.14,0.962 scale=0.238,0.235,0.048 color={tint}
+  box at=0,2.37,0 scale=0.238,0.1,1.96 color=#FFF2D5 rotate=7,0,0
+  box at=0,2.14,0.962 scale=0.238,0.235,0.048 color=#FFF2D5
+  box at=0.238,2.37,0 scale=0.238,0.1,1.96 color={tint} rotate=7,0,0
+  box at=0.238,2.14,0.962 scale=0.238,0.235,0.048 color={tint}
+  box at=0.476,2.37,0 scale=0.238,0.1,1.96 color=#FFF2D5 rotate=7,0,0
+  box at=0.476,2.14,0.962 scale=0.238,0.235,0.048 color=#FFF2D5
+  box at=0.714,2.37,0 scale=0.238,0.1,1.96 color={tint} rotate=7,0,0
+  box at=0.714,2.14,0.962 scale=0.238,0.235,0.048 color={tint}
+  box at=0.952,2.37,0 scale=0.238,0.1,1.96 color=#FFF2D5 rotate=7,0,0
+  box at=0.952,2.14,0.962 scale=0.238,0.235,0.048 color=#FFF2D5
+  box at=1.19,2.37,0 scale=0.238,0.1,1.96 color={tint} rotate=7,0,0
+  box at=1.19,2.14,0.962 scale=0.238,0.235,0.048 color={tint}

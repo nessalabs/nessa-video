@@ -68,7 +68,30 @@ type CutKey struct {
 	Ease    Ease
 }
 
+const MaxPointLights = 4
+
+type PointLight struct {
+	At           Vec
+	Color        color.RGBA
+	Power, Range float64 // Range is in metres.
+}
+
+type Lighting struct {
+	SunColor, AmbientColor           color.RGBA
+	SunPower, AmbientPower, Exposure float64
+	Points                           []PointLight
+}
+
+func DefaultLighting() *Lighting {
+	white := color.RGBA{255, 255, 255, 255}
+	return &Lighting{SunColor: white, AmbientColor: white, SunPower: 1, AmbientPower: 1, Exposure: 1}
+}
+
 type World struct {
+	Game       *GameConfig
+	Lighting   *Lighting // nil retains the original studio lighting
+	Follow     *CameraFollow
+	CameraKeys []CameraKey
 	Camera     Camera
 	Light      Vec // direction from the surface towards the sun
 	Background color.RGBA
@@ -79,6 +102,7 @@ type World struct {
 	CutTrack   []CutKey // optional animated X cutaway track (takes precedence over CutX when non-empty)
 	ShadowSpan float64  // width of the sun shadow map in metres, centred on Camera.Target; zero disables it
 	Gravity    float64
+	Wind       float64 // Wind speed in metres per second, used when compiling placement tracks.
 	Objects    []Object
 	Layout     []LayoutNode // authored hierarchy in draw order, when available
 }
@@ -109,6 +133,10 @@ func representable(x float64) bool {
 }
 func (v Vec) valid() bool { return representable(v.X) && representable(v.Y) && representable(v.Z) }
 
+func validPower(x float64) bool      { return representable(x) && x >= 0 && x <= 1e6 }
+func validFactor(x float64) bool     { return x == -1 || representable(x) && x >= 0 && x <= 1 }
+func validMultiplier(x float64) bool { return x >= .001 && x <= 1e6 }
+
 func (w *World) validate() error {
 	if w == nil {
 		return fmt.Errorf("missing 3D world")
@@ -116,8 +144,28 @@ func (w *World) validate() error {
 	if err := w.Camera.validate(); err != nil {
 		return err
 	}
+	prev := CameraKey{Eye: w.Camera.Eye, Target: w.Camera.Target}
+	for _, k := range w.CameraKeys {
+		if !ValidCameraSegment(prev, k) {
+			return fmt.Errorf("invalid camera path")
+		}
+		prev = k
+	}
 	if !w.Light.valid() || w.Light == (Vec{}) {
 		return fmt.Errorf("the light needs a finite, nonzero direction")
+	}
+	if l := w.Lighting; l != nil {
+		if !validPower(l.SunPower) || !validPower(l.AmbientPower) || !validMultiplier(l.Exposure) || len(l.Points) > MaxPointLights {
+			return fmt.Errorf("invalid lighting power, exposure or point light count")
+		}
+		for i, p := range l.Points {
+			if !p.At.valid() || !validPower(p.Power) || !validMultiplier(p.Range) {
+				return fmt.Errorf("point light %d has invalid coordinates, power or range", i)
+			}
+		}
+	}
+	if !representable(w.Wind) || w.Wind < 0 || w.Wind > 16 {
+		return fmt.Errorf("wind must be between 0 and 16 m/s")
 	}
 	if !representable(w.Gravity) || w.Gravity < 0 || !representable(w.ShadowSpan) || w.ShadowSpan < 0 {
 		return fmt.Errorf("gravity and shadow span must be finite and nonnegative")
@@ -141,13 +189,26 @@ func (w *World) validate() error {
 		if o.Mesh == nil || !o.At.valid() || !o.Scale.valid() || o.Scale.X <= 0 || o.Scale.Y <= 0 || o.Scale.Z <= 0 || !o.Rotate.valid() || !o.Spin.valid() {
 			return fmt.Errorf("object %d needs a mesh, finite transforms and positive scale", i)
 		}
-		if !representable(o.Release) || o.Release < 0 || !representable(o.Bounce) || o.Bounce < 0 || o.Texture > Checker {
-			return fmt.Errorf("object %d has an invalid release, bounce or texture", i)
+		if !representable(o.Release) || o.Release < 0 || !representable(o.Bounce) || o.Bounce < 0 || o.Texture > Checker || o.Surface > SurfacePlaster {
+			return fmt.Errorf("object %d has an invalid release, bounce, texture or surface", i)
 		}
 		if !representable(o.Trail) || o.Trail < 0 {
 			return fmt.Errorf("object %d needs a finite, nonnegative trail duration", i)
 		}
-		if o.BaseColorTexture != nil && (o.BaseColorTexture.Bounds().Empty() || o.WrapS > WrapMirror || o.WrapT > WrapMirror) {
+		if m := o.Material; m != nil && (!validFactor(m.Metallic) || !validFactor(m.Roughness) || !validPower(m.Emission) || !validMultiplier(m.Repeat[0]) || !validMultiplier(m.Repeat[1])) {
+			return fmt.Errorf("object %d has invalid material parameters", i)
+		}
+		if m := o.Material; m != nil {
+			if !representable(m.NormalScale) || !(m.OcclusionStrength >= 0 && m.OcclusionStrength <= 1) {
+				return fmt.Errorf("object %d has invalid material map parameters", i)
+			}
+			for _, tex := range [...]MaterialMap{m.MetallicRoughnessMap, m.NormalMap, m.OcclusionMap} {
+				if tex.Image != nil && (tex.Image.Bounds().Empty() || tex.WrapS > WrapMirror || tex.WrapT > WrapMirror) {
+					return fmt.Errorf("object %d has an invalid material map", i)
+				}
+			}
+		}
+		if o.BaseColorTexture != nil && (o.Texture != Solid || o.BaseColorTexture.Bounds().Empty() || o.WrapS > WrapMirror || o.WrapT > WrapMirror) {
 			return fmt.Errorf("object %d has an invalid image material", i)
 		}
 		if o.Counter != "" && o.swing == nil {
@@ -161,10 +222,45 @@ func (w *World) validate() error {
 }
 
 func NewWorld() *World {
-	return &World{Camera: Camera{Eye: Vec{0, 1.1, 7}, FOV: 38}, Light: Vec{-0.55, 0.85, 0.7}, Background: color.RGBA{239, 234, 211, 255}, Gravity: 9.81}
+	return &World{Camera: Camera{Eye: Vec{0, 1.1, 7}, FOV: 38}, Light: Vec{-0.55, 0.85, 0.7}, Background: color.RGBA{239, 234, 211, 255}, Gravity: 9.81, Wind: 5}
+}
+
+// Surface selects an optional procedural Metal finish. CPU uses the base colour.
+type Surface uint8
+
+const (
+	SurfacePlain Surface = iota
+	SurfaceBrick
+	SurfaceTimber
+	SurfaceStone
+	SurfaceTile
+	SurfaceGold
+	SurfacePlaster
+)
+
+// Material overrides the surface defaults. Use -1 for inherited metallic or roughness.
+type Material struct {
+	// glTF data maps use linear samples and share the mesh UV coordinates.
+	MetallicRoughnessMap, NormalMap, OcclusionMap MaterialMap
+	NormalScale, OcclusionStrength                float64
+	Metallic, Roughness, Emission                 float64
+	Repeat                                        [2]float64
+}
+
+type MaterialMap struct {
+	Image        *image.NRGBA
+	WrapS, WrapT TextureWrap
+}
+
+func DefaultMaterial() *Material {
+	return &Material{Metallic: -1, Roughness: -1, Repeat: [2]float64{1, 1}}
 }
 
 type Object struct {
+	Terrain                 *TerrainInfo
+	SourceLine              int // Line of the primitive in its defining script, if available.
+	Material                *Material
+	Surface                 Surface
 	LayoutGroup             *LayoutGroup // optional authored assembly for layout inspection
 	BaseColorTexture        *image.NRGBA // optional top-left-origin base colour image, shared by all frames
 	WrapS, WrapT            TextureWrap

@@ -1,0 +1,3 @@
+video "Spark Dealer"
+scene play
+  world game=island rules=cards seed=29 target=18

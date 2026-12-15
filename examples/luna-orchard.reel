@@ -1,0 +1,10 @@
+video "Luna’s Orchard Rescue"
+scene play
+  world game=island rules=compose seed=41
+    counter rescued
+    counter delivered
+    board orchard kind=grid map=XXXXXXXXX/XX.....XX/XP.BO..XX/X..X..KDX/X..F..XTX/X.....XGX/XXXXXXXXX hint="Park the crate on green. Collect the letter and key, go through the door and deliver the letter before reaching the flag."
+    when orchard.pad add=rescued:1 cue=checkpoint
+    when orchard.unlock cue=pickup
+    when orchard.deliver add=delivered:1 cue=chime
+    when orchard.goal need=rescued:1,delivered:1 win=true

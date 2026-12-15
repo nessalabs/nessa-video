@@ -1,0 +1,10 @@
+video "Skyline Key Run"
+scene play
+  world game=city moves=flight seed=31 hint="Press F to take off and enter the paid key-door puzzle. Unlock the door and reach the flag, then return. Rise with Space and toggle F to land and win."
+    asset cloud-pilot role=player at=0,0,8
+    counter pass
+    counter seal
+    board vault kind=grid map=XXX/PKD/XXG cost=pass:1 hint="Take the key, unlock the door, then reach the flag."
+    when world.takeoff add=pass:1 open=vault
+    when vault.goal add=seal:1 open=world
+    when world.land need=seal:1 win=true

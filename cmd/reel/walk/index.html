@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><link rel="icon" href="data:,"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reel · Walk</title>
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;color:#fff;background:#142823;font:14px system-ui;user-select:none}canvas,button{touch-action:none}canvas{cursor:grab}canvas:active{cursor:grabbing}nav,output{position:fixed;left:50%;transform:translateX(-50%);background:#132b26de;border:1px solid #ffffff30;backdrop-filter:blur(14px);border-radius:24px;white-space:nowrap}nav{bottom:max(18px,env(safe-area-inset-bottom));padding:10px 15px;text-align:center;max-width:98vw}output{top:max(18px,env(safe-area-inset-top));padding:9px 17px;color:#ffedcc}button{border:0;color:white;background:#ffffff14;font:inherit;min-width:43px;height:43px;border-radius:14px;margin:2px;padding:0 10px}button:active{background:#ac8541}small{display:block;color:#d4e6de;margin:5px 0 1px}input{accent-color:#ffcd82;width:100%;display:block;margin:5px 0 9px}input[hidden]{display:none}#pad{display:none}@media(pointer:coarse),(max-width:600px){#pad{display:block}small{font-size:11px}nav{padding:8px}}
+</style>
+<body><output>Preparing the landscape…</output><nav hidden>
+<input type="range" min="0" max="1" step=".001" value="0" aria-label="Trail position">
+<button id="start">Start</button><button id="guide">Follow trail</button><button id="vista">Viewpoint</button>
+<div id="pad"><button data-key="a" aria-label="Left">←</button><button data-key="w" aria-label="Forward">↑</button><button data-key="s" aria-label="Back">↓</button><button data-key="d" aria-label="Right">→</button></div>
+<small>Drag to look around · WASD or arrows to walk</small></nav>
+<!--
+The MIT License
+
+Copyright © 2010-2023 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+-->

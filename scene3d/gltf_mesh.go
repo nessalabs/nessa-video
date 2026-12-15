@@ -137,8 +137,8 @@ func (l *gltfLoader) validateSparse(s *gltf.Sparse, count, size int) error {
 	return nil
 }
 
-func (l *gltfLoader) primitive(p *gltf.Primitive, t gltfTransform) (ModelPart, error) {
-	var zero ModelPart
+func (l *gltfLoader) primitive(p *gltf.Primitive, t gltfTransform) ([]ModelPart, error) {
+	var zero []ModelPart
 	if p == nil {
 		return zero, fmt.Errorf("missing primitive")
 	}
@@ -207,7 +207,7 @@ func (l *gltfLoader) primitive(p *gltf.Primitive, t gltfTransform) (ModelPart, e
 		for i, v := range uv {
 			vs[i].U, vs[i].V = tex.apply(v)
 		}
-	} else if part.BaseColorTexture != nil {
+	} else if part.BaseColorTexture != nil || part.Material != nil && (part.Material.MetallicRoughnessMap.Image != nil || part.Material.NormalMap.Image != nil || part.Material.OcclusionMap.Image != nil) {
 		return zero, fmt.Errorf("material requires missing %s", uvName)
 	}
 	var indices []uint32
@@ -240,7 +240,12 @@ func (l *gltfLoader) primitive(p *gltf.Primitive, t gltfTransform) (ModelPart, e
 			faces[i][1], faces[i][2] = faces[i][2], faces[i][1]
 		}
 	}
+	colour, hasColour := p.Attributes["COLOR_0"]
+	original := faces
 	if !hasNormals {
+		if hasColour {
+			original = append([]face(nil), faces...)
+		}
 		// glTF specifies flat shading when NORMAL is absent. Give each face
 		// its own corners before NewMesh computes the missing normals.
 		flat := make([]Vertex, 0, len(faces)*3)
@@ -252,7 +257,13 @@ func (l *gltfLoader) primitive(p *gltf.Primitive, t gltfTransform) (ModelPart, e
 		vs = flat
 	}
 	part.Mesh, err = NewMesh(vs, faces)
-	return part, err
+	if err != nil {
+		return nil, err
+	}
+	if hasColour {
+		return l.palette(part, colour, len(pos), original)
+	}
+	return []ModelPart{part}, nil
 }
 
 func gltfTriangles(mode gltf.PrimitiveMode, indices []uint32) ([]face, error) {

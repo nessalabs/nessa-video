@@ -1,0 +1,9 @@
+video "Shared breeze"
+scene harbor 6s
+  world wind=4 gravity=9.81 style=clay
+    box at=0,-.1,5 scale=40,.2,42 color=#38A6C5
+    motion sail at=0,-.38,-1
+      asset sailboat
+    motion flutter at=-3,0,4
+      asset signal-flag
+    camera eye=12,5,11 target=0,2.7,4

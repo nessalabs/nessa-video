@@ -1,0 +1,12 @@
+import {create as boxes} from './boxes.js'
+import {create as match} from './match.js'
+import {create as tactics} from './tactics.js'
+import {create as cards} from './cards.js'
+import {create as shop} from './shop.js'
+import {create as build} from './build.js'
+import {create as rhythm} from './rhythm.js'
+import {create as stealth} from './stealth.js'
+import {create as waves} from './waves.js'
+import {create as carry} from './carry.js'
+import {create as delivery} from './delivery.js'
+export const presets={boxes,match,tactics,cards,shop,build,rhythm,stealth,waves,carry,delivery}

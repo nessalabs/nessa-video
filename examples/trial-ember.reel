@@ -1,0 +1,10 @@
+video "Ember Key Run"
+scene play
+  world game=arena moves=jump,dash deadline=60 seed=47 hint="Dash to earn the entry pass and open the paid key puzzle. Take the key, unlock the door, and reach the flag. Back in the arena, jump to win."
+    asset cloud-pilot role=player at=0,0,8
+    counter pass
+    counter seal
+    board vault kind=grid map=XXXXXXX/XXXXXXX/PK.D.GX/XXXXXXX/XXXXXXX cost=pass:1 hint="Follow the corridor: take K, open D, reach G."
+    when world.dash add=pass:1 open=vault cue=boost
+    when vault.goal add=seal:1 open=world cue=chime
+    when world.jump need=seal:1 win=true cue=chime

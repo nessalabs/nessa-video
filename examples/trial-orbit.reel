@@ -1,0 +1,12 @@
+video "Orbit Run"
+scene play
+  world game=arena seed=23 deadline=90 hint="Take off, then land to unlock the grid. Collect both coins and reach the goal to return; take off again to win before time runs out."
+    asset cloud-pilot role=player at=0,0,8
+    counter pass
+    counter coins
+    counter returnpass
+    board grid kind=grid map=XXXXX/X...X/PC.CG/XXXXX cost=pass:1 hint="Collect both coins, then reach G to return to the arena."
+    when world.land add=pass:1 open=grid cue=boost
+    when grid.pickup add=coins:1 cue=pickup
+    when grid.goal need=coins:2 add=returnpass:1 open=world cue=chime
+    when world.takeoff need=coins:2,returnpass:1 win=true cue=chime

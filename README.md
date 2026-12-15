@@ -8,6 +8,10 @@ narration aloud and saves an MP4.
 A voice is built in and runs on your computer, so videos can be narrated
 with no account and no internet connection.
 
+## Playable games
+
+Use short scripts to prototype mechanics and play a complete small game. Our [game vision](docs/game-vision.md) explains how we judge iteration cost and polish. Try `reel export --web -o arena.html examples/arena.reel` and open the HTML locally.
+
 ## What it's for
 
 - **Pull request descriptions.** Ask your coding agent to explain its PR as

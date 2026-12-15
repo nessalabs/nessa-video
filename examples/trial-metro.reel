@@ -1,0 +1,11 @@
+video "Metro Meter"
+scene play
+  world game=city hint="Walk to the blue car and press E. Solve the parking puzzle, return to the car, then press E to finish. WASD moves; Space jumps."
+    asset cloud-pilot role=player at=0,0,8
+    asset rally-car role=car id=metro at=2,0,8
+    counter entry
+    counter parked
+    board parking kind=grid map=PBO/.../... cost=entry:1 hint="Push the crate right onto the parking pad. Plan each push; the crate cannot be pulled."
+    when world.drive add=entry:1 open=parking
+    when parking.pad add=parked:1 open=world
+    when world.exit need=parked:1 win=true

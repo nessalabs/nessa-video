@@ -1,0 +1,7 @@
+video "Windward"
+scene ride
+  world game=island wind=8
+    asset cloud-pilot at=0,0,9
+    asset rally-car at=3,0,9
+    asset signal-flag at=6,0,-6
+    asset finish-arch at=3,0,-6

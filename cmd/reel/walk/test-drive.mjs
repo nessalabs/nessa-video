@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict'
+import {drive} from './drive.js'
+
+const car=(speed=0)=>({speed,x:0,z:0,yaw:Math.PI,steer:0})
+function hold(v,ticks,gas,turn=0,brake=false){
+ for(let i=0;i<ticks;i++)drive(v,gas,turn,brake,1/120,24)
+}
+const v=car()
+hold(v,480,1)
+assert.equal(v.speed,24)
+hold(v,120,1,-1)
+const turn=Math.PI-v.yaw
+assert(turn>0.35&&turn<.55)
+assert(v.x>0)
+hold(v,60,1)
+assert(Math.abs(v.steer)<.001)
+hold(v,240,1,0,true)
+assert.equal(v.speed,0)
+hold(v,240,-1,1)
+assert(v.speed<0&&v.speed>=-8)
+assert(v.yaw<Math.PI-turn)
+const shift=car(17)
+hold(shift,130,-1)
+assert.equal(shift.speed,0)
+hold(shift,24,-1)
+assert(shift.speed<0)
+const left=car(),right=car()
+hold(left,120,1,1);hold(right,120,1,-1)
+assert(left.x<0&&Math.abs(left.x+right.x)<1e-8)
+assert(Math.abs(left.z-right.z)<1e-8)
+const stop=car(24)
+hold(stop,180,0,0,true)
+assert.equal(stop.speed,0)
+assert(Math.abs(stop.z+24**2/34)<.12)
+console.log('24 m/s full-lock first second',turn*180/Math.PI,'degrees, stopping distance',-stop.z,'m')

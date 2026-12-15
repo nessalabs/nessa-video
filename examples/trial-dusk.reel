@@ -1,0 +1,13 @@
+video "Sunset Star Run"
+scene play
+  world game=sunset seed=23 hint="Jump once to unlock the paid checkpoint maze. Reach its flag while avoiding the hazard, then return and collect the glowing star to win."
+    asset cloud-pilot role=player at=0,0,8
+    asset collectible-star id=star at=0,1,3
+    counter solved
+    board maze kind=grid map=P.S/.H./..G lives=3 cost=pass:1 hint="Reach the flag by the safe route. S marks a checkpoint; H costs a life."
+    counter pass start=0
+    when world.jump add=pass:1 open=maze
+    when maze.goal add=solved:1 open=world
+    guard world.pickup need=solved:1
+    when maze.fail fail=true
+    when world.pickup win=true

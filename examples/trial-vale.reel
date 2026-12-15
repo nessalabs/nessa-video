@@ -1,0 +1,14 @@
+video "Sunset huts"
+scene play
+  world game=sunset seed=31 moves=dash,jump hint="Find both stars, purchase the build board, connect two huts, return, then dash to win"
+    asset cloud-pilot role=player at=0,0,8
+    asset collectible-star id=star-a at=-3,1,4
+    asset collectible-star id=star-b at=3,1,2
+    counter stars
+    counter pass
+    counter huts
+    board build kind=build target=2 cost=pass:1 hint="Place two huts on plots connected to the starting hut"
+    action purchase spend=stars:2 add=pass:1 open=build
+    when world.pickup add=stars:1
+    when build.win add=huts:1 open=world
+    when world.dash need=huts:1 win=true

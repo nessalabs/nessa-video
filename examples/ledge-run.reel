@@ -1,0 +1,9 @@
+video "Ledge Run"
+scene ascent
+  world game=island route=blue,mint,gold lives=3 speed=6 jump=1.8 gravity=18
+    asset trail-adventurer at=0,0,12
+    asset platform-block id=blue at=0,0,8 height=.8 tint=#287BFF
+    asset platform-block role=hazard at=0,0,5.5 width=7 depth=1.8 height=.85 tint=#FF3838
+    asset platform-block id=mint at=0,0,3 height=1.4 tint=#2CDCAE
+    asset platform-block role=hazard at=0,0,.5 width=7 depth=1.8 height=1.45 tint=#FF3838
+    asset platform-block id=gold at=0,0,-2 height=2 tint=#FFBE29

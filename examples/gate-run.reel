@@ -1,0 +1,7 @@
+video "Gate Run"
+scene sprint
+  world game=island route=blue,gold laps=2 deadline=35 drive=14
+    asset cloud-pilot at=-2,0,0
+    asset rally-car at=0,0,0
+    asset race-checkpoint id=blue at=0,0,-10 tint=#278AFF
+    asset race-checkpoint id=gold at=0,0,10 tint=#FFBE29

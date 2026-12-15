@@ -1,0 +1,353 @@
+part arcade-token tint:color=#F5BC37
+  cylinder at=0,.2,0 scale=.4,.067,.4 rotate=90,0,0 color=#BA6B1D
+  radial count=28 axis=z at=0,.2,0
+    box at=0,.1945,0 scale=.02,.011,.054 color={tint}
+  grid rows=2 at=0,.2,-.035 row=0,0,.07
+    cylinder scale=.392,.012,.392 rotate=90,0,0 color={tint}
+  grid rows=2 at=0,.2,-.042 row=0,0,.084
+    cylinder scale=.33,.008,.33 rotate=90,0,0 color=#DD891A
+  extrude depth=.106 bevel=.006 at=0,.195,0 color=#FFF3A1
+    point 0 .145
+    point .04 .045
+    point .142 .043
+    point .061 -.02
+    point .087 -.12
+    point 0 -.061
+    point -.087 -.12
+    point -.061 -.02
+    point -.142 .043
+    point -.04 .045
+
+part heart-pickup tint:color=#EF3761
+  extrude depth=.175 bevel=.019 color={tint}
+    point 0 0
+    point .241 .219
+    point .241 .337
+    point .18 .399
+    point .075 .399
+    point 0 .33
+    point -.075 .399
+    point -.18 .399
+    point -.241 .337
+    point -.241 .219
+  box segments=1 size=.09,.03,.014 bevel=.006 at=-.124,.349,.091 color=#FFE9EA
+  box segments=1 size=.03,.052,.014 bevel=.006 at=-.188,.297,.091 color=#FFE9EA
+  beam from=.055,.104,.09 to=.183,.221,.09 width=.023 height=.009 color=#A51F4B
+
+part mana-flask tint:color=#5767EF
+  lathe sides=16 color={tint}
+    point 0 0
+    point .077 0
+    point .122 .047
+    point .122 .139
+    point .093 .194
+    point .053 .211
+    point .053 .262
+    point 0 .262
+  cylinder at=0,.236,0 scale=.13,.041,.13 color=#532D41
+  cylinder at=0,.269,0 scale=.148,.03,.148 color=#F8B650
+  cylinder at=0,.305,0 scale=.102,.047,.102 color=#A36944
+  cylinder at=0,.326,0 scale=.115,.022,.115 color=#CC9464
+  box segments=1 size=.075,.075,.018 bevel=.007 rotate=0,0,45 at=0,.098,.122 color=#F8B650
+  box segments=1 size=.042,.042,.013 bevel=.005 rotate=0,0,45 at=0,.098,.137 color=#FBF9CE
+  beam from=-.066,.147,.101 to=-.066,.105,.103 radius=.009 sides=8 color=#D9F8FF
+
+part quest-key tint:color=#E5AE4C
+  box segments=1 size=.052,.31,.048 bevel=.007 at=0,.155,0 color={tint}
+  grid rows=2 row=0,.065,0 at=.064,.023,0
+    box segments=1 size=.106,.046,.052 bevel=.006 color={tint}
+  box segments=1 size=.14,.039,.076 bevel=.009 at=0,.257,0 color=#A36039
+  box segments=1 size=.103,.029,.064 bevel=.006 at=0,.288,0 color=#FFDD85
+  radial count=4 axis=z at=0,.405,0 start=45
+    box segments=1 size=.203,.043,.057 bevel=.008 at=0,.091,0 color={tint}
+  box segments=1 size=.15,.15,.069 bevel=.01 rotate=0,0,45 at=0,.405,0 color=#9D552A
+  box segments=1 size=.079,.079,.089 bevel=.013 rotate=0,0,45 at=0,.405,0 color=#4ECAB0
+
+part prism-gem tint:color=#28C691
+  lathe sides=8 color={tint}
+    point 0 0
+    point .262 .25
+    point .262 .285
+    point .161 .392
+    point 0 .392
+  lathe sides=8 color=#A0F2DA
+    point 0 .392
+    point .16 .392
+    point .121 .414
+    point 0 .414
+  radial count=8 axis=y
+    beam from=0,.25,.261 to=0,.285,.261 radius=.006 sides=5 color=#E8FFD7
+
+part treasure-chest tint:color=#9C472B
+  box segments=1 size=1.05,.51,.68 bevel=.033 at=0,.255,0 color={tint}
+  extrude depth=1.05 bevel=.016 at=0,.526,0 rotate=0,90,0 color={tint}
+    point -.34 0
+    point .34 0
+    point .34 .105
+    point .255 .201
+    point .138 .251
+    point -.138 .251
+    point -.255 .201
+    point -.34 .105
+  grid rows=2 at=0,.052,0 row=0,.46,0
+    box segments=1 size=1.082,.073,.713 bevel=.012 color=#593730
+  grid cols=2 step=.8,0,0 at=-.4,0,0
+    box segments=1 size=.087,.49,.722 bevel=.01 at=0,.265,0 color=#DEA548
+    sweep width=.087 height=.037 color=#DEA548
+      point 0 .529 -.35
+      point 0 .637 -.35
+      point 0 .743 -.257
+      point 0 .793 -.142
+      point 0 .793 .142
+      point 0 .743 .257
+      point 0 .637 .35
+      point 0 .529 .35
+    grid rows=3 at=0,.129,.367 row=0,.134,0
+      cylinder rotate=90,0,0 scale=.037,.021,.037 color=#FFF09E
+  box segments=1 size=.213,.236,.061 bevel=.02 at=0,.462,.375 color=#EDB646
+  cylinder at=0,.494,.411 scale=.075,.018,.075 rotate=90,0,0 color=#352533
+  box at=0,.441,.411 scale=.036,.066,.018 color=#352533
+
+part puzzle-switch tint:color=#EC5D43
+  box segments=1 size=.81,.126,.81 bevel=.032 at=0,.063,0 color=#354759
+  box segments=1 size=.726,.067,.726 bevel=.018 at=0,.149,0 color=#97AAC3
+  cylinder at=0,.198,0 scale=.6,.057,.6 color=#1D2535
+  lathe at=0,.222,0 sides=24 color={tint}
+    point 0 0
+    point .244 0
+    point .244 .088
+    point .197 .123
+    point 0 .123
+  radial count=4 axis=y start=45
+    cylinder at=0,.184,.416 scale=.06,.02,.06 color=#E7EEF2
+  box segments=1 size=.206,.013,.206 bevel=.004 at=0,.347,0 rotate=0,45,0 color=#F7DE8F
+  box at=0,.357,0 scale=.103,.009,.103 rotate=0,45,0 color={tint}
+
+part checkpoint-flag tint:color=#F05157
+  cylinder at=0,.061,0 scale=.574,.122,.574 color=#445066
+  cylinder at=0,.15,0 scale=.34,.077,.34 color=#91A3BD
+  cylinder at=0,1.191,0 scale=.071,2.088,.071 color=#E0E8F1
+  box segments=2 size=.137,.137,.137 bevel=.067 at=0,2.263,0 color=#F4C650
+  grid rows=2 at=0,1.63,0 row=0,.51,0
+    cylinder scale=.104,.077,.104 color=#E2A844
+  extrude depth=.024 at=.03,1.89,0 color={tint}
+    point 0 -.245
+    point .881 -.245
+    point .661 0
+    point .881 .245
+    point 0 .245
+  grid cols=2 at=.31,1.89,0 step=.176,0,0
+    extrude depth=.036 color=#FFFAEB
+      point -.101 -.132
+      point -.015 -.132
+      point .112 0
+      point -.015 .132
+      point -.101 .132
+      point .026 0
+
+part warp-gate tint:color=#66F6E9
+  box segments=1 size=2.44,.2,1.02 bevel=.065 at=0,.1,0 color=#263353
+  box segments=1 size=2.07,.134,.887 bevel=.032 at=0,.222,0 color=#536387
+  radial count=16 axis=z at=0,1.447,0
+    box segments=1 size=.491,.317,.454 bevel=.035 at=0,1.25,0 color=#404C6D
+    box segments=1 size=.412,.094,.244 bevel=.017 at=0,1.083,0 color={tint}
+    box segments=1 size=.089,.238,.041 bevel=.014 at=0,1.249,.24 color=#8398B3
+  radial count=4 axis=z at=0,1.447,0 start=45
+    box segments=1 size=.355,.355,.481 bevel=.024 at=0,1.24,0 rotate=0,0,45 color=#1E2948
+    box segments=1 size=.182,.182,.528 bevel=.021 at=0,1.24,0 rotate=0,0,45 color={tint}
+
+part spring-pad tint:color=#FFA837
+  box segments=1 size=1.44,.146,1.44 bevel=.053 at=0,.073,0 color=#303952
+  grid cols=2 rows=2 at=-.478,0,-.478 step=.956,0,0 row=0,0,.956
+    cylinder at=0,.274,0 scale=.202,.32,.202 color=#72839E
+    grid rows=3 row=0,.092,0 at=0,.182,0
+      cylinder scale=.289,.05,.289 color=#26304B
+  box segments=1 size=1.524,.196,1.524 bevel=.065 at=0,.51,0 color={tint}
+  box segments=1 size=1.357,.078,1.357 bevel=.03 at=0,.636,0 color=#303952
+  grid rows=2 at=0,.68,.219 row=0,0,-.449
+    extrude depth=.021 rotate=-90,0,0 color=#FFF0B8
+      point -.454 -.228
+      point 0 .026
+      point .454 -.228
+      point .454 -.048
+      point 0 .214
+      point -.454 -.048
+  radial count=4 axis=y
+    box at=0,.508,.764 scale=.884,.073,.021 color=#FDEB8E
+
+part floating-platform tint:color=#54D2EB
+  box segments=1 size=2.67,.201,2.67 bevel=.063 at=0,.339,0 color=#233C57
+  box segments=1 size=2.48,.087,2.48 bevel=.023 at=0,.211,0 color={tint}
+  box segments=1 size=2.31,.15,2.31 bevel=.05 at=0,.119,0 color=#385875
+  grid cols=3 rows=3 at=-.86,.463,-.86 step=.86,0,0 row=0,0,.86
+    box segments=1 size=.842,.091,.842 bevel=.018 color=#8195AB
+  radial count=4 axis=y
+    box segments=1 size=.81,.054,.032 bevel=.012 at=0,.339,1.344 color={tint}
+    cylinder at=.928,.103,.928 scale=.372,.206,.372 color=#2B3B56
+    box scale=.167,.013,.167 at=.86,.511,.86 rotate=0,45,0 color={tint}
+
+part dungeon-door tint:color=#9B5D37
+  grid cols=2 at=-.845,0,0 step=1.69,0,0
+    box segments=1 size=.466,.231,.652 bevel=.027 at=0,.1155,0 color=#535263
+    grid rows=5 at=0,.401,0 row=0,.347,0
+      box segments=1 size=.371,.338,.49 bevel=.027 color=#888A9A
+    box segments=1 size=.482,.209,.581 bevel=.022 at=0,2.066,0 color=#656779
+  grid cols=8 at=-.567,1.132,0 step=.162,0,0
+    box segments=1 size=.16,2.257,.236 bevel=.012 color={tint}
+  grid rows=2 at=0,.46,.131 row=0,1.265,0
+    box segments=1 size=1.304,.149,.065 bevel=.012 color=#383741
+    grid cols=5 at=-.558,0,.048 step=.279,0,0
+      cylinder scale=.047,.041,.047 rotate=90,0,0 color=#ADB0B7
+  box segments=1 size=2.245,.329,.541 bevel=.041 at=0,2.332,0 color=#797D90
+  box segments=1 size=.303,.303,.6 bevel=.031 at=0,2.332,0 rotate=0,0,45 color=#B1B1B8
+  box segments=1 size=.195,.264,.054 bevel=.013 at=.42,1.04,.138 color=#433A32
+  box segments=2 size=.146,.146,.146 bevel=.069 at=.42,1.057,.198 color=#DEAE4D
+
+part rune-pillar tint:color=#57E9D1
+  box segments=1 size=.846,.185,.846 bevel=.039 at=0,.0925,0 color=#414C6C
+  box segments=1 size=.716,.15,.716 bevel=.028 at=0,.238,0 color=#8C98B3
+  box segments=1 size=.569,1.475,.569 bevel=.055 at=0,1.03,0 color=#536382
+  box segments=1 size=.626,.096,.626 bevel=.026 at=0,1.768,0 color={tint}
+  box segments=1 size=.724,.179,.724 bevel=.031 at=0,1.899,0 color=#8599AE
+  lathe sides=4 rotate=0,45,0 color=#445374
+    point 0 1.978
+    point .437 1.978
+    point .244 2.237
+    point 0 2.237
+  radial count=4 axis=y
+    box segments=1 size=.32,1.034,.039 bevel=.015 at=0,1.01,.293 color=#27304A
+    box at=0,.942,.323 scale=.044,.582,.017 color={tint}
+    box at=0,1.298,.325 scale=.188,.188,.013 rotate=0,0,45 color={tint}
+    box scale=.087,.087,.019 at=0,1.298,.339 rotate=0,0,45 color=#253553
+    beam from=0,.882,.327 to=.113,.989,.327 radius=.021 sides=6 color={tint}
+
+part save-shrine tint:color=#91E3FF
+  lathe sides=8 color=#484762
+    point 0 0
+    point .719 0
+    point .719 .112
+    point .594 .21
+    point .492 .24
+    point .244 .69
+    point .398 .753
+    point .398 .815
+    point 0 .815
+  cylinder at=0,.245,0 scale=1.023,.071,1.023 color=#DAB061
+  cylinder at=0,.808,0 scale=.824,.046,.824 color=#F2C163
+  lathe sides=6 color={tint}
+    point 0 .815
+    point .244 1.08
+    point .244 1.402
+    point 0 1.838
+  radial count=6 axis=y
+    beam from=0,.783,.354 to=0,1.149,.302 radius=.039 sides=6 color=#DBB859
+    box segments=2 size=.106,.106,.106 bevel=.052 at=0,1.164,.301 color=#FFF5C4
+    box segments=1 size=.051,.175,.053 bevel=.012 at=0,.437,.397 rotate=-29,0,0 color={tint}
+
+part power-cell tint:color=#AEF455
+  cylinder at=0,.052,0 scale=.558,.104,.558 color=#263851
+  cylinder at=0,.431,0 scale=.415,.686,.415 color={tint}
+  radial count=6 axis=y start=30
+    box segments=1 size=.06,.667,.052 bevel=.014 at=0,.44,.228 color=#394C5C
+  grid rows=2 row=0,.596,0 at=0,.14,0
+    cylinder scale=.514,.086,.514 color=#728BA2
+    cylinder scale=.539,.024,.539 color=#B1C2CC
+  cylinder at=0,.81,0 scale=.427,.071,.427 color=#263851
+  cylinder at=0,.871,0 scale=.255,.074,.255 color=#F1BF68
+  grid rows=3 at=0,.359,.214 row=0,.092,0
+    box scale=.13,.039,.026 color=#325366
+
+part supply-crate tint:color=#EC8242
+  box segments=1 size=1.098,.854,.959 bevel=.073 at=0,.461,0 color=#354054
+  box segments=1 size=1.126,.151,1.014 bevel=.036 at=0,.895,0 color={tint}
+  grid cols=2 at=-.373,0,0 step=.746,0,0
+    box segments=1 size=.11,.993,1.03 bevel=.03 at=0,.4965,0 color=#1B2A3E
+    box segments=1 size=.161,.209,.091 bevel=.02 at=0,.795,.528 color=#97A5B9
+    box segments=1 size=.091,.089,.049 bevel=.014 at=0,.782,.576 color=#354054
+  grid rows=3 at=0,.219,.48 row=0,.141,0
+    box segments=1 size=.489,.084,.063 bevel=.016 color=#536675
+  box segments=1 size=.431,.127,.037 bevel=.012 at=0,.68,.487 color={tint}
+  grid cols=4 at=-.146,.679,.512 step=.095,0,0
+    box scale=.048,.076,.018 rotate=0,0,-26 color=#FFF4C1
+
+part repair-kit tint:color=#F5AE44
+  box segments=1 size=.737,.421,.37 bevel=.044 at=0,.2105,0 color={tint}
+  box segments=1 size=.763,.058,.396 bevel=.018 at=0,.289,0 color=#2B4157
+  sweep width=.058 height=.055 color=#2B4157
+    point -.154 .404 0
+    point -.154 .499 0
+    point -.104 .549 0
+    point .104 .549 0
+    point .154 .499 0
+    point .154 .404 0
+  grid cols=2 at=-.25,.289,.208 step=.5,0,0
+    box segments=1 size=.077,.135,.038 bevel=.009 color=#93A2AE
+    box scale=.052,.053,.025 at=0,-.015,.021 color=#526679
+  box segments=1 size=.209,.209,.034 bevel=.013 at=0,.163,.201 color=#253449
+  grid cols=2 step=.071,0,0 at=-.0355,.141,.221
+    box scale=.046,.075,.015 color=#FFF0C9
+  box scale=.117,.037,.015 at=0,.191,.221 color=#FFF0C9
+
+part scout-bot tint:color=#E66C34
+  grid cols=2 step=.532,0,0 at=-.266,.143,0
+    cylinder scale=.286,.141,.286 rotate=0,0,90 color=#24314A
+    cylinder scale=.195,.154,.195 rotate=0,0,90 color={tint}
+    cylinder scale=.102,.166,.102 rotate=0,0,90 color=#FFE9A7
+  box segments=2 size=.467,.271,.351 bevel=.055 at=0,.25,0 color={tint}
+  box segments=1 size=.344,.093,.058 bevel=.018 at=0,.228,.179 color=#213147
+  grid cols=4 at=-.099,.229,.211 step=.066,0,0
+    box scale=.031,.048,.015 color=#84FFF3
+  cylinder at=0,.397,0 scale=.182,.1,.182 color=#425365
+  box segments=2 size=.652,.372,.439 bevel=.095 at=0,.598,0 color=#F5EADB
+  box segments=2 size=.566,.251,.119 bevel=.055 at=0,.586,.195 color=#17253C
+  grid cols=2 at=-.124,.594,.258 step=.248,0,0
+    box segments=2 size=.063,.121,.039 bevel=.018 color=#73FFEB
+  beam from=.18,.76,0 to=.283,.983,0 radius=.014 sides=7 color=#354E6B
+  box segments=2 size=.086,.086,.086 bevel=.032 at=.283,.983,0 color={tint}
+
+part arcade-cabinet tint:color=#904CDD
+  extrude depth=.791 rotate=0,90,0 bevel=.019 color={tint}
+    point -.419 0
+    point .412 0
+    point .412 1.914
+    point -.322 1.914
+    point -.382 1.697
+    point -.23 1.57
+    point -.32 1.113
+    point -.496 1.073
+    point -.496 .941
+    point -.419 .88
+  box segments=1 size=.697,.792,.034 bevel=.013 at=0,.447,.424 color=#24253E
+  box segments=1 size=.37,.231,.054 bevel=.012 at=0,.63,.447 color=#3A4360
+  grid cols=2 at=-.098,.631,.481 step=.196,0,0
+    box scale=.061,.139,.036 color=#F98064
+    box at=0,.021,.02 scale=.018,.069,.011 color=#1A1E34
+  box segments=1 size=.712,.595,.086 bevel=.027 at=0,1.37,.274 rotate=-11,0,0 color=#1C233D
+  box segments=2 size=.608,.463,.088 bevel=.036 at=0,1.371,.301 rotate=-11,0,0 color=#264764
+  grid cols=6 at=-.217,1.463,.336 step=.087,0,0
+    box scale=.055,.041,.019 rotate=-11,0,0 color=#FFC853
+  box at=0,1.233,.378 scale=.179,.031,.021 color=#7DFFEB
+  box at=.078,1.302,.366 scale=.044,.044,.019 color=#FFFFFF
+  box segments=1 size=.711,.184,.073 bevel=.018 at=0,1.792,.359 rotate=-15,0,0 color=#18203F
+  grid cols=5 at=-.228,1.79,.404 step=.114,0,0
+    box scale=.076,.076,.026 rotate=-15,0,45 color=#FECE4F
+  box segments=1 size=.739,.161,.305 bevel=.019 at=0,1.009,.463 color=#1F2C48
+  cylinder at=-.224,1.151,.475 scale=.022,.156,.022 color=#BAC1D1
+  box segments=3 size=.087,.087,.087 bevel=.042 at=-.224,1.231,.475 color=#F6445F
+  grid cols=3 at=.099,1.101,.492 step=.083,0,0
+    cylinder scale=.058,.04,.058 color=#FFC552
+
+part finish-arch tint:color=#E9544C
+  grid cols=2 at=-2,0,0 step=4,0,0
+    box segments=1 size=.714,.186,.984 bevel=.045 at=0,.093,0 color=#303755
+    box segments=1 size=.473,.451,.527 bevel=.033 at=0,.33,0 color={tint}
+    box segments=1 size=.274,2.716,.284 bevel=.026 at=0,1.794,0 color=#394266
+    grid rows=4 at=0,.798,0 row=0,.55,0
+      box segments=1 size=.324,.243,.339 bevel=.017 color={tint}
+    cylinder at=0,3.422,0 scale=.25,.255,.25 color=#FFBD3F
+  box segments=1 size=4.666,.799,.468 bevel=.062 at=0,3.03,0 color={tint}
+  box scale=4.36,.68,.485 at=0,3.03,0 color=#28324C
+  grid cols=10 rows=2 at=-2.012,2.818,0 step=.424,0,0 row=0,.424,0
+    box scale=.210,.195,.506 color=#FFF7E0
+  grid cols=10 at=-1.8,3.03,0 step=.424,0,0
+    box scale=.210,.210,.506 color=#FFF7E0

@@ -1,0 +1,27 @@
+import { scout-bot, heart-pickup } from "reel:alpha/game.reel"
+import { sofa, bed } from "reel:alpha/home.reel"
+video "One structure, multiple styles"
+  size 1280x720 fps 24
+scene styles 3s
+  world style=clay shadows=80 bg=#E6ECEF
+    box at=0,-.06,0 scale=11,.12,8 color=#DEE3E8
+    use sofa seats=1 pillows=0 tint=#D46942 at=-2.25,0,1
+    use sofa seats=2 tint=#517BA6 accent=#FBDB85 at=-.65,0,1
+    use sofa seats=4 tint=#277469 accent=#E1AA57 at=1.82,0,1
+    use bed width=1 pillows=1 at=-1.74,0,-1.42
+    use bed width=1.9 length=2.2 tint=#C98242 frame=#653F35 at=.64,0,-1.42
+    camera eye=3,5.2,8.2 target=0,.28,0 fov=36
+scene steps 3s
+  world style=clay shadows=72 bg=#DFE7EE
+    box at=0,-.06,0 scale=8,.12,7 color=#D5DFE3
+    motion walk at=-1,0,-1.2 steps=6 stride=.4 cadence=2 bob=.045 lift=.14
+      use scout-bot at=0,.14,0
+      foot left
+        box at=-.18,.07,0 size=.23,.14,.32 bevel=.04 color=#293555
+      foot right
+        box at=.18,.07,0 size=.23,.14,.32 bevel=.04 color=#293555
+    motion jump at=.2,0,-1.2 distance=2.4 start=.8 duration=1.4 height=1.15
+      use heart-pickup scale=1.5
+    motion jump at=1.5,0,-1.2 distance=2.4 start=.8 duration=1.4 height=1.15
+      use scout-bot tint=#297675
+    camera eye=3.8,2.6,6.4 target=0,.8,0 fov=35

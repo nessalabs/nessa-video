@@ -1,0 +1,420 @@
+part stone-arch tint:color=#759F50
+  pattern
+    point 0 0 0
+    point 0 0 0 mirror=x
+    box at=1.895,.161,0 scale=.79,.322,1.047 color=#465268
+    box at=1.896,.376,0 scale=.761,.108,.946 color=#B7B5A2
+    grid rows=4 row=0,.462,0 at=1.891,.664,0
+      box scale=.627,.461,.771 color=#627182
+      box size=.679,.451,.833 bevel=.036 segments=1 color=#9AA09D
+    box at=1.868,2.389,0 scale=.725,.239,.91 color=#596578
+    box at=1.867,2.515,0 scale=.73,.07,.964 color={tint}
+    extrude depth=.832 color=#8E9999
+      point 1.5 2.55
+      point 2.208 2.55
+      point 2.071 3.305
+      point 1.409 3.063
+    extrude depth=.879 color=#B4B3A0
+      point 1.409 3.063
+      point 2.071 3.305
+      point 1.689 3.969
+      point 1.149 3.699
+    extrude depth=.847 color=#909D9D
+      point 1.149 3.699
+      point 1.689 3.969
+      point 1.091 4.515
+      point .754 3.854
+    extrude depth=.891 color=#BDC0AA
+      point .754 3.854
+      point 1.091 4.515
+      point .379 4.736
+      point .264 4.028
+    extrude depth=.936 color={tint}
+      point .309 4.749
+      point .959 4.406
+      point 1.349 4.114
+      point 1.147 4.536
+      point .483 4.827
+  extrude depth=1.013 bevel=.035 color=#435571
+    point -.248 3.896
+    point .248 3.896
+    point .439 4.821
+    point -.439 4.821
+  extrude depth=1.039 at=0,4.365,0 color=#FFE08A
+    point 0 -.311
+    point .206 0
+    point 0 .314
+    point -.206 0
+  extrude depth=1.043 at=0,4.365,0 color=#3EADAD
+    point 0 -.184
+    point .118 0
+    point 0 .174
+    point -.118 0
+  pattern
+    point -.75 4.567 .469
+    point .648 4.69 .469 scale=.76
+    point 1.92 2.545 .487 scale=.55
+    extrude depth=.031 color={tint}
+      point -.177 .032
+      point -.161 -.486
+      point -.087 -.273
+      point -.027 -.801
+      point .134 .033
+
+part mossy-column tint:color=#7FAB4D
+  lathe sides=8 color=#4C596E
+    point 0 0
+    point .755 0
+    point .755 .152
+    point .62 .248
+    point .586 .449
+    point .459 .531
+    point 0 .531
+  lathe sides=8 color=#A0ABA4
+    point 0 .511
+    point .489 .511
+    point .445 1.316
+    point .462 1.374
+    point .412 2.201
+    point .51 2.259
+    point 0 2.259
+  radial count=8 start=22.5
+    extrude depth=.014 at=0,.676,.456 rotate=-2.6,0,0 color=#667682
+      point -.048 .035
+      point 0 0
+      point .048 .035
+      point .034 1.341
+      point 0 1.41
+      point -.034 1.341
+  lathe sides=8 color=#C5C3A7
+    point 0 2.22
+    point .572 2.22
+    point .625 2.328
+    point .591 2.447
+    point .719 2.524
+    point .721 2.696
+    point 0 2.696
+  lathe sides=8 color={tint}
+    point .735 2.637
+    point .741 2.734
+    point .642 2.788
+    point 0 2.801
+  pattern
+    point 0 2.69 .715
+    point .512 2.69 .509 rotate=0,45,0 scale=.66
+    point -.515 2.69 .51 rotate=0,-45,0 scale=.48
+    sweep radius=.027 sides=5 color=#396552
+      point 0 0 0
+      point .059 -.26 -.019
+      point -.044 -.581 -.047
+      point -.081 -.941 -.156
+    repeat 4
+      extrude at=0,-.18*{i},-.031*{index} depth=.021 rotate=0,0,-23+{index}*31 color={tint}
+        point -.119 .041
+        point .091 .062
+        point .056 -.081
+        point -.041 -.178
+
+part shrine-stone tint:color=#56E1CF
+  lathe sides=8 color=#465B70
+    point 0 0
+    point .836 0
+    point .836 .203
+    point .726 .291
+    point .67 .429
+    point 0 .429
+  lathe sides=8 color=#AEB4A7
+    point 0 .383
+    point .704 .383
+    point .706 .51
+    point .489 .615
+    point .48 .862
+    point .687 .94
+    point .698 1.062
+    point 0 1.062
+  lathe sides=8 color=#C7984D
+    point .526 .663
+    point .526 .754
+    point .46 .754
+  lathe sides=12 color=#2C3C59
+    point 0 1.062
+    point .598 1.062
+    point .562 1.127
+    point 0 1.127
+  radial count=6
+    extrude depth=.098 at=0,1.096,.435 rotate=0,90,0 color=#D8B56A
+      point -.064 0
+      point -.125 .328
+      point .126 .103
+      point .176 0
+  lathe sides=6 color={tint}
+    point 0 1.092
+    point .298 1.557
+    point .279 1.811
+    point 0 2.175
+  lathe sides=6 color=#CCFFF1
+    point .279 1.81
+    point .212 1.924
+    point 0 2.188
+
+part crystal-cluster tint:color=#67D3DE
+  lathe sides=9 color=#3E4C69
+    point 0 0
+    point .603 0
+    point .712 .141
+    point .52 .267
+    point 0 .312
+  pattern
+    point -.091 .205 -.083 rotate=4,18,9
+    point .229 .155 .023 rotate=11,45,-29 scale=.647
+    point -.279 .149 .107 rotate=21,8,35 scale=.551
+    point .035 .143 .252 rotate=38,0,-7 scale=.433
+    point -.383 .132 -.165 rotate=-12,22,29 scale=.355
+    lathe sides=5 color=#45587E
+      point 0 0
+      point .229 0
+      point .302 .346
+      point .289 .556
+      point 0 .833
+    lathe sides=5 color={tint}
+      point .302 .346
+      point .278 1.383
+      point 0 1.782
+    lathe sides=5 angle=0,72 color=#BAFAF3
+      point .306 .344
+      point .284 1.387
+      point 0 1.802
+    lathe sides=5 angle=216,288 color=#3B89A9
+      point .305 .344
+      point .282 1.386
+      point 0 1.795
+
+part ancient-bridge tint:color=#6C9761
+  pattern
+    point -.873 0 0
+    point .873 0 0
+    extrude rotate=0,90,0 depth=.42 color=#637684
+      point -3 0
+      point -2.229 0
+      point -1.766 .484
+      point -.828 .791
+      point .828 .791
+      point 1.766 .484
+      point 2.229 0
+      point 3 0
+      point 3 1.081
+      point -3 1.081
+    grid rows=6 row=0,0,1 at=0,1.342,-2.5
+      box scale=.398,.243,.986 color=#82918E
+      box scale=.417,.072,.963 at=0,.151,0 color={tint}
+    pattern
+      point 0 0 2.756
+      point 0 0 -2.756
+      box size=.54,.609,.488 bevel=.047 segments=1 at=0,1.533,0 color=#4E6374
+      lathe sides=4 at=0,1.801,0 rotate=0,45,0 color=#D4C99D
+        point 0 0
+        point .313 0
+        point .313 .093
+        point 0 .316
+  box at=0,1.091,0 scale=2.175,.045,6 color=#566178
+  grid rows=12 row=0,0,.5 at=0,1.181,-2.75
+    box scale=2.216,.138,.499 color=#B2B6A5
+
+part stone-stairs tint:color=#9EACAA
+  extrude depth=2.8 rotate=0,90,0 color={tint}
+    point -1.434 0
+    point 1.44 0
+    point 1.44 1.28
+    point 1.086 1.280
+    point 1.086 1.120
+    point 0.726 1.120
+    point 0.726 0.960
+    point 0.366 0.960
+    point 0.366 0.800
+    point 0.006 0.800
+    point 0.006 0.640
+    point -0.354 0.640
+    point -0.354 0.480
+    point -0.714 0.480
+    point -0.714 0.320
+    point -1.074 0.320
+    point -1.074 0.160
+    point -1.434 0.160
+  repeat 8
+    pattern
+      point -1.162 {i}*.16-.082 1.4355-{index}*.36
+      point 1.162 {i}*.16-.082 1.4355-{index}*.36
+      box at=0,0,0 scale=.309,.042,.009 color=#FFE3A5
+    box at=0,{i}*.16-.129,1.4355-{index}*.36 scale=2.76,.042,.009 color=#586776
+
+part wild-grass tint:color=#83B954
+  radial count=7
+    extrude depth=.014 rotate=0,-13,0 color=#447645
+      point -.041 0
+      point .184 .024
+      point .564 .357
+      point .201 .248
+  radial count=6 start=18
+    extrude depth=.017 rotate=0,11,0 color={tint}
+      point .01 0
+      point .161 .08
+      point .336 .612
+      point .084 .328
+  radial count=5 start=27
+    extrude depth=.02 rotate=0,-23,0 color=#B8D76A
+      point -.036 0
+      point .083 .082
+      point .173 .742
+      point -.018 .436
+  pattern
+    point .152 0 .072
+    point -.182 0 -.053 mirror=x scale=.89
+    point .021 0 -.175 rotate=0,98,0 scale=.78
+    beam from=0,.014,0 to=.121,.665,0 radius=.011 sides=5 color=#629343
+    lathe at=.117,.63,0 rotate=0,0,-9 sides=5 color=#F3CE6C
+      point 0 0
+      point .041 .092
+      point .027 .159
+      point 0 .221
+
+part fairy-lantern tint:color=#8EF6D7
+  lathe sides=7 color=#48516C
+    point 0 0
+    point .222 0
+    point .222 .131
+    point .118 .259
+    point .096 .514
+    point 0 .531
+  sweep sides=8 radius=.071 color=#51495B
+    point 0 .423 0
+    point -.179 1.174 0
+    point -.094 1.832 0
+    point .17 2.169 0
+    point .593 2.309 0
+    point .827 2.143 0
+  lathe at=0,.388,0 sides=7 color=#C5A360
+    point .118 0
+    point .123 .082
+    point .073 .126
+  beam from=.817,2.158,0 to=.817,1.864,0 radius=.02 sides=6 color=#D4B168
+  lathe at=.817,0,0 sides=6 color=#4D526A
+    point 0 1.737
+    point .371 1.737
+    point .233 1.839
+    point .056 1.919
+    point 0 1.98
+  lathe at=.817,0,0 sides=6 color={tint}
+    point 0 1.072
+    point .244 1.238
+    point .287 1.589
+    point .201 1.738
+    point 0 1.738
+  radial count=6 at=.817,0,0
+    sweep sides=5 radius=.017 color=#C69252
+      point 0 1.111 .038
+      point 0 1.236 .248
+      point 0 1.596 .287
+      point 0 1.737 .217
+  lathe at=.817,0,0 sides=6 color=#DAA054
+    point 0 .931
+    point .077 1.031
+    point .048 1.08
+    point .158 1.159
+    point 0 1.188
+  pattern
+    point -.101 1.568 0
+    point -.14 1.274 0 mirror=x scale=.8
+    point .041 1.965 0 mirror=x
+    extrude depth=.073 at=0,0,.018 color=#63A75E
+      point 0 -.04
+      point .214 .031
+      point .333 .318
+      point .072 .197
+
+part rune-obelisk tint:color=#60E6CF
+  lathe sides=4 rotate=0,45,0 color=#354660
+    point 0 0
+    point .951 0
+    point .951 .162
+    point .754 .258
+    point .753 .484
+    point 0 .484
+  lathe sides=4 rotate=0,45,0 color=#C89853
+    point .764 .349
+    point .788 .483
+    point .652 .563
+    point 0 .563
+  box at=0,1.418,0 size=.804,1.747,.804 bevel=.077 segments=1 color=#465674
+  radial count=4
+    extrude depth=.018 at=0,1.336,.404 color={tint}
+      point 0 -.612
+      point .059 -.529
+      point .059 -.203
+      point .273 .103
+      point .209 .193
+      point 0 -.094
+      point -.209 .193
+      point -.273 .103
+      point -.059 -.203
+      point -.059 -.529
+    extrude depth=.018 at=0,1.336,.404 color={tint}
+      point 0 .029
+      point .139 .236
+      point 0 .436
+      point -.139 .236
+    extrude depth=.018 at=0,1.336,.404 color=#F4D88C
+      point -.206 .384
+      point 0 .566
+      point .206 .384
+      point .251 .471
+      point 0 .717
+      point -.251 .471
+  lathe sides=4 rotate=0,45,0 color={tint}
+    point .571 2.238
+    point .579 2.347
+  lathe sides=4 rotate=0,45,0 color=#CEA562
+    point 0 2.338
+    point .584 2.338
+    point .521 2.416
+    point 0 2.991
+
+part glow-mushrooms tint:color=#75CFEA
+  lathe sides=9 color=#425D59
+    point 0 0
+    point .692 0
+    point .844 .067
+    point .701 .139
+    point 0 .201
+  pattern
+    point -.156 .137 -.101
+    point .398 .074 .144 scale=.67
+    point -.428 .098 .365 scale=.411
+    lathe sides=8 color=#7674A1
+      point 0 0
+      point .159 0
+      point .103 .384
+      point .083 .742
+      point .191 .887
+      point 0 .933
+    lathe sides=10 color=#F3E9CD
+      point .137 .782
+      point .467 .883
+      point .484 .945
+      point 0 .972
+    lathe sides=10 color={tint}
+      point .482 .907
+      point .515 .958
+      point .396 1.129
+      point .16 1.301
+      point 0 1.337
+    radial count=5 start=18
+      lathe sides=5 at=0,1.092,.376 rotate=41,0,0 color=#E6FFED
+        point .066 0
+        point .056 .044
+        point 0 .058
+  radial count=7
+    extrude depth=.027 at=0,.062,.612 rotate=0,-28,0 color=#79AB6D
+      point 0 .014
+      point .131 .071
+      point .231 .301
+      point .049 .167
