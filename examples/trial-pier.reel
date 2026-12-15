@@ -1,8 +1,8 @@
 video "Pier Dash"
 scene play
   world game=city moves=dash hint="Press E beside the blue car to enter. Push the crate onto the pad in its parking puzzle, press E to exit, then hold X with a direction to dash. WASD moves."
-    asset cloud-pilot role=player at=0,0,8
-    asset rally-car role=car id=pier at=2,0,8
+    asset cloud-pilot role=player at=0,0,16
+    asset rally-car role=car id=pier at=2,0,16
     counter entry
     counter parked
     counter exited

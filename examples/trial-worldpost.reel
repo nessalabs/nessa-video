@@ -1,0 +1,13 @@
+video "Letter Run"
+scene play
+  world game=city moves=dash hint="W + X to dash. Press F by the parcel, then F by the mailbox."
+    asset cloud-pilot role=player at=0,0,8
+    asset parcel role=parcel at=2,0,4
+    asset mailbox role=delivery at=0,0,-6
+    counter run
+    counter parcel
+    when world.dash add=run:1
+    guard world.pickup need=run:1
+    when world.pickup add=parcel:1
+    guard world.delivered need=parcel:1
+    when world.delivered win=true

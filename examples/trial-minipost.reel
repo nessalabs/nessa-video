@@ -1,0 +1,10 @@
+video "Minipost"
+scene play
+  world game=arena moves=jump,dash hint="Dash to pay the post. Walk to F for the letter, then T to deliver it and return. Jump to finish."
+    asset cloud-pilot role=player at=0,0,8
+    counter stamp
+    counter delivered
+    board post kind=grid map=PF/.T cost=stamp:1 hint="Walk right to F for the letter, then down to T to deliver."
+    when world.dash add=stamp:1 open=post
+    when post.deliver add=delivered:1 open=world
+    when world.jump need=delivered:1 win=true

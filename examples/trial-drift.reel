@@ -1,10 +1,10 @@
 video "Crate Flight"
 scene play
-  world game=arena seed=41 moves=flight deadline=60 hint="Press F to take off. Push the crate onto the pad and press F again to land."
+  world game=arena seed=41 moves=flight deadline=60 hint="Press F to take off. Click puzzle and push the crate onto the pad. Press F to land."
     asset cloud-pilot role=player at=0,0,8
     counter pass
     counter crate
     board puzzle kind=grid map=P.BO/.... cost=pass:1 hint="Walk behind B, push it onto O to return. The pad is the goal."
-    when world.takeoff add=pass:1 open=puzzle
+    when world.takeoff add=pass:1
     when puzzle.pad add=crate:1 open=world cue=chime
     when world.land need=crate:1 win=true cue=chime

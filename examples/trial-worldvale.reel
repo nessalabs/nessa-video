@@ -1,0 +1,10 @@
+video "Sunset Star Dash"
+scene play
+  world game=sunset moves=jump,dash hint="Space jumps. Gather both stars, then hold W and tap X to dash."
+    asset cloud-pilot role=player at=0,0,8
+    asset collectible-star role=pickup at=-3,1,3
+    asset collectible-star role=pickup at=3,1,-4
+    counter stars
+    counter leaps
+    when world.pickup add=stars:1
+    when world.dash need=stars:2 win=true

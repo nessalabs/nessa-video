@@ -1,0 +1,15 @@
+video "Parcel Rush"
+scene play
+  world game=city moves=jump,dash hint="Walk forward and press F at the parcel. Collect both coins and reach the flag. Continue to the studio and press F to deliver."
+    asset cloud-pilot role=player at=0,0,8
+    asset master-tape role=parcel id=tape at=0,0,5
+    asset studio-sign role=delivery id=studio at=0,0,1
+    counter pass
+    counter coin
+    counter sorted
+    when world.pickup add=pass:1 open=sort
+    board sort kind=grid map=PCCG/XXXX cost=pass:1 hint="Take both coins and reach the flag."
+    when sort.pickup add=coin:1
+    when sort.goal need=coin:2 add=sorted:1 open=world
+    guard world.delivered need=sorted:1
+    when world.delivered win=true

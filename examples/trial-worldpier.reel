@@ -1,0 +1,9 @@
+video "Pier Dash"
+scene play
+  world game=city moves=dash hint="Press E to enter the car, E to exit, then hold W and tap X to dash."
+    asset rally-car role=car at=2,0,16
+    asset cloud-pilot role=player at=0,0,16
+    counter escaped
+    when world.drive add=escaped:1
+    when world.exit need=escaped:1 add=escaped:1
+    when world.dash need=escaped:2 win=true

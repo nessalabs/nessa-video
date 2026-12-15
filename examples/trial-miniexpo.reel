@@ -1,0 +1,11 @@
+video "Festival Build"
+scene play
+  world game=city moves=jump hint="Jump at the festival to open the paid build board. Build two connected huts, then press E to enter the nearby car to win."
+    asset cloud-pilot role=player at=0,0,16
+    asset rally-car role=car id=blue at=2,0,16
+    counter ticket
+    counter built
+    board huts kind=build target=2 cost=ticket:1 hint="Build two huts next to each other."
+    when world.jump add=ticket:1 open=huts
+    when huts.win add=built:1 open=world
+    when world.drive need=built:1 win=true

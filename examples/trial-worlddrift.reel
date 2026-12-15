@@ -1,0 +1,10 @@
+video "Crate Flight"
+scene play
+  world game=arena moves=flight,dash deadline=60 hint="Press F to take off, Space to ascend, F to land, then hold W and tap X to dash."
+    asset cloud-pilot role=player at=0,0,8
+    counter flights
+    counter landings
+    counter dashes
+    when world.takeoff add=flights:1
+    when world.land need=flights:1 add=landings:1
+    when world.dash need=landings:1 win=true

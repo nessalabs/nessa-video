@@ -1,0 +1,8 @@
+video "Festival Jump"
+scene play
+  world game=city moves=jump hint="Jump with Space, then reach the car and press E to drive."
+    asset cloud-pilot role=player at=0,0,16
+    asset rally-car role=car at=2,0,16
+    counter leaps
+    when world.jump add=leaps:1
+    when world.drive need=leaps:1 win=true

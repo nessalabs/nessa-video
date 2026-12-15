@@ -1,8 +1,8 @@
 video "Festival Jump Build"
 scene play
   world game=city moves=jump seed=43 hint="Jump to open the paid build board, connect two huts, return, then enter the nearby car to win. Space jumps; E enters the car."
-    asset cloud-pilot role=player at=0,0,8
-    asset rally-car role=car id=festival-ride at=2,0,8
+    asset cloud-pilot role=player at=0,0,16
+    asset rally-car role=car id=festival-ride at=2,0,16
     counter pass
     counter huts
     board build kind=build target=2 cost=pass:1 hint="Place two huts on plots connected to the starting hut."

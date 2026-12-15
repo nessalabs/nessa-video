@@ -1,0 +1,12 @@
+video "Sunset Minihuts"
+scene play
+  world game=sunset moves=jump,dash hint="Move with arrows. Collect both stars, then open the build board. Build two connected huts with 15 and 16. Return and dash with W + X to finish."
+    asset cloud-pilot role=player at=0,0,8
+    counter star
+    asset collectible-star id=one at=-3,1,4
+    asset collectible-star id=two at=3,1,2
+    counter solved
+    board build kind=build target=2 cost=star:2 hint="Build two connected huts with 15 and 16."
+    when world.pickup add=star:1
+    when build.win add=solved:1 open=world
+    when world.dash need=solved:1 win=true

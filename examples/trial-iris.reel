@@ -1,10 +1,10 @@
 video "Meadow Mail Run"
 scene play
-  world game=meadow seed=73 moves=flight hint="Take off to earn a pass for the letter puzzle. Deliver the letter, return to the meadow, then land to win. Press F to toggle flight."
+  world game=meadow seed=73 moves=flight hint="Press F to take off. Click mail and deliver the letter. Press F to land."
     asset cloud-pilot role=player at=0,0,8
     counter pass
     counter letters
     board mail kind=grid map=P..../.X.../..F../...T./..... cost=pass:1 hint="Collect the letter at F, then deliver it at T."
-    when world.takeoff add=pass:1 open=mail
+    when world.takeoff add=pass:1
     when mail.deliver add=letters:1 open=world
     when world.land need=letters:1 win=true

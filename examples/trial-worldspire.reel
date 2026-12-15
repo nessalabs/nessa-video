@@ -1,0 +1,10 @@
+video "Skyline Key Run"
+scene play
+  world game=city moves=flight hint="Press F to take off, Space to ascend, then F to land. Enter the getaway car with E."
+    asset cloud-pilot role=player at=0,0,16
+    asset rally-car role=car at=2,0,16
+    counter airborne
+    counter landed
+    when world.takeoff add=airborne:1
+    when world.land need=airborne:1 add=landed:1
+    when world.drive need=landed:1 win=true

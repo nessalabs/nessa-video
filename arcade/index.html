@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reel Arcade</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#20223c;background:#faf7ee;font:16px/1.35 ui-rounded,"Avenir Next",system-ui,sans-serif}
+main{width:min(1080px,92%);margin:auto;padding:42px 0 72px}
+header,h2,a{display:flex;align-items:center}
+header{gap:12px}
+h1{font-size:clamp(30px,5vw,52px);font-weight:800;letter-spacing:-.045em;margin:0}
+header svg{width:1.15em;font-size:clamp(30px,5vw,52px);transform:rotate(-9deg)}
+button{font:inherit;font-weight:800;border-radius:40px;background:#ffdb57;margin-left:auto;padding:11px 20px;color:inherit;cursor:pointer}
+h2{gap:14px;font-size:14px;letter-spacing:.1em;text-transform:uppercase;margin:34px 0 16px}
+h2:after{content:'';height:2px;background:#20223c25;flex:1}
+section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.boards{grid-template-columns:repeat(3,minmax(0,1fr))}
+a,button{border:2px solid;box-shadow:0 4px 0;transition:transform .15s,box-shadow .15s}
+a{background:white;color:inherit;text-decoration:none;border-radius:19px;padding:15px;gap:14px;position:relative;isolation:isolate;overflow:hidden}
+a:after{content:'';border:6px solid transparent;border-left:9px solid;margin-left:auto;margin-right:-4px}
+:is(a,button):is(:hover,:focus-visible){transform:translateY(-3px);box-shadow:0 7px 0}
+:is(a,button):focus-visible{outline:3px solid #455cff;outline-offset:5px}
+:is(a,button):active{transform:translateY(3px);box-shadow:0 1px 0}
+b{display:block;font-size:18px;letter-spacing:-.035em;line-height:1.18;margin-bottom:4px}
+span{font-size:14px;font-weight:550}
+.boards svg{width:54px;padding:10px;border-radius:14px;background:var(--tile);flex-shrink:0;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.feature a{padding:24px;min-height:190px}
+.feature b{font-size:clamp(28px,3.2vw,40px)}
+.feature span{max-width:53%;font-size:16px}
+.feature a:after{display:none}
+.feature svg{position:absolute;right:-2px;bottom:-1px;max-width:52%;width:245px;z-index:-1}
+strong{display:block;width:fit-content;margin-top:16px;border-radius:30px;padding:7px 17px;background:#20223c;color:white;font-size:14px}
+strong:after{content:" ▸"}
+img{width:33%;aspect-ratio:1.7;object-fit:cover;border-radius:10px}
+@media(max-width:1000px){.boards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){main{max-width:550px;padding-top:24px}section,.boards{grid-template-columns:1fr;gap:14px}.feature a{min-height:164px;padding:18px}.feature svg{width:205px}.feature span{font-size:14px}.boards a{padding:12px}button{font-size:14px;padding:9px 14px}header{gap:7px}}
+@media(max-width:370px){header{flex-wrap:wrap}header svg{display:none}h1{font-size:26px}.feature span{max-width:60%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.luna i{display:grid;place-items:center;font:normal 27px system-ui;flex:0 0 52px;height:52px;border:2px solid;border-radius:16px}
+.trials a{flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden}
+.trials img{width:100%;aspect-ratio:2;object-position:center 57%;border-radius:0;border-bottom:2px solid}
+.trials span{padding:13px 34px 15px 14px;line-height:1.4}
+.trials b{margin-bottom:4px}
+.trials a:after{position:absolute;right:16px;bottom:24px}
+</style>
+<main>
+<header>
+<svg viewBox="0 0 52 52" aria-hidden="true"><rect x="2" y="3" width="48" height="46" rx="14" fill="#ff765c" stroke="currentColor" stroke-width="3"/><path d="M21 13 39 26 21 39Z" fill="white" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>
+<h1>Reel Arcade</h1>
+<button type="button" onclick="const games=document.querySelectorAll('main > section a'); location.href=games[Math.floor(Math.random()*games.length)].href">Surprise me</button>
+</header>
+<h2>Start here · 3D driving</h2>
+<section style="grid-template-columns:1fr">
+<a href="boulevard.html"><img src="boulevard.jpg" alt=""><span><b>Boulevard</b>Explore the city at your pace. Press E to drive, steer with A and D, then exit to finish.</span></a>
+</section>
+<h2 id="missions">Nine short 3D missions</h2>
+<section class="boards trials">
+<a href="trial-worldvale.html"><img src="trial-worldvale.jpg" alt=""><span><b>Sunset Star Dash</b>Find two stars, then dash with W + X.</span></a>
+<a href="trial-worldfern.html"><img src="trial-worldfern.jpg" alt=""><span><b>Cloudbreak</b>Jump with Space, hold G to glide, then reach the star.</span></a>
+<a href="trial-worldrush.html"><img src="trial-worldrush.jpg" alt=""><span><b>Rush Hour Parcel</b>Press F to pick up the parcel and deliver it before time runs out.</span></a>
+<a href="trial-worldmoon.html"><img src="trial-worldmoon.jpg" alt=""><span><b>Moonlit Meadow</b>Collect both stars, then press F to fly.</span></a>
+<a href="trial-worldspire.html"><img src="trial-worldspire.jpg" alt=""><span><b>Skyline Getaway</b>Take off and land with F, then enter the car with E.</span></a>
+<a href="trial-worldpier.html"><img src="trial-worldpier.jpg" alt=""><span><b>Pier Dash</b>Get in and out with E, then sprint away with W + X.</span></a>
+<a href="trial-worlddrift.html"><img src="trial-worlddrift.jpg" alt=""><span><b>Flight School</b>Take off, land and dash before the clock runs out.</span></a>
+<a href="trial-worldpost.html"><img src="trial-worldpost.jpg" alt=""><span><b>Letter Run</b>Dash to unlock the parcel. Use F to collect and deliver.</span></a>
+<a href="trial-worldexpo.html"><img src="trial-worldexpo.jpg" alt=""><span><b>Festival Jump</b>Jump with Space, then get into the blue car with E.</span></a>
+</section>
+<h2>3D runs</h2>
+<section class="feature">
+<a href="gate-run.html" style="background:#ffda62">
+<span><b>Gate Run</b>Race through the gates before time runs out.<strong>Play</strong></span>
+<svg viewBox="0 0 240 190" aria-hidden="true">
+<circle cx="160" cy="86" r="69" fill="#ffefaa"/>
+<path d="M8 190 133 88H171L272 190" fill="#44445d"/>
+<path d="M44 190 141 88M222 190 164 88" stroke="white" stroke-width="4" stroke-dasharray="16 8"/>
+<path d="M103 112V43Q103 34 112 34H193Q202 34 202 43V116" fill="none" stroke="#20223c" stroke-width="22"/>
+<path d="M103 112V43Q103 34 112 34H193Q202 34 202 43V116" fill="none" stroke="#50aeff" stroke-width="16"/>
+<path d="M113 34H192" stroke="white" stroke-width="13" stroke-dasharray="10 10"/>
+<g transform="rotate(-8 149 133)" stroke="#20223c" stroke-width="4" stroke-linejoin="round">
+<rect x="91" y="132" width="21" height="34" rx="6" fill="#20223c"/><rect x="182" y="132" width="21" height="34" rx="6" fill="#20223c"/>
+<path d="M87 151V123L103 112 116 86H179L192 112 207 123V151Z" fill="#ff6953"/>
+<path d="M114 111 123 94H172L181 111Z" fill="#b2edff"/>
+<path d="M104 119H190" stroke-width="9"/><path d="M126 144H168"/>
+<path d="M99 133H117M177 133H195" stroke="#fffbda" stroke-width="7"/>
+</g></svg></a>
+<a href="ledge-run.html" style="background:#b8b0ff">
+<span><b>Ledge Run</b>Jump past the red blocks to reach the gold ledge.<strong>Play</strong></span>
+<svg viewBox="0 0 240 190" aria-hidden="true">
+<circle cx="150" cy="94" r="74" fill="#d5cfff"/>
+<path d="M50 82Q30 58 58 55Q70 27 94 53Q119 50 117 82Z" fill="#fff" opacity=".7"/>
+<g stroke="#20223c" stroke-width="4" stroke-linejoin="round">
+<path d="M185 79V22L218 34 185 46" fill="#ff725c"/>
+<path d="M151 92 194 76 242 92V193H151Z" fill="#ef9951"/><path d="M151 92 194 76 242 92 197 110Z" fill="#ffe25d"/>
+<path d="M81 132 129 114 177 132V193H81Z" fill="#21bc99"/><path d="M81 132 129 114 177 132 129 151Z" fill="#7dffd0"/>
+<path d="M9 172 57 154 105 172V193H9Z" fill="#3388f9"/><path d="M9 172 57 154 105 172 57 191Z" fill="#95ddff"/>
+<path d="M197 110V192M129 151V192"/>
+<path d="M55 144Q59 99 84 96" stroke-dasharray="6 6" fill="none"/>
+<g transform="rotate(15 117 87)"><rect x="97" y="65" width="42" height="42" rx="12" fill="#fff7ea"/><path d="M116 79V87M129 79V87" stroke-linecap="round"/></g>
+</g></svg></a>
+</section>
+<h2>More in 3D</h2>
+<section>
+<a href="prism-race.html"><img src="prism-race.jpg" alt=""><span><b>Prism Race</b>Beat your rival to the gems.</span></a>
+<a href="quick-play.html"><img src="quick-play.jpg" alt=""><span><b>Windward</b>Drive through the finish arch.</span></a>
+</section>
+<details style="margin-top:36px"><summary style="cursor:pointer;font-weight:700">Archive · Board games and mixed missions</summary><h2 id="paired">Mixed 3D and board missions</h2>
+<section class="boards trials">
+<a href="trial-minidrift.html"><img src="trial-minidrift.jpg" alt=""><span><b>Sky Crate</b>Fly, park a crate and land.</span></a>
+<a href="trial-minipier.html"><img src="trial-minipier.jpg" alt=""><span><b>Pier Dash</b>Enter the car, park the crate and dash away.</span></a>
+<a href="trial-minihuts.html"><img src="trial-minihuts.jpg" alt=""><span><b>Sunset Huts</b>Trade two stars for a hillside settlement.</span></a>
+<a href="trial-minirush.html"><img src="trial-minirush.jpg" alt=""><span><b>Parcel Rush</b>Sort the package and deliver it to the studio.</span></a>
+<a href="trial-minispire.html"><img src="trial-minispire.jpg" alt=""><span><b>Spire Run</b>Take off and unlock the tower door.</span></a>
+<a href="trial-minimoon.html"><img src="trial-minimoon.jpg" alt=""><span><b>Meadow Relay</b>Land, collect two coins and fly again.</span></a>
+<a href="trial-minifern.html"><img src="trial-minifern.jpg" alt=""><span><b>Fern Island</b>Glide through a checkpoint maze to a star.</span></a>
+<a href="trial-miniexpo.html"><img src="trial-miniexpo.jpg" alt=""><span><b>Festival Build</b>Connect two huts and claim your ride.</span></a>
+<a href="trial-minipost.html"><img src="trial-minipost.jpg" alt=""><span><b>Minipost</b>Deliver the letter and jump to finish.</span></a>
+</section>
+<h2 id="moves">Movement and puzzles</h2>
+<section class="boards trials">
+<a href="trial-spire.html"><img src="trial-spire.jpg" alt=""><span><b>Skyline Key Run</b>Fly above the city and unlock the vault.</span></a>
+<a href="trial-fern.html"><img src="trial-fern.jpg" alt=""><span><b>Cloudbreak</b>Glide into a maze to unlock the island star.</span></a>
+<a href="trial-ember.html"><img src="trial-ember.jpg" alt=""><span><b>Ember Key Run</b>Dash through the gate and beat the clock.</span></a>
+<a href="trial-pier.html"><img src="trial-pier.jpg" alt=""><span><b>Pier Dash</b>Park the crate and sprint away.</span></a>
+<a href="trial-moon.html"><img src="trial-moon.jpg" alt=""><span><b>Moonlit Meadow</b>Land to enter the coin garden.</span></a>
+<a href="trial-rush.html"><img src="trial-rush.jpg" alt=""><span><b>Rush Hour Parcel</b>Sort the mail and make a city delivery.</span></a>
+<a href="trial-iris.html"><img src="trial-iris.jpg" alt=""><span><b>Meadow Mail Run</b>Make an airborne mail run.</span></a>
+<a href="trial-expo.html"><img src="trial-expo.jpg" alt=""><span><b>Festival Jump Build</b>Build the festival and catch a ride.</span></a>
+<a href="trial-post.html"><img src="trial-post.jpg" alt=""><span><b>Letter Run</b>Dash, deliver a letter and jump.</span></a>
+<a href="trial-vale.html"><img src="trial-vale.jpg" alt=""><span><b>Sunset Huts</b>Gather stars, build huts and dash.</span></a>
+<a href="trial-drift.html"><img src="trial-drift.jpg" alt=""><span><b>Crate Flight</b>Solve the cargo puzzle before landing.</span></a>
+<a href="trial-sora.html"><img src="trial-sora.jpg" alt=""><span><b>City Glide Build</b>Glide, build and sprint down the street.</span></a>
+</section>
+<h2 id="worlds">Luna · Mixed missions</h2>
+<section class="boards trials">
+<a href="trial-relay.html"><img src="trial-relay.jpg" alt=""><span><b>Parcel Sorter</b>Pick up the parcel, stamp the route and deliver it.</span></a>
+<a href="trial-grove.html"><img src="trial-grove.jpg" alt=""><span><b>Star Meadow</b>Gather stars and build a hillside camp.</span></a>
+<a href="trial-orbit.html"><img src="trial-orbit.jpg" alt=""><span><b>Orbit Run</b>Land, recover two coins and take off again.</span></a>
+<a href="trial-metro.html"><img src="trial-metro.jpg" alt=""><span><b>Metro Meter</b>Park the crate, then exit your car.</span></a>
+<a href="trial-dusk.html"><img src="trial-dusk.jpg" alt=""><span><b>Sunset Star Run</b>Jump into a maze and find the sunset star.</span></a>
+<a href="trial-cloud.html"><img src="trial-cloud.jpg" alt=""><span><b>Sky Key</b>Unlock the vault in midair and land.</span></a>
+<a href="trial-loft.html"><img src="trial-loft.jpg" alt=""><span><b>Skyline Loft Fest</b>Build two festival huts and catch a ride.</span></a>
+<a href="trial-bell.html"><img src="trial-bell.jpg" alt=""><span><b>Bell Isle Post</b>Find the island star and deliver the mail.</span></a>
+<a href="trial-kite.html"><img src="trial-kite.jpg" alt=""><span><b>Sky Vault</b>Push the crate into place before landing.</span></a>
+</section>
+<h2 id="luna">Luna · Board games</h2>
+<section class="boards luna">
+<a href="luna-orchard.html"><i aria-hidden="true" style="background:#ffd5bd">🍎</i><span><b>Orchard Rescue</b>Park a crate and deliver the letter.</span></a>
+<a href="luna-radio.html"><i aria-hidden="true" style="background:#ffe792">📻</i><span><b>Radio Rescue</b>Fund a relay and bring it back online.</span></a>
+<a href="luna-skies.html"><i aria-hidden="true" style="background:#b6eff3">⚡</i><span><b>Power Station</b>Collect three charges in 3D.</span></a>
+<a href="luna-time.html"><i aria-hidden="true" style="background:#e4c4ff">🎵</i><span><b>Luna Time</b>Turn a beat into a tiny town.</span></a>
+<a href="luna-port.html"><i aria-hidden="true" style="background:#b8dfff">🌊</i><span><b>Lighthouse</b>Deliver mail and gather two coins.</span></a>
+<a href="luna-frost.html"><i aria-hidden="true" style="background:#b9f3dc">🏔️</i><span><b>Polar Camp</b>Find fuel and build a new base.</span></a>
+</section>
+<h2>2D games</h2>
+<section class="boards">
+<a href="boxes.html" style="--tile:#ffc890"><svg aria-hidden="true" viewBox="0 0 32 32"><rect x="4" y="4" width="24" height="24" rx="3"/><path d="M8 8H24V24H8ZM8 8 24 24M24 8 8 24"/></svg><span><b>Dockside Dispatch</b>Push crates onto the docks.</span></a>
+<a href="match.html" style="--tile:#94eddb"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M2 12 9 5H23L30 12 16 28ZM2 12H30M16 5 10 12 16 28 22 12Z"/></svg><span><b>Gem Tide</b>Swap gems to match three.</span></a>
+<a href="tactics.html" style="--tile:#ffafa4"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M5 5H14V14H5ZM5 18H14V27H5ZM18 18H27V27H18Z"/><circle cx="22.5" cy="9.5" r="5"/></svg><span><b>Coral Crossing</b>Claim tiles to outscore Coral.</span></a>
+<a href="cards.html" style="--tile:#d0bcff"><svg aria-hidden="true" viewBox="0 0 32 32"><rect x="11" y="6" width="17" height="23" rx="3"/><path d="M7 24 2 5 17 2M21 11 16 18H22L18 24"/></svg><span><b>Spark Dealer</b>Spend energy to play cards.</span></a>
+<a href="shop.html" style="--tile:#cee998"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M3 12 6 5H26L29 12ZM3 12Q6 20 12 12Q16 20 20 12Q25 20 29 12M6 16V27H26V16M12 27V20H19V27"/></svg><span><b>Orchard Market</b>Open stalls and reinvest.</span></a>
+<a href="build.html" style="--tile:#a6d9ff"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M4 27V6H9V11H14V6H18V11H23V6H28V27ZM12 27V22A4 4 0 0 1 20 22V27"/></svg><span><b>Castle Common</b>Grow a town on a budget.</span></a>
+<a href="rhythm.html" style="--tile:#ffbce6"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M11 24V8L27 4V20M11 13 27 9"/><ellipse cx="7" cy="24" rx="4" ry="3.5"/><ellipse cx="23" cy="20" rx="4" ry="3.5"/></svg><span><b>Cloud Sync</b>Tap the pads on the beat.</span></a>
+<a href="stealth.html" style="--tile:#c2c5fa"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M2 16Q16 -3 30 16Q16 35 2 16Z"/><circle cx="16" cy="16" r="5"/></svg><span><b>Clockwork Vault</b>Slip past rotating towers.</span></a>
+<a href="waves.html" style="--tile:#ffe390"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M16 2 19 12 29 8 22 17 29 24 19 22 16 30 13 22 3 24 10 17 3 8 13 12Z"/></svg><span><b>Spark Tide</b>Dodge waves of arrows.</span></a>
+<a href="carry.html" style="--tile:#99ebbe"><svg aria-hidden="true" viewBox="0 0 32 32"><circle cx="16" cy="16" r="13"/><path d="M16 10 22 14 20 21H12L10 14ZM16 10V3M22 14 28 12M20 21 24 26M12 21 8 26M10 14 4 12"/></svg><span><b>Touchline</b>Steal the ball and score.</span></a>
+<a href="delivery.html" style="--tile:#ffb89a"><svg aria-hidden="true" viewBox="0 0 32 32"><rect x="3" y="7" width="26" height="18" rx="3"/><path d="M4 9 16 18 28 9"/></svg><span><b>Express Post</b>Deliver parcels against the clock.</span></a>
+</section>
+</details>
+</main>
+</html>

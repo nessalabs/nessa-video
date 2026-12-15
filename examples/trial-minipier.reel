@@ -1,0 +1,13 @@
+video "Minipier Parking Dash"
+scene play
+  world game=city moves=dash hint="E enters the blue car. Park the crate, exit with E and dash with W + X."
+    asset cloud-pilot role=player at=0,0,16
+    asset rally-car role=car id=blue at=2,0,16
+    counter ticket
+    counter exited
+    counter solved
+    board parking kind=grid map=P.BO/.... cost=ticket:1 hint="Push the crate right onto the glowing pad to get back outside."
+    when world.drive add=ticket:1 open=parking
+    when parking.pad add=solved:1 open=world
+    when world.exit need=solved:1 add=exited:1
+    when world.dash need=exited:1 win=true

@@ -1,0 +1,13 @@
+video "Fern Island Star Run"
+scene play
+  world game=island moves=jump,glide hint="Space jumps; G glides. Glide to open the paid maze, solve it, then return and leap for the star."
+    asset cloud-pilot role=player at=0,0,8
+    asset collectible-star id=gold at=0,1,2
+    counter ticket
+    counter solved
+    board maze kind=grid map=P.S/XH./XXG lives=3 cost=ticket:1 hint="Save at S, avoid H and reach the flag."
+    when world.glide add=ticket:1 open=maze
+    when maze.goal add=solved:1 open=world
+    when maze.fail fail=true
+    guard world.pickup need=solved:1
+    when world.pickup win=true

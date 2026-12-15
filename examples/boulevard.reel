@@ -1,0 +1,8 @@
+video "Boulevard"
+scene drive
+  world game=city seed=43 moves=jump hint="E to drive. W accelerates, A and D steer, Space brakes. Exit with E to finish."
+    asset cloud-pilot role=player at=0,0,16
+    asset rally-car role=car id=blue at=2,0,16
+    counter rides
+    when world.drive add=rides:1
+    when world.exit need=rides:1 win=true

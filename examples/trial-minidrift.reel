@@ -1,0 +1,10 @@
+video "Sky crate"
+scene play
+  world game=arena moves=flight deadline=60 hint="Press F to take off. Click crate and push the box onto the pad. Press F to land."
+    asset cloud-pilot role=player at=0,0,8
+    counter fare
+    counter returned
+    board crate kind=grid map=PBO/..X cost=fare:1 hint="Push the crate right onto the glowing pad."
+    when world.takeoff add=fare:1
+    when crate.pad add=returned:1 open=world
+    when world.land need=returned:1 win=true

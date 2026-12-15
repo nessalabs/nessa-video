@@ -45,3 +45,9 @@ Run `npm run build` in `cmd/reel/walk` after JavaScript changes, then `make dev`
 See the [3D composition trials](luna-3d.md) for embedded board support, first-attempt results and remaining limitations.
 
 [Portable movement and validation results](luna-movement.md) cover the subsequent trials.
+
+## Build the local arcade
+
+From the repository root run `make dev`, then `node arcade/build.mjs`. Open `out/arcade/index.html`. The source for each linked game is the matching file under examples.
+
+For browser checks run `cd arcade && npm install && npx playwright install chromium && node test.mjs`. This plays the nine short 3D missions and verifies reset. Pass a single example stem such as `trial-worldexpo` to test just one. The automatic driver follows simple declared objectives through public controls. It assumes a clear path to city interactions. A win does not establish whether the game matches its written brief.

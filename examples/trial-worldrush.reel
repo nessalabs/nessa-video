@@ -1,0 +1,10 @@
+video "Rush Hour Parcel"
+scene play
+  world game=city moves=jump,dash deadline=45 hint="Walk forward with W. Press F at the parcel, then F at the mailbox."
+    asset cloud-pilot role=player at=0,0,8
+    asset parcel role=parcel at=0,0,4
+    asset mailbox role=delivery at=0,0,-6
+    counter carrying
+    when world.pickup add=carrying:1
+    guard world.delivered need=carrying:1
+    when world.delivered win=true

@@ -1,0 +1,10 @@
+video "Spire Run"
+scene play
+  world game=city moves=flight hint="Press F to take off. Click tower, unlock the door and reach the flag. Press F to land."
+    asset cloud-pilot role=player at=0,0,8
+    counter ticket
+    counter solved
+    board tower kind=grid map=PKD/XXG cost=ticket:1 hint="Find K, then walk onto D to unlock the door. Reach G to return to the city."
+    when world.takeoff add=ticket:1
+    when tower.goal add=solved:1 open=world
+    when world.land need=solved:1 win=true

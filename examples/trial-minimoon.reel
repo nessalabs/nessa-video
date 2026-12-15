@@ -1,0 +1,12 @@
+video "Meadow Relay"
+scene play
+  world game=meadow moves=flight deadline=60 hint="Press F to fly and F again to land. Click flagway, collect both coins and reach the flag. Take off again to win."
+    asset cloud-pilot role=player at=0,0,8
+    counter pass
+    counter coin
+    counter solved
+    board flagway kind=grid map=PCCG/XXXX cost=pass:1 hint="Collect both coins and reach the flag."
+    when world.land add=pass:1
+    when flagway.pickup add=coin:1
+    when flagway.goal need=coin:2 add=solved:1 open=world
+    when world.takeoff need=solved:1 win=true
