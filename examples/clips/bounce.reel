@@ -1,0 +1,2 @@
+clip bounce height:number=1
+  curve at=0,4*{height}*{t}*(1-{t}),0

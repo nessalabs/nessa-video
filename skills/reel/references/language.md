@@ -51,7 +51,7 @@ elements or steps), binding `{i}` to `1..N`.
 
 ## Import components from another file
 
-Begin each file with its imports, before `video`, `part` or any other declaration. Comments and blank lines can appear among the imports. A module exposes its top-level 3D `part`, 2D `define` and `sequence` declarations. Each path is relative to the importing file. A component can use its file's own helpers and imports, and its asset paths are relative to its file. Keep the video and scenes in the entry script.
+Begin each file with its imports, before `video`, `part` or any other declaration. Comments and blank lines can appear among the imports. A module exposes its top-level 3D `part` and `clip`, 2D `define` and `sequence` declarations. Each path is relative to the importing file. A component can use its file's own helpers and imports, and its asset paths are relative to its file. Keep the video and scenes in the entry script.
 
 ```text
 import porthole from "./parts/porthole.reel"

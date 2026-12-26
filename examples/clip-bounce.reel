@@ -1,0 +1,25 @@
+import bounce from "./clips/bounce.reel"
+video "Two local bounces"
+  size 960x540 fps 30
+
+part bead paint:color=#EE9040
+  sphere scale=.72 color={paint}
+
+part launcher lift:number=1.6 duration:string=2s
+  box at=0,-.1,0 scale=1.6,.2,1.2 color=#38506B
+  use bead at=0,.36,0
+    clip bounce height={lift} for={duration}
+
+scene paired 2.5s
+  world style=clay shadows=8
+    camera eye=0,2.7,7 target=0,1,0 fov=32
+    use launcher at=-1.35,0,0 rotate=0,0,-15 lift=1 duration=1s
+    use launcher at=1.35,0,0 rotate=0,0,15
+
+scene compare 2.5s
+  world style=clay shadows=8
+    camera eye=0,2.7,7 target=0,1,0 fov=32
+    use bead at=-1,0,0
+      clip bounce height=1 for=1s
+    use bead at=1,0,0 paint=#377EB8
+      clip bounce height=2 for=2s

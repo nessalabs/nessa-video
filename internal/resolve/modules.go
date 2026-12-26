@@ -17,13 +17,14 @@ import (
 type reelModule struct {
 	names map[string]*script.Node
 	parts map[string]*script.Node
+	clips map[string]*script.Node
 	defs  map[string]*def
 	seqs  map[string]*seq
 }
 
 func newModule(themes map[string]*def) *reelModule {
 	m := &reelModule{
-		names: map[string]*script.Node{}, parts: map[string]*script.Node{},
+		names: map[string]*script.Node{}, parts: map[string]*script.Node{}, clips: map[string]*script.Node{},
 		defs: map[string]*def{}, seqs: map[string]*seq{},
 	}
 	maps.Copy(m.defs, themes)
@@ -64,6 +65,12 @@ func (r *resolver) collectModule(m *reelModule, nodes []*script.Node, chain []st
 		seenDeclaration = true
 		switch n.Kind {
 		case "let": // already evaluated within its own file
+		case "clip":
+			name := (worldProps{n, r}).declaredPartName()
+			if name != "" && r.bind(m, name, n) {
+				m.clips[name] = n
+				r.clipKeys(n, nil)
+			}
 		case "part":
 			props := worldProps{n, r}
 			name := props.declaredPartName()
@@ -81,7 +88,7 @@ func (r *resolver) collectModule(m *reelModule, nodes []*script.Node, chain []st
 			}
 		default:
 			if len(chain) > 0 {
-				r.diags.Errorf(n.Pos, "put scenes in the entry script and reusable parts, definitions and sequences in modules", "unexpected %q in component module", n.Kind)
+				r.diags.Errorf(n.Pos, "put scenes in the entry script and reusable parts, clips, definitions and sequences in modules", "unexpected %q in component module", n.Kind)
 			}
 		}
 	}
@@ -168,10 +175,10 @@ func (r *resolver) importComponent(m *reelModule, n *script.Node, chain []string
 	for _, name := range names {
 		decl := other.names[name.exported]
 		if decl == nil || decl.Kind == "import" {
-			r.diags.Errorf(n.Pos, "name a top-level part, define or sequence declared in that file", "%s does not declare %q", path, name.exported)
+			r.diags.Errorf(n.Pos, "name a top-level part, clip, define or sequence declared in that file", "%s does not declare %q", path, name.exported)
 			continue
 		}
-		if decl.Kind != "part" && (c.IsBuiltinKind(name.local) || c.IsVerb(name.local) || name.local == "world") {
+		if decl.Kind != "part" && decl.Kind != "clip" && (c.IsBuiltinKind(name.local) || c.IsVerb(name.local) || name.local == "world") {
 			r.diags.Errorf(n.Pos, "choose a distinct local name with as", "%q is a built-in kind and cannot be rebound", name.local)
 			continue
 		}
@@ -179,6 +186,8 @@ func (r *resolver) importComponent(m *reelModule, n *script.Node, chain []string
 			continue
 		}
 		switch decl.Kind {
+		case "clip":
+			m.clips[name.local] = other.clips[name.exported]
 		case "part":
 			m.parts[name.local] = other.parts[name.exported]
 		case "define":
