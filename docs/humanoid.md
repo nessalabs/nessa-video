@@ -14,9 +14,31 @@ Bind each section with `use` or `asset` at its standing position. For example, a
 
 `stature` is the desired floor-to-head height in metres, measured to the top of geometry bound to head before the performance. Bind a tall hat separately if it should be excluded from the measurement. The scale factor is stature divided by the authored head height. It scales limb lengths, attached props, stride, bob, lift, jump height and travel together. Divide a desired world-space travel distance by this factor when supplying a distance in rig space. Start time, cadence, duration and scene placement stay independent. This preserves proportions rather than predicting individual physiology from height.
 
-Walk, jog and run share [foot paths and timing](../internal/movement/gait.go). The torso and pelvis counterrotate with a speed-dependent phase, the elbows flex and the neck compensates for trunk tilt. At each sample the [leg solver](../internal/movement/human_tracks.go) adjusts pelvis height to respect both reaches and bends each knee toward +Z. The ankle follows a prescribed path. Ground is flat. Check soles on custom footwear. Two-foot jumps include a countermovement, arm drive, flight, tuck and landing. Duration includes recovery. Extreme combinations of height and duration can change apparent gravity.
+Walk, jog and run share a [step clock](../internal/movement/gait.go). [Walking](../internal/movement/walk_jog.go) rolls from heel to toe with a short interval on both feet. Jogging compresses through midstance and includes a brief flight. The torso and pelvis counterrotate with a speed-dependent phase, the elbows flex and the neck compensates for trunk tilt. At each sample the [leg solver](../internal/movement/human_tracks.go) adjusts pelvis height to respect both reaches and bends each knee toward +Z. The ankle follows a prescribed path. These gaits assume flat ground. Check soles on custom footwear. Two-foot jumps include a countermovement, arm drive, forefoot push-off, flight, tuck and a cushioned landing. Duration includes recovery. Extreme combinations of height and duration can change apparent gravity.
 
-Breathe, wave, punch and drink use [timed joint curves](../internal/movement/performance.go). They last 4, 2.2, 1.45 and 3 seconds by default. Intermediate poses preserve velocity when movement continues in the same direction. These are separate actions. Blending actions, solving arbitrary hand contacts and part-to-part collision response are outside this implementation.
+Breathe, wave, punch and drink use [timed joint curves](../internal/movement/performance.go). They last 4, 2.2, 1.45 and 3 seconds by default. Intermediate poses preserve velocity when movement continues in the same direction. Quiet breathing distributes movement across the hips, chest and shoulders. The wave and sip begin with a glance. The punch shifts weight before extending the arm and retracts before the torso settles. These are separate actions. Blending actions, solving arbitrary hand contacts and part-to-part collision response are outside this implementation.
+
+## Blocking interactions
+
+Render [the ten-shot example](../examples/blocking.reel) with `reel render --mute -o blocking.mp4 examples/blocking.reel`. For a first pass, put `asset mannequin` under a motion. Replace it with a rigged part to try a different character. Each action plays once and holds its endpoints. Set `duration` in seconds and use `start` for a delay. The defaults below give a starting point for rehearsing a shot. The actor has no knowledge of other geometry.
+
+| Motion | Seconds | Staging at native scale |
+| --- | ---: | --- |
+| `open-door` | 2.5 | Right hand pulls a vertical handle. Hinge at (.28, 1.15, .57), handle offset (−.57, 0, −.05). |
+| `open-cabinet` | 2.5 | Lower reach. Hinge at (.20, 1.04, .49), handle offset (−.42, 0, −.045). |
+| `point` | 1.8 | Aim local +Z at the target. The right index extends as the other fingers curl. |
+| `stairs-up`, `stairs-down` | 3 | Start on the entry landing, facing +Z. Both feet finish on the destination landing. |
+| `listen` | 2.6 | Put the sound on the actor's right (−X). The head turns and tilts, then holds. |
+| `peek` | 2.4 | The actor leans left (+X). Try a wall ending at X=.17 in front of the actor at Z=.51. |
+| `sit` | 2 | Place a seat about .45 m high at Z=−.44. The hips move back while the feet stay planted. |
+| `eat` | 3 | Start seated in the final sit pose. Use a .77 m table and a spoon attached to the right hand as shown in the example. |
+| `high-five` | 1.6 | Give both actors the same clock. Use `at=.2,0,-.43` and `at=-.2,0,.43 rotate=0,180,0`. Right palms meet around 56% of the action. |
+
+Animate each hinged panel separately about its hinge. Keep yaw at zero until 36% of the action, then use `ease=in-out` to reach −53° at 74%. When changing the actor's start or duration, retime the two panel poses too. The example includes the prop geometry and keys.
+
+For stairs, `steps=4 rise=.17 tread=.30` specifies four changes of level followed by one closing footfall. Choose 1–24 steps, .08–.22 m rise and .28–.38 m tread. The first riser is at Z=(tread + .125)/2 to clear the longer front of the shoe. Repeat every tread. End travel is steps × tread, with vertical displacement ±steps × rise. Increase duration for longer flights.
+
+Scale the set, hinge offsets and partner marks with the character. Custom arm lengths, shoes, hand meshes or unequal heights can change contact. Review the contact frames from the intended camera before refining a take.
 
 ## Foot chases
 
@@ -58,5 +80,9 @@ The curves are original procedural approximations. Visual references included [r
 - [Arm swing in walking](https://doi.org/10.1098/rspb.2009.0664), [bent elbows in running](https://doi.org/10.1242/jeb.197228) and [pelvis and thorax coordination](https://doi.org/10.1016/j.gaitpost.2007.05.017)
 - [Countermovement and arm swing in jumping](https://pubmed.ncbi.nlm.nih.gov/2287261/) and [arm drive in vertical jumps](https://doi.org/10.1016/j.jbiomech.2004.02.021)
 - [Hand trajectories in reaching](https://doi.org/10.1523/JNEUROSCI.05-07-01688.1985) and [phases of drinking](https://doi.org/10.3791/57228)
+- [Stair ascent footage](https://commons.wikimedia.org/wiki/File:Man_ascending_stairs.ogv) and [stair negotiation](https://doi.org/10.1016/S0966-6362(01)00162-X)
+- [Door opening](https://pubmed.ncbi.nlm.nih.gov/41418502/), [eye and hand coordination](https://doi.org/10.1523/JNEUROSCI.21-17-06917.2001) and [pointing](https://doi.org/10.1038/s41598-022-15016-w)
+- [Seated eating footage](https://commons.wikimedia.org/wiki/File:Irish_People_Try_Canadian_Maple_Snacks.webm), [interaction examples](https://www.robots.ox.ac.uk/~vgg/data/tv_human_interactions/) and [boxing biomechanics](https://doi.org/10.3389/fspor.2020.598861)
+- [Quiet breathing and posture](https://doi.org/10.1007/s00221-002-1040-x) and [chest and abdominal movement](https://doi.org/10.4187/respcare.01655)
 
 Run `go test ./internal/movement ./internal/resolve` for contact, continuity, scale and attachment checks. Review frames between keys as well. Linear interpolation can leave small contact errors, and rigid pieces may show seams at large joint angles.

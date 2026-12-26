@@ -10,81 +10,141 @@ import "math"
 // https://pubmed.ncbi.nlm.nih.gov/2287261/
 // https://doi.org/10.1016/j.jbiomech.2004.02.021
 func HumanJump(u, height, distance, duration float64) (map[string]Key, Key) {
-	u = max(0, min(1, u))
+	if u >= 1 {
+		end := Key{Z: distance}
+		return map[string]Key{"hips": end}, end
+	}
+	u = max(0, u)
 	fade := min(1, math.Sqrt(height/.25+math.Abs(distance)/.4))
+	if fade == 0 {
+		return map[string]Key{"hips": {}}, Key{}
+	}
 	// Use the ballistic flight time when it fits. Keep time for push-off
 	// and landing on short clips and for flight on small stylized jumps.
 	flight := max(.28, min(.70, math.Sqrt(8*height/9.81)/duration))
 	takeoff := .57 * (1 - flight)
 	touchdown := takeoff + flight
 
+	// Roll onto the planted forefoot during push-off. The toe joint stays
+	// flat while the ankle arcs around the standardized toe pivot.
+	toeOff := min(23, height*68)
+	toeY, toeZ := jumpToeOffset(toeOff)
+	launchY := toeY - min(.012*fade, height*.18)
+	landY := -.05 * fade
+	rise, fall := math.Sqrt(height-launchY), math.Sqrt(height-landY)
+	gravity := rise + fall
+	launchSpeed := 2 * gravity * rise / flight
+	landSpeed := 2 * gravity * fall / flight
+	forwardSpeed := distance / flight
+	back := max(-.055, min(.055, distance*.08))
+	carry := max(-.09, min(.09, distance*.14))
+
 	var hips, ankles Key
-	var crouch, landing, tuck, armSwing, forwardLean float64
-	if u < takeoff {
+	var crouch, landing, tuck, armSwing, forwardLean, toePitch float64
+	switch {
+	case u < takeoff:
+		const pushStart = .59
+		pushSpan := (1 - pushStart) * takeoff
 		phase := u / takeoff
-		if phase < .70 {
-			crouch = jumpEase(phase / .70)
+		depth := fade * .225
+		if phase < pushStart {
+			crouch = smoothStep(phase / pushStart)
+			hips.Y, hips.Z = -depth*crouch, -back*crouch
 		} else {
-			push := (phase - .70) / .30
-			crouch = 1 - push*push
+			push := (phase - pushStart) / (1 - pushStart)
+			crouch = 1 - smoothStep(push)
+			hips.Y = -depth + (launchY+depth)*jumpArrive(push, launchSpeed*pushSpan/(launchY+depth))
+			if back != 0 {
+				hips.Z = -back * (1 - jumpArrive(push, forwardSpeed*pushSpan/back))
+			}
+			ankles.Pitch = toeOff * smoothStep((push-.65)/.35)
+			ankles.Y, ankles.Z = jumpToeOffset(ankles.Pitch)
+			toePitch = -ankles.Pitch
 		}
-		armSwing = 39*jumpEase(phase/.55)*(1-jumpEase((phase-.60)/.28)) - 104*jumpEase((phase-.65)/.35)
-		hips.Y = -fade * .215 * crouch
-		hips.Z = fade * max(-.06, min(.06, distance*.055)) * crouch
-	} else if u < touchdown {
+		armSwing = 35*smoothStep(phase/.47)*(1-smoothStep((phase-.52)/.38)) - 117*smoothStep((phase-.52)/.52)
+	case u < touchdown:
 		phase := (u - takeoff) / flight
 		arc := 4 * phase * (1 - phase)
-		// Start bending the knees before contact so the landing is soft.
-		hips.Y = height*arc - fade*.05*jumpEase((phase-.60)/.40)
-		hips.Z = distance * phase
-		// The heels draw up after takeoff. Extend the legs again before
-		// landing and keep the leading shoe edge above the floor.
+		y := gravity*phase - rise
+		hips.Y, hips.Z = height-y*y, distance*phase
 		tuck = arc * arc
-		ankles.Y = height*arc + min(.27, height*.65)*tuck
-		ankles.Z = hips.Z + min(.09, height*.16)*tuck
-		shoePitch := 34 * arc * math.Sin(2*math.Pi*phase)
-		floorLimit := math.Asin(min(1, ankles.Y/.23)) * 180 / math.Pi
-		ankles.Pitch = max(-floorLimit, min(floorLimit, shoePitch))
-		armSwing = -104 + 77*jumpEase((phase-.12)/.88)
-		forwardLean = max(-10, min(10, distance*8)) * arc
-	} else {
+		heelRecovery := min(.25, height*.65) * tuck
+		release := 1 - smoothStep(phase/.28)
+		ankles.Y = hips.Y + (toeY-launchY)*release - landY*smoothStep((phase-.50)/.50) + heelRecovery
+		// The torso retains its horizontal momentum while the feet seek their
+		// takeoff and landing contacts at the ends of the arc.
+		ankles.Z = hips.Z + toeZ*release + max(-1, min(1, distance))*(smoothStep(phase)-phase)
+		toePitch = -toeOff * release
+		shoePitch := 28 * arc * math.Sin(2*math.Pi*phase)
+		rockerY, _ := jumpToeOffset(-toePitch)
+		ankles.Y = max(rockerY, ankles.Y)
+		floorLimit := math.Asin(min(1, max(0, ankles.Y-rockerY)/.23)) * 180 / math.Pi
+		ankles.Pitch = -toePitch + max(-floorLimit, min(floorLimit, shoePitch))
+		armSwing = -117*smoothStep(.48/.52) - 7*smoothStep(phase/.25) + 79*smoothStep((phase-.22)/.66)
+		forwardLean = max(-11, min(11, distance*10)) * arc
+	default:
+		const absorbEnd = .42
 		phase := (u - touchdown) / (1 - touchdown)
-		if phase < .43 {
-			v := 1 - phase/.43
-			landing = 1 - v*v*v
+		span := (1 - touchdown) * absorbEnd
+		if phase < absorbEnd {
+			impact := phase / absorbEnd
+			depth := .19 * fade
+			landing = jumpImpact(impact, landSpeed*span/depth)
+			hips.Y = landY - depth*landing
+			hips.Z = distance
+			if carry != 0 {
+				hips.Z += carry * jumpImpact(impact, forwardSpeed*span/carry)
+			}
 		} else {
-			landing = 1 - jumpEase((phase-.43)/.57)
+			landing = 1 - smoothStep((phase-absorbEnd)/(1-absorbEnd))
+			hips.Y, hips.Z = (landY-.19*fade)*landing, distance+carry*landing
 		}
-		hips.Y = -fade * (.245*landing + .05*(1-jumpEase(phase/.43)))
-		hips.Z = distance + fade*max(-.07, min(.07, distance*.07))*landing
 		ankles.Z = distance
-		armSwing = -27*(1-jumpEase(phase)) - 19*landing
+		// Let the shoulders and elbows absorb impact after the knees yield.
+		armSwing = (-117*smoothStep(.48/.52)-7+79)*(1-smoothStep(phase)) - 15*smoothStep(phase/.34)*(1-smoothStep((phase-.34)/.66))
 	}
 	// The upper body follows the countermovement. The head offsets part
 	// of the chest rotation to keep the gaze steady through the jump.
-	spine := fade * (18*crouch + 16*landing + 6*tuck + forwardLean)
-	chest := fade * (9*crouch + 7*landing + 6*tuck - .08*armSwing)
+	landingFlex := smoothStep(landing)
+	spine := fade * (22*crouch + 16*landingFlex + 6*tuck + forwardLean)
+	chest := fade * (9*crouch + 7*landingFlex + 6*tuck - .08*armSwing)
 	poses := map[string]Key{
 		"hips":       hips,
 		"spine":      {Pitch: spine},
 		"chest":      {Pitch: chest},
 		"upperChest": {Pitch: fade * (5*crouch + .04*armSwing)},
-		"neck":       {Pitch: -.62 * (spine + chest)},
-		"head":       {Pitch: -.33 * (spine + chest)},
+		"neck":       {Pitch: -.58 * (spine + chest)},
+		"head":       {Pitch: -.25*(spine+chest) + fade*(10*tuck+6*landing)},
 	}
 	for _, side := range []struct {
 		name string
 		sign float64
 	}{{"left", 1}, {"right", -1}} {
-		poses[side.name+"Shoulder"] = Key{Pitch: fade * (.10*armSwing + 5*landing), Roll: side.sign * fade * .07 * armSwing}
+		poses[side.name+"Toes"] = Key{Pitch: toePitch}
+		poses[side.name+"Shoulder"] = Key{Pitch: fade * (.10*armSwing + 5*landingFlex), Roll: side.sign * fade * .07 * armSwing}
 		poses[side.name+"UpperArm"] = Key{Pitch: fade * armSwing, Roll: side.sign * fade * (-9*tuck - 7*landing)}
-		poses[side.name+"LowerArm"] = Key{Pitch: fade * (-27*crouch - 32*tuck - 45*landing)}
-		poses[side.name+"Hand"] = Key{Pitch: fade * (-6*crouch + 13*tuck + 8*landing)}
+		poses[side.name+"LowerArm"] = Key{Pitch: fade * (-27*crouch - 32*tuck - 45*landingFlex)}
+		poses[side.name+"Hand"] = Key{Pitch: fade * (-6*crouch + 13*tuck + 8*landingFlex)}
 	}
 	return poses, ankles
 }
 
-func jumpEase(x float64) float64 {
-	x = max(0, min(1, x))
-	return x * x * (3 - 2*x)
+// jumpImpact starts with the prescribed slope and flattens at full
+// compression. Its positive derivative keeps it monotonic even when
+// the authored height and duration imply a fast impact.
+func jumpImpact(phase, slope float64) float64 {
+	left := 1 - phase
+	if slope > 2 {
+		return 1 - left*left/(1+(slope-2)*phase)
+	}
+	return 1 - left*left*(1+(2-slope)*phase)
+}
+
+func jumpArrive(phase, slope float64) float64 {
+	return 1 - jumpImpact(1-phase, slope)
+}
+
+func jumpToeOffset(pitch float64) (float64, float64) {
+	s, c := math.Sincos(pitch * math.Pi / 180)
+	return .115*s - .058*(1-c), .115*(1-c) + .058*s
 }

@@ -33,6 +33,12 @@ func (p *worldParts) motion(n *script.Node, scope map[string]*script.Node) partG
 	duration, performance := humanDurations[name]
 	if performance {
 		controls = []movement.Control{{Name: "duration", Default: duration, Min: .1, Max: 30}}
+		if name == "stairs-up" || name == "stairs-down" {
+			controls = append(controls,
+				movement.Control{Name: "steps", Default: 4, Min: 1, Max: 24},
+				movement.Control{Name: "rise", Default: .17, Min: .08, Max: .22},
+				movement.Control{Name: "tread", Default: .30, Min: .28, Max: .38})
+		}
 	}
 	if !ok && !performance {
 		fail(n, "unknown motion profile "+name)

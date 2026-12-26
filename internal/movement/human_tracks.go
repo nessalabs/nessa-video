@@ -106,6 +106,13 @@ func HumanTracks(name string, p map[string]float64, rest map[string][3]float64) 
 	}
 	stance := 0.
 	count := 120
+	stairs := name == "stairs-up" || name == "stairs-down"
+	if stairs {
+		if !(p["steps"] >= 1 && p["steps"] <= 24 && math.Trunc(p["steps"]) == p["steps"]) {
+			return nil, fmt.Errorf("stairs require 1 to 24 whole steps")
+		}
+		count = 32 * (int(p["steps"]) + 1)
+	}
 	if name == "walk" || name == "jog" || name == "run" {
 		var limit float64
 		stance, limit, err = gaitLimits(name, p)
@@ -132,6 +139,8 @@ func HumanTracks(name string, p map[string]float64, rest map[string][3]float64) 
 		var pose map[string]Key
 		var feet [2]Key
 		switch {
+		case stairs:
+			pose, feet = stairsPose(name, u, p)
 		case stance > 0:
 			step := float64(i) / gaitSamples
 			t = StepTime(p, step)
@@ -143,7 +152,6 @@ func HumanTracks(name string, p map[string]float64, rest map[string][3]float64) 
 			hips.Z = step * p["stride"]
 			fade := min(1., min(step, p["steps"]-step)*2)
 			wave := math.Sin(math.Pi * step)
-			hips.Y = -p["bob"] * (1 - wave*wave) * fade * fade
 			if name == "run" {
 				// The pelvis rides lower than standing height even in flight. Both
 				// shoes clear the ground through ankle recovery, independently of bob.
@@ -152,14 +160,9 @@ func HumanTracks(name string, p map[string]float64, rest map[string][3]float64) 
 					feet[k] = runningFoot(step, float64(k), p["steps"], p["stride"], p["lift"])
 				}
 			} else {
-				// In flight both shoes clear the floor and the pelvis follows them.
-				// The interval closes at either end of the authored action.
-				drive := (.5 - stance) * 4
-				flight := drive * min(.042, p["lift"]*.25) * math.Pow(max(0, 2*wave*wave-1), 2) * min(1, min(step, p["steps"]-step))
-				hips.Y += flight
+				hips.Y = walkJogHips(name, step, wave, p)
 				for k := range legs {
-					f, angle := footOffset(step, float64(k), p["steps"], p["stride"], p["lift"], stance, drive)
-					feet[k] = Key{Y: f.y + flight, Z: f.z, Pitch: angle}
+					feet[k] = walkJogFoot(name, step, float64(k), p)
 				}
 			}
 			pose["hips"] = hips

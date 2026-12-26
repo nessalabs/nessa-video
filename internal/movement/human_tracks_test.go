@@ -10,7 +10,7 @@ func TestHumanContactChain(t *testing.T) {
 	for _, b := range HumanBones() {
 		rest[b.Name] = b.Rest
 	}
-	for _, name := range []string{"walk", "jog", "run", "drink", "punch", "wave", "breathe", "jump"} {
+	for _, name := range []string{"walk", "jog", "run", "drink", "punch", "wave", "breathe", "jump", "open-door", "open-cabinet", "sit", "eat", "point", "listen", "peek", "high-five"} {
 		t.Run(name, func(t *testing.T) {
 			p := Defaults(name)
 			p["duration"] = 1.6
@@ -53,7 +53,19 @@ func TestHumanContactChain(t *testing.T) {
 						t.Fatal("unplanted stance")
 					}
 					for _, z := range []float64{-.071, .196} {
-						offset := rotatedOffset(foot, [3]float64{0, -.09, z})
+						point := [3]float64{0, -.09, z}
+						if z > 0 {
+							pivot := [3]float64{}
+							for j := range pivot {
+								pivot[j] = rest[side+"Toes"][j] - rest[side+"Foot"][j]
+								point[j] -= pivot[j]
+							}
+							point = rotatedOffset(tr[side+"Toes"][i], point)
+							for j := range point {
+								point[j] += pivot[j]
+							}
+						}
+						offset := rotatedOffset(foot, point)
 						if y := .09 + offset[1] + foot.Y; y < -1e-8 {
 							t.Fatalf("sole below floor at %d: %g", i, y)
 						}

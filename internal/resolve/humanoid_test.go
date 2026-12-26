@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
+	"strings"
 	"testing"
 
 	"github.com/nessalabs/nessa-video/scene3d"
@@ -119,5 +120,27 @@ scene test 4s
 		{"run style=chase stride=2", "mannequin", "stride exceeds"},
 	} {
 		assertDiagContains(t, "video \"Test\"\nscene test 3s\n  world\n    motion "+tc.motion+"\n      asset "+tc.actor+"\n", tc.want)
+	}
+}
+
+func TestHumanBlockingProfiles(t *testing.T) {
+	for _, name := range []string{"open-door", "open-cabinet", "point", "stairs-up", "stairs-down", "listen", "peek", "sit", "eat", "high-five"} {
+		t.Run(name, func(t *testing.T) {
+			w := jointWorld(t, fmt.Sprintf("video \"Stage\"\nscene take 4s\n  world\n    motion %s start=.25 duration=3 stature=1.65\n      asset mannequin\n", name))
+			snapshot := func(at float64) string {
+				var buf bytes.Buffer
+				if err := w.ExportInstances(&buf, at); err != nil {
+					t.Fatal(err)
+				}
+				return buf.String()
+			}
+			before := snapshot(0)
+			if before != snapshot(.25) || before == snapshot(1.93) || snapshot(3.25) != snapshot(4) {
+				t.Fatal("expected held start, motion and held finish")
+			}
+		})
+	}
+	for _, bad := range []string{"steps=0", "steps=25", "steps=2.5", "rise=.3", "tread=.12"} {
+		assertDiagContains(t, "video \"Stairs\"\nscene shot 3s\n  world\n    motion stairs-up "+bad+"\n      asset mannequin\n", "invalid "+bad[:strings.IndexByte(bad, '=')])
 	}
 }

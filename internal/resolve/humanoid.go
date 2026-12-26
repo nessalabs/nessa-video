@@ -7,7 +7,12 @@ import (
 	"github.com/nessalabs/nessa-video/scene3d"
 )
 
-var humanDurations = map[string]float64{"wave": 2.2, "punch": 1.45, "drink": 3, "breathe": 4}
+var humanDurations = map[string]float64{
+	"wave": 2.2, "punch": 1.45, "drink": 3, "breathe": 4,
+	"point": 1.8, "listen": 2.6, "peek": 2.4, "high-five": 1.6,
+	"open-door": 2.5, "open-cabinet": 2.5, "sit": 2, "eat": 3,
+	"stairs-up": 3, "stairs-down": 3,
+}
 
 func hasHumanoid(objects []scene3d.Object) bool {
 	for _, o := range objects {

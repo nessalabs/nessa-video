@@ -34,11 +34,6 @@ func upperGaitProfile(name string) (upperBodyGait, bool) {
 	}
 }
 
-func gaitSettle(steps float64) float64 {
-	u := max(0, min(1, steps))
-	return u * u * (3 - 2*u)
-}
-
 // UpperGait samples local VRM joint rotations for the given fractional step.
 // At an even whole step the left foot is in contact. Hips.X shifts weight
 // toward the supporting side. Leg and root travel are solved separately.
@@ -50,7 +45,7 @@ func UpperGait(name string, p map[string]float64, step float64) map[string]Key {
 
 	chase := name == "run" && p["_chase"] != 0
 	if chase {
-		gait.lean = 16 + 6*(1-gaitSettle(step/3))
+		gait.lean = 16 + 6*(1-smoothStep(step/3))
 		gait.armSwing = 36
 		gait.chestYaw = 8
 		gait.elbowBend = 87
@@ -60,7 +55,12 @@ func UpperGait(name string, p map[string]float64, step float64) map[string]Key {
 	// Arm drive peaks near the opposite knee drive, before that foot
 	// lands. At mid-stance the arms are already passing the torso.
 	swingPhase := phase
-	if name == "run" {
+	switch name {
+	case "walk":
+		swingPhase += .40
+	case "jog":
+		swingPhase += .96
+	case "run":
 		swingPhase += 1.41
 	}
 	swayPhase := math.Cos(phase - .46)
@@ -72,11 +72,11 @@ func UpperGait(name string, p map[string]float64, step float64) map[string]Key {
 		cadence = math.Sqrt((1-fraction)*cadence*cadence + fraction*end*end)
 	}
 	speed := cadence * p["stride"]
-	activity := .8 + .3*gaitSettle(speed/2.5)
-	trunkGain := gaitSettle(step/.65) * gaitSettle((p["steps"]-step)/.7) * activity
-	armGain := gaitSettle(step/.8) * gaitSettle((p["steps"]-step)/.85) * activity
+	activity := .8 + .3*smoothStep(speed/2.5)
+	trunkGain := smoothStep(step/.65) * smoothStep((p["steps"]-step)/.7) * activity
+	armGain := smoothStep(step/.8) * smoothStep((p["steps"]-step)/.85) * activity
 
-	pace := gaitSettle((speed - .55) / .9)
+	pace := smoothStep((speed - .55) / .9)
 	pelvicWave := math.Cos(phase - math.Pi*(1-pace))
 	if name == "run" {
 		// Keep the twist aligned with arm drive as the direction reverses.
