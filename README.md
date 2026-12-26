@@ -118,8 +118,14 @@ two-and-a-half-minute PR video is a 4.7 MB MP4.
 brew install nessalabs/tap/reel
 ```
 
+The formula built from this revision includes a private copy of the
+ElevenLabs CLI for optional [sound effects](skills/reel/references/audio.md).
+Local WAV playback and mixing need no account. Try `reel sound prepare --text "Latch click" --dry-run`
+to preview a request without spending credits.
+
 ## Or download a release
 
+Direct downloads use `elevenlabs` on PATH for optional sound generation.
 Every version is on the [releases page](https://github.com/nessalabs/nessa-video/releases),
 for macOS (Apple silicon and Intel) and Linux. To install the latest one in
 a single step:

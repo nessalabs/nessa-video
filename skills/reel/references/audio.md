@@ -45,3 +45,45 @@ scene done 2s
 A sound starts at scene time zero unless timed. A named cue follows the final speech-adjusted timeline. A one-shot ends at EOF. Loops repeat without expanding the source. Both trim at the cut unless `across=true`, and always stop at the movie end. Use `for` to cap the playing time. Linear fades apply to the complete trimmed interval, including all repeats. Gain is a linear multiplier from 0 to 4. The combined track is attenuated uniformly only if its sample peak exceeds −1 dBFS before AAC encoding. The decoded regression allows two 1024-sample AAC frames (85.4 ms) for codec delay and padding.
 
 Each render reads a path once, up to 32 MiB per WAV, 64 MiB total and 4096 cues. Movies with sound effects can last up to 30 minutes. The mixer uses 6 bytes per output sample for the accumulator and PCM result, about 8.24 MiB per minute, plus source files, speech and encoder buffers. `--mute` skips all voice and effect loading. Use regular CPU or Metal movie export. Browser games and floating model playback retain their own audio paths.
+
+## Prepare an effect once
+
+Run from the script directory. For an existing recording you can use its
+relative path directly, or copy it into a reusable folder with a digest
+and a record of where it came from.
+
+```sh
+reel sound prepare --file recordings/latch.wav --rights "Recorded by the project team"
+reel sound prepare --text "A short mechanical latch click" --seconds 1 --dry-run
+```
+
+A dry run reports JSON locally. To generate a new effect, sign in with
+`reel sound login` or supply `ELEVENLABS_API_KEY` in the environment.
+Only run the next command when the user wants to send the brief to
+ElevenLabs and spend credits.
+
+```sh
+reel sound prepare --text "A short mechanical latch click" --seconds 1
+```
+
+Use `--loop` to request seamless audio, `--model` to choose
+`eleven_text_to_sound_v2` or `eleven_text_to_sound_v3`, and `--seconds`
+for 0.5–30 seconds. Omit the duration for automatic timing. Generation
+requests 24 kHz WAV. A loopable recording still needs `loop=true` to repeat
+in the movie.
+
+Use the returned JSON `path` in a sound step, for example in place of
+`click.wav` above. Keep the WAV and adjacent `source.json` with the project.
+The record includes the brief or source path, settings, provider version,
+SHA-256 and declared rights. Unknown rights require review before sharing.
+Avoid secrets in the brief or filenames. Rendering uses only the local WAV.
+
+Repeat preparation with the same inputs to verify and reuse the saved
+bytes offline, even after a CLI upgrade. Changing the brief selects a
+different directory. Use `--dir alternate` for another take without
+overwriting the first. A failed or interrupted request never retries
+automatically. Check account usage before trying again.
+
+The Homebrew formula installs the official CLI privately. Other builds
+look for `elevenlabs` on PATH (tested with 1.21.0). Install it separately
+with `brew install elevenlabs/tap/elevenlabs` when needed.

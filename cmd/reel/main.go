@@ -58,6 +58,8 @@ Workflow for agents and people:
   Fix what check reports and re-run until it passes before rendering.
 
 Commands:
+  sound login | sound prepare --text BRIEF [--dry-run] | sound prepare --file FILE.wav
+                Prepare a local WAV. Only explicit generation may use credits.
   check [--json] [--timeline] [--layout] [--explain SELECTOR] FILE|-
                 Parse and resolve a script; report problems with line numbers.
                 --timeline lists step times and named moments; --layout checks each scene
@@ -139,6 +141,8 @@ func main() {
 	switch os.Args[1] {
 	case "assets":
 		os.Exit(assetsCommand(os.Args[2:], os.Stdout, os.Stderr))
+	case "sound":
+		os.Exit(soundCommand(os.Args[2:]))
 	case "export":
 		os.Exit(exportWeb(os.Args[2:]))
 	case "export-scene":

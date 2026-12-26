@@ -14,6 +14,8 @@ for a compact cheatsheet of verbs, components, pacing, and CLI commands; read
 syntax, and [explaining a change](references/explaining.md) for the
 cognitive-load rules behind these guidelines.
 
+For [movie sound effects](references/audio.md), use project WAV files. Preview external requests with `reel sound prepare --text "brief" --dry-run` and get approval for credit use before generation.
+
 For continuous 3D gameplay use [world missions](references/world-only.md). For a mixed game and scripted playtest, start with [the short guide](references/first-game.md). For more objectives and embedded boards, read [game composition](references/composition.md).
 
 For 3D work, read [composable authoring standards](references/authoring-standards.md) and [models and motion](references/assets.md). Search `reel assets` before drawing a new model.
