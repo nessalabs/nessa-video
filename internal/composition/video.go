@@ -50,7 +50,7 @@ type Step struct {
 	Args   []string
 	Text   string
 	Decls  []Decl
-	With   bool // starts together with the previous step
+	With   bool   // starts together with the previous step
 	Hook   string // "arrive" or "reply" for indented hooks under send
 	Pos    diag.Pos
 	// NoText marks a set step that changes only properties (tone=,
@@ -66,7 +66,10 @@ type Step struct {
 	// Said times each spoken word of a say step, in seconds from the
 	// line's start: from the voice when it reports timings, otherwise
 	// estimated. Steps with on= start at these words.
-	Said []SaidWord
+	Said           []SaidWord
+	EstimatedWords bool
+	MomentRef      string
+	MomentOffset   float64
 }
 
 // WordTime is when one caption word is spoken, in seconds from the line's start.

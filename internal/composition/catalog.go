@@ -48,7 +48,7 @@ var Props = []string{
 	// look and state
 	"state", "font", "color", "tone", "size", "note", "label", "title", "route", "side", "opacity",
 	// motion
-	"enter", "exit", "stagger", "for", "at", "ease", "keep",
+	"enter", "exit", "stagger", "for", "at", "mark-start", "mark-end", "ease", "keep",
 	// content
 	"file", "path", "lines", "hunk", "focus", "lang", "items", "n", "data", "kind",
 	"ptr", "cells", "unit", "dir", "rank", "order", "hidden", "fit", "flow", "sides", "len", "max", "aside", "backdrop", "keep", "from", "layout", "carry", "travel", "context", "speak", "model", "on", "to", "reveal",
@@ -127,4 +127,6 @@ var KindProps = map[string]string{
 
 // TimingProp reports whether a step property sets when the step runs
 // rather than what it does.
-func TimingProp(k string) bool { return k == "at" || k == "for" || k == "on" || k == "ease" }
+func TimingProp(k string) bool {
+	return k == "at" || k == "for" || k == "on" || k == "ease" || k == "mark-start" || k == "mark-end"
+}

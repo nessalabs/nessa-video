@@ -849,7 +849,9 @@ func (r *resolver) stepFor(s *c.Scene, n *script.Node) c.Step {
 			if n.Kind == "note" && strings.HasPrefix(p.Value, "(") {
 				break // note #p at=(0,0): a place on the plot, not a time
 			}
-			r.duration(p.Value, p.Pos, true)
+			if !strings.HasPrefix(p.Value, "@") {
+				r.duration(p.Value, p.Pos, true)
+			}
 		case "exit":
 			r.oneOf(p.Value, p.Pos, c.EnterModes, "exit mode")
 		case "ease":
@@ -1750,6 +1752,7 @@ func (r *resolver) windowCode(s *c.Scene) {
 
 func (r *resolver) validate(s *c.Scene) {
 	r.checkOn(s)
+	r.checkMoments(s)
 	fanEdges(s)
 	seen := map[string]*c.Element{}
 	s.Root.Walk(func(e *c.Element) {

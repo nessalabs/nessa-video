@@ -44,5 +44,9 @@ func (r CheckReport) narratedPlan(ctx context.Context, mute bool, newVoice func(
 		return nil, nil, err
 	}
 	applySpeech(v, speech)
-	return motion.New(v, motion.TimingsFrom(v.Tokens)), speech, nil
+	plan := motion.New(v, motion.TimingsFrom(v.Tokens))
+	if plan.Diags.HasErrors() {
+		return nil, nil, plan.Diags[0]
+	}
+	return plan, speech, nil
 }

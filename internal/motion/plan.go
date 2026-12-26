@@ -5,6 +5,7 @@
 package motion
 
 import (
+	"github.com/nessalabs/nessa-video/internal/diag"
 	"github.com/nessalabs/nessa-video/internal/markup"
 	"github.com/nessalabs/nessa-video/internal/selector"
 	"math"
@@ -182,6 +183,7 @@ func live(e *c.Element) bool {
 
 // ScenePlan is the timeline of one scene.
 type ScenePlan struct {
+	Moments    []NamedMoment
 	Scene      *c.Scene
 	Start, Dur float64 // Start is in video seconds
 
@@ -220,6 +222,7 @@ type ScenePlan struct {
 
 // Plan is the whole video's timeline.
 type Plan struct {
+	Diags  diag.List
 	Scenes []*ScenePlan
 	Total  float64
 }
@@ -229,7 +232,8 @@ func New(v *c.Video, tm Timings) *Plan {
 	p := &Plan{}
 	var prev *ScenePlan
 	for i, sc := range v.Scenes {
-		sp := planScene(sc, prev, tm)
+		sp := planScene(sc, prev, tm, &p.Diags)
+		sp.checkMoments(&p.Diags)
 		// elements that the next scene clears leave at the end of this one
 		if i+1 < len(v.Scenes) {
 			sp.planClearExits(v.Scenes[i+1], tm)
@@ -283,7 +287,7 @@ func seconds(s string) (float64, bool) {
 	return d.Seconds(), true
 }
 
-func planScene(sc *c.Scene, prev *ScenePlan, tm Timings) *ScenePlan {
+func planScene(sc *c.Scene, prev *ScenePlan, tm Timings, ds *diag.List) *ScenePlan {
 	sp := &ScenePlan{Scene: sc, enter: map[*c.Element]Anim{}, exit: map[*c.Element]Anim{},
 		types: map[*c.Element]Anim{}, effects: map[*c.Element][]Effect{},
 		initial: map[*c.Element]string{}, changes: map[*c.Element][]StateChange{},
@@ -491,6 +495,8 @@ func planScene(sc *c.Scene, prev *ScenePlan, tm Timings) *ScenePlan {
 		t += 0.15
 	}
 	prevStart := t
+	moments := map[string]momentTime{}
+	var cursorPrecision, prevPrecision, wordPrecision, voicePrecision, sendPrecision precision
 	var captionNeed, voiceFree float64
 	var hold float64
 	var line *spokenLine // the last say line, for on=
@@ -504,14 +510,18 @@ func planScene(sc *c.Scene, prev *ScenePlan, tm Timings) *ScenePlan {
 	}
 	for si, st := range sc.Steps {
 		start := t
+		startPrecision := cursorPrecision
 		if st.With {
+			startPrecision = prevPrecision
 			start = prevStart
 		}
 		phrase, onWord := st.Lookup("on")
 		if onWord && line != nil {
 			start = line.at(phrase)
+			startPrecision = wordPrecision
 		}
 		if st.Hook != "" && hasSend {
+			startPrecision = sendPrecision
 			switch st.Hook {
 			case "arrive":
 				start = lastSendArrive
@@ -520,14 +530,21 @@ func planScene(sc *c.Scene, prev *ScenePlan, tm Timings) *ScenePlan {
 			}
 		}
 		if v, ok := st.Lookup("at"); ok {
-			if d, ok := seconds(v); ok {
+			if st.MomentRef != "" {
+				ref := moments[st.MomentRef]
+				start = ref.seconds + st.MomentOffset
+				startPrecision = ref.precision
+			} else if d, ok := seconds(v); ok {
+				startPrecision = scripted
 				if strings.HasPrefix(v, "+") {
+					startPrecision = prevPrecision
 					start = prevStart + d
 				} else {
 					start = d
 				}
 			}
 		}
+		var durationPrecision precision
 		stepEase, _ := st.Lookup("ease")
 		var targets []*c.Element
 		if st.Target != nil {
@@ -628,6 +645,7 @@ func planScene(sc *c.Scene, prev *ScenePlan, tm Timings) *ScenePlan {
 				dur = math.Max(dur, steps*.75)
 			}
 		} else if st.Verb == "play" && line != nil && start >= line.start && start < line.start+line.speech {
+			durationPrecision = voicePrecision
 			dur = math.Max(1, line.start+line.speech-start)
 			for _, e := range targets {
 				if e.Git != nil { // at least a beat per command left to run
@@ -647,6 +665,7 @@ func planScene(sc *c.Scene, prev *ScenePlan, tm Timings) *ScenePlan {
 		if v, ok := st.Lookup("for"); ok {
 			if d, ok := seconds(v); ok {
 				dur = d
+				durationPrecision = scripted
 			}
 		}
 
@@ -819,6 +838,7 @@ func planScene(sc *c.Scene, prev *ScenePlan, tm Timings) *ScenePlan {
 				sp.sends = append(sp.sends, s)
 			}
 			if stepHasSend {
+				sendPrecision = startPrecision
 				lastSendArrive, lastSendReply, hasSend = stepArrive, stepReply, true
 			}
 			if legsEnd > start {
@@ -1078,7 +1098,21 @@ func planScene(sc *c.Scene, prev *ScenePlan, tm Timings) *ScenePlan {
 				start = math.Min(start, tm.Lead+0.3)
 			}
 			// narration never overlaps: a line waits for the previous one
+			if start < voiceFree {
+				if st.MomentRef != "" {
+					ds.Errorf(st.Pos, "move the cue after the preceding line", "speech at @%s overlaps the previous narration", st.MomentRef)
+				}
+				startPrecision = voicePrecision
+			}
 			start = math.Max(start, voiceFree)
+			voicePrecision = max(startPrecision, measured)
+			if st.Speech <= 0 {
+				voicePrecision = estimated
+			}
+			wordPrecision = voicePrecision
+			if st.EstimatedWords || len(st.Said) == 0 {
+				wordPrecision = estimated
+			}
 			speech := st.Speech
 			if speech <= 0 {
 				words := len(strings.Fields(markup.Strip(st.Spoken())))
@@ -1091,6 +1125,7 @@ func planScene(sc *c.Scene, prev *ScenePlan, tm Timings) *ScenePlan {
 			// the next step waits for this line, like any other step;
 			// `with` puts a step alongside the line instead
 			if _, set := st.Lookup("for"); !set {
+				durationPrecision = voicePrecision
 				dur = speech + 0.2
 			}
 		}
@@ -1101,12 +1136,13 @@ func planScene(sc *c.Scene, prev *ScenePlan, tm Timings) *ScenePlan {
 			text = "on " + st.Hook
 		}
 		sp.timeline = append(sp.timeline, StepTime{Verb: st.Verb, Line: st.Pos.Line, Start: start, Dur: dur, Target: targetSrc(st), Text: text})
+		endPrecision := max(startPrecision, durationPrecision)
+		sp.recordMoments(st, momentTime{start, startPrecision}, momentTime{start + dur, endPrecision}, moments)
 		if st.Hook == "" {
-			prevStart = start
+			prevStart, prevPrecision = start, startPrecision
 		}
-		t = math.Max(t, start+dur)
-		if !st.With && !onWord && st.Hook == "" {
-			t = start + dur
+		if start+dur > t || (!st.With && !onWord && st.Hook == "") {
+			t, cursorPrecision = start+dur, endPrecision
 		}
 	}
 	// parts waiting for a show or walk that never came stay off screen
