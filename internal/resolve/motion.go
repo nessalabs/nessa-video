@@ -57,7 +57,10 @@ func (p *worldParts) motion(n *script.Node, scope map[string]*script.Node) partG
 	frames := map[string]*scene3d.Placement{}
 	pivots := map[string]scene3d.Vec{}
 	frame := func(role string) *scene3d.Placement {
-		role = strings.ReplaceAll(strings.ReplaceAll(role, "-hand", "-arm"), "-foot", "-leg")
+		role = strings.ReplaceAll(role, "-hand", "-arm")
+		if tracks["left-shin"] == nil {
+			role = strings.ReplaceAll(role, "-foot", "-leg")
+		}
 		if tracks[role] == nil {
 			role = "body"
 		}
@@ -165,15 +168,23 @@ func (p *worldParts) motion(n *script.Node, scope map[string]*script.Node) partG
 			return partGeometry{}
 		}
 		if role == 0 {
-			for _, o := range shape.objects {
-				switch o.Inspect {
-				case "left-arm", "right-arm", "left-leg", "right-leg":
-					if tracks[o.Inspect] == nil {
-						continue
-					}
-					lo, hi, _ := scene3d.InitialBounds([]scene3d.Object{o})
-					pivots[o.Inspect] = av(0, hi.Y-.1*(hi.Y-lo.Y), (lo.Z+hi.Z)*.5)
+			pivots, err = motionPivots(shape.objects)
+			if err != nil {
+				fail(group, err.Error())
+				return partGeometry{}
+			}
+			if name == "run" || name == "jog" || name == "walk" {
+				if err := bindGait(name, params, shape.objects, pivots, tracks, groups[1] != nil); err != nil {
+					fail(group, err.Error())
+					return partGeometry{}
 				}
+			}
+		} else {
+			// An explicit foot group follows its leg when available.
+			leg := group.Args[0].Text + "-leg"
+			if _, ok := pivots[leg]; !ok {
+				lo, hi, _ := scene3d.InitialBounds(shape.objects)
+				pivots[leg] = av(0, hi.Y, (lo.Z+hi.Z)*.5)
 			}
 		}
 		var wheels map[int][]movement.Key
@@ -181,11 +192,9 @@ func (p *worldParts) motion(n *script.Node, scope map[string]*script.Node) partG
 			wheels = driveAxles(shape.objects, params["duration"], params["speed"])
 		}
 		for i, o := range shape.objects {
-			label := strings.TrimSpace(o.Inspect)
+			label := motionRole(o)
 			if role > 0 {
 				label = group.Args[0].Text + "-foot"
-				lo, hi, _ := scene3d.InitialBounds(shape.objects)
-				pivots[group.Args[0].Text+"-leg"] = av(0, hi.Y, (lo.Z+hi.Z)*.5)
 			}
 			pl := frame(label)
 			if pl == nil {

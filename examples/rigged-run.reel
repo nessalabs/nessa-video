@@ -1,0 +1,13 @@
+video "One gait, three characters"
+  size 1280x720 fps 24
+
+scene crossing 4s
+  world style=clay bg=#E3EBF2 light=.5,1,.7 shadows=9
+    camera eye=2.4,2.45,8 target=0,.96,0 fov=31
+    box at=0,-.055,0 scale=10,.11,5 color=#91A8BD
+    motion run at=-2.8,0,-1.25 rotate=0,90,0 steps=8 stride=.7 cadence=2 end-cadence=3
+      asset human
+    motion run at=-2.8,0,0 rotate=0,90,0 steps=8 stride=.7 cadence=2 end-cadence=3 start=.34
+      asset human-courier
+    motion run at=-2.8,0,1.25 rotate=0,90,0 steps=8 stride=.7 cadence=2 end-cadence=3 start=.68
+      asset human-guard

@@ -28,7 +28,7 @@ func (p worldProps) partName() string {
 	return p.Args[0].Text
 }
 
-const placementProps = "at rotate scale mirror visible"
+const placementProps = "at rotate scale mirror visible joint pivot"
 
 func (p worldProps) declaredPartName() string {
 	name := p.partName()
@@ -591,6 +591,9 @@ func (p *worldParts) use(ch *script.Node, scope, caller map[string]*script.Node)
 		return partGeometry{}
 	}
 	placed := p.appendPlaced(nil, children.objects, placement, ch)
+	if !props.bindJoint(placed, placement) {
+		return partGeometry{}
+	}
 	if visPlacement != nil && placed != nil {
 		placed = p.appendPlaced(nil, placed, visPlacement, ch)
 	}

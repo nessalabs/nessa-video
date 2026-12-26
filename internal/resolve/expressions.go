@@ -105,7 +105,7 @@ func numericNode(n *script.Node) *script.Node {
 	cp.Props = slices.Clone(n.Props)
 	for j, p := range cp.Props {
 		// Defer part arguments until the declaration supplies their type.
-		if n.Kind == "use" && !strings.Contains(" at rotate scale offset clearance ", " "+p.Key+" ") {
+		if n.Kind == "use" && !strings.Contains(" at rotate scale offset clearance pivot ", " "+p.Key+" ") {
 			continue
 		}
 		switch p.Key {

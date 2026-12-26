@@ -19,6 +19,27 @@ Assets are ordinary typed parts. For explicit names use `import { sofa, bed } fr
 
 Motion profiles move a group along local +Z. Times are seconds. Add start, at or rotate on motion itself. Heroes have matching arm, hand, leg and foot labels. A rigid object moves as a whole. Use CPU for animated placements and time-selected static exports for GLB. See examples/asset-motion.reel and examples/sunskip.reel.
 
+## Block a human performance
+
+Start with `asset human`, `asset human-courier` or `asset human-guard`. Swap the child without rewriting the action. See [rigged-run.reel](../../../examples/rigged-run.reel).
+
+```reel
+video "Crossing"
+scene street 4s
+  world
+    camera eye=0,1.5,7 target=0,1,0
+    motion jog at=-2,0,0 rotate=0,90,0 start=.5 steps=8 stride=.5 cadence=2 end-cadence=3
+      asset human tint=#885599
+```
+
+Use `walk`, `jog` or `run`. Distance is steps × stride in metres. Cadence is steps per second. A positive end-cadence ramps the rate linearly over time, so this jog takes 8 / 2.5 = 3.2 seconds. Omit it or set it to zero for constant speed. Adjust bob for pelvis movement and lift for foot clearance.
+
+For a custom character, combine `asset human-legs` with a torso whose hips sit at y=.96. Bind each arm as a unit, for example `use sleeve at=.23,1.44,0 joint=left-arm pivot=0,0,0` when the sleeve origin is the shoulder. Include the hand and any held prop inside that part. Surface inspection labels remain available.
+
+To replace the legs, bind each side's leg, shin and foot on separate sibling placements. Use `joint=left-leg` at the hip, `joint=left-shin` at the knee and `joint=left-foot` at the ankle, then repeat on the right. Each pivot is in the placed part's own coordinates. A shin joint requires explicit pivots for all six placements. Keep the bind pose upright facing +Z with knees straight or bending forward. Rotate the motion to change heading. The solver works in the YZ plane on flat ground. Shorten stride if reach fails. Rigs without shin joints retain rigid foot motion and can infer pivots from combined bounds.
+
+Run `reel review --world -o review examples/rigged-run.reel` for framing and `reel still --at 1.6 -o stride.png examples/rigged-run.reel` to inspect a stride. Check several contact frames before exporting. For authored gestures see [reusable clips](3d.md#reuse-a-motion-clip).
+
 ## Compose world rules and part behavior
 
 Start with the smallest playable loop. Place the actor, object and goal. Add only the overrides that change play. This is the route in `examples/quick-play.reel` with a pushable crate.

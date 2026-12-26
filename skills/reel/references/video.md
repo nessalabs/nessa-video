@@ -5,6 +5,14 @@ For direct builds install FFmpeg separately. A prepared movie plays offline with
 alone. Use `reel elevenlabs login` to sign in for generation. The Homebrew
 build includes the official CLI. Direct builds look for `elevenlabs` on PATH.
 
+## Directing a model with a 3D reference
+
+When the provider accepts video references, describe what each input controls. Use the portrait for identity, a set still for materials and lighting, and the Reel clip for blocking. Example direction for a running shot follows.
+
+> Use the 3D clip as a loose storyboard. Preserve camera angle, camera movement, framing, screen direction, destination and the order of events. Rebuild the performance as live action. Let the runner shift weight forward, push off, accelerate with alternating arm swing, plant each foot without sliding and absorb each landing through the knees and hips. Keep the gaze on the destination. Let timing between beats breathe. Disregard stiff poses, exact joint angles, mesh proportions and animation artifacts. Match the portrait throughout.
+
+Give each shot its own concrete action and ending pose. Reuse the same identity and location references. Prefer cuts at changes of camera angle. Compare the last and first frames across each cut for gaze, foot phase, props, lighting and direction. The text prompt commands below do not attach a storyboard automatically.
+
 ## Google video
 
 Homebrew includes Google's [gemini-api CLI](https://aistudio.google.com/docs/cli.md).

@@ -277,6 +277,7 @@ func DefaultMaterial() *Material {
 }
 
 type Object struct {
+	Joint                   *Joint `json:"-"` // Motion binding in the current frame, independent of inspection labels.
 	Terrain                 *TerrainInfo
 	SourceLine              int // Line of the primitive in its defining script, if available.
 	Material                *Material
