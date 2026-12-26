@@ -265,3 +265,36 @@ scene one
 		t.Fatal("move with no destination should bring it home")
 	}
 }
+
+func TestRouteMeetsVisibleServerFrame(t *testing.T) {
+	s, plan, sc := liveScene(t, `video "t"
+scene route 5s
+  row gap=240 align=center
+    laptop #web "Client"
+    server #api "API"
+  #web -> #api
+  focus #api at=2s
+  pulse #api at=3s for=1s
+`)
+	var edge *c.Element
+	sc.Root.Walk(func(e *c.Element) {
+		if e.Edge != nil {
+			edge = e
+		}
+	})
+	for _, at := range []float64{1, 2.8, 3.5, 4.5, 1} {
+		p := painter{lay: s.Layouts(plan)[sc].At(at), mo: plan.Scenes[0].At(at)}
+		api := byID(sc, "api")
+		box := p.lay.Boxes[api]
+		pts := p.route(sc, edge)
+		pad := 0.0
+		if at >= 2 {
+			pad = 12
+		}
+		scale := p.mo.Look(api).Scale
+		want := box.CX() - (box.W/2+pad)*scale - 1
+		if got := pts[len(pts)-1][0]; got < want-1e-6 || got > want+1e-6 {
+			t.Fatalf("at %g tip %g want %g", at, got, want)
+		}
+	}
+}

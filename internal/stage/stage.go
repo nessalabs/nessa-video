@@ -729,9 +729,7 @@ func (p *painter) element(e *c.Element, inherited string, opacity, shiftX, shift
 			// a block whose data could not be read; reel check reports why
 			p.stroke(rr(r, 10), p.s.col("line-0"), true)
 		}
-		if !c.IsBuiltinKind(kind) && kind != "scene" && (ap.State == "focus" || ap.State == "select" || ap.State == "trace") {
-			// a component instance with a state draws a frame around itself
-			fr := layout.Rect{X: r.X - 12, Y: r.Y - 10, W: r.W + 24, H: r.H + 20}
+		if fr, framed := componentFrame(kind, ap.State, r); framed {
 			p.draw = 1
 			if lk.fill.A > 0 {
 				p.fill(rr(fr, 8), lk.fill)
@@ -962,6 +960,24 @@ func (p *painter) terminal(e *c.Element, r layout.Rect, lk look, ap motion.Appea
 	}
 }
 
+func componentFrame(kind, state string, r layout.Rect) (layout.Rect, bool) {
+	if c.IsBuiltinKind(kind) || kind == "scene" || (state != "focus" && state != "select" && state != "trace") {
+		return r, false
+	}
+	return layout.Rect{X: r.X - 12, Y: r.Y - 10, W: r.W + 24, H: r.H + 20}, true
+}
+
+func (p *painter) endpoint(e *c.Element, r layout.Rect) layout.Rect {
+	ap := p.mo.Look(e)
+	box, _ := componentFrame(e.Kind(), ap.State, r)
+	if ap.Scale > 0 && ap.Scale != 1 {
+		box = frameRect(render.ScaleAt(ap.Scale, r.CX(), r.CY()), box)
+	}
+	box.X += ap.ShiftX
+	box.Y += ap.ShiftY
+	return box
+}
+
 // route returns a connector's points: straight when its ends line up,
 // otherwise out sideways, across and in. Nil if an end is missing.
 func (p *painter) route(sc *c.Scene, e *c.Element) [][2]float64 {
@@ -982,6 +998,7 @@ func (p *painter) route(sc *c.Scene, e *c.Element) [][2]float64 {
 	if !okA || !okB {
 		return nil
 	}
+	a, b = p.endpoint(fa, a), p.endpoint(ta, b)
 	if pts := p.detour(fa, ta, a, b); pts != nil {
 		return pts
 	}
