@@ -18,7 +18,11 @@ var identifierRE = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_-]*$`)
 
 func (p worldProps) partName() string {
 	if p.With || len(p.Args) != 1 || p.Args[0].Quoted || !identifierRE.MatchString(p.Args[0].Text) {
-		p.r.diags.Errorf(p.Pos, "use a single unquoted name such as porthole", "%s needs a part name", p.Kind)
+		if p.Kind == "clip" {
+			p.r.diags.Errorf(p.Pos, "use a single unquoted name such as bounce", "clip needs a name")
+		} else {
+			p.r.diags.Errorf(p.Pos, "use a single unquoted name such as porthole", "%s needs a part name", p.Kind)
+		}
 		return ""
 	}
 	return p.Args[0].Text
@@ -29,25 +33,25 @@ const placementProps = "at rotate scale mirror visible"
 func (p worldProps) declaredPartName() string {
 	name := p.partName()
 	if len(p.Children) == 0 && name != "" {
-		p.r.diags.Errorf(p.Pos, "indent the objects belonging to this part", "empty part %q", name)
+		p.r.diags.Errorf(p.Pos, "indent the body below the declaration", "empty %s %q", p.Kind, name)
 	}
 	seen := map[string]bool{}
 	for _, prop := range p.Props {
 		key, typ, typed := strings.Cut(prop.Key, ":")
 		if seen[key] {
-			p.r.diags.Errorf(prop.Pos, "declare each parameter once", "duplicate part property %q", key)
+			p.r.diags.Errorf(prop.Pos, "declare each parameter once", "duplicate %s property %q", p.Kind, key)
 		}
 		seen[key] = true
 		if typed && !strings.Contains(" number int color vec3 bool string ", " "+typ+" ") {
-			p.r.diags.Errorf(prop.Pos, "use number, int, color, vec3, bool or string", "unknown part parameter type %q", typ)
+			p.r.diags.Errorf(prop.Pos, "use number, int, color, vec3, bool or string", "unknown %s parameter type %q", p.Kind, typ)
 		}
 		switch {
 		case !identifierRE.MatchString(key):
-			p.r.diags.Errorf(prop.Pos, "use a name such as hullColor or boltCount", "invalid part prop %q", prop.Key)
+			p.r.diags.Errorf(prop.Pos, "use a name such as hullColor or boltCount", "invalid %s prop %q", p.Kind, prop.Key)
 		case strings.Contains(" "+placementProps+" ", " "+key+" "):
 			p.r.diags.Errorf(prop.Pos, "choose a name distinct from instance placement properties", "part prop %q is reserved", prop.Key)
 		case varRe.MatchString(prop.Value):
-			p.r.diags.Errorf(prop.Pos, "give the prop a literal default and forward values on use", "part prop %q needs a literal default", prop.Key)
+			p.r.diags.Errorf(prop.Pos, "give the prop a literal default and forward values on use", "%s prop %q needs a literal default", p.Kind, prop.Key)
 		}
 	}
 	return name
@@ -143,6 +147,31 @@ func (r *resolver) worldParts(world *script.Node, w *scene3d.World) *worldParts 
 	return p
 }
 
+func (r *resolver) componentParams(n, call *script.Node, signature *strings.Builder) map[string]string {
+	vars := make(map[string]string, len(n.Props))
+	for _, prop := range n.Props {
+		key, typ, _ := strings.Cut(prop.Key, ":")
+		value, pos := prop.Value, prop.Pos
+		if call != nil {
+			if override, ok := call.Prop(key); ok {
+				value, pos = override, (worldProps{call, r}).propPos(key)
+			}
+		}
+		if typ == "number" || typ == "int" || typ == "vec3" {
+			value = arithmetic(value)
+		}
+		if !validParameter(typ, value) {
+			r.diags.Errorf(pos, "supply a value of the declared type", "invalid %s parameter %s=%q", typ, key, value)
+			return nil
+		}
+		vars[key] = value
+		if signature != nil {
+			signature.WriteString(strconv.Quote(value))
+		}
+	}
+	return vars
+}
+
 func (p *worldParts) definition(n, call *script.Node, caller map[string]*script.Node) partGeometry {
 	// Quote values in declaration order so embedded separators, override order,
 	// and explicitly passing a default cannot produce conflicting cache keys.
@@ -151,24 +180,9 @@ func (p *worldParts) definition(n, call *script.Node, caller map[string]*script.
 	signature.WriteString(strconv.FormatFloat(p.wind, 'g', -1, 64))
 	signature.WriteByte('/')
 	signature.WriteString(strconv.FormatFloat(p.gravity, 'g', -1, 64))
-	vars := make(map[string]string, len(n.Props))
-	for _, prop := range n.Props {
-		key, typ, _ := strings.Cut(prop.Key, ":")
-		value, pos := prop.Value, prop.Pos
-		if call != nil {
-			if override, ok := call.Prop(key); ok {
-				value, pos = override, call.Pos
-			}
-		}
-		if typ == "number" || typ == "int" || typ == "vec3" {
-			value = arithmetic(value)
-		}
-		if !validParameter(typ, value) {
-			p.r.diags.Errorf(pos, "supply a value of the declared type", "invalid %s parameter %s=%q", typ, key, value)
-			return partGeometry{}
-		}
-		vars[key] = value
-		signature.WriteString(strconv.Quote(value))
+	vars := p.r.componentParams(n, call, &signature)
+	if vars == nil {
+		return partGeometry{}
 	}
 	key := partVariant{n, signature.String()}
 	scope, cache := p.visible, p.cache
@@ -285,6 +299,9 @@ func (p *worldParts) geometry(ch *script.Node, scope map[string]*script.Node) pa
 		return p.grid(ch, scope)
 	case "radial":
 		return p.radial(ch, scope)
+	case "clip":
+		p.r.diags.Errorf(ch.Pos, "indent the clip under use or asset", "clip needs a local target")
+		return partGeometry{}
 	case "part", "camera", "cut":
 		p.r.diags.Errorf(ch.Pos, "put this declaration directly under world", "%s cannot be nested in a part or radial", ch.Kind)
 		return partGeometry{}
@@ -339,82 +356,95 @@ func (p *worldParts) children(n *script.Node, scope map[string]*script.Node, var
 const instanceExpansionBudget = 1 << 18
 
 func (p *worldParts) reserve(n *script.Node, count, width int) bool {
+	return p.r.reserveExpansion(n, count, width)
+}
+
+func (r *resolver) reserveExpansion(n *script.Node, count, width int) bool {
 	if width == 0 {
 		return false
 	}
-	if count > (instanceExpansionBudget-p.r.generatedInstances)/width {
-		p.r.diags.Errorf(n.Pos, "reduce the repeat count or nested instances", "3D instance expansion exceeds %d generated placements", instanceExpansionBudget)
+	if count > (instanceExpansionBudget-r.generatedInstances)/width {
+		r.diags.Errorf(n.Pos, "reduce the repeat count or nested instances", "3D instance expansion exceeds %d generated placements", instanceExpansionBudget)
 		return false
 	}
-	p.r.generatedInstances += count * width
+	r.generatedInstances += count * width
 	return true
 }
 
-func (p worldProps) withPoses(placement *scene3d.Placement) *scene3d.Placement {
-	if len(p.Children) == 0 {
-		return placement
-	}
+func (p worldProps) poseKeys() []scene3d.PoseKey {
 	keys := make([]scene3d.PoseKey, 0, len(p.Children))
 	for _, child := range p.Children {
 		if child.Kind == "slot" {
 			continue
 		}
-		if child.Kind != "pose" {
-			p.r.diags.Errorf(child.Pos, "indent pose keys, for example pose 1s at=0,1,0", "unexpected child of use: %s", child.Kind)
-			return nil
-		}
-		key := worldProps{child, p.r}
-		key.propertyKeys("at rotate scale color ease hop hidden")
-		key.uniqueProps()
-		key.noChildren()
-		if len(child.Args) != 1 || len(child.Props) == 0 || child.With {
-			p.r.diags.Errorf(child.Pos, "use pose 1s at=0,1,0, rotate=0,0,90, scale=1.5, color=#FF8844 or hidden=true", "pose needs a scene time and transform")
+		if child.Kind != "pose" || len(child.Args) != 1 {
+			p.r.diags.Errorf(child.Pos, "indent pose 1s at=0,1,0 or clip bounce for=1s", "unexpected child of use: %s", child.Kind)
 			return nil
 		}
 		t, ok := p.r.duration(child.Args[0].Text, child.Args[0].Pos, false)
 		if !ok {
 			return nil
 		}
-		if len(keys) > 0 && t.Seconds() <= keys[len(keys)-1].Seconds {
-			p.r.diags.Errorf(child.Pos, "give each pose a later scene time", "pose times must increase")
+		keys = (worldProps{child, p.r}).appendPose(keys, t.Seconds())
+		if keys == nil {
 			return nil
 		}
-		var baseAt, baseRotate scene3d.Vec
-		var baseScale float64
-		var baseColor *color.RGBA
-		if len(keys) > 0 {
-			prev := keys[len(keys)-1]
-			baseAt, baseRotate, baseScale = prev.At, prev.Rotate, prev.Scale
-			if prev.Color != nil {
-				c := *prev.Color
-				baseColor = &c
-			}
-		}
-		scale := baseScale
-		if rawScale, ok := key.Prop("scale"); ok {
-			v, ok := geometryNumber(rawScale)
-			if !ok || v <= 0 {
-				key.bad("scale", "use a positive finite number such as scale=1.5")
-			} else {
-				scale = v
-			}
-		}
-		col := baseColor
-		if _, ok := key.Prop("color"); ok {
-			c := key.color("color", color.RGBA{})
-			col = &c
-		}
-		keys = append(keys, scene3d.PoseKey{
-			Seconds: t.Seconds(),
-			At:      key.vec("at", baseAt),
-			Rotate:  key.vec("rotate", baseRotate),
-			Scale:   scale,
-			Color:   col,
-			Ease:    key.ease(),
-			Hop:     key.number("hop", 0, -100, 100),
-			Hidden:  key.flag("hidden"),
-		})
 	}
+	return keys
+}
+
+func (p worldProps) appendPose(keys []scene3d.PoseKey, seconds float64) []scene3d.PoseKey {
+	p.propertyKeys("at rotate scale color ease hop hidden")
+	p.uniqueProps()
+	p.noChildren()
+	if len(p.Props) == 0 || p.With {
+		p.r.diags.Errorf(p.Pos, "use pose 1s at=0,1,0, rotate=0,0,90, scale=1.5, color=#FF8844 or hidden=true", "pose needs a scene time and transform")
+		return nil
+	}
+
+	if len(keys) > 0 && seconds <= keys[len(keys)-1].Seconds {
+		p.r.diags.Errorf(p.Pos, "give each pose a later scene time", "pose times must increase")
+		return nil
+	}
+	var baseAt, baseRotate scene3d.Vec
+	var baseScale float64
+	var baseColor *color.RGBA
+	if len(keys) > 0 {
+		prev := keys[len(keys)-1]
+		baseAt, baseRotate, baseScale = prev.At, prev.Rotate, prev.Scale
+		if prev.Color != nil {
+			c := *prev.Color
+			baseColor = &c
+		}
+	}
+	scale := baseScale
+	if rawScale, ok := p.Prop("scale"); ok {
+		v, ok := geometryNumber(rawScale)
+		if !ok || v <= 0 {
+			p.bad("scale", "use a positive finite number such as scale=1.5")
+		} else {
+			scale = v
+		}
+	}
+	col := baseColor
+	if _, ok := p.Prop("color"); ok {
+		c := p.color("color", color.RGBA{})
+		col = &c
+	}
+	return append(keys, scene3d.PoseKey{
+		Seconds: seconds,
+		At:      p.vec("at", baseAt),
+		Rotate:  p.vec("rotate", baseRotate),
+		Scale:   scale,
+		Color:   col,
+		Ease:    p.ease(),
+		Hop:     p.number("hop", 0, -100, 100),
+		Hidden:  p.flag("hidden"),
+	})
+}
+
+func (p worldProps) withPoses(placement *scene3d.Placement) *scene3d.Placement {
+	keys := p.placementKeys()
 	if len(keys) == 0 {
 		return placement
 	}
@@ -522,12 +552,6 @@ func (p *worldParts) use(ch *script.Node, scope, caller map[string]*script.Node)
 			return partGeometry{}
 		}
 		if len(visKeys) > 0 {
-			for _, child := range ch.Children {
-				if _, hasHidden := child.Prop("hidden"); hasHidden {
-					p.r.diags.Errorf(child.Pos, "use either visible= on use or hidden= on pose keys, not both", "visible= conflicts with pose hidden=")
-					return partGeometry{}
-				}
-			}
 			id, err := scene3d.NewPlacement(scene3d.Vec{}, scene3d.Vec{}, 1, "")
 			if err == nil {
 				visPlacement, err = id.WithPoses(visKeys)
