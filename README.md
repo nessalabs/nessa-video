@@ -120,7 +120,7 @@ brew install nessalabs/tap/reel
 
 The formula built from this revision includes a private copy of the
 ElevenLabs CLI for optional [sound effects](skills/reel/references/audio.md).
-Local WAV playback and mixing need no account. Try `reel sound prepare --text "Latch click" --dry-run`
+Local WAV playback and mixing need no account. Try `reel elevenlabs prepare --text "Latch click" --dry-run`
 to preview a request without spending credits.
 
 ## Or download a release

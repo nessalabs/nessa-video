@@ -53,17 +53,17 @@ relative path directly, or copy it into a reusable folder with a digest
 and a record of where it came from.
 
 ```sh
-reel sound prepare --file recordings/latch.wav --rights "Recorded by the project team"
-reel sound prepare --text "A short mechanical latch click" --seconds 1 --dry-run
+reel elevenlabs prepare --file recordings/latch.wav --rights "Recorded by the project team"
+reel elevenlabs prepare --text "A short mechanical latch click" --seconds 1 --dry-run
 ```
 
 A dry run reports JSON locally. To generate a new effect, sign in with
-`reel sound login` or supply `ELEVENLABS_API_KEY` in the environment.
+`reel elevenlabs login` or supply `ELEVENLABS_API_KEY` in the environment.
 Only run the next command when the user wants to send the brief to
 ElevenLabs and spend credits.
 
 ```sh
-reel sound prepare --text "A short mechanical latch click" --seconds 1
+reel elevenlabs prepare --text "A short mechanical latch click" --seconds 1
 ```
 
 Use `--loop` to request seamless audio, `--model` to choose

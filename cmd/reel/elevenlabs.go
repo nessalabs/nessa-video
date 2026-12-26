@@ -45,7 +45,7 @@ func elevenPath(executable string) string {
 	return "elevenlabs"
 }
 
-func soundCommand(args []string) int {
+func elevenLabsCommand(args []string) int {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
 	executable, _ := os.Executable()
@@ -60,7 +60,7 @@ func soundCommand(args []string) int {
 		return 0
 	}
 	if len(args) == 0 || args[0] != "prepare" {
-		fmt.Fprintln(os.Stderr, "usage: reel sound login | reel sound prepare --text BRIEF [--dry-run] | reel sound prepare --file FILE.wav")
+		fmt.Fprintln(os.Stderr, "usage: reel elevenlabs login | reel elevenlabs prepare --text BRIEF [--dry-run] | reel elevenlabs prepare --file FILE.wav")
 		return 2
 	}
 	ctx, cancel := context.WithTimeout(ctx, 2*time.Minute)
@@ -69,7 +69,7 @@ func soundCommand(args []string) int {
 		if errors.Is(err, flag.ErrHelp) {
 			return 0
 		}
-		fmt.Fprintln(os.Stderr, "reel sound:", err)
+		fmt.Fprintln(os.Stderr, "reel elevenlabs:", err)
 		return 1
 	}
 	return 0
@@ -102,7 +102,7 @@ func effectHash(data []byte) string { return fmt.Sprintf("%x", sha256.Sum256(dat
 
 func prepareEffect(ctx context.Context, tool string, args []string, out io.Writer) error {
 	var req effectRequest
-	fs := flag.NewFlagSet("reel sound prepare", flag.ContinueOnError)
+	fs := flag.NewFlagSet("reel elevenlabs prepare", flag.ContinueOnError)
 	fs.StringVar(&req.Text, "text", "", "ElevenLabs sound brief (may cost credits)")
 	fs.StringVar(&req.File, "file", "", "local PCM WAV instead of generation")
 	fs.StringVar(&req.Model, "model", "", "eleven_text_to_sound_v2 or eleven_text_to_sound_v3")
@@ -246,7 +246,7 @@ func (rec *effectRecord) generate(ctx context.Context, tool, wav string) error {
 		if ctx.Err() != nil {
 			return ctx.Err()
 		}
-		return errors.New("ElevenLabs generation failed. Check reel sound login, quota and CLI version before retrying. No automatic retry")
+		return errors.New("ElevenLabs generation failed. Check reel elevenlabs login, quota and CLI version before retrying. No automatic retry")
 	}
 	data, err := readEffect(wav, sound.MaxFileBytes)
 	if err != nil {
