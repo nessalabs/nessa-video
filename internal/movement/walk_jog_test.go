@@ -72,3 +72,31 @@ func TestWalkJogStepLimits(t *testing.T) {
 		}
 	}
 }
+
+func TestJogLoadsFlexedLegAfterTouchdown(t *testing.T) {
+	p := Defaults("jog")
+	p["stride"], p["cadence"] = .56, 2.666667
+	rest := map[string][3]float64{}
+	for _, bone := range HumanBones() {
+		rest[bone.Name] = bone.Rest
+	}
+	tracks, err := HumanTracks("jog", p, rest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	flexion := func(sample int) float64 {
+		return tracks["rightLowerLeg"][sample].Pitch - tracks["rightUpperLeg"][sample].Pitch
+	}
+	contact := int(math.Ceil(2.61 * gaitSamples))
+	load := int(math.Round(2.81 * gaitSamples))
+	if flexion(contact) < 11 || flexion(load)-flexion(contact) < 6 {
+		t.Fatalf("knee should land soft then flex to absorb weight, %.1f° at touchdown and %.1f° under load", flexion(contact), flexion(load))
+	}
+	peak := 0.
+	for _, foot := range tracks["leftFoot"] {
+		peak = max(peak, foot.Y)
+	}
+	if peak < p["lift"] || peak > 1.6*p["lift"] {
+		t.Fatalf("heel recovery applied clearance twice, %.3f with lift %.3f", peak, p["lift"])
+	}
+}

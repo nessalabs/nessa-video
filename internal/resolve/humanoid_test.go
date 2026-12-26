@@ -144,3 +144,38 @@ func TestHumanBlockingProfiles(t *testing.T) {
 		assertDiagContains(t, "video \"Stairs\"\nscene shot 3s\n  world\n    motion stairs-up "+bad+"\n      asset mannequin\n", "invalid "+bad[:strings.IndexByte(bad, '=')])
 	}
 }
+
+func TestSequenceBinding(t *testing.T) {
+	const prefix = `video "Sequence"
+scene passage 5s
+  world
+    motion sequence start=.2 rotate=0,90,0 stature=1.7 blend=.28
+      asset mannequin
+      motion listen duration=1
+      motion `
+	w := jointWorld(t, prefix+"run style=chase steps=6 cadence=3\n")
+	var buf bytes.Buffer
+	if err := w.ExportInstances(&buf, 3.2); err != nil {
+		t.Fatal(err)
+	}
+	var groups []struct{ T [][15]float64 }
+	if err := json.Unmarshal(buf.Bytes(), &groups); err != nil {
+		t.Fatal(err)
+	}
+	for _, g := range groups {
+		for _, m := range g.T {
+			if m[9] < 6 || math.Abs(m[11]) > .5 {
+				t.Fatalf("missing motion travel or outer transform: %v", m)
+			}
+		}
+	}
+	for _, tc := range []struct{ src, want string }{
+		{"listen at=0,0,1", "unknown motion property"},
+		{"run style=fast", "invalid style"},
+		{"flutter", "invalid sequence action"},
+		{"point\n        asset mannequin", "no children"},
+		{"sequence", "invalid sequence action"},
+	} {
+		assertDiagContains(t, prefix+tc.src+"\n", tc.want)
+	}
+}

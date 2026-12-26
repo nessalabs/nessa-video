@@ -104,7 +104,12 @@ func HumanTracks(name string, p map[string]float64, rest map[string][3]float64) 
 	if err != nil {
 		return nil, err
 	}
+	return sampleAction(name, p, rest, legs, true)
+}
+
+func sampleAction(name string, p map[string]float64, rest map[string][3]float64, legs [2]humanLeg, solve bool) (Tracks, error) {
 	stance := 0.
+	var err error
 	count := 120
 	stairs := name == "stairs-up" || name == "stairs-down"
 	if stairs {
@@ -113,7 +118,7 @@ func HumanTracks(name string, p map[string]float64, rest map[string][3]float64) 
 		}
 		count = 32 * (int(p["steps"]) + 1)
 	}
-	if name == "walk" || name == "jog" || name == "run" {
+	if isGait(name) {
 		var limit float64
 		stance, limit, err = gaitLimits(name, p)
 		if err != nil {
@@ -175,8 +180,12 @@ func HumanTracks(name string, p map[string]float64, rest map[string][3]float64) 
 				return nil, fmt.Errorf("unsupported humanoid motion %s", name)
 			}
 		}
-		if err := groundLegs(pose, rest["hips"], legs, feet); err != nil {
-			return nil, err
+		if solve {
+			if err := groundLegs(pose, rest["hips"], legs, feet); err != nil {
+				return nil, err
+			}
+		} else {
+			pose["leftFoot"], pose["rightFoot"] = feet[0], feet[1]
 		}
 		for _, b := range bones {
 			k := pose[b.Name]

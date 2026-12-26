@@ -1,0 +1,69 @@
+video "Passage 07"
+  size 1280x720 fps 30
+
+part bay
+  box at=1.5,1.86,0 scale=.15,4.4,1.8 color=#8A9EAA
+  box at=1.401,1.86,-.87 scale=.08,4.35,.043 color=#354956
+  box at=1.395,.76,0 scale=.08,.16,1.8 color=#3D505C
+  box at=1.404,2.27,0 scale=.05,.035,1.8 color=#DAAB63
+  box at=1.41,1.83,0 scale=.04,.66,1.69 color=#627F8E
+  box at=1.38,2.98,0 scale=.07,.065,1.46 color=#FFDC98
+
+part gate
+  box at=-.345,0,0 scale=.69,2.27,.037 color=#21646B
+  box at=-.345,.48,-.022 scale=.51,.91,.013 color=#133F4A
+  grid rows=4 at=-.345,.13,-.031 row=0,.2,0
+    box scale=.51,.018,.012 color=#41757A
+  box at=-.345,-.96,-.023 scale=.64,.21,.015 color=#BC9766
+  cylinder at=-.57,0,-.05 scale=.024,.23,.024 color=#FFBD55
+  grid rows=2 at=-.57,-.10,-.03 row=0,.2,0
+    box scale=.022,.022,.04 color=#FFBE6A
+
+scene passage 12.3s
+  world style=clay bg=#CAD9DD light=-.65,1,.4 shadows=8
+    camera eye=-4.6,2,1 target=0,1.25,.5 fov=34
+      key 0s eye=-4.6,2,1 target=0,1.18,.42 fov=34
+      key 1.65s eye=-3.5,2.12,1.27 target=0,1.44,.84 fov=34
+      key 2.7s eye=-2.48,2.28,1.51 target=0,2.03,1.24 fov=30
+      key 3.65s eye=-1.96,2.35,1.60 target=0,2.17,1.29 fov=32 ease=out
+      key 4.65s eye=-1.19,2.36,3.26 target=.03,2.12,1.35 fov=29 ease=in-out
+      key 5.3s eye=-1.13,2.35,3.42 target=.12,2.03,1.42 fov=28
+      key 6s eye=-1.28,2.32,3.49 target=0,1.96,1.53 fov=32
+      key 6.73s eye=-2.58,2.24,3.55 target=0,1.74,2.12 fov=34
+      key 7.6s eye=-3.63,2.14,2.98 target=0,1.73,3.23 fov=33
+      key 8.45s eye=-3.68,2.13,3.01 target=0,1.75,3.45 fov=33
+      key 9.2s eye=-4.16,2.08,3.61 target=0,1.68,3.75 fov=34
+      key 9.9s eye=-4.23,1.79,5.57 target=0,1.68,5.23 fov=34
+      key 10.8s eye=-4.3,1.68,8.4 target=0,1.65,7.48 fov=34
+      key 11.55s eye=-4.38,1.66,11.14 target=0,1.64,9.82 fov=34
+      key 12.3s eye=-4.4,1.63,14.28 target=0,1.65,12.53 fov=34
+    box at=0,-.78,4 scale=40,.1,50 color=#344E60
+    grid rows=19 at=0,0,-11.7 row=0,0,1.8
+      use bay
+    box at=0,-.09,-7.7875 scale=3,.18,16 color=#7F98A0
+    grid rows=4 at=0,.085,.3625 row=0,.17,.3
+      box scale=3,.17,.30 color=#697F8A
+      box at=0,.081,-.13 scale=3,.012,.037 color=#EAB468
+      box at=0,-.017,-.151 scale=3,.11,.012 color=#485E6A
+    box at=0,.59,9.4125 scale=3,.18,16 color=#8BA1A8
+    grid rows=14 at=0,.681,1.42 row=0,0,1.1
+      box scale=3,.002,.012 color=#5E7580
+    box at=-1.33,.684,9.41 scale=.04,.006,16 color=#E4B473
+    box at=-.47,2.14,1.66 scale=.19,2.92,.175 color=#496579
+    box at=-.47,2.14,1.756 scale=.20,2.92,.04 color=#C09154
+    box at=.37,1.84,3.65 scale=.15,2.32,.16 color=#274453
+    box at=-.45,.77,3.65 scale=.068,.18,.11 color=#274453
+    box at=-.026,3,3.65 scale=.94,.10,.16 color=#274453
+    box at=.93,2.14,3.65 scale=1,2.92,.16 color=#708B97
+    use gate at=.28,1.83,3.65
+      pose 0s rotate=0,0,0
+      pose 8.064s rotate=0,0,0
+      pose 9.008s rotate=0,90,0 ease=in-out
+    motion sequence blend=.32
+      asset mannequin
+      motion stairs-up steps=4 duration=2.6
+      motion listen duration=1.6
+      motion peek duration=1.8
+      motion walk steps=4 stride=.47 cadence=2.5
+      motion push-door duration=1.6
+      motion run style=chase steps=10 stride=.95 cadence=2 end-cadence=4

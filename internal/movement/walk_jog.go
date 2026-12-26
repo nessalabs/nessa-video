@@ -18,13 +18,13 @@ var walkSwing = [...]performanceCue{
 
 var jogSwing = [...]performanceCue{
 	{at: .26},
-	{at: .43, key: Key{Pitch: 31}},
-	{at: .61, key: Key{Z: .08, Y: .62, Pitch: 49}},
-	{at: .84, key: Key{Z: .37, Y: 1.24, Pitch: 59}},
-	{at: 1.08, key: Key{Z: .87, Y: 1.33, Pitch: 42}},
-	{at: 1.32, key: Key{Z: 1.52, Y: .84, Pitch: 15}},
-	{at: 1.48, key: Key{Z: 1.89, Y: .33, Pitch: -4}},
-	{at: 1.60, key: Key{Z: 2, Pitch: -6}},
+	{at: .42, key: Key{Pitch: 23}},
+	{at: .60, key: Key{Z: .095, Y: .61, Pitch: 46}},
+	{at: .82, key: Key{Z: .39, Y: 1.31, Pitch: 49}},
+	{at: 1.03, key: Key{Z: .90, Y: 1.39, Pitch: 34}},
+	{at: 1.25, key: Key{Z: 1.51, Y: 1, Pitch: 13}},
+	{at: 1.45, key: Key{Z: 1.91, Y: .38, Pitch: 2}},
+	{at: 1.61, key: Key{Z: 2, Pitch: -3}},
 	{at: 1.74, key: Key{Z: 2}},
 }
 
@@ -64,8 +64,19 @@ func walkJogFoot(name string, step, phase float64, p map[string]float64) Key {
 		edge = -.071
 	}
 	sine, cosine := math.Sincos(foot.Pitch * degRad)
-	foot.Y += max(0, .09*(cosine-1)+edge*sine)
-	foot.Z += .09*sine + edge*(1-cosine)
+	rockerY := max(0, .09*(cosine-1)+edge*sine)
+	rockerZ := .09*sine + edge*(1-cosine)
+	if name == "jog" {
+		// A swing key places the ankle directly. Fade the planted toe
+		// offset as it leaves the ground, so clearance does not lift the
+		// recovery knee twice. Reapply the heel offset for touchdown.
+		plantWeight := 1 - smoothStep((local-.42)/.26) + smoothStep((local-1.45)/.16)
+		foot.Y = max(rockerY, foot.Y+plantWeight*rockerY)
+		foot.Z += plantWeight * rockerZ
+	} else {
+		foot.Y += rockerY
+		foot.Z += rockerZ
+	}
 	return foot
 }
 
@@ -77,5 +88,21 @@ func walkJogHips(name string, step, wave float64, p map[string]float64) float64 
 		return -p["bob"] * (.14 + .86*wave*wave) * fade
 	}
 	// Jogging lowers the pelvis under load and rises into flight.
-	return -p["bob"] * (.82 - 1.04*wave*wave) * fade
+	// The pelvis falls through touchdown and compresses after the foot
+	// takes weight. The first and last cues overlap the adjacent cycle so
+	// vertical velocity flows through the middle of stance.
+	phase := step - math.Floor(step)
+	return p["bob"] * samplePerformance(jogPelvis[:], phase).Y * fade
+}
+
+var jogPelvis = [...]performanceCue{
+	{at: -.22, key: Key{Y: -.90}},
+	{at: 0, key: Key{Y: -.68}},
+	{at: .19, key: Key{Y: -.48}},
+	{at: .38, key: Key{Y: -.04}},
+	{at: .49, key: Key{Y: .11}},
+	{at: .61, key: Key{Y: -.33}},
+	{at: .78, key: Key{Y: -.90}},
+	{at: 1, key: Key{Y: -.68}},
+	{at: 1.19, key: Key{Y: -.48}},
 }

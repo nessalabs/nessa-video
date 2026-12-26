@@ -54,7 +54,7 @@ func TestOpenAnticipatesAndReleases(t *testing.T) {
 }
 
 func TestOpenWristTrackHasNoFullTurns(t *testing.T) {
-	for _, action := range []string{"open-door", "open-cabinet"} {
+	for _, action := range []string{"open-door", "open-cabinet", "push-door"} {
 		var prev map[string]Key
 		for i := 0; i <= 120; i++ {
 			pose := openPose(action, float64(i)/120)
@@ -68,5 +68,46 @@ func TestOpenWristTrackHasNoFullTurns(t *testing.T) {
 			}
 			prev = pose
 		}
+	}
+}
+
+func TestPushDoorReleasesBeforeTheDoorStops(t *testing.T) {
+	const action = "push-door"
+	rest := map[string][3]float64{}
+	for _, bone := range HumanBones() {
+		rest[bone.Name] = bone.Rest
+	}
+	tracks, err := HumanTracks(action, map[string]float64{"duration": 1.4}, rest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	count := len(tracks["hips"]) - 1
+	for i := 0; i <= count; i++ {
+		u := float64(i) / float64(count)
+		if u < .255 || u > .50 {
+			continue
+		}
+		pose := make(map[string]Key, len(tracks))
+		for name, track := range tracks {
+			pose[name] = track[i]
+		}
+		palm := openWorld(pose, "rightHand", openHandContact)
+		handle, _ := openGrip(action, u)
+		delta := palm.sub(handle)
+		if gap := math.Sqrt(delta.dot(delta)); gap > .001 {
+			t.Errorf("palm %.1f mm from handle at %.3f", gap*1000, u)
+		}
+	}
+	_, releaseAngle := openGrip(action, .50)
+	_, endAngle := openGrip(action, .88)
+	if releaseAngle < 20 || releaseAngle > 35 || endAngle != 90 {
+		t.Fatalf("unexpected door angles at release %.1f and stop %.1f", releaseAngle, endAngle)
+	}
+	pose := openPose(action, .74)
+	palm := openWorld(pose, "rightHand", openHandContact)
+	handle, _ := openGrip(action, .74)
+	delta := palm.sub(handle)
+	if math.Sqrt(delta.dot(delta)) < .20 || pose["rightIndexProximal"].Roll != 0 {
+		t.Fatal("hand follows the door after release")
 	}
 }

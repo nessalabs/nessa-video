@@ -78,6 +78,9 @@ func openGrip(action string, u float64) (openVector, float64) {
 		hinge, handle = openVector{.20, 1.04, .49}, openVector{-.42, 0, -.045}
 	}
 	angle := -53 * smoothStep((u-.36)/(.74-.36))
+	if action == "push-door" {
+		angle = 90 * smoothStep((u-.29)/(.88-.29))
+	}
 	return hinge.add(rotatedOffset(Key{Yaw: angle}, handle)), angle
 }
 
@@ -95,37 +98,62 @@ func openPose(action string, u float64) map[string]Key {
 	if action == "open-cabinet" {
 		low = 1
 	}
-	approach := smoothStep((u - .075) / (.31 - .075))
-	release := smoothStep((u - .79) / (1 - .79))
+	push := action == "push-door"
+	startReach, graspAt, releaseAt := .075, .31, .79
+	if push {
+		startReach, graspAt, releaseAt = .05, .255, .50
+	}
+	approach := smoothStep((u - startReach) / (graspAt - startReach))
+	release := smoothStep((u - releaseAt) / (1 - releaseAt))
 	reach := approach * (1 - release)
 	look := gestureWeight(u, .01, .16, .73, .97)
-	shift := gestureWeight(u, .18, .68, .84, 1)
+	shift := gestureWeight(u, .29, .70, .77, .99)
 	pull := smoothStep((u - .36) / (.74 - .36))
-	bodyLead := gestureWeight(u, .06, .27, .39, .68)
+	bodyLead := gestureWeight(u, .05, .24, .38, .66)
 	pose := map[string]Key{
 		"hips": {
-			X: -.020 * bodyLead,
-			Y: -.026*bodyLead - (.056+.027*low)*shift,
-			Z: .018*bodyLead - (.155-.045*low)*shift,
+			X: -.019*bodyLead + .012*shift,
+			Y: -.016*bodyLead - (.025+.012*low)*shift,
+			Z: .017*bodyLead - (.103-.024*low)*shift,
 		},
-		"spine":        {Pitch: (9+10*low)*bodyLead - 5*shift, Yaw: -8*bodyLead + 8*pull*(1-release)},
-		"chest":        {Pitch: (5+6*low)*bodyLead - 4*shift, Yaw: -6 * shift},
-		"upperChest":   {Yaw: 5*bodyLead - 6*shift},
-		"neck":         {Pitch: (2+4*low)*look - 4*bodyLead, Yaw: -7 * look * (1 - pull)},
-		"head":         {Pitch: (5+7*low)*look - 5*shift, Yaw: -9*look + 8*look*pull},
-		"leftUpperArm": {Pitch: 6*bodyLead - 12*shift, Roll: 5 * shift},
-		"leftLowerArm": {Pitch: -14 * shift},
+		"spine":         {Pitch: (4+11*low)*bodyLead - 2*shift, Yaw: 4*bodyLead + 3*pull*(1-release)},
+		"chest":         {Pitch: (3+8*low)*bodyLead - 2*shift, Yaw: 6*bodyLead - 5*shift},
+		"upperChest":    {Yaw: 5*bodyLead - 3*shift},
+		"rightShoulder": {Yaw: 12*bodyLead + 6*reach - 9*shift, Roll: -5*bodyLead + 3*shift},
+		"neck":          {Pitch: (2+3*low)*look - 4*bodyLead, Yaw: -8 * look * (1 - pull)},
+		"head":          {Pitch: (5+5*low)*look - 3*shift, Yaw: -10*look + 10*look*pull},
+		"leftUpperArm":  {Pitch: 4*bodyLead - 8*shift, Roll: 4 * shift},
+		"leftLowerArm":  {Pitch: -9 * shift},
+	}
+	if push {
+		press := gestureWeight(u, .16, .49, .68, 1)
+		pose["hips"] = Key{X: -.016 * press, Y: -.044 * press, Z: .119 * press}
+		pose["spine"] = Key{Pitch: 10 * press, Yaw: 4 * press}
+		pose["chest"] = Key{Pitch: 7 * press, Yaw: 3 * press}
+		pose["upperChest"] = Key{Yaw: 5 * press}
+		pose["rightShoulder"] = Key{Yaw: 14*press + 6*reach, Roll: -4 * reach}
+		pose["neck"] = Key{Pitch: -7 * press, Yaw: -6 * look}
+		pose["head"] = Key{Pitch: 3*look - 6*press, Yaw: -7 * look}
+		pose["leftUpperArm"] = Key{Pitch: 10 * press, Roll: 4 * press}
+		pose["leftLowerArm"] = Key{Pitch: -12 * press}
 	}
 	if reach == 0 {
 		return pose
 	}
 	// Rotate the palm with the handle. Positive X is the inward
 	// normal of the right palm in the bind pose.
-	grip, swing := openGrip(action, u)
+	grip, swing := openGrip(action, min(u, releaseAt))
 	wristKey := Key{Pitch: -(88 + 4*low) * reach, Yaw: swing * reach}
 	wristTarget := grip.sub(rotatedOffset(wristKey, openHandContact))
 	wristRest := openWorld(pose, "rightHand", openVector{})
 	wristTarget = wristRest.add(wristTarget.sub(wristRest).scale(reach))
+	approachArc := openArc(approach)
+	releaseArc := openArc(release)
+	wristTarget = wristTarget.add(openVector{-.043*approachArc - .055*releaseArc, .064*approachArc + .034*releaseArc, .025 * approachArc})
+	if push {
+		follow := gestureWeight(u, releaseAt, .61, .65, .82)
+		wristTarget = wristTarget.add(openVector{.012 * follow, .014 * follow, .055 * follow})
+	}
 	shoulder := openWorld(pose, "rightUpperArm", openVector{})
 	axis := wristTarget.sub(shoulder)
 	upper := bonesByName["rightUpperArm"].Rest[1] - bonesByName["rightLowerArm"].Rest[1]
@@ -133,7 +161,7 @@ func openPose(action string, u float64) map[string]Key {
 	d := min(math.Sqrt(axis.dot(axis)), upper+lower-.0001)
 	direction := axis.unit()
 	// The projected pole bends the elbow down and away from the door.
-	pole := openVector{-.73, -.54, .15}
+	pole := openVector{-.63 - .14*shift, -.72, .14}
 	pole = pole.sub(direction.scale(direction.dot(pole))).unit()
 
 	along := (upper*upper - lower*lower + d*d) / (2 * d)
@@ -149,6 +177,15 @@ func openPose(action string, u float64) map[string]Key {
 	pose["rightUpperArm"] = upperFrame.relative(shoulderFrame)
 	pose["rightLowerArm"] = lowerFrame.relative(upperFrame)
 	pose["rightHand"] = openRotation(wristKey).relative(lowerFrame)
-	setGrip(pose, "right", .78*gestureWeight(u, .225, .32, .775, .84))
+	if push {
+		setGrip(pose, "right", .56*gestureWeight(u, .17, .255, .49, .57))
+	} else {
+		setGrip(pose, "right", .78*gestureWeight(u, .225, .32, .775, .84))
+	}
 	return pose
+}
+
+func openArc(u float64) float64 {
+	h := 4 * u * (1 - u)
+	return h * h
 }

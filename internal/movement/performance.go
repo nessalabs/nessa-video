@@ -16,7 +16,7 @@ func Performance(action string, u float64) map[string]Key {
 		return breathingPose(u)
 	case "point", "listen", "peek", "high-five":
 		return gesturePose(action, u)
-	case "open-door", "open-cabinet":
+	case "open-door", "open-cabinet", "push-door":
 		return openPose(action, u)
 	case "sit", "eat":
 		return seatedPose(action, u)

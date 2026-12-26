@@ -19,9 +19,9 @@ func upperGaitProfile(name string) (upperBodyGait, bool) {
 		}, true
 	case "jog":
 		return upperBodyGait{
-			lean: 8, pelvisYaw: 4, pelvicRoll: 2.6, sway: .017,
-			chestYaw: 6, chestRoll: 2, armSwing: 27,
-			elbowBend: 69, elbowSwing: 17, grip: 22,
+			lean: 7.5, pelvisYaw: 3.5, pelvicRoll: 2.2, sway: .015,
+			chestYaw: 5, chestRoll: 1.9, armSwing: 24,
+			elbowBend: 78, elbowSwing: 11, grip: 21,
 		}, true
 	case "run":
 		return upperBodyGait{
@@ -59,7 +59,7 @@ func UpperGait(name string, p map[string]float64, step float64) map[string]Key {
 	case "walk":
 		swingPhase += .40
 	case "jog":
-		swingPhase += .96
+		swingPhase += 1.05
 	case "run":
 		swingPhase += 1.41
 	}

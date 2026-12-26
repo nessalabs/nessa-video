@@ -10,7 +10,7 @@ import (
 var humanDurations = map[string]float64{
 	"wave": 2.2, "punch": 1.45, "drink": 3, "breathe": 4,
 	"point": 1.8, "listen": 2.6, "peek": 2.4, "high-five": 1.6,
-	"open-door": 2.5, "open-cabinet": 2.5, "sit": 2, "eat": 3,
+	"push-door": 2.5, "open-door": 2.5, "open-cabinet": 2.5, "sit": 2, "eat": 3,
 	"stairs-up": 3, "stairs-down": 3,
 }
 
@@ -25,13 +25,13 @@ func hasHumanoid(objects []scene3d.Object) bool {
 	return false
 }
 
-func (p *worldParts) humanMotion(q worldProps, name string, params map[string]float64, shape partGeometry, start float64) partGeometry {
+func (p *worldParts) humanMotion(q worldProps, actions []movement.Action, shape partGeometry, start, blend float64) partGeometry {
 	fail := func(err error) partGeometry {
 		p.r.diags.Errorf(q.Pos, "bind a single standing humanoid under motion, for example asset mannequin", "%s", err)
 		return partGeometry{}
 	}
 	if !hasHumanoid(shape.objects) {
-		return fail(fmt.Errorf("%s requires a humanoid rig", name))
+		return fail(fmt.Errorf("%s requires a humanoid rig", q.Args[0].Text))
 	}
 	piv, err := motionPivots(shape.objects)
 	if err != nil {
@@ -73,7 +73,7 @@ func (p *worldParts) humanMotion(q worldProps, name string, params map[string]fl
 	if err != nil {
 		return fail(err)
 	}
-	tracks, err := movement.HumanTracks(name, params, rest)
+	tracks, err := movement.Sequence(actions, rest, blend, instanceExpansionBudget-p.r.generatedInstances)
 	if err != nil {
 		return fail(err)
 	}

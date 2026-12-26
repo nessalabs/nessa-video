@@ -32,7 +32,9 @@ scene take 2s
       asset mannequin
 ```
 
-Choose one action per motion group. Walk, jog and run accept the gait controls below. Jump accepts height, distance and duration. Breathe, wave, punch and drink accept duration. Use lowercase names. Set `stature` in metres to scale the standing rig, stride, travel and held items together. Leave it out for native model units. Place and rotate the actor on the motion line. The old short limb names and the humanoid names belong to separate rigs.
+For one action, place the character directly under its motion. Walk, jog and run accept the gait controls below. Jump accepts height, distance and duration. Breathe, wave, punch and drink accept duration. Use lowercase names. Set `stature` in metres to scale the standing rig, stride, travel and held items together. Leave it out for native model units. Place and rotate the actor on the motion line. The old short limb names and the humanoid names belong to separate rigs.
+
+For continuous shots, use [motion sequence](../../../docs/humanoid.md#continuous-shots). Put one rig and 2–32 child motion lines under the sequence. Set placement and start on the parent. Child timings add, and `blend=.32` smooths joins while retaining the foot paths. Copy [Passage](../../../examples/passage.reel) for stairs, listening, peeking, walking, pushing a door and running. Use `push-door` to clear the path ahead. Keep the panel poses synchronized with the hand.
 
 For quick blocking, use `motion point`, `listen`, `peek`, `sit`, `eat`, `open-door`, `open-cabinet` or `high-five` with optional `duration` and `start`. Use `motion stairs-up steps=4 rise=.17 tread=.30 duration=3` or `stairs-down` for a flight. The actor follows preset marks. Stage furniture, animate hinged panels separately and match the other actor’s timing. Copy the [working scenes](../../../examples/blocking.reel) and [contact dimensions](../../../docs/humanoid.md#blocking-interactions). Preview the grasp, bite or palm contact after changing scale or rig.
 

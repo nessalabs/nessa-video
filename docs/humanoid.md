@@ -16,7 +16,32 @@ Bind each section with `use` or `asset` at its standing position. For example, a
 
 Walk, jog and run share a [step clock](../internal/movement/gait.go). [Walking](../internal/movement/walk_jog.go) rolls from heel to toe with a short interval on both feet. Jogging compresses through midstance and includes a brief flight. The torso and pelvis counterrotate with a speed-dependent phase, the elbows flex and the neck compensates for trunk tilt. At each sample the [leg solver](../internal/movement/human_tracks.go) adjusts pelvis height to respect both reaches and bends each knee toward +Z. The ankle follows a prescribed path. These gaits assume flat ground. Check soles on custom footwear. Two-foot jumps include a countermovement, arm drive, forefoot push-off, flight, tuck and a cushioned landing. Duration includes recovery. Extreme combinations of height and duration can change apparent gravity.
 
-Breathe, wave, punch and drink use [timed joint curves](../internal/movement/performance.go). They last 4, 2.2, 1.45 and 3 seconds by default. Intermediate poses preserve velocity when movement continues in the same direction. Quiet breathing distributes movement across the hips, chest and shoulders. The wave and sip begin with a glance. The punch shifts weight before extending the arm and retracts before the torso settles. These are separate actions. Blending actions, solving arbitrary hand contacts and part-to-part collision response are outside this implementation.
+Breathe, wave, punch and drink use [timed joint curves](../internal/movement/performance.go). They last 4, 2.2, 1.45 and 3 seconds by default. Intermediate poses preserve velocity when movement continues in the same direction. Quiet breathing distributes movement across the hips, chest and shoulders. The wave and sip begin with a glance. The punch shifts weight before extending the arm and retracts before the torso settles. Use a sequence to transition between these actions. The rig has no general hand-target or collision solver.
+
+## Continuous shots
+
+[Passage](../examples/passage.reel) uses one actor and one moving camera. Put the rig and its actions beside each other under `motion sequence`. To try another character, replace `asset mannequin` with a rigged part.
+
+```reel
+video "Passage study"
+scene passage 12.3s
+  world style=clay
+    camera eye=-17,3,6 target=0,1.4,6 fov=31
+    motion sequence blend=.32
+      asset mannequin
+      motion stairs-up steps=4 duration=2.6
+      motion listen duration=1.6
+      motion peek duration=1.8
+      motion walk steps=4 stride=.47 cadence=2.5
+      motion push-door duration=1.6
+      motion run style=chase steps=10 stride=.95 cadence=2 end-cadence=4
+```
+
+The example file supplies the staircase, corner, moving door and tracking camera. The four walking steps cover 1.88 m from corner to handle mark. The door action begins at 7.6 s. The run begins at 9.2 s and the shot cuts away just before the final footfall.
+
+- Use 2–32 actions within the scene placement budget. Set `at`, `rotate`, `stature` and `start` once on the sequence. All actions share the same forward heading. Stairs, jumps and gaits carry their landing height and distance into the next action.
+- Timings add. `blend` (default .32 seconds, range .01–1) shapes the motion either side of a join without changing the shot clock. The window is limited to a fifth of each action and at most three quarters of a gait step. Reel smooths hips and upper-body curves, preserves foot targets and solves both knees again. It does not plan a route, turn corners or infer prop placement.
+- Put props on the same clock. For `push-door`, use the same hinge and grip as `open-door`. Animate yaw from 0° at 29% to +90° at 88% with `ease=in-out`. The hand releases halfway through and the panel keeps moving. For the sequence above, those pose times are 8.064 and 9.008 seconds. Change the keys if you retime earlier actions.
 
 ## Blocking interactions
 
@@ -34,7 +59,7 @@ Render [the ten-shot example](../examples/blocking.reel) with `reel render --mut
 | `eat` | 3 | Start seated in the final sit pose. Use a .77 m table and a spoon attached to the right hand as shown in the example. |
 | `high-five` | 1.6 | Give both actors the same clock. Use `at=.2,0,-.43` and `at=-.2,0,.43 rotate=0,180,0`. Right palms meet around 56% of the action. |
 
-Animate each hinged panel separately about its hinge. Keep yaw at zero until 36% of the action, then use `ease=in-out` to reach −53° at 74%. When changing the actor's start or duration, retime the two panel poses too. The example includes the prop geometry and keys.
+For the two pull actions, animate each hinged panel separately about its hinge. Keep yaw at zero until 36% of the action, then use `ease=in-out` to reach −53° at 74%. When changing the actor's start or duration, retime the two panel poses too. The example includes the prop geometry and keys.
 
 For stairs, `steps=4 rise=.17 tread=.30` specifies four changes of level followed by one closing footfall. Choose 1–24 steps, .08–.22 m rise and .28–.38 m tread. The first riser is at Z=(tread + .125)/2 to clear the longer front of the shoe. Repeat every tread. End travel is steps × tread, with vertical displacement ±steps × rise. Increase duration for longer flights.
 
