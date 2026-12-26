@@ -22,8 +22,8 @@ func (p *worldParts) sequence(q worldProps, scope map[string]*script.Node, start
 		}
 		a := worldProps{child, p.r}
 		a.uniqueProps()
-		name := child.Args[0].Text
-		params, ok := p.motionParams(a, name, true)
+		name, scoped := humanProfile(child.Args[0].Text)
+		params, ok := p.motionParams(a, name, true, scoped)
 		if !ok {
 			return partGeometry{}
 		}

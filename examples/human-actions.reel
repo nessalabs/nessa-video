@@ -1,0 +1,75 @@
+video "Lucien and Remy"
+  size 1280x720 fps 30
+
+part floor
+  box at=0,-.05,0 scale=40,.1,40 color=#BECDCE
+
+scene precision 1.8s
+  world style=clay bg=#E6EFF0 light=-.45,1,.74 shadows=8
+    camera eye=-4.6,1.84,1.45 target=0,.98,.57 fov=30
+    box at=0,-.56,0 scale=30,.09,30 color=#7B919E
+    grid rows=2 at=0,-.26,-.78 row=0,0,2.8
+      box scale=1.8,.52,2 color=#4E7384
+      box at=0,-.025,0 scale=1.81,.05,2 color=#DBA35E
+    motion human.precision-jump start=.1
+      asset mannequin
+
+scene vault 1.8s
+  world style=clay bg=#E6EFF0 light=-.45,1,.74 shadows=8
+    camera eye=-4.52,1.65,2.64 target=0,1,1 fov=30
+    use floor
+    box at=0,.30,.96 scale=1.5,.60,.24 color=#426477
+    box at=0,.62,.96 scale=1.5,.04,.24 color=#DBA35E
+    motion human.vault start=.1
+      asset mannequin
+
+scene back-tuck 2.2s
+  world style=clay bg=#EAF0F1 light=-.45,1,.74 shadows=8
+    camera eye=4.7,1.55,1.15 target=0,1.17,0 fov=33
+    box at=0,-.051,0 scale=50,.1,50 color=#C8D4D7
+    motion human.backflip start=.3 stature=1.8
+      asset mannequin
+
+
+scene karate 2.4s
+  world style=clay bg=#F1F6ED light=.7,1,.65 shadows=12
+    camera eye=-2.6,1.35,3.8 target=0,.87,.22 fov=26
+    use floor
+    motion human.karate duration=2.4
+      asset mannequin
+
+scene taekwondo 2.4s
+  world style=clay bg=#F1F6ED light=.7,1,.65 shadows=12
+    camera eye=-4.0,1.25,1.85 target=0,.90,.17 fov=26
+    use floor
+    motion human.taekwondo duration=2.4
+      asset mannequin
+
+
+scene salsa 6.4s
+  world style=clay bg=#EBECE9 light=-.45,1,.74 shadows=8
+    camera eye=4.42,1.62,2.14 target=0,1,0 fov=29
+    box at=0,-.055,0 scale=20,.11,20 color=#C7D3D4
+    motion human.salsa at=0,0,-.50
+      asset mannequin
+    motion human.salsa-follow at=0,0,.50 rotate=0,180,0
+      asset mannequin tint=#B24B3B
+
+
+scene embrace 3.6s
+  world style=clay bg=#F1F6ED light=.7,1,.65 shadows=12
+    camera eye=3.35,1.45,1.0 target=0,.94,0 fov=32
+    use floor
+    motion human.embrace at=0,0,-.235 duration=3.6
+      asset mannequin
+    motion human.embrace at=0,0,.235 rotate=0,180,0 duration=3.6
+      asset mannequin tint=#B24B3B
+
+scene dance 4.8s
+  world style=clay bg=#F1F6ED light=.7,1,.65 shadows=12
+    camera eye=3.35,1.45,1.0 target=0,.94,0 fov=32
+    use floor
+    motion human.slow-dance at=0,0,-.235 duration=4.8
+      asset mannequin
+    motion human.slow-dance at=0,0,.235 rotate=0,180,0 duration=4.8
+      asset mannequin tint=#B24B3B

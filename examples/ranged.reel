@@ -1,0 +1,36 @@
+video "Ranged stage gestures"
+  size 1280x720 fps 30
+
+part stage-blaster
+  box at=.018,-.117,0 scale=.049,.17,.06 color=#F8A33A
+  box at=.018,-.060,-.037 scale=.035,.06,.09 color=#3D5C70
+  cylinder at=.018,-.214,0 scale=.069,.037,.069 color=#E95F40
+  sphere at=.018,-.24,0 scale=.061,.022,.061 color=#FFE392
+
+part stage-bow
+  box at=-.018,-.056,0 scale=.043,.064,.205 color=#235778
+  box at=-.018,-.042,.174 rotate=-11,0,0 scale=.037,.039,.167 color=#EEA742
+  box at=-.018,.010,.305 rotate=-36,0,0 scale=.032,.035,.147 color=#EEA742
+  box at=-.018,.077,.399 rotate=-37,0,0 scale=.028,.031,.097 color=#F5BB63
+  box at=-.018,-.042,-.174 rotate=11,0,0 scale=.037,.039,.167 color=#EEA742
+  box at=-.018,.010,-.305 rotate=36,0,0 scale=.032,.035,.147 color=#EEA742
+  box at=-.018,.077,-.399 rotate=37,0,0 scale=.028,.031,.097 color=#F5BB63
+
+part ranged-floor
+  box at=0,-.05,0 scale=20,.1,20 color=#D4DDD9
+
+scene blaster 2s
+  world style=clay bg=#EDF2EF light=-.55,1,.75 shadows=8
+    camera eye=-3.5,1.67,2.48 target=0,1.05,.26 fov=32
+    use ranged-floor
+    motion human.shoot
+      asset mannequin
+      use stage-blaster at=-.225,.853,0 joint=rightHand pivot=0,0,0
+
+scene bow 3s
+  world style=clay bg=#EDF2EF light=-.55,1,.75 shadows=8
+    camera eye=-2.1,1.6,3.58 target=.09,1.16,.27 fov=33
+    use ranged-floor
+    motion human.archery
+      asset mannequin tint=#356580
+      use stage-bow at=.225,.853,0 joint=leftHand pivot=0,0,0

@@ -28,18 +28,39 @@ func (p *worldParts) motion(n *script.Node, scope map[string]*script.Node) partG
 		return partGeometry{}
 	}
 	start := q.number("start", 0, 0, 1e5)
-	name := n.Args[0].Text
+	name, scoped := humanProfile(n.Args[0].Text)
+	if scoped && name == "talk" {
+		q.propertyKeys("at rotate stature emotion")
+		emotion := "neutral"
+		if v, ok := q.Prop("emotion"); ok {
+			if v != "neutral" && !movement.IsEmotion(v) {
+				q.bad("emotion", "use neutral, joy, sadness, fear, anger, surprise or affection")
+				return partGeometry{}
+			}
+			emotion = v
+		}
+		if p.r.talkEmotion != "" {
+			fail(n, "only one human.talk speaker per scene")
+			return partGeometry{}
+		}
+		p.r.talkEmotion = emotion
+		shape := p.children(n, scope, nil)
+		if !p.reserve(n, len(shape.objects), 1) {
+			return partGeometry{}
+		}
+		return p.humanMotion(q, []movement.Action{{Name: "breathe", Params: map[string]float64{"duration": 4}}}, shape, 0, 0)
+	}
 	if name == "sequence" {
 		return p.sequence(q, scope, start)
 	}
-	params, ok := p.motionParams(q, name, false)
+	params, ok := p.motionParams(q, name, false, scoped)
 	if !ok {
 		return partGeometry{}
 	}
 	_, performance := humanDurations[name]
 	_, sized := q.Prop("stature")
 	_, styled := q.Prop("style")
-	if performance || sized || (name == "run" && styled) {
+	if scoped || performance || sized || (name == "run" && styled) {
 		shape := p.children(n, scope, nil)
 		if !p.reserve(n, len(shape.objects), 1) {
 			return partGeometry{}
@@ -274,9 +295,12 @@ func driveAxles(objects []scene3d.Object, duration, speed float64) map[int][]mov
 	return result
 }
 
-func (p *worldParts) motionParams(q worldProps, name string, inSequence bool) (map[string]float64, bool) {
+func (p *worldParts) motionParams(q worldProps, name string, inSequence, scoped bool) (map[string]float64, bool) {
 	controls, ok := movement.Controls[name]
 	duration, performance := humanDurations[name]
+	if scoped && !performance {
+		duration, performance = scopedDurations[name]
+	}
 	if performance {
 		controls = []movement.Control{{Name: "duration", Default: duration, Min: .1, Max: 30}}
 		if name == "stairs-up" || name == "stairs-down" {
@@ -287,6 +311,10 @@ func (p *worldParts) motionParams(q worldProps, name string, inSequence bool) (m
 		}
 	}
 	humanoid := performance || name == "walk" || name == "jog" || name == "run" || name == "jump"
+	if scoped && !humanoid {
+		q.r.diags.Errorf(q.Pos, "use human.walk or another humanoid action", "unknown human motion %s", name)
+		return nil, false
+	}
 	if inSequence && !humanoid {
 		q.r.diags.Errorf(q.Pos, "use a humanoid action", "invalid sequence action %s", name)
 		return nil, false

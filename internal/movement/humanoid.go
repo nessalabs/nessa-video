@@ -12,9 +12,17 @@ type Bone struct {
 
 var bones = humanoidBones()
 
+var extendedBones = append(HumanBones(), FaceBones()...)
+
+// IsFaceBone distinguishes optional controls from the base eyes and jaw.
+func IsFaceBone(role string) bool {
+	b, ok := HumanBone(role)
+	return ok && b.Parent == "head" && role != "jaw" && role != "leftEye" && role != "rightEye"
+}
+
 var bonesByName = func() map[string]Bone {
-	index := make(map[string]Bone, len(bones))
-	for _, bone := range bones {
+	index := make(map[string]Bone, len(extendedBones))
+	for _, bone := range extendedBones {
 		index[bone.Name] = bone
 	}
 	return index
@@ -24,6 +32,14 @@ var bonesByName = func() map[string]Bone {
 // The rest positions describe Reel's default, with the arms at its sides.
 func HumanBones() []Bone {
 	return slices.Clone(bones)
+}
+
+// RigBones keeps the base rig small unless face controls were bound.
+func RigBones(face bool) []Bone {
+	if face {
+		return slices.Clone(extendedBones)
+	}
+	return HumanBones()
 }
 
 // HumanBone finds a canonical bone by its exact case-sensitive name.

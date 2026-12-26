@@ -10,11 +10,12 @@ import (
 // Placement composes an instance frame and optional pose track outside an object's local motion.
 // A uniform scale and an orthogonal basis preserve surface normal directions.
 type Placement struct {
-	origin Vec
-	axes   basis
-	scale  float64
-	keys   []PoseKey
-	inner  *Placement
+	origin  Vec
+	axes    basis
+	scale   float64
+	keys    []PoseKey
+	channel string
+	inner   *Placement
 }
 
 // PoseKey is a rigid transform in the instance's local axes at a scene time.
@@ -253,11 +254,12 @@ func (p *Placement) Apply(o Object) (Object, error) {
 		p = &copy
 	} else if inner != nil {
 		p = &Placement{
-			origin: p.origin.add(p.axes.apply(inner.origin.mul(p.scale))),
-			axes:   p.axes.compose(inner.axes),
-			scale:  p.scale * inner.scale,
-			keys:   inner.keys,
-			inner:  inner.inner,
+			origin:  p.origin.add(p.axes.apply(inner.origin.mul(p.scale))),
+			axes:    p.axes.compose(inner.axes),
+			scale:   p.scale * inner.scale,
+			keys:    inner.keys,
+			channel: inner.channel,
+			inner:   inner.inner,
 		}
 	}
 	// Matrix multiplication can leave components below the float32 minimum

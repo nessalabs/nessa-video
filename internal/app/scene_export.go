@@ -8,10 +8,11 @@ import (
 )
 
 func (r CheckReport) ExportScene(dst io.Writer, name string, seconds float64, glb bool) error {
-	if !r.OK || r.video == nil {
+	if !r.OK || r.video == nil || r.plan == nil {
 		return fmt.Errorf("check the script before exporting")
 	}
-	for _, s := range r.video.Scenes {
+	for _, planned := range r.plan.Scenes {
+		s := planned.Scene
 		if s.World != nil && (name == "" || name == s.Name) {
 			if glb {
 				return s.World.ExportGLB(dst, seconds)

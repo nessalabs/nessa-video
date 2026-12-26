@@ -179,3 +179,19 @@ scene passage 5s
 		assertDiagContains(t, prefix+tc.src+"\n", tc.want)
 	}
 }
+
+func TestHumanNamespace(t *testing.T) {
+	const src = "video \"Actor\"\nscene stage 3s\n  world\n    motion "
+	for name := range scopedDurations {
+		t.Run(name, func(t *testing.T) {
+			jointWorld(t, src+"human."+name+"\n      asset performer\n")
+		})
+	}
+	jointWorld(t, src+"human.sequence\n      asset mannequin\n      motion human.walk\n      motion human.joy\n")
+	for _, tc := range []struct{ action, want string }{
+		{"human.flutter", "unknown human motion"}, {"human.unknown", "unknown human motion"},
+		{"human.talk emotion=unknown", "invalid emotion"}, {"joy", "unknown motion profile"},
+	} {
+		assertDiagContains(t, src+tc.action+"\n      asset performer\n", tc.want)
+	}
+}

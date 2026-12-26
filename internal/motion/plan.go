@@ -236,6 +236,9 @@ func New(v *c.Video, tm Timings) *Plan {
 	var prev *ScenePlan
 	for i, sc := range v.Scenes {
 		sp := planScene(sc, prev, tm, &p.Diags)
+		if err := sp.bindSpeech(tm); err != nil {
+			p.Diags.Errorf(sc.Pos, "use a short spoken scene with one human.talk actor", "%s", err)
+		}
 		sp.checkMoments(&p.Diags)
 		// elements that the next scene clears leave at the end of this one
 		if i+1 < len(v.Scenes) {

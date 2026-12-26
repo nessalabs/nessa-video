@@ -1,6 +1,9 @@
 package movement
 
-import "fmt"
+import (
+	"fmt"
+	"math"
+)
 
 const MaxActions = 32
 
@@ -28,6 +31,10 @@ func Sequence(actions []Action, rest map[string][3]float64, blend float64, keyBu
 	out := Tracks{}
 	var time, y, z float64
 	var cuts []int
+	var articulated []bool
+	// Keep the completed turns when appending another action. Placement
+	// interpolates unwrapped angles, so a reset would spin the actor again.
+	var pitchOffset float64
 	for i, a := range actions {
 		tracks, err := sampleAction(a.Name, a.Params, rest, legs, false)
 		if err != nil {
@@ -39,33 +46,45 @@ func Sequence(actions []Action, rest map[string][3]float64, blend float64, keyBu
 			start = 1
 		}
 		last := len(tracks["hips"]) - 1
-		if (len(out["hips"])+last+1-start)*len(bones) > keyBudget {
+		if (len(out["hips"])+last+1-start)*len(tracks) > keyBudget {
 			return nil, fmt.Errorf("too many humanoid keys, shorten the sequence")
+		}
+		for j := start; j <= last; j++ {
+			articulated = append(articulated, hasIndependentLegs(a.Name))
 		}
 		for role, keys := range tracks {
 			for j := start; j <= last; j++ {
 				k := &keys[j]
 				k.Time += time
-				if role == "hips" || role == "leftFoot" || role == "rightFoot" {
+				if role == "hips" || SolvedLeg(role) {
+					k.Pitch += pitchOffset
 					k.Y += y
 					k.Z += z
 				}
 			}
+
 			out[role] = append(out[role], keys[start:]...)
 		}
+		pitchOffset = 360 * math.Round(tracks["hips"][last].Pitch/360)
 		end := tracks["leftFoot"][last]
 		time, y, z = end.Time, end.Y, end.Z
 	}
-	blendCuts(out, actions, cuts, blend)
+	blendCuts(out, actions, cuts, blend, articulated)
 	clock := out["hips"]
 	pose := make(map[string]Key, 7)
 	for i, k := range clock {
+		if articulated[i] {
+			continue
+		}
 		pose["hips"] = k
 		feet := [2]Key{out["leftFoot"][i], out["rightFoot"][i]}
 		if err := groundLegs(pose, rest["hips"], legs, feet); err != nil {
 			return nil, fmt.Errorf("sequence at %.3fs: %w", k.Time, err)
 		}
 		for name, key := range pose {
+			if name == "leftUpperLeg" || name == "rightUpperLeg" || name == "leftLowerLeg" || name == "rightLowerLeg" {
+				key.Pitch += 360 * math.Round(k.Pitch/360)
+			}
 			key.Time = k.Time
 			out[name][i] = key
 		}
@@ -73,7 +92,7 @@ func Sequence(actions []Action, rest map[string][3]float64, blend float64, keyBu
 	return out, nil
 }
 
-func blendCuts(out Tracks, actions []Action, cuts []int, blend float64) {
+func blendCuts(out Tracks, actions []Action, cuts []int, blend float64, articulated []bool) {
 	clock := out["hips"]
 	for i, cut := range cuts {
 		first, last := 0, len(clock)-1
@@ -86,6 +105,12 @@ func blendCuts(out Tracks, actions []Action, cuts []int, blend float64) {
 		left, right := cut-1, cut+1
 		t := clock[cut].Time
 		before, after := min(blend, .2*(t-clock[first].Time)), min(blend, .2*(clock[last].Time-t))
+		if hasIndependentLegs(actions[i].Name) {
+			before = min(before, .10*(t-clock[first].Time))
+		}
+		if hasIndependentLegs(actions[i+1].Name) {
+			after = min(after, .10*(clock[last].Time-t))
+		}
 		// Keep at least the first and last full support beats of fast gaits.
 		if isGait(actions[i].Name) {
 			before = min(before, t-clock[cut-gaitSamples*3/4].Time)
@@ -99,6 +124,8 @@ func blendCuts(out Tracks, actions []Action, cuts []int, blend float64) {
 		for right < last-1 && clock[right+1].Time-t <= after {
 			right++
 		}
+		// Only the upright ends of a fully solved action can be blended.
+		clear(articulated[left+1 : right])
 		for role, keys := range out {
 			if SolvedLeg(role) || role == "leftToes" || role == "rightToes" {
 				continue

@@ -10,7 +10,7 @@ func TestHumanContactChain(t *testing.T) {
 	for _, b := range HumanBones() {
 		rest[b.Name] = b.Rest
 	}
-	for _, name := range []string{"walk", "jog", "run", "drink", "punch", "wave", "breathe", "jump", "open-door", "open-cabinet", "sit", "eat", "point", "listen", "peek", "high-five"} {
+	for _, name := range []string{"walk", "jog", "run", "drink", "punch", "wave", "breathe", "jump", "open-door", "open-cabinet", "sit", "eat", "point", "listen", "peek", "high-five", "archery", "shoot"} {
 		t.Run(name, func(t *testing.T) {
 			p := Defaults(name)
 			p["duration"] = 1.6

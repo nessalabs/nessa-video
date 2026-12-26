@@ -95,15 +95,12 @@ part mannequin-shoe-tip tint:color=#4C7887 accent:color=#CC733F
   box at=0,-.02,.036 size=.126,.024,.09 bevel=.01 segments=2 color=#263241
   box at=0,.054,.034 size=.085,.01,.035 bevel=.004 segments=2 color={accent}
 
-part mannequin tint:color=#4C7887 accent:color=#CC733F
+part mannequin-body tint:color=#4C7887 accent:color=#CC733F
   asset mannequin-pelvis at=0,0.96,0 joint=hips pivot=0,0,0 tint={tint} accent={accent}
   asset mannequin-waist at=0,1.055,0 joint=spine pivot=0,0,0
   asset mannequin-ribs at=0,1.22,0 joint=chest pivot=0,0,0 tint={tint}
   asset mannequin-sternum at=0,1.36,0 joint=upperChest pivot=0,0,0 tint={tint} accent={accent}
   asset mannequin-neck-shell at=0,1.51,0 joint=neck pivot=0,0,0
-  asset mannequin-cranium at=0,1.58,0.012 joint=head pivot=0,0,0 tint={tint}
-  asset mannequin-jaw-shell at=0,1.65,0.012 joint=jaw pivot=0,0,0 tint={tint}
-  asset mannequin-eye at=0.034,1.7006,0.094 joint=leftEye pivot=0,0,0 accent={accent}
   asset mannequin-thigh at=0.102,0.96,0 joint=leftUpperLeg pivot=0,0,0 tint={tint}
   asset mannequin-calf at=0.102,0.525,0 joint=leftLowerLeg pivot=0,0,0 tint={tint} accent={accent}
   asset mannequin-heel at=0.102,0.09,0 joint=leftFoot pivot=0,0,0 tint={tint}
@@ -127,7 +124,6 @@ part mannequin tint:color=#4C7887 accent:color=#CC733F
   asset mannequin-digit at=0.224,0.782,-0.028 joint=leftLittleProximal pivot=0,0,0 tint={tint} length=0.031 width=0.013
   asset mannequin-digit at=0.222,0.751,-0.028 joint=leftLittleIntermediate pivot=0,0,0 tint={tint} length=0.018 width=0.013
   asset mannequin-digit at=0.219,0.733,-0.028 joint=leftLittleDistal pivot=0,0,0 tint={tint} length=0.015 width=0.013
-  asset mannequin-eye at=-0.034,1.7006,0.094 joint=rightEye pivot=0,0,0 accent={accent}
   asset mannequin-thigh at=-0.102,0.96,0 joint=rightUpperLeg pivot=0,0,0 tint={tint}
   asset mannequin-calf at=-0.102,0.525,0 joint=rightLowerLeg pivot=0,0,0 tint={tint} accent={accent} mirror=x
   asset mannequin-heel at=-0.102,0.09,0 joint=rightFoot pivot=0,0,0 tint={tint}
@@ -151,3 +147,128 @@ part mannequin tint:color=#4C7887 accent:color=#CC733F
   asset mannequin-digit at=-0.224,0.782,-0.028 joint=rightLittleProximal pivot=0,0,0 tint={tint} length=0.031 width=0.013
   asset mannequin-digit at=-0.222,0.751,-0.028 joint=rightLittleIntermediate pivot=0,0,0 tint={tint} length=0.018 width=0.013
   asset mannequin-digit at=-0.219,0.733,-0.028 joint=rightLittleDistal pivot=0,0,0 tint={tint} length=0.015 width=0.013
+
+part mannequin tint:color=#4C7887 accent:color=#CC733F
+  asset mannequin-body tint={tint} accent={accent}
+  asset mannequin-cranium at=0,1.58,0.012 joint=head pivot=0,0,0 tint={tint}
+  asset mannequin-jaw-shell at=0,1.65,0.012 joint=jaw pivot=0,0,0 tint={tint}
+  asset mannequin-eye at=0.034,1.7006,0.094 joint=leftEye pivot=0,0,0 accent={accent}
+  asset mannequin-eye at=-0.034,1.7006,0.094 joint=rightEye pivot=0,0,0 accent={accent}
+
+part performer-skull skin:color=#CB8967 hair:color=#342328
+  loft sides=40 rotate=-90,0,0 color={skin}
+    section .025 .044 .058
+    section .043 .066 .077
+    section .061 .074 .085
+    section .087 .083 .094
+    section .105 .086 .097
+    section .122 .087 .094
+    section .144 .088 .099
+    section .174 .085 .092
+    section .195 .08 .087
+    section .218 .068 .073
+    section .237 .046 .051
+    section .246 .021 .025
+  sphere at=0,.113,-.027 scale=.178,.216,.182 color={skin}
+  sphere at=0,.08,.045 scale=.12,.05,.088 color={skin}
+  sphere at=0,.108,.093 scale=.021,.063,.028 color={skin} rotate=-18,0,0
+  sphere at=0,.09,.105 scale=.025,.022,.025 color={skin}
+  sphere at=-.01,.087,.098 scale=.019,.015,.02 color={skin}
+  sphere at=-.01,.083,.105 scale=.008,.004,.005 color=#874C40 rotate=0,0,-20
+  sphere at=-.084,.104,-.003 scale=.026,.046,.027 color={skin} rotate=0,0,11
+  sphere at=-.089,.105,.006 scale=.012,.029,.01 color=#B56C54 rotate=0,0,11
+  sphere at=-.08,.153,-.004 scale=.022,.084,.089 color={hair}
+  sphere at=.01,.087,.098 scale=.019,.015,.02 color={skin}
+  sphere at=.01,.083,.105 scale=.008,.004,.005 color=#874C40 rotate=0,0,20
+  sphere at=.084,.104,-.003 scale=.026,.046,.027 color={skin} rotate=0,0,-11
+  sphere at=.089,.105,.006 scale=.012,.029,.01 color=#B56C54 rotate=0,0,-11
+  sphere at=.08,.153,-.004 scale=.022,.084,.089 color={hair}
+  sphere at=0,.169,-.029 scale=.189,.184,.191 color={hair}
+  sphere at=-.029,.204,.047 scale=.142,.069,.108 color={hair} rotate=-12,-10,19
+  sphere at=.054,.198,.037 scale=.082,.064,.092 color={hair} rotate=0,0,-31
+  sphere at=-.016,.217,.049 scale=.146,.059,.107 color={hair} rotate=-8,-8,16
+  sphere at=-.005,.23,.036 scale=.138,.056,.105 color={hair} rotate=-8,-8,10
+  sphere at=0,.052,.084 scale=.04,.021,.016 color=#521E25
+  sphere at=0,.057,.09 scale=.034,.006,.006 color=#FFF1DF
+
+part performer-mandible skin:color=#CB8967
+  sphere at=0,-.021,.024 scale=.132,.077,.143 color={skin}
+
+part performer-eye iris:color=#29747A
+  sphere at=0,0,-.001 scale=.036,.026,.025 color=#FFF5E9
+  sphere at=0,0,.01 scale=.018,.019,.005 color=#29202A
+  sphere at=0,0,.011 scale=.015,.016,.005 color={iris}
+  sphere at=0,.0006,.012 scale=.009,.011,.005 color=#191923
+  sphere at=-.003,.0036,.014 scale=.004,.004,.002 color=#FFFFFF
+  sphere at=.003,-.0032,.014 scale=.0016,.0016,.001 color=#FFFFFF
+
+part performer-upper-lid skin:color=#CB8967
+  sphere at=0,.009,-.014 scale=.049,.03,.034 color={skin} rotate=-26,0,0
+  sphere at=0,-.0007,.001 scale=.036,.003,.007 color=#553235
+
+part performer-lower-lid skin:color=#CB8967
+  loft at=0,0,-.034 rotate=-90,0,0 color={skin}
+    section -.031 .013 .004
+    section -.021 .024 .014
+    section -.012 .022 .019
+    section -.007 .024 .028
+    section -.002 .025 .034
+    section .001 .021 .033
+    section .004 .014 .025
+
+part performer-brow hair:color=#342328 slope:number=4 turn:number=0
+  sphere at=0,.006,.004 scale=.036,.008,.023 color={hair} rotate=0,{turn},{slope}
+
+part performer-cheek skin:color=#CB8967
+  sphere at=0,.004,-.042 scale=.048,.063,.054 color={skin}
+
+part performer-upper-lip skin:color=#CB8967
+  sphere at=0,.005,-.026 scale=.06,.015,.029 color={skin}
+  sphere at=-.004,0,-.003 scale=.016,.006,.009 color=#A04B46 rotate=0,0,8
+  sphere at=.004,0,-.003 scale=.016,.006,.009 color=#A04B46 rotate=0,0,-8
+
+part performer-lower-lip skin:color=#CB8967
+  sphere at=0,-.01,-.035 scale=.094,.035,.063 color={skin}
+  sphere at=0,0,-.004 scale=.029,.008,.012 color=#C56859
+
+part performer-lip-side shade:color=#A04B46
+  sphere at=0,0,-.004 scale=.028,.005,.009 color={shade}
+
+part performer-lip-lower-side skin:color=#CB8967
+  sphere at=0,-.006,-.025 scale=.037,.013,.032 color={skin}
+  sphere at=0,0,-.004 scale=.03,.005,.009 color=#C56859
+
+part performer-corner
+  sphere at=0,0,-.003 scale=.009,.006,.007 color=#8B433C
+
+part performer-tongue
+  sphere at=0,-.005,-.004 scale=.029,.01,.01 color=#D46D6B
+
+part performer-face skin:color=#CB8967 hair:color=#342328 iris:color=#29747A
+  asset performer-skull at=0,1.58,.012 joint=head pivot=0,0,0 skin={skin} hair={hair}
+  asset performer-mandible at=0,1.65,.012 joint=jaw pivot=0,0,0 skin={skin}
+  asset performer-upper-lip at=0,1.643,.111 joint=upperLip pivot=0,0,0 skin={skin}
+  asset performer-lower-lip at=0,1.637,.111 joint=lowerLip pivot=0,0,0 skin={skin}
+  asset performer-tongue at=0,1.635,.099 joint=tongue pivot=0,0,0
+  asset performer-eye at=.034,1.7006,.094 joint=leftEye pivot=0,0,0 iris={iris}
+  asset performer-upper-lid at=.034,1.7086,.11 joint=leftUpperLid pivot=0,0,0 skin={skin}
+  asset performer-lower-lid at=.034,1.6926,.11 joint=leftLowerLid pivot=0,0,0 skin={skin} rotate=0,8,0
+  asset performer-cheek at=.047,1.67,.096 joint=leftCheek pivot=0,0,0 skin={skin}
+  asset performer-brow at=.02,1.723,.103 joint=leftBrowInner pivot=0,0,0 hair={hair} slope=9 turn=6
+  asset performer-brow at=.048,1.725,.096 joint=leftBrowOuter pivot=0,0,0 hair={hair} slope=-8 turn=18
+  asset performer-lip-side at=.014,1.642,.109 joint=leftUpperLip pivot=0,0,0 rotate=0,14,-5
+  asset performer-lip-lower-side at=.014,1.638,.109 joint=leftLowerLip pivot=0,0,0 rotate=0,14,5 skin={skin}
+  asset performer-corner at=.026,1.64,.104 joint=leftMouthCorner pivot=0,0,0
+  asset performer-eye at=-.034,1.7006,.094 joint=rightEye pivot=0,0,0 iris={iris}
+  asset performer-upper-lid at=-.034,1.7086,.11 joint=rightUpperLid pivot=0,0,0 skin={skin}
+  asset performer-lower-lid at=-.034,1.6926,.11 joint=rightLowerLid pivot=0,0,0 skin={skin} rotate=0,-8,0
+  asset performer-cheek at=-.047,1.67,.096 joint=rightCheek pivot=0,0,0 skin={skin}
+  asset performer-brow at=-.02,1.723,.103 joint=rightBrowInner pivot=0,0,0 hair={hair} slope=-9 turn=-6
+  asset performer-brow at=-.048,1.725,.096 joint=rightBrowOuter pivot=0,0,0 hair={hair} slope=8 turn=-18
+  asset performer-lip-side at=-.014,1.642,.109 joint=rightUpperLip pivot=0,0,0 rotate=0,-14,5
+  asset performer-lip-lower-side at=-.014,1.638,.109 joint=rightLowerLip pivot=0,0,0 rotate=0,-14,-5 skin={skin}
+  asset performer-corner at=-.026,1.64,.104 joint=rightMouthCorner pivot=0,0,0
+
+part performer tint:color=#4C7887 accent:color=#CC733F skin:color=#CB8967 hair:color=#342328 iris:color=#29747A
+  asset mannequin-body tint={tint} accent={accent}
+  asset performer-face skin={skin} hair={hair} iris={iris}

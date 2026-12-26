@@ -12,6 +12,10 @@ func Performance(action string, u float64) map[string]Key {
 	u = min(1, max(0, u))
 	var tracks map[string][]performanceCue
 	switch action {
+	case "joy", "sadness", "fear", "anger", "surprise", "affection":
+		return emotionPose(action, u)
+	case "shoot", "archery":
+		return rangedPose(action, u)
 	case "breathe":
 		return breathingPose(u)
 	case "point", "listen", "peek", "high-five":

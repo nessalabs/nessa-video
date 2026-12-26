@@ -1,0 +1,10 @@
+video "Homecoming"
+  size 1280x720 fps 30
+  voice phonon
+
+scene greeting
+  world style=clay bg=#B1C9D4 light=-.35,.7,1
+    camera eye=-.18,1.72,1.03 target=0,1.64,.03 fov=31
+    motion human.talk emotion=joy
+      asset performer
+  say "Maya, I'm back. I promised I'd be here."

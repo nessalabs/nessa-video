@@ -33,13 +33,14 @@ type VoiceSpec struct {
 // Scene is one shot. Root holds what is on screen, including elements
 // carried over from the previous scene. Steps say what happens, in order.
 type Scene struct {
-	World    *scene3d.World // scene-local 3D backdrop
-	Name     string
-	Heading  string        // optional sticky heading from `scene name "Heading"`
-	Duration time.Duration // 0 means automatic
-	Root     *Element
-	Steps    []Step
-	Pos      diag.Pos
+	TalkEmotion string         // Nonempty when a rig follows the scene’s say clock.
+	World       *scene3d.World // scene-local 3D backdrop
+	Name        string
+	Heading     string        // optional sticky heading from `scene name "Heading"`
+	Duration    time.Duration // 0 means automatic
+	Root        *Element
+	Steps       []Step
+	Pos         diag.Pos
 }
 
 type Sound struct {

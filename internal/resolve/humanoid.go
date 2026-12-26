@@ -2,6 +2,7 @@ package resolve
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/nessalabs/nessa-video/internal/movement"
 	"github.com/nessalabs/nessa-video/scene3d"
@@ -12,6 +13,19 @@ var humanDurations = map[string]float64{
 	"point": 1.8, "listen": 2.6, "peek": 2.4, "high-five": 1.6,
 	"push-door": 2.5, "open-door": 2.5, "open-cabinet": 2.5, "sit": 2, "eat": 3,
 	"stairs-up": 3, "stairs-down": 3,
+}
+
+// New actions are scoped to the full skeleton. Existing unqualified profiles
+// retain their original selection of rigid or articulated rigs.
+var scopedDurations = map[string]float64{
+	"joy": 2.5, "sadness": 2.5, "fear": 2.5, "anger": 2.5, "surprise": 2.5, "affection": 2.5,
+	"vault": 1.6, "precision-jump": 1.6, "backflip": 1.65,
+	"karate": 2.4, "taekwondo": 2.4, "shoot": 2, "archery": 3,
+	"salsa": 6.4, "salsa-follow": 6.4, "embrace": 3.6, "slow-dance": 4.8,
+}
+
+func humanProfile(raw string) (string, bool) {
+	return strings.CutPrefix(raw, "human.")
 }
 
 func hasHumanoid(objects []scene3d.Object) bool {
@@ -37,9 +51,22 @@ func (p *worldParts) humanMotion(q worldProps, actions []movement.Action, shape 
 	if err != nil {
 		return fail(err)
 	}
+	face := false
+	talking := q.Args[0].Text == "human.talk"
+	jaw := false
+	for _, obj := range shape.objects {
+		if obj.Joint != nil {
+			jaw = jaw || obj.Joint.Role == "jaw"
+			face = face || movement.IsFaceBone(obj.Joint.Role)
+		}
+	}
+	if talking && !face && !jaw {
+		return fail(fmt.Errorf("human.talk needs a jaw or face rig such as asset performer"))
+	}
+	joints := movement.RigBones(face)
 	rest := map[string][3]float64{}
 	var head []scene3d.Object
-	for _, b := range movement.HumanBones() {
+	for _, b := range joints {
 		rest[b.Name] = b.Rest
 		if v, ok := piv[b.Name]; ok {
 			rest[b.Name] = [3]float64{v.X, v.Y, v.Z}
@@ -78,7 +105,7 @@ func (p *worldParts) humanMotion(q worldProps, actions []movement.Action, shape 
 		return fail(err)
 	}
 	frames := map[string]*scene3d.Placement{}
-	for _, b := range movement.HumanBones() {
+	for _, b := range joints {
 		raw := tracks[b.Name]
 		if len(raw) == 0 {
 			continue
@@ -100,6 +127,9 @@ func (p *worldParts) humanMotion(q worldProps, actions []movement.Action, shape 
 		pl, err := scene3d.NewPlacement(av(v[0], v[1], v[2]), scene3d.Vec{}, 1, "")
 		if err != nil {
 			return fail(err)
+		}
+		if talking && movement.SpeechRole(b) {
+			pl = pl.WithChannel(b.Name)
 		}
 		frames[b.Name], err = pl.WithPoses(keys)
 		if err != nil {

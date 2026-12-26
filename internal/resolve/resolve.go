@@ -148,6 +148,7 @@ type seq struct {
 }
 
 type resolver struct {
+	talkEmotion        string
 	beveledBoxes       map[boxSpec]*scene3d.Mesh
 	architectureLOD    map[*scene3d.Mesh]architectureDetail
 	budgeted           bool
@@ -533,6 +534,7 @@ func (r *resolver) scene(n *script.Node, prev *c.Scene) *c.Scene {
 	}
 	if !cleared && s.World == nil && prev != nil && prev.World != nil {
 		s.World = prev.World
+		s.TalkEmotion = prev.TalkEmotion
 	}
 	return s
 }
@@ -550,7 +552,9 @@ func (r *resolver) sceneChild(s *c.Scene, n *script.Node, vars map[string]string
 			r.diags.Errorf(n.Pos, "keep one world per scene", "second world in scene %s", s.Name)
 			return
 		}
+		r.talkEmotion = ""
 		s.World = r.world(n)
+		s.TalkEmotion = r.talkEmotion
 	case n.Kind == "repeat":
 		r.sceneRepeat(s, n, vars)
 	case n.Kind == "with":

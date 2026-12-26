@@ -2,6 +2,30 @@
 
 [Render the example](../examples/humanoid.reel) with `reel render --mute -o heights.mp4 examples/humanoid.reel`. A single run and jump drive three differently sized mannequins. All motion is generated offline.
 
+## Human actions
+
+Use `motion human.walk` to require a full humanoid, or `motion human.sequence` to chain actions. The existing unqualified profiles still select their original rig types. The new actions below require the `human.` prefix. The [action scenes](../examples/human-actions.reel), [stage props](../examples/ranged.reel) and [dialogue](../examples/talking.reel) are runnable examples. Use `asset performer` for facial animation or `asset mannequin` to inspect body mechanics.
+
+| Action after `human.` | Seconds | Direction and placement |
+| --- | ---: | --- |
+| `precision-jump` | 1.6 | Land 1.15 m forward at the same elevation. The example platform edges are .22 and 1.02 m ahead. |
+| `vault` | 1.6 | Travel 2 m over a .64 m high obstacle between .84 and 1.08 m. The right hand plants on top. |
+| `backflip` | 1.65 | Take off and land on the same mark. Frame above the actor for the tuck. |
+| `karate`, `taekwondo` | 2.4 | Show the block and punches from three quarters and the high kick in profile. |
+| `shoot`, `archery` | 2, 3 | Attach a stage prop to the right or left hand respectively. The action poses the actor. The script supplies props and any projectile effects. |
+| `salsa`, `salsa-follow` | 6.4 | Two eight-count patterns at 150 bpm. Use opposite headings 1 m apart. |
+| `embrace`, `slow-dance` | 3.6, 4.8 | Give both partners the same action and start time. Place them facing each other .47 m apart at native scale. |
+| `joy`, `sadness`, `anger`, `fear`, `surprise`, `affection` | 2.5 | Full-body reactions with [optional face controls](face.md). |
+| `talk` | Scene clock | A standalone speaker follows the scene's `say` lines. See [speech timing](face.md#dialogue). |
+
+These are authored movements for blocking. Partner poses and obstacles use known marks. They do not adapt to arbitrary distances or differing limb lengths. Changing duration retimes the full motion, including the airborne phase. No music is generated.
+
+### Movement references
+
+- [Precision landings](https://pubmed.ncbi.nlm.nih.gov/24149735/), [speed vault](https://americanparkour.com/tutorials/speed-vault/), [back tuck takeoff](https://pmc.ncbi.nlm.nih.gov/articles/PMC4096086/) and [landing](https://doi.org/10.3390/jfmk8010010)
+- [Punch movement](https://doi.org/10.1038/s41597-021-00801-5), [roundhouse kinematics](https://doi.org/10.1371/journal.pone.0182645) and [salsa timing](https://www.ballroomdancers.com/Dances/dance_overview.asp?Dance=SAL)
+- [Embrace styles](https://doi.org/10.1016/j.actpsy.2021.103441), [body language](https://doi.org/10.1037/a0025737) and [perception of dynamic gestures](https://doi.org/10.1068/p5096)
+
 ## Rigging a character
 
 The [bone list](../internal/movement/humanoid.go) defines 55 joint centres in metres. Names and parent relationships follow the [VRM 1.0 humanoid hierarchy](https://github.com/vrm-c/vrm-specification/blob/master/specification/VRMC_vrm-1.0/humanoid.md). Reel's own standing pose has straight legs, arms hanging at the sides, +Y up, +Z forward and +X toward the actor's left. The floor is y=0. This is a control skeleton with rigid mesh sections. It does not import VRM files or deform a weighted skin.

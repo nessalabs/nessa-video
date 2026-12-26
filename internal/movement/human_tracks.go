@@ -111,6 +111,9 @@ func sampleAction(name string, p map[string]float64, rest map[string][3]float64,
 	stance := 0.
 	var err error
 	count := 120
+	if name == "salsa" || name == "salsa-follow" {
+		count = 192
+	}
 	stairs := name == "stairs-up" || name == "stairs-down"
 	if stairs {
 		if !(p["steps"] >= 1 && p["steps"] <= 24 && math.Trunc(p["steps"]) == p["steps"]) {
@@ -134,8 +137,13 @@ func sampleAction(name string, p map[string]float64, rest map[string][3]float64,
 		}
 		count = int(p["steps"]) * gaitSamples
 	}
+	_, face := rest["upperLip"]
+	joints := bones
+	if face {
+		joints = extendedBones
+	}
 	out := Tracks{}
-	for _, b := range bones {
+	for _, b := range joints {
 		out[b.Name] = make([]Key, count+1)
 	}
 	for i := 0; i <= count; i++ {
@@ -144,6 +152,16 @@ func sampleAction(name string, p map[string]float64, rest map[string][3]float64,
 		var pose map[string]Key
 		var feet [2]Key
 		switch {
+		case name == "vault" || name == "precision-jump":
+			pose, feet = parkourPose(name, u)
+		case name == "salsa" || name == "salsa-follow":
+			pose, feet = salsaPose(name, u)
+		case name == "embrace" || name == "slow-dance":
+			pose, feet = romancePose(name, u)
+		case name == "backflip":
+			pose, err = backflipPose(u, rest)
+		case name == "karate" || name == "taekwondo":
+			pose, err = martialPose(name, u, rest)
 		case stairs:
 			pose, feet = stairsPose(name, u, p)
 		case stance > 0:
@@ -180,18 +198,36 @@ func sampleAction(name string, p map[string]float64, rest map[string][3]float64,
 				return nil, fmt.Errorf("unsupported humanoid motion %s", name)
 			}
 		}
-		if solve {
-			if err := groundLegs(pose, rest["hips"], legs, feet); err != nil {
-				return nil, err
-			}
-		} else {
-			pose["leftFoot"], pose["rightFoot"] = feet[0], feet[1]
+		if err != nil {
+			return nil, err
 		}
-		for _, b := range bones {
+		if !hasIndependentLegs(name) {
+			if solve {
+				if err := groundLegs(pose, rest["hips"], legs, feet); err != nil {
+					return nil, err
+				}
+			} else {
+				pose["leftFoot"], pose["rightFoot"] = feet[0], feet[1]
+			}
+		}
+		if face {
+			for role, key := range FacePose(name, u, MouthShape{}) {
+				if role != "jaw" {
+					pose[role] = key
+				}
+			}
+		}
+		for _, b := range joints {
 			k := pose[b.Name]
 			k.Time = t
 			out[b.Name][i] = k
 		}
 	}
 	return out, nil
+}
+
+// These performances compute the leg transforms directly while inverted
+// or kicking above the hip. A standing ankle solve would fold them back.
+func hasIndependentLegs(name string) bool {
+	return name == "backflip" || name == "taekwondo" || name == "karate"
 }

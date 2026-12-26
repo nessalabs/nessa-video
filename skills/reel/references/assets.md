@@ -21,6 +21,10 @@ Motion profiles move a group along local +Z. Times are seconds. Add start, at or
 
 ## Animate a full humanoid
 
+Prefer `motion human.NAME` for a rigged character. Use `human.sequence` with child motions for a continuous shot. The [action list and marks](../../../docs/humanoid.md#human-actions) cover vault, precision-jump, backflip, karate, taekwondo, shoot, archery, salsa, salsa-follow, embrace, slow-dance and the six reactions joy, sadness, fear, anger, surprise and affection.
+
+Use `motion human.talk emotion=joy` with `asset performer` as its child and a scene-level `say "Welcome home."` to speak. Put `voice phonon` under video. Use one speaker per scene. See the [dialogue example](../../../examples/talking.reel) and [face guide](../../../docs/face.md).
+
 Use `asset mannequin` for a 55-joint character. See [the three-height example](../../../examples/humanoid.reel) and [rig design and references](../../../docs/humanoid.md). The other human assets use the simpler leg rig described below.
 
 ```reel

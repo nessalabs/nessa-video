@@ -78,3 +78,30 @@ func TestSequencePassage(t *testing.T) {
 		t.Fatal("ignored key budget")
 	}
 }
+
+func TestFlipSequenceUnwrappedAfterLanding(t *testing.T) {
+	rest := map[string][3]float64{}
+	for _, b := range RigBones(true) {
+		rest[b.Name] = b.Rest
+	}
+	actions := []Action{{"walk", Defaults("walk")}, {"backflip", map[string]float64{"duration": 1.65}}, {"taekwondo", map[string]float64{"duration": 2.4}}, {"joy", map[string]float64{"duration": 2.5}}}
+	tracks, err := Sequence(actions, rest, .32, 1<<18)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, role := range []string{"hips", "leftFoot", "leftLowerLeg", "leftUpperLeg", "rightFoot", "rightLowerLeg", "rightUpperLeg"} {
+		track := tracks[role]
+		for i := 1; i < len(track); i++ {
+			if d := track[i].Pitch - track[i-1].Pitch; math.Abs(d) > 90 {
+				t.Fatalf("%s snapped %g at %.2f", role, d, track[i].Time)
+			}
+		}
+		last := track[len(track)-1]
+		if math.Abs(last.Pitch+360) > 35 || math.Abs(last.Z-2.52) > .12 {
+			t.Fatalf("%s lost turn or travel %+v", role, last)
+		}
+	}
+	if len(tracks) != 74 || len(tracks["upperLip"]) != len(tracks["hips"]) {
+		t.Fatal("face clock mismatch")
+	}
+}
