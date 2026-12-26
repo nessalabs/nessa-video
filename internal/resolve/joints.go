@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/nessalabs/nessa-video/internal/movement"
 	"github.com/nessalabs/nessa-video/scene3d"
 )
 
@@ -31,8 +32,8 @@ func (p worldProps) bindJoint(objects []scene3d.Object, placement *scene3d.Place
 		}
 		return !explicit
 	}
-	if !limbRole(role) {
-		p.bad("joint", "use left- or right- followed by arm, hand, leg, shin or foot")
+	if _, human := movement.HumanBone(role); !human && !limbRole(role) {
+		p.bad("joint", "use a humanoid bone such as leftUpperArm or a rigid limb such as left-arm")
 		return false
 	}
 	joint := &scene3d.Joint{Role: role}

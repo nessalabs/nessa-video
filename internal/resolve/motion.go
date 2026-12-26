@@ -30,12 +30,20 @@ func (p *worldParts) motion(n *script.Node, scope map[string]*script.Node) partG
 	start := q.number("start", 0, 0, 1e5)
 	name := n.Args[0].Text
 	controls, ok := movement.Controls[name]
-	if !ok {
+	duration, performance := humanDurations[name]
+	if performance {
+		controls = []movement.Control{{Name: "duration", Default: duration, Min: .1, Max: 30}}
+	}
+	if !ok && !performance {
 		fail(n, "unknown motion profile "+name)
 		return partGeometry{}
 	}
 	params := movement.Defaults(name)
 	allowed := "at rotate start"
+	_, sized := q.Prop("stature")
+	if sized && (performance || name == "walk" || name == "jog" || name == "run" || name == "jump") {
+		allowed += " stature"
+	}
 	for _, c := range controls {
 		allowed += " " + c.Name
 		if c.Name == "cycles" || c.Name == "steps" {
@@ -52,6 +60,13 @@ func (p *worldParts) motion(n *script.Node, scope map[string]*script.Node) partG
 		}
 	}
 	q.propertyKeys(allowed)
+	if performance || sized {
+		shape := p.children(n, scope, nil)
+		if !p.reserve(n, len(shape.objects), 1) {
+			return partGeometry{}
+		}
+		return p.humanMotion(q, name, params, shape, start)
+	}
 	params["_start"] = start
 	tracks := movement.Compile(name, params)
 	frames := map[string]*scene3d.Placement{}
@@ -168,6 +183,13 @@ func (p *worldParts) motion(n *script.Node, scope map[string]*script.Node) partG
 			return partGeometry{}
 		}
 		if role == 0 {
+			if hasHumanoid(shape.objects) && (name == "walk" || name == "jog" || name == "run" || name == "jump") {
+				if len(rotors) > 0 || groups[1] != nil {
+					fail(n, "humanoid rigs use named bones instead of rotor or foot groups")
+					return partGeometry{}
+				}
+				return p.humanMotion(q, name, params, shape, start)
+			}
 			pivots, err = motionPivots(shape.objects)
 			if err != nil {
 				fail(group, err.Error())

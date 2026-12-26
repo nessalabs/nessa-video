@@ -1,0 +1,27 @@
+video "One skeleton at three heights"
+  size 1280x720 fps 30
+
+part floor
+  box at=0,-.06,0 scale=14,.12,9 color=#CBD7D9
+
+scene crossing 3s
+  world style=clay bg=#EAF0F1 light=-.45,1,.74 shadows=8
+    camera eye=1.8,2.42,8 target=0,.96,0 fov=31
+    use floor
+    motion run at=-2.7,0,-1.38 rotate=0,90,0 stature=2 steps=8 cadence=3 stride=.67 lift=.23
+      asset mannequin
+    motion run at=-2.7,0,0 rotate=0,90,0 stature=1.8 steps=8 cadence=3 stride=.67 lift=.23
+      asset mannequin tint=#B15034
+    motion run at=-2.7,0,1.38 rotate=0,90,0 stature=1.55 steps=8 cadence=3 stride=.67 lift=.23
+      asset mannequin tint=#334259
+
+scene jump 2s
+  world style=clay bg=#EAF0F1 light=-.45,1,.74 shadows=8
+    camera eye=0,1.38,5.8 target=0,1.17,0 fov=28
+    use floor
+    motion jump at=-1.64,0,0 rotate=0,65,0 start=.15 stature=1.55 height=.36 distance=.46 duration=1.55
+      asset mannequin tint=#334259
+    motion jump at=-.24,0,0 rotate=0,65,0 start=.15 stature=1.8 height=.36 distance=.46 duration=1.55
+      asset mannequin tint=#B15034
+    motion jump at=1.2,0,0 rotate=0,65,0 start=.15 stature=2 height=.36 distance=.46 duration=1.55
+      asset mannequin

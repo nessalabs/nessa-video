@@ -19,6 +19,23 @@ Assets are ordinary typed parts. For explicit names use `import { sofa, bed } fr
 
 Motion profiles move a group along local +Z. Times are seconds. Add start, at or rotate on motion itself. Heroes have matching arm, hand, leg and foot labels. A rigid object moves as a whole. Use CPU for animated placements and time-selected static exports for GLB. See examples/asset-motion.reel and examples/sunskip.reel.
 
+## Animate a full humanoid
+
+Use `asset mannequin` for a 55-joint character. See [the three-height example](../../../examples/humanoid.reel) and [rig design and references](../../../docs/humanoid.md). The other human assets use the simpler leg rig described below.
+
+```reel
+video "Landing"
+scene take 2s
+  world style=clay
+    camera eye=-3,1.4,4 target=0,1.2,0 fov=32
+    motion jump stature=1.75 height=.36 duration=1.55 start=.15
+      asset mannequin
+```
+
+Choose one action per motion group. Walk, jog and run accept the gait controls below. Jump accepts height, distance and duration. Breathe, wave, punch and drink accept duration. Use lowercase names. Set `stature` in metres to scale the standing rig, stride, travel and held items together. Leave it out for native model units. Place and rotate the actor on the motion line. The old short limb names and the humanoid names belong to separate rigs.
+
+For custom characters, use `reel assets --source mannequin` to see the binding pattern. Set `joint=rightHand` on an additional part in its standing position to move it with the wrist. Omit pivot on accessories so they share the hand pivot. A drink action assumes the example cup geometry in the rig guide. Preview the grip and contact if you change the prop or the actor's proportions.
+
 ## Block a human performance
 
 Start with `asset human`, `asset human-courier` or `asset human-guard`. Swap the child without rewriting the action. See [rigged-run.reel](../../../examples/rigged-run.reel).

@@ -113,22 +113,31 @@ func (l gaitLeg) solve(root Key, foot jointYZ) (Key, Key, error) {
 	return segmentKey(root.Time, l.hip, l.knee, hip, angle), segmentKey(root.Time, l.knee, l.ankle, knee, shinAngle), nil
 }
 
-// CompileGait samples a two-link walk, jog or run in model space for validated controls.
-// Leg, shin and foot tracks include pivot compensation. Arms use the same
-// shoulder-relative convention as Compile. Space and time are O(steps).
-func CompileGait(name string, p map[string]float64, pivots map[string][3]float64) (Tracks, error) {
+func gaitLimits(name string, p map[string]float64) (float64, float64, error) {
 	stance, limit := .5, .85
 	if name == "run" {
 		stance, limit = .25, 1.25
 	} else if name == "jog" {
 		stance, limit = .375, 1
 	} else if name != "walk" {
-		return nil, fmt.Errorf("articulated gait requires walk, jog or run")
+		return 0, 0, fmt.Errorf("articulated gait requires walk, jog or run")
 	}
 	n := int(p["steps"])
 	if n < 2 || n > 64 || float64(n) != p["steps"] || p["cadence"] <= 0 {
-		return nil, fmt.Errorf("invalid gait steps or cadence")
+		return 0, 0, fmt.Errorf("invalid gait steps or cadence")
 	}
+	return stance, limit, nil
+}
+
+// CompileGait samples a two-link walk, jog or run in model space for validated controls.
+// Leg, shin and foot tracks include pivot compensation. Arms use the same
+// shoulder-relative convention as Compile. Space and time are O(steps).
+func CompileGait(name string, p map[string]float64, pivots map[string][3]float64) (Tracks, error) {
+	stance, limit, err := gaitLimits(name, p)
+	if err != nil {
+		return nil, err
+	}
+	n := int(p["steps"])
 	legs := [2]gaitLeg{}
 	for i, side := range []string{"left", "right"} {
 		leg, err := readLeg(side, pivots)

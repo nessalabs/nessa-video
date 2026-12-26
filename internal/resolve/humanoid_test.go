@@ -1,0 +1,102 @@
+package resolve
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"math"
+	"testing"
+
+	"github.com/nessalabs/nessa-video/scene3d"
+)
+
+func TestHumanStature(t *testing.T) {
+	var reference []scene3d.Vec
+	for _, height := range []float64{1.55, 1.8, 2} {
+		w := jointWorld(t, fmt.Sprintf(`video "Sized"
+scene test 4s
+  world
+    motion run start=.5 steps=6 stride=.65 cadence=3 stature=%g rotate=0,90,0 at=1,0,0
+      asset mannequin
+`, height))
+		lo, hi, ok := scene3d.InitialBounds(w.Objects)
+		if !ok || math.Abs(lo.Y) > .00001 || math.Abs(hi.Y-height) > .00001 {
+			t.Fatalf("height %g bounds %v %v", height, lo, hi)
+		}
+		var sample []scene3d.Vec
+		for _, tm := range []float64{0, .5, .62, 1, 1.25, 2.5, 3.5} {
+			var buf bytes.Buffer
+			if err := w.ExportInstances(&buf, tm); err != nil {
+				t.Fatal(err)
+			}
+			var groups []struct{ T [][15]float64 }
+			if err := json.Unmarshal(buf.Bytes(), &groups); err != nil {
+				t.Fatal(err)
+			}
+			for _, g := range groups {
+				for _, m := range g.T {
+					sample = append(sample, av((m[9]-1)/height, m[10]/height, m[11]/height))
+				}
+			}
+		}
+		if len(sample) < 55*7 {
+			t.Fatal("missing mannequin geometry")
+		}
+		if reference == nil {
+			reference = sample
+			continue
+		}
+		for i, v := range sample {
+			a := reference[i]
+			if math.Abs(v.X-a.X)+math.Abs(v.Y-a.Y)+math.Abs(v.Z-a.Z) > .00002 {
+				t.Fatalf("non-proportional movement %d %v %v", i, a, v)
+			}
+		}
+	}
+}
+
+func TestHumanHandFollowsChain(t *testing.T) {
+	w := jointWorld(t, `video "Watch"
+part dot
+  sphere scale=.02 inspect=watch
+scene wave 3s
+  world
+    motion wave duration=2
+      asset mannequin
+      use dot at=.225,.853,0 joint=leftHand
+`)
+	var buf bytes.Buffer
+	if err := w.ExportInstances(&buf, 1); err != nil {
+		t.Fatal(err)
+	}
+	var groups []struct {
+		Labels []string
+		T      [][15]float64
+	}
+	if err := json.Unmarshal(buf.Bytes(), &groups); err != nil {
+		t.Fatal(err)
+	}
+	for _, g := range groups {
+		for i, l := range g.Labels {
+			if l == "watch" {
+				if g.T[i][10] < 1.45 {
+					t.Fatalf("wrist did not rise above shoulder: %v", g.T[i])
+				}
+				return
+			}
+		}
+	}
+	t.Fatal("missing watch")
+}
+
+func TestHumanDiagnostics(t *testing.T) {
+	for _, c := range []struct{ body, msg string }{
+		{"motion punch\n      box", "requires a humanoid"},
+		{"motion walk stature=1.8\n      asset human", "requires a humanoid"},
+		{"motion jump stature=0\n      asset mannequin", "invalid stature"},
+		{"motion run\n      asset mannequin\n      asset human-arm joint=right-arm", "mixed humanoid"},
+		{"motion run\n      asset mannequin\n      asset mannequin at=1,0,0", "conflicting pivots"},
+	} {
+		assertDiagContains(t, "video \"Test\"\nscene test 3s\n  world\n    "+c.body+"\n", c.msg)
+	}
+}
