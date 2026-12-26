@@ -8,6 +8,13 @@ narration aloud and saves an MP4.
 A voice is built in and runs on your computer, so videos can be narrated
 with no account and no internet connection.
 
+## Use a generated video clip
+
+Preview a video request with `reel elevenlabs video --text "A rolling ball" --dry-run`.
+Remove `--dry-run` to generate with credits or use `reel elevenlabs video --file take.mp4`
+for a local recording. Preparation uses FFmpeg once. Use the returned path in
+a `movie` element and render offline. [Clip guide](skills/reel/references/video.md)
+
 ## Playable games
 
 Use short scripts to prototype mechanics and play a complete small game. Our [game vision](docs/game-vision.md) explains how we judge iteration cost and polish. Try `reel export --web -o arena.html examples/arena.reel` and open the HTML locally.
