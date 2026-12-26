@@ -22,7 +22,7 @@ func TestSkillCmdTopicRouting(t *testing.T) {
 	if codeQuick != 0 || errQuick != "" {
 		t.Fatalf("skill (no args): code=%d err=%q", codeQuick, errQuick)
 	}
-	if !strings.Contains(outQuick, "More topics: reel skill 2d | 3d | audio | web | craft | all") {
+	if !strings.Contains(outQuick, "More topics: reel skill 2d | 3d | audio | video | web | craft | all") {
 		t.Errorf("skill (no args) missing topics footer")
 	}
 	if !strings.Contains(outQuick, "Install for an agent: reel skill install [DIR]") {
@@ -41,6 +41,7 @@ func TestSkillCmdTopicRouting(t *testing.T) {
 		"2d":    "references/language.md",
 		"3d":    "references/3d.md",
 		"audio": "references/audio.md",
+		"video": "references/video.md",
 		"web":   "references/web.md",
 	}
 	for topic, file := range topics {

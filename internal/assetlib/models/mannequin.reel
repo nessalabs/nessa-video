@@ -1,0 +1,153 @@
+# Rigid shells make joint separation and contact easy to see in a motion study.
+# The model origin is at floor height, with +Z forward and +X to the model's left.
+
+part mannequin-pelvis tint:color=#4C7887 accent:color=#CC733F
+  box at=0,.014,0 size=.315,.153,.217 bevel=.058 segments=3 color={tint}
+  box at=0,.058,.002 size=.258,.05,.179 bevel=.02 segments=2 color=#263241
+  box at=0,.028,.114 size=.074,.044,.015 bevel=.006 segments=2 color={accent}
+
+part mannequin-waist
+  sphere at=0,.063,0 scale=.225,.191,.176 color=#263241
+  cylinder at=0,.139,0 scale=.155,.068,.126 color=#263241
+  cylinder at=0,.052,0 scale=.217,.025,.188 color=#475361
+  cylinder at=0,.083,0 scale=.217,.025,.188 color=#475361
+
+part mannequin-ribs tint:color=#4C7887
+  sphere at=0,.075,0 scale=.288,.22,.217 color={tint}
+  box at=0,.061,.093 size=.164,.087,.041 bevel=.015 segments=2 color=#263241
+  box at=0,.063,.115 size=.116,.019,.005 bevel=.002 segments=2 color=#637987
+
+part mannequin-sternum tint:color=#4C7887 accent:color=#CC733F
+  box at=0,.054,0 size=.296,.151,.222 bevel=.042 segments=3 color={tint}
+  box at=0,.055,.108 size=.071,.086,.028 bevel=.01 segments=2 color=#263241
+  box at=0,.055,.124 size=.03,.054,.009 bevel=.003 segments=2 color={accent}
+  box at=0,.064,-.109 size=.112,.061,.023 bevel=.01 segments=2 color=#263241
+
+part mannequin-neck-shell
+  cylinder at=0,.045,0 scale=.109,.124,.11 color=#263241
+  cylinder at=0,.048,0 scale=.129,.026,.128 color=#71818C
+
+part mannequin-cranium tint:color=#4C7887
+  sphere at=0,.13,-.024 scale=.211,.248,.168 color={tint}
+  box at=0,.154,.03 size=.196,.102,.084 bevel=.041 segments=3 color={tint}
+  box at=0,.112,.04 size=.174,.072,.064 bevel=.02 segments=2 color=#263241
+  box at=0,.115,.082 size=.043,.04,.039 bevel=.015 segments=2 color={tint}
+  sphere at=.026,.118,.069 scale=.069,.045,.025 color=#263241
+  sphere at=-.026,.118,.069 scale=.069,.045,.025 color=#263241
+  sphere at=.11,.114,-.007 scale=.031,.047,.05 color=#71818C
+  sphere at=-.11,.114,-.007 scale=.031,.047,.05 color=#71818C
+
+part mannequin-jaw-shell tint:color=#4C7887
+  box at=0,-.022,.021 size=.155,.068,.139 bevel=.033 segments=3 color={tint}
+  box at=0,-.006,.089 size=.08,.009,.016 bevel=.003 segments=2 color=#263241
+
+part mannequin-eye accent:color=#CC733F
+  sphere scale=.034,.03,.032 color=#DDE0D9
+  sphere at=0,0,.013 scale=.021,.022,.009 color={accent}
+  sphere at=0,0,.018 scale=.01,.012,.005 color=#202838
+
+part mannequin-collar tint:color=#4C7887
+  box at=.067,-.008,-.002 size=.148,.077,.142 bevel=.027 segments=3 color={tint}
+  sphere at=.122,-.012,0 scale=.081,.087,.103 color=#263241
+
+part mannequin-bicep tint:color=#4C7887 accent:color=#CC733F
+  sphere at=0,-.095,0 scale=.121,.28,.122 color={tint}
+  cylinder at=0,-.203,0 scale=.098,.163,.099 color={tint}
+  box at=0,-.118,.06 size=.053,.13,.016 bevel=.008 segments=2 color=#263241
+  box at=0,-.113,.069 size=.028,.052,.005 bevel=.002 segments=2 color={accent}
+
+part mannequin-forearm tint:color=#4C7887
+  sphere at=0,-.013,0 scale=.097,.112,.098 color=#263241
+  sphere at=.037,-.01,0 scale=.035,.054,.054 color=#71818C
+  sphere at=0,-.117,0 scale=.103,.199,.105 color={tint}
+  cylinder at=0,-.209,0 scale=.078,.123,.076 color={tint}
+  cylinder at=0,-.259,0 scale=.086,.032,.081 color=#263241
+
+part mannequin-palm tint:color=#4C7887
+  sphere at=0,-.012,0 scale=.066,.073,.068 color=#263241
+  box at=0,-.064,0 size=.047,.105,.083 bevel=.013 segments=3 color={tint}
+  box at=.026,-.055,0 size=.009,.056,.055 bevel=.004 segments=2 color=#263241
+
+part mannequin-digit tint:color=#4C7887 length:number=.03 width:number=.016
+  sphere scale={width},{width},{width} color=#263241
+  box at=0,-{length}/2,0 size={width},{length},{width} bevel=.004 segments=2 color={tint}
+
+part mannequin-thigh tint:color=#4C7887
+  sphere at=0,-.17,-.003 scale=.154,.381,.192 color={tint}
+  cylinder at=0,-.308,0 scale=.117,.188,.126 color={tint}
+  box at=0,-.179,.086 size=.079,.207,.034 bevel=.014 segments=2 color=#263241
+
+part mannequin-calf tint:color=#4C7887 accent:color=#CC733F
+  sphere at=0,-.013,0 scale=.12,.117,.127 color=#263241
+  sphere at=.045,-.013,0 scale=.037,.074,.074 color=#71818C
+  sphere at=0,-.181,-.022 scale=.118,.328,.145 color={tint}
+  cylinder at=0,-.309,0 scale=.093,.16,.099 color={tint}
+  box at=0,-.164,.06 size=.072,.19,.032 bevel=.013 segments=2 color={tint}
+  box at=0,-.164,.077 size=.026,.105,.007 bevel=.003 segments=2 color={accent}
+
+part mannequin-heel tint:color=#4C7887
+  sphere at=0,-.006,0 scale=.083,.077,.085 color=#263241
+  box at=0,-.038,.02 size=.123,.094,.179 bevel=.027 segments=3 color={tint}
+  box at=0,-.077,.02 size=.125,.026,.182 bevel=.009 segments=2 color=#263241
+
+part mannequin-shoe-tip tint:color=#4C7887 accent:color=#CC733F
+  box at=0,.024,.036 size=.124,.063,.09 bevel=.02 segments=3 color={tint}
+  box at=0,-.02,.036 size=.126,.024,.09 bevel=.01 segments=2 color=#263241
+  box at=0,.054,.034 size=.085,.01,.035 bevel=.004 segments=2 color={accent}
+
+part mannequin tint:color=#4C7887 accent:color=#CC733F
+  asset mannequin-pelvis at=0,0.96,0 joint=hips pivot=0,0,0 tint={tint} accent={accent}
+  asset mannequin-waist at=0,1.055,0 joint=spine pivot=0,0,0
+  asset mannequin-ribs at=0,1.22,0 joint=chest pivot=0,0,0 tint={tint}
+  asset mannequin-sternum at=0,1.36,0 joint=upperChest pivot=0,0,0 tint={tint} accent={accent}
+  asset mannequin-neck-shell at=0,1.51,0 joint=neck pivot=0,0,0
+  asset mannequin-cranium at=0,1.58,0.012 joint=head pivot=0,0,0 tint={tint}
+  asset mannequin-jaw-shell at=0,1.65,0.012 joint=jaw pivot=0,0,0 tint={tint}
+  asset mannequin-eye at=0.034,1.7006,0.094 joint=leftEye pivot=0,0,0 accent={accent}
+  asset mannequin-thigh at=0.102,0.96,0 joint=leftUpperLeg pivot=0,0,0 tint={tint}
+  asset mannequin-calf at=0.102,0.525,0 joint=leftLowerLeg pivot=0,0,0 tint={tint} accent={accent}
+  asset mannequin-heel at=0.102,0.09,0 joint=leftFoot pivot=0,0,0 tint={tint}
+  asset mannequin-shoe-tip at=0.102,0.032,0.115 joint=leftToes pivot=0,0,0 tint={tint} accent={accent}
+  asset mannequin-collar at=0.075,1.453,0 joint=leftShoulder pivot=0,0,0 tint={tint}
+  asset mannequin-bicep at=0.225,1.453,0 joint=leftUpperArm pivot=0,0,0 tint={tint} accent={accent}
+  asset mannequin-forearm at=0.225,1.133,0 joint=leftLowerArm pivot=0,0,0 tint={tint}
+  asset mannequin-palm at=0.225,0.853,0 joint=leftHand pivot=0,0,0 tint={tint}
+  asset mannequin-digit at=0.218,0.827,0.019 joint=leftThumbMetacarpal pivot=0,0,0 rotate=-27.786,0,-17.241 tint={tint} length=0.03432 width=0.018
+  asset mannequin-digit at=0.209,0.798,0.035 joint=leftThumbProximal pivot=0,0,0 rotate=-20.334,0,-13.392 tint={tint} length=0.02302 width=0.018
+  asset mannequin-digit at=0.204,0.777,0.043 joint=leftThumbDistal pivot=0,0,0 tint={tint} length=0.019 width=0.018
+  asset mannequin-digit at=0.224,0.777,0.029 joint=leftIndexProximal pivot=0,0,0 tint={tint} length=0.038 width=0.016
+  asset mannequin-digit at=0.222,0.739,0.029 joint=leftIndexIntermediate pivot=0,0,0 tint={tint} length=0.021 width=0.016
+  asset mannequin-digit at=0.219,0.718,0.029 joint=leftIndexDistal pivot=0,0,0 tint={tint} length=0.019 width=0.016
+  asset mannequin-digit at=0.224,0.772,0.009 joint=leftMiddleProximal pivot=0,0,0 tint={tint} length=0.043 width=0.016
+  asset mannequin-digit at=0.222,0.729,0.009 joint=leftMiddleIntermediate pivot=0,0,0 tint={tint} length=0.024 width=0.016
+  asset mannequin-digit at=0.219,0.705,0.009 joint=leftMiddleDistal pivot=0,0,0 tint={tint} length=0.019 width=0.016
+  asset mannequin-digit at=0.224,0.775,-0.011 joint=leftRingProximal pivot=0,0,0 tint={tint} length=0.04 width=0.016
+  asset mannequin-digit at=0.222,0.735,-0.011 joint=leftRingIntermediate pivot=0,0,0 tint={tint} length=0.023 width=0.016
+  asset mannequin-digit at=0.219,0.712,-0.011 joint=leftRingDistal pivot=0,0,0 tint={tint} length=0.019 width=0.016
+  asset mannequin-digit at=0.224,0.782,-0.028 joint=leftLittleProximal pivot=0,0,0 tint={tint} length=0.031 width=0.013
+  asset mannequin-digit at=0.222,0.751,-0.028 joint=leftLittleIntermediate pivot=0,0,0 tint={tint} length=0.018 width=0.013
+  asset mannequin-digit at=0.219,0.733,-0.028 joint=leftLittleDistal pivot=0,0,0 tint={tint} length=0.015 width=0.013
+  asset mannequin-eye at=-0.034,1.7006,0.094 joint=rightEye pivot=0,0,0 accent={accent}
+  asset mannequin-thigh at=-0.102,0.96,0 joint=rightUpperLeg pivot=0,0,0 tint={tint}
+  asset mannequin-calf at=-0.102,0.525,0 joint=rightLowerLeg pivot=0,0,0 tint={tint} accent={accent} mirror=x
+  asset mannequin-heel at=-0.102,0.09,0 joint=rightFoot pivot=0,0,0 tint={tint}
+  asset mannequin-shoe-tip at=-0.102,0.032,0.115 joint=rightToes pivot=0,0,0 tint={tint} accent={accent}
+  asset mannequin-collar at=-0.075,1.453,0 joint=rightShoulder pivot=0,0,0 tint={tint} mirror=x
+  asset mannequin-bicep at=-0.225,1.453,0 joint=rightUpperArm pivot=0,0,0 tint={tint} accent={accent}
+  asset mannequin-forearm at=-0.225,1.133,0 joint=rightLowerArm pivot=0,0,0 tint={tint} mirror=x
+  asset mannequin-palm at=-0.225,0.853,0 joint=rightHand pivot=0,0,0 tint={tint} mirror=x
+  asset mannequin-digit at=-0.218,0.827,0.019 joint=rightThumbMetacarpal pivot=0,0,0 rotate=-27.786,0,17.241 tint={tint} length=0.03432 width=0.018
+  asset mannequin-digit at=-0.209,0.798,0.035 joint=rightThumbProximal pivot=0,0,0 rotate=-20.334,0,13.392 tint={tint} length=0.02302 width=0.018
+  asset mannequin-digit at=-0.204,0.777,0.043 joint=rightThumbDistal pivot=0,0,0 tint={tint} length=0.019 width=0.018
+  asset mannequin-digit at=-0.224,0.777,0.029 joint=rightIndexProximal pivot=0,0,0 tint={tint} length=0.038 width=0.016
+  asset mannequin-digit at=-0.222,0.739,0.029 joint=rightIndexIntermediate pivot=0,0,0 tint={tint} length=0.021 width=0.016
+  asset mannequin-digit at=-0.219,0.718,0.029 joint=rightIndexDistal pivot=0,0,0 tint={tint} length=0.019 width=0.016
+  asset mannequin-digit at=-0.224,0.772,0.009 joint=rightMiddleProximal pivot=0,0,0 tint={tint} length=0.043 width=0.016
+  asset mannequin-digit at=-0.222,0.729,0.009 joint=rightMiddleIntermediate pivot=0,0,0 tint={tint} length=0.024 width=0.016
+  asset mannequin-digit at=-0.219,0.705,0.009 joint=rightMiddleDistal pivot=0,0,0 tint={tint} length=0.019 width=0.016
+  asset mannequin-digit at=-0.224,0.775,-0.011 joint=rightRingProximal pivot=0,0,0 tint={tint} length=0.04 width=0.016
+  asset mannequin-digit at=-0.222,0.735,-0.011 joint=rightRingIntermediate pivot=0,0,0 tint={tint} length=0.023 width=0.016
+  asset mannequin-digit at=-0.219,0.712,-0.011 joint=rightRingDistal pivot=0,0,0 tint={tint} length=0.019 width=0.016
+  asset mannequin-digit at=-0.224,0.782,-0.028 joint=rightLittleProximal pivot=0,0,0 tint={tint} length=0.031 width=0.013
+  asset mannequin-digit at=-0.222,0.751,-0.028 joint=rightLittleIntermediate pivot=0,0,0 tint={tint} length=0.018 width=0.013
+  asset mannequin-digit at=-0.219,0.733,-0.028 joint=rightLittleDistal pivot=0,0,0 tint={tint} length=0.015 width=0.013

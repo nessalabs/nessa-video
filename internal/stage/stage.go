@@ -564,6 +564,9 @@ func (p *painter) blend(from, to string, mix float64) look {
 // so a dimmed component dims its parts; opacity and shift multiply and add
 // down the tree, so a component fading or sliding in moves its parts too.
 func (p *painter) element(e *c.Element, inherited string, opacity, shiftX, shiftY float64) {
+	if e.Movie != nil && p.mo.T < e.MovieStart {
+		return
+	}
 	if v, ok := e.Computed["hidden"]; ok && v.Value == "true" {
 		return
 	}
@@ -648,7 +651,7 @@ func (p *painter) element(e *c.Element, inherited string, opacity, shiftX, shift
 	}
 
 	// dim fades a block's contents too, not only its outline
-	if e.Code != nil || e.Array != nil || e.Chart != nil || e.Timeline != nil || e.Sequence != nil || e.Git != nil || e.Plot != nil || kind == "math" || kind == "image" {
+	if e.Code != nil || e.Array != nil || e.Chart != nil || e.Timeline != nil || e.Sequence != nil || e.Git != nil || e.Plot != nil || kind == "math" || kind == "image" || kind == "movie" {
 		dimness := 0.0
 		if eff(ap.State) == "dim" {
 			dimness += ap.Mix
@@ -702,7 +705,7 @@ func (p *painter) element(e *c.Element, inherited string, opacity, shiftX, shift
 		switch kind {
 		case "box", "card", "stack", "decision", "store", "circle":
 			p.shape(e, r, lk, ap)
-		case "image":
+		case "image", "movie":
 			p.image(e, r, lk, ap, state, eff(ap.From))
 		case "metric":
 			p.metric(e, r, lk, ap, state)
@@ -756,12 +759,16 @@ func (p *painter) image(e *c.Element, r layout.Rect, lk look, ap motion.Appearan
 	radius = math.Min(radius, math.Min(r.W, r.H)/2)
 	imgOpacity := math.Max(0, math.Min(1, numProp(e, "opacity", 1.0)))
 	op := p.opacity * ap.FillIn * imgOpacity
-	if e.Image != nil {
+	img := e.Image
+	if e.Movie != nil && op > 0.002 && p.inspect == nil {
+		img = e.Movie.At(p.mo.T-e.MovieStart, e.MovieLoop)
+	}
+	if img != nil {
 		if op > 0.002 {
 			p.l.Ops = append(p.l.Ops, render.Op{
 				Kind:    render.ImageOp,
 				M:       p.m,
-				Img:     e.Image,
+				Img:     img,
 				X:       r.X,
 				Y:       r.Y,
 				W:       r.W,

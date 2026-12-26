@@ -6,10 +6,12 @@ import (
 	_ "image/jpeg"
 	_ "image/png"
 	"math"
+	"path/filepath"
 	"strconv"
 	"strings"
 
 	c "github.com/nessalabs/nessa-video/internal/composition"
+	"github.com/nessalabs/nessa-video/internal/movie"
 	"github.com/nessalabs/nessa-video/internal/script"
 )
 
@@ -30,6 +32,10 @@ func (r *resolver) imageBlock(e *c.Element, n *script.Node) {
 		}
 	}
 
+	if n.Kind == "movie" {
+		r.movieBlock(e, n)
+		return
+	}
 	file, ok := n.Prop("file")
 	if !ok || strings.TrimSpace(file) == "" {
 		r.diags.Errorf(n.Pos, `e.g. image file="screenshot.png" w=640`, "image needs file=")
@@ -57,4 +63,56 @@ func (r *resolver) imageBlock(e *c.Element, n *script.Node) {
 		return
 	}
 	e.Image = img
+}
+
+func (r *resolver) movieBlock(e *c.Element, n *script.Node) {
+	name, _ := n.Prop("file")
+	path := r.assetPath(n, name)
+	if !filepath.IsLocal(path) || filepath.Ext(path) != ".mjpeg" || r.opt.ReadFile == nil {
+		r.diags.Errorf(n.Pos, "use reel elevenlabs video --file clip.mp4 to prepare a local movie", "expected project-relative movie file=PATH.mjpeg")
+		return
+	}
+	if raw, ok := n.Prop("at"); ok {
+		d, valid := r.duration(raw, n.Pos, true)
+		if !valid {
+			return
+		}
+		e.MovieStart = d.Seconds()
+	}
+	if raw, ok := n.Prop("loop"); ok {
+		if !r.oneOf(raw, n.Pos, []string{"true", "false"}, "loop") {
+			return
+		}
+		e.MovieLoop = raw == "true"
+	}
+	clip := r.movies[path]
+	if clip == nil {
+		var data []byte
+		var err error
+		if r.opt.ReadMovie != nil {
+			data, err = r.opt.ReadMovie(path, int64(movie.MaxBytes-r.movieBytes))
+		} else {
+			data, err = r.opt.ReadFile(path)
+		}
+		if err != nil {
+			r.diags.Errorf(n.Pos, "keep the prepared file beside the script", "cannot read movie %s: %v", name, err)
+			return
+		}
+		if len(data) > movie.MaxBytes-r.movieBytes {
+			r.diags.Errorf(n.Pos, "shorten the source clips", "movie assets exceed 96 MiB")
+			return
+		}
+		clip, err = movie.Decode(data)
+		if err != nil {
+			r.diags.Errorf(n.Pos, "prepare the clip again", "cannot decode movie %s: %v", name, err)
+			return
+		}
+		if r.movies == nil {
+			r.movies = map[string]*movie.Clip{}
+		}
+		r.movies[path] = clip
+		r.movieBytes += len(data)
+	}
+	e.Movie = clip
+	e.Image = clip.First
 }

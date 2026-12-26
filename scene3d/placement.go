@@ -214,12 +214,37 @@ func (a basis) compose(b basis) basis {
 	return basis{a.apply(b.x), a.apply(b.y), a.apply(b.z)}
 }
 
+// Joint binds the geometry of a part to a limb. A nil pivot requests a
+// single pivot inferred from the whole limb when the enclosing motion compiles.
+type Joint struct {
+	Role  string
+	Pivot *Vec
+}
+
+// PlaceJoint moves a local joint to the parent's bind pose. Cached parts
+// can share the input, so each transformed pivot has its own value.
+func (p *Placement) PlaceJoint(j *Joint) (*Joint, error) {
+	if j == nil || j.Pivot == nil {
+		return j, nil
+	}
+	v, _ := p.pose(0, *j.Pivot, basis{})
+	if !v.valid() {
+		return nil, fmt.Errorf("joint %s has an out-of-range pivot", j.Role)
+	}
+	return &Joint{Role: j.Role, Pivot: &v}, nil
+}
+
 // Apply places a copy of an object in this frame. Nested frames compose
 // around the local origin. Meshes stay shared and animations keep their timing.
 func (p *Placement) Apply(o Object) (Object, error) {
 	if p == nil || p.scale <= 0 {
 		return Object{}, fmt.Errorf("placement needs a positive scale")
 	}
+	joint, err := p.PlaceJoint(o.Joint)
+	if err != nil {
+		return Object{}, err
+	}
+	o.Joint = joint
 	o.Scale = o.Scale.mul(p.scale)
 	if inner := o.placement; inner != nil && len(p.keys) != 0 {
 		// The outer track rotates and translates the already placed child.

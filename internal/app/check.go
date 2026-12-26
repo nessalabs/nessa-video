@@ -6,6 +6,7 @@ package app
 import (
 	"context"
 	"fmt"
+	"io"
 	"math"
 	"os"
 	"path/filepath"
@@ -78,6 +79,26 @@ func CheckWith(src, dir string, vo func(*c.VoiceSpec) voice.Voice) CheckReport {
 func CheckSession(src, dir string, vo func(*c.VoiceSpec) voice.Voice, session *resolve.Session) CheckReport {
 	opt := resolve.Options{Session: session}
 	if dir != "" {
+		opt.ReadMovie = func(path string, limit int64) ([]byte, error) {
+			root, err := os.OpenRoot(dir)
+			if err != nil {
+				return nil, err
+			}
+			defer root.Close()
+			info, err := root.Stat(path)
+			if err != nil {
+				return nil, err
+			}
+			if !info.Mode().IsRegular() || info.Size() > limit {
+				return nil, fmt.Errorf("expected regular movie files within 96 MiB total")
+			}
+			f, err := root.Open(path)
+			if err != nil {
+				return nil, err
+			}
+			defer f.Close()
+			return io.ReadAll(io.LimitReader(f, limit+1))
+		}
 		opt.ReadFile = func(p string) ([]byte, error) {
 			if !filepath.IsAbs(p) {
 				p = filepath.Join(dir, p)

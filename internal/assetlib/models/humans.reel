@@ -1,0 +1,58 @@
+part human-thigh tint:color=#2A3549
+  sphere at=0,-.035,0 scale=.179,.173,.197 color={tint}
+  cylinder at=0,-.22,0 scale=.17,.43,.188 color={tint}
+  sphere at=0,-.435,0 scale=.161,.157,.17 color={tint}
+
+part human-shin tint:color=#2A3549
+  cylinder at=0,-.215,0 scale=.134,.434,.145 color={tint}
+  sphere at=0,-.14,-.009 scale=.15,.304,.16 color={tint}
+
+part human-shoe tint:color=#141C2B
+  cylinder at=0,.006,0 scale=.135,.092,.14 color={tint}
+  sphere at=0,-.024,.053 scale=.14,.114,.282 color={tint}
+  box at=0,-.075,.054 size=.134,.03,.269 bevel=.012 segments=2 color=#101823
+
+part human-legs tint:color=#2A3549 shoe:color=#141C2B
+  asset human-thigh at=.102,.96,0 joint=left-leg pivot=0,0,0 tint={tint}
+  asset human-shin at=.102,.525,0 joint=left-shin pivot=0,0,0 tint={tint}
+  asset human-shoe at=.102,.09,0 joint=left-foot pivot=0,0,0 tint={shoe}
+  asset human-thigh at=-.102,.96,0 joint=right-leg pivot=0,0,0 tint={tint}
+  asset human-shin at=-.102,.525,0 joint=right-shin pivot=0,0,0 tint={tint}
+  asset human-shoe at=-.102,.09,0 joint=right-foot pivot=0,0,0 tint={shoe}
+
+part human-arm tint:color=#187B88 skin:color=#B87552
+  sphere scale=.149,.15,.17 color={tint}
+  cylinder at=0,-.157,0 scale=.14,.316,.152 color={tint}
+  sphere at=0,-.309,0 scale=.137,.135,.132 color={tint}
+  cylinder at=0,-.413,.1 rotate=-44,0,0 scale=.115,.29,.113 color={tint}
+  sphere at=0,-.539,.222 scale=.104,.154,.114 rotate=-44,0,0 color={skin}
+
+part human tint:color=#187B88 skin:color=#B87552 hair:color=#30232B pants:color=#2A3549
+  asset human-legs tint={pants}
+  asset human-arm at=.233,1.438,0 joint=left-arm pivot=0,0,0 tint={tint} skin={skin}
+  asset human-arm at=-.233,1.438,0 joint=right-arm pivot=0,0,0 tint={tint} skin={skin}
+  box at=0,1.21,0 size=.382,.587,.269 bevel=.084 segments=3 color={tint}
+  box at=0,.969,0 size=.394,.107,.273 bevel=.044 segments=2 color={pants}
+  cylinder at=0,1.52,0 scale=.146,.151,.146 color={skin}
+  box inspect=head at=0,1.669,.01 size=.236,.271,.228 bevel=.076 segments=3 color={skin}
+  box at=0,1.774,-.012 size=.255,.133,.251 bevel=.061 segments=3 color={hair}
+  box at=0,1.706,-.077 size=.246,.164,.122 bevel=.052 segments=2 color={hair}
+  sphere at=-.046,1.676,.124 scale=.021,.027,.012 color=#1D1C2B
+  sphere at=.046,1.676,.124 scale=.021,.027,.012 color=#1D1C2B
+  box at=0,1.608,.124 scale=.048,.006,.004 color=#64343A
+
+part human-courier tint:color=#ED653C skin:color=#9C614B
+  asset human tint={tint} skin={skin}
+  box at=0,1.278,-.209 size=.322,.401,.191 bevel=.042 segments=2 color=#22314A
+  box at=0,1.352,-.303 scale=.28,.035,.01 color=#FFDA70
+  cylinder at=0,1.792,0 scale=.286,.112,.298 color={tint}
+  sphere at=0,1.746,.121 scale=.262,.025,.218 color={tint}
+  box at=0,1.295,.14 scale=.4,.038,.012 color=#FFD778 rotate=0,0,-32
+
+part human-guard tint:color=#28394E skin:color=#C28668
+  asset human tint={tint} skin={skin} pants=#1C293B
+  sphere at=0,1.76,0 scale=.311,.242,.32 color={tint}
+  box at=0,1.691,.11 size=.282,.084,.082 bevel=.024 segments=2 color=#101B2A
+  box at=0,1.693,.153 scale=.238,.021,.012 color=#FF5D36
+  box at=0,1.282,.133 size=.304,.306,.057 bevel=.026 segments=2 color=#405970
+  box at=0,1.356,.164 scale=.17,.022,.012 color=#FF6847

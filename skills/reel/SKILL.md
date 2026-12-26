@@ -14,6 +14,8 @@ for a compact cheatsheet of verbs, components, pacing, and CLI commands; read
 syntax, and [explaining a change](references/explaining.md) for the
 cognitive-load rules behind these guidelines.
 
+For [generated or imported movie clips](references/video.md), preview with `reel google video --text "brief" --dry-run` (Omni) or `reel elevenlabs video --text "brief" --dry-run`. Confirm credit use before generation. Put the returned local `path` in `movie file="…"`.
+
 For [movie sound effects](references/audio.md), use project WAV files. Preview external requests with `reel elevenlabs prepare --text "brief" --dry-run` and get approval for credit use before generation.
 
 For continuous 3D gameplay use [world missions](references/world-only.md). For a mixed game and scripted playtest, start with [the short guide](references/first-game.md). For more objectives and embedded boards, read [game composition](references/composition.md).

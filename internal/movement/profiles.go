@@ -14,11 +14,13 @@ type Key struct {
 }
 type Tracks map[string][]Key
 
-var gait = []Control{{"steps", 6, 2, 64, 1}, {"stride", .42, .01, 3, .01}, {"cadence", 2, .1, 10, .1}, {"bob", .035, 0, .6, .005}, {"lift", .09, 0, .6, .01}}
+var endCadence = Control{"end-cadence", 0, 0, 10, .1}
+var gait = []Control{{"steps", 6, 2, 64, 1}, {"stride", .42, .01, 3, .01}, {"cadence", 2, .1, 10, .1}, {"bob", .035, 0, .6, .005}, {"lift", .09, 0, .6, .01}, endCadence}
 var Controls = map[string][]Control{
 	"flutter": flutterControls,
 	"walk":    gait,
-	"run":     {{"steps", 8, 2, 64, 1}, {"stride", .65, .01, 3, .01}, {"cadence", 3.5, .1, 10, .1}, {"bob", .09, 0, .6, .005}, {"lift", .16, 0, .6, .01}},
+	"jog":     {{"steps", 8, 2, 64, 1}, {"stride", .54, .01, 3, .01}, {"cadence", 2.7, .1, 10, .1}, {"bob", .06, 0, .6, .005}, {"lift", .12, 0, .6, .01}, endCadence},
+	"run":     {{"steps", 8, 2, 64, 1}, {"stride", .65, .01, 3, .01}, {"cadence", 3.5, .1, 10, .1}, {"bob", .09, 0, .6, .005}, {"lift", .16, 0, .6, .01}, endCadence},
 	"jump":    {{"height", 1, 0, 8, .05}, {"distance", 0, -10, 10, .1}, {"duration", .8, .1, 6, .05}},
 	"climb":   {{"steps", 6, 2, 64, 1}, {"rise", .26, .05, 1, .01}, {"cadence", 2, .1, 8, .1}, {"leap", 0, 0, 3, .05}},
 	"swing":   {{"length", 3, 1, 7, .1}, {"angle", 50, 10, 75, 1}, {"release", .78, .55, 1, .01}, {"gravity", 9.81, 0, 100, .01}},
@@ -52,14 +54,14 @@ func Compile(name string, p map[string]float64) Tracks {
 	out := Tracks{}
 	d := p["duration"]
 	switch name {
-	case "walk", "run", "climb":
+	case "walk", "jog", "run", "climb":
 		n := int(p["steps"])
 		// Sample a bounded angular gait. Travel belongs to the root only. Each
 		// limb and its endpoint share a rigid transform about one joint.
 		for i := 0; i <= n*16; i++ {
 			u := float64(i) / 16
 			wave := math.Sin(u * math.Pi)
-			root := Key{Time: u / p["cadence"], Z: u * p["stride"], Y: wave * wave * p["bob"]}
+			root := Key{Time: StepTime(p, u), Z: u * p["stride"], Y: wave * wave * p["bob"]}
 			if name == "climb" {
 				t := max(0., min(1., u-float64(n/2)))
 				root.Y = u*p["rise"] + 4*p["leap"]*t*(1-t)

@@ -59,13 +59,17 @@ func elevenLabsCommand(args []string) int {
 		}
 		return 0
 	}
-	if len(args) == 0 || args[0] != "prepare" {
-		fmt.Fprintln(os.Stderr, "usage: reel elevenlabs login | reel elevenlabs prepare --text BRIEF [--dry-run] | reel elevenlabs prepare --file FILE.wav")
+	if len(args) == 0 || (args[0] != "prepare" && args[0] != "video") {
+		fmt.Fprintln(os.Stderr, "usage: reel elevenlabs login | reel elevenlabs video --text BRIEF [--dry-run] | reel elevenlabs prepare --text BRIEF [--dry-run] | reel elevenlabs prepare --file FILE.wav")
 		return 2
 	}
-	ctx, cancel := context.WithTimeout(ctx, 2*time.Minute)
+	run, timeout := prepareEffect, 2*time.Minute
+	if args[0] == "video" {
+		run, timeout = prepareVideo, 20*time.Minute
+	}
+	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
-	if err := prepareEffect(ctx, tool, args[1:], os.Stdout); err != nil {
+	if err := run(ctx, tool, args[1:], os.Stdout); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			return 0
 		}
@@ -75,7 +79,7 @@ func elevenLabsCommand(args []string) int {
 	return 0
 }
 
-func readEffect(path string, limit int64) ([]byte, error) {
+func readAsset(path string, limit int64) ([]byte, error) {
 	info, err := os.Lstat(path)
 	if err != nil {
 		return nil, err
@@ -98,7 +102,7 @@ func readEffect(path string, limit int64) ([]byte, error) {
 	return io.ReadAll(io.LimitReader(f, limit+1))
 }
 
-func effectHash(data []byte) string { return fmt.Sprintf("%x", sha256.Sum256(data)) }
+func assetDigest(data []byte) string { return fmt.Sprintf("%x", sha256.Sum256(data)) }
 
 func prepareEffect(ctx context.Context, tool string, args []string, out io.Writer) error {
 	var req effectRequest
@@ -147,7 +151,7 @@ func prepareAsset(ctx context.Context, tool string, req effectRequest, dir strin
 	var err error
 	rec := effectRecord{Request: req, Provider: "elevenlabs"}
 	if req.File != "" {
-		data, err = readEffect(req.File, sound.MaxFileBytes)
+		data, err = readAsset(req.File, sound.MaxFileBytes)
 		if err != nil {
 			return err
 		}
@@ -155,10 +159,10 @@ func prepareAsset(ctx context.Context, tool string, req effectRequest, dir strin
 			return err
 		}
 		rec.Provider = "local"
-		rec.Digest = effectHash(data)
+		rec.Digest = assetDigest(data)
 	}
 	key, _ := json.Marshal(rec)
-	dest := filepath.Join(dir, effectHash(key))
+	dest := filepath.Join(dir, assetDigest(key))
 	path := filepath.Join(dest, "audio.wav")
 	emit := func(status string) error {
 		return json.NewEncoder(out).Encode(struct {
@@ -168,13 +172,13 @@ func prepareAsset(ctx context.Context, tool string, req effectRequest, dir strin
 		}{status, filepath.ToSlash(path), rec})
 	}
 	if _, err := os.Lstat(dest); err == nil {
-		manifest, e := readEffect(filepath.Join(dest, "source.json"), 65536)
+		manifest, e := readAsset(filepath.Join(dest, "source.json"), 65536)
 		var saved effectRecord
 		if e != nil || json.Unmarshal(manifest, &saved) != nil || saved.Request != req {
 			return errors.New("invalid sound provenance, choose another directory")
 		}
-		b, e := readEffect(path, sound.MaxFileBytes)
-		if e != nil || effectHash(b) != saved.Digest || (req.File != "" && saved.Digest != rec.Digest) {
+		b, e := readAsset(path, sound.MaxFileBytes)
+		if e != nil || assetDigest(b) != saved.Digest || (req.File != "" && saved.Digest != rec.Digest) {
 			return errors.New("cached audio changed, restore the original or choose another directory")
 		}
 		if _, e = sound.DecodeWAV(b); e != nil {
@@ -248,13 +252,13 @@ func (rec *effectRecord) generate(ctx context.Context, tool, wav string) error {
 		}
 		return errors.New("ElevenLabs generation failed. Check reel elevenlabs login, quota and CLI version before retrying. No automatic retry")
 	}
-	data, err := readEffect(wav, sound.MaxFileBytes)
+	data, err := readAsset(wav, sound.MaxFileBytes)
 	if err != nil {
 		return err
 	}
 	if _, err = sound.DecodeWAV(data); err != nil {
 		return err
 	}
-	rec.Digest = effectHash(data)
+	rec.Digest = assetDigest(data)
 	return nil
 }

@@ -45,7 +45,7 @@ const usage = `reel turns .reel scripts into explainer videos (MP4).
   reel export-scene -o instances.json FILE  Export shared geometry and transforms
 
 Workflow for agents and people:
-  1. Learn the script format:   reel skill          (compact quick reference; add 2d|3d|audio|web|craft|all)
+  1. Learn the script format:   reel skill          (compact quick reference; add 2d|3d|audio|video|web|craft|all)
                                 reel ref            (every element, step signature and property)
   2. Write a .reel file. Start from the minimal script at the end of this help.
   3. Check it:                  reel check --layout FILE   exit 0 = ok, 1 = problems;
@@ -58,6 +58,12 @@ Workflow for agents and people:
   Fix what check reports and re-run until it passes before rendering.
 
 Commands:
+  google api set|status|unset
+                Manage your own Google AI Studio key. Uses the official gemini-api login.
+  google video --text PROMPT [--model MODEL] [--project PROJECT] [--dry-run]
+                AI Studio Omni by default. Cloud Veo uses application default credentials. Live requests may incur charges.
+  elevenlabs video (--text PROMPT | --file FILE.mp4) [--dry-run]
+                Prepare a silent movie for offline playback. See reel ref video.
   elevenlabs login | elevenlabs prepare --text BRIEF [--dry-run] | elevenlabs prepare --file FILE.wav
                 Prepare a local WAV. Only explicit generation may use credits.
   check [--json] [--timeline] [--layout] [--explain SELECTOR] FILE|-
@@ -73,7 +79,7 @@ Commands:
   worker        Render silent Metal movies from JSON lines on stdin (reel ref worker).
   float [--timeout 12s] [--mute] FILE
                 Play a narrated 3D model over the macOS desktop. Esc dismisses it.
-  skill [2d|3d|audio|web|craft|all]
+  skill [2d|3d|audio|video|web|craft|all]
                 Print the compact quick reference, or a specific topic guide.
   skill install [DIR]
                 Install the skill for an agent (default ~/.claude/skills/reel).
@@ -141,6 +147,8 @@ func main() {
 	switch os.Args[1] {
 	case "assets":
 		os.Exit(assetsCommand(os.Args[2:], os.Stdout, os.Stderr))
+	case "google":
+		os.Exit(googleCommand(os.Args[2:]))
 	case "elevenlabs":
 		os.Exit(elevenLabsCommand(os.Args[2:]))
 	case "export":
@@ -187,7 +195,7 @@ func main() {
 	case "theme":
 		os.Exit(themeCmd(os.Args[2:]))
 	case "ref":
-		if len(os.Args) == 3 && (os.Args[2] == "3d" || os.Args[2] == "web" || os.Args[2] == "audio" || os.Args[2] == "worker") {
+		if len(os.Args) == 3 && (os.Args[2] == "3d" || os.Args[2] == "web" || os.Args[2] == "audio" || os.Args[2] == "video" || os.Args[2] == "worker") {
 			b, err := skill.Files.ReadFile("references/" + os.Args[2] + ".md")
 			if err != nil {
 				fmt.Fprintln(os.Stderr, err)
@@ -197,7 +205,7 @@ func main() {
 		} else if len(os.Args) == 2 {
 			ref()
 		} else {
-			fmt.Fprintln(os.Stderr, "usage: reel ref [3d|web|audio|worker]")
+			fmt.Fprintln(os.Stderr, "usage: reel ref [3d|web|audio|video|worker]")
 			os.Exit(2)
 		}
 	case "skill":
@@ -385,7 +393,7 @@ func skillCmd(args []string) int {
 }
 
 func skillTo(args []string, out, errs io.Writer) int {
-	const skillUsage = "usage: reel skill [2d|3d|audio|web|craft|all|install [DIR]]"
+	const skillUsage = "usage: reel skill [2d|3d|audio|video|web|craft|all|install [DIR]]"
 	if len(args) == 0 {
 		b, err := skill.Files.ReadFile("references/quick.md")
 		if err != nil {
@@ -396,7 +404,7 @@ func skillTo(args []string, out, errs io.Writer) int {
 		if len(b) > 0 && b[len(b)-1] != '\n' {
 			fmt.Fprintln(out)
 		}
-		fmt.Fprintln(out, "\nMore topics: reel skill 2d | 3d | audio | web | craft | all")
+		fmt.Fprintln(out, "\nMore topics: reel skill 2d | 3d | audio | video | web | craft | all")
 		fmt.Fprintln(out, "Install for an agent: reel skill install [DIR]")
 		return 0
 	}
@@ -460,7 +468,7 @@ func skillTo(args []string, out, errs io.Writer) int {
 			out.Write(b)
 		}
 		return 0
-	case "2d", "3d", "audio", "web":
+	case "2d", "3d", "audio", "video", "web":
 		name := args[0]
 		if name == "2d" {
 			name = "language"

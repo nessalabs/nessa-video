@@ -29,35 +29,32 @@ func (p *worldParts) motion(n *script.Node, scope map[string]*script.Node) partG
 	}
 	start := q.number("start", 0, 0, 1e5)
 	name := n.Args[0].Text
-	controls, ok := movement.Controls[name]
+	if name == "sequence" {
+		return p.sequence(q, scope, start)
+	}
+	params, ok := p.motionParams(q, name, false)
 	if !ok {
-		fail(n, "unknown motion profile "+name)
 		return partGeometry{}
 	}
-	params := movement.Defaults(name)
-	allowed := "at rotate start"
-	for _, c := range controls {
-		allowed += " " + c.Name
-		if c.Name == "cycles" || c.Name == "steps" {
-			params[c.Name] = float64((&building{worldProps: q}).count(c.Name, int(c.Default), int(c.Min), int(c.Max)))
-		} else {
-			fallback := c.Default
-			switch c.Name {
-			case "wind":
-				fallback = p.wind
-			case "gravity":
-				fallback = p.gravity
-			}
-			params[c.Name] = q.number(c.Name, fallback, c.Min, c.Max)
+	_, performance := humanDurations[name]
+	_, sized := q.Prop("stature")
+	_, styled := q.Prop("style")
+	if performance || sized || (name == "run" && styled) {
+		shape := p.children(n, scope, nil)
+		if !p.reserve(n, len(shape.objects), 1) {
+			return partGeometry{}
 		}
+		return p.humanMotion(q, []movement.Action{{Name: name, Params: params}}, shape, start, 0)
 	}
-	q.propertyKeys(allowed)
 	params["_start"] = start
 	tracks := movement.Compile(name, params)
 	frames := map[string]*scene3d.Placement{}
 	pivots := map[string]scene3d.Vec{}
 	frame := func(role string) *scene3d.Placement {
-		role = strings.ReplaceAll(strings.ReplaceAll(role, "-hand", "-arm"), "-foot", "-leg")
+		role = strings.ReplaceAll(role, "-hand", "-arm")
+		if tracks["left-shin"] == nil {
+			role = strings.ReplaceAll(role, "-foot", "-leg")
+		}
 		if tracks[role] == nil {
 			role = "body"
 		}
@@ -165,15 +162,30 @@ func (p *worldParts) motion(n *script.Node, scope map[string]*script.Node) partG
 			return partGeometry{}
 		}
 		if role == 0 {
-			for _, o := range shape.objects {
-				switch o.Inspect {
-				case "left-arm", "right-arm", "left-leg", "right-leg":
-					if tracks[o.Inspect] == nil {
-						continue
-					}
-					lo, hi, _ := scene3d.InitialBounds([]scene3d.Object{o})
-					pivots[o.Inspect] = av(0, hi.Y-.1*(hi.Y-lo.Y), (lo.Z+hi.Z)*.5)
+			if hasHumanoid(shape.objects) && (name == "walk" || name == "jog" || name == "run" || name == "jump") {
+				if len(rotors) > 0 || groups[1] != nil {
+					fail(n, "humanoid rigs use named bones instead of rotor or foot groups")
+					return partGeometry{}
 				}
+				return p.humanMotion(q, []movement.Action{{Name: name, Params: params}}, shape, start, 0)
+			}
+			pivots, err = motionPivots(shape.objects)
+			if err != nil {
+				fail(group, err.Error())
+				return partGeometry{}
+			}
+			if name == "run" || name == "jog" || name == "walk" {
+				if err := bindGait(name, params, shape.objects, pivots, tracks, groups[1] != nil); err != nil {
+					fail(group, err.Error())
+					return partGeometry{}
+				}
+			}
+		} else {
+			// An explicit foot group follows its leg when available.
+			leg := group.Args[0].Text + "-leg"
+			if _, ok := pivots[leg]; !ok {
+				lo, hi, _ := scene3d.InitialBounds(shape.objects)
+				pivots[leg] = av(0, hi.Y, (lo.Z+hi.Z)*.5)
 			}
 		}
 		var wheels map[int][]movement.Key
@@ -181,11 +193,9 @@ func (p *worldParts) motion(n *script.Node, scope map[string]*script.Node) partG
 			wheels = driveAxles(shape.objects, params["duration"], params["speed"])
 		}
 		for i, o := range shape.objects {
-			label := strings.TrimSpace(o.Inspect)
+			label := motionRole(o)
 			if role > 0 {
 				label = group.Args[0].Text + "-foot"
-				lo, hi, _ := scene3d.InitialBounds(shape.objects)
-				pivots[group.Args[0].Text+"-leg"] = av(0, hi.Y, (lo.Z+hi.Z)*.5)
 			}
 			pl := frame(label)
 			if pl == nil {
@@ -262,4 +272,68 @@ func driveAxles(objects []scene3d.Object, duration, speed float64) map[int][]mov
 		}
 	}
 	return result
+}
+
+func (p *worldParts) motionParams(q worldProps, name string, inSequence bool) (map[string]float64, bool) {
+	controls, ok := movement.Controls[name]
+	duration, performance := humanDurations[name]
+	if performance {
+		controls = []movement.Control{{Name: "duration", Default: duration, Min: .1, Max: 30}}
+		if name == "stairs-up" || name == "stairs-down" {
+			controls = append(controls,
+				movement.Control{Name: "steps", Default: 4, Min: 1, Max: 24},
+				movement.Control{Name: "rise", Default: .17, Min: .08, Max: .22},
+				movement.Control{Name: "tread", Default: .30, Min: .28, Max: .38})
+		}
+	}
+	humanoid := performance || name == "walk" || name == "jog" || name == "run" || name == "jump"
+	if inSequence && !humanoid {
+		q.r.diags.Errorf(q.Pos, "use a humanoid action", "invalid sequence action %s", name)
+		return nil, false
+	}
+	if !ok && !performance {
+		q.r.diags.Errorf(q.Pos, "use a supported motion", "unknown motion profile %s", name)
+		return nil, false
+	}
+	params := movement.Defaults(name)
+	allowed := ""
+	if !inSequence {
+		allowed = "at rotate start"
+	}
+	_, sized := q.Prop("stature")
+	style, styled := q.Prop("style")
+	if name == "run" && styled {
+		if style != "chase" {
+			q.bad("style", "use style=chase on a humanoid run")
+			return nil, false
+		}
+		allowed += " style glance"
+		params = movement.ChaseDefaults()
+		if _, ok := q.Prop("glance"); ok {
+			params["glance"] = q.number("glance", 0, 0, 1e5)
+		}
+	}
+	if !inSequence && sized && humanoid {
+		allowed += " stature"
+	}
+	for _, c := range controls {
+		allowed += " " + c.Name
+		if c.Name == "cycles" || c.Name == "steps" {
+			params[c.Name] = float64((&building{worldProps: q}).count(c.Name, int(c.Default), int(c.Min), int(c.Max)))
+		} else {
+			fallback := c.Default
+			if value, ok := params[c.Name]; ok {
+				fallback = value
+			}
+			switch c.Name {
+			case "wind":
+				fallback = p.wind
+			case "gravity":
+				fallback = p.gravity
+			}
+			params[c.Name] = q.number(c.Name, fallback, c.Min, c.Max)
+		}
+	}
+	q.propertyKeys(allowed)
+	return params, true
 }

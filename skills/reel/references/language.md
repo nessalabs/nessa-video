@@ -237,6 +237,12 @@ measured times depend on recorded speech, and estimated times can change
 after narration. Check again with cached audio. Freezing a 3D pose holds
 the model while the video clock and captions continue.
 
+### Local movie clips
+
+Use `movie #take file="clip.mjpeg" w=720 at=500ms loop=true` to play a
+[prepared clip](video.md) in an image layout. Omit `at` to start immediately
+or `loop` to hold the last frame. The scene owns the duration and audio.
+
 ## Selectors and style
 
 `kind`, `#id`, `.class`, `#id/part`, `a b` (inside), `a > b` (child),

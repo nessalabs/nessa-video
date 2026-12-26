@@ -12,10 +12,17 @@ class Reel < Formula
   version "${v#v}"
   license "GPL-2.0-or-later"
 
+  depends_on "ffmpeg"
+
   on_macos do
     on_arm do
       url "$url-darwin-arm64.tar.gz"
       sha256 "$(sum darwin-arm64 "$2")"
+
+      resource "gemini-api" do
+        url "https://github.com/google-gemini/gemini-api-cli/releases/download/v0.8.0/gemini-api_Darwin_arm64.tar.gz"
+        sha256 "6751d5caad233bd79c42eb850789e7a2bec022c3ad5012e9ed41160ee90dedfb"
+      end
 
       resource "elevenlabs" do
         url "https://github.com/elevenlabs/cli/releases/download/v1.21.0/elevenlabs-cli-aarch64-apple-darwin.tar.gz"
@@ -25,6 +32,11 @@ class Reel < Formula
     on_intel do
       url "$url-darwin-amd64.tar.gz"
       sha256 "$(sum darwin-amd64 "$2")"
+
+      resource "gemini-api" do
+        url "https://github.com/google-gemini/gemini-api-cli/releases/download/v0.8.0/gemini-api_Darwin_x86_64.tar.gz"
+        sha256 "159bb87bd224aae644dccac7d1ffe7deadb09ef83151d6c3a2a4bfed1ede2a7d"
+      end
 
       resource "elevenlabs" do
         url "https://github.com/elevenlabs/cli/releases/download/v1.21.0/elevenlabs-cli-x86_64-apple-darwin.tar.gz"
@@ -38,6 +50,11 @@ class Reel < Formula
       url "$url-linux-arm64.tar.gz"
       sha256 "$(sum linux-arm64 "$2")"
 
+      resource "gemini-api" do
+        url "https://github.com/google-gemini/gemini-api-cli/releases/download/v0.8.0/gemini-api_Linux_arm64.tar.gz"
+        sha256 "4c60ec4a0fdd3a424d83816b7516b5dd77c72c6e3374addaa7111058c41e37f3"
+      end
+
       resource "elevenlabs" do
         url "https://github.com/elevenlabs/cli/releases/download/v1.21.0/elevenlabs-cli-aarch64-unknown-linux-gnu.tar.gz"
         sha256 "41d2da2e5289a1e56dc11e502cae6e40cafbfcb94e80325842f5bc858588a4bd"
@@ -46,6 +63,11 @@ class Reel < Formula
     on_intel do
       url "$url-linux-amd64.tar.gz"
       sha256 "$(sum linux-amd64 "$2")"
+
+      resource "gemini-api" do
+        url "https://github.com/google-gemini/gemini-api-cli/releases/download/v0.8.0/gemini-api_Linux_x86_64.tar.gz"
+        sha256 "a16d6f0ce354afb81507a074a2f18434fab9680a348b9a067ae48b771048116e"
+      end
 
       resource "elevenlabs" do
         url "https://github.com/elevenlabs/cli/releases/download/v1.21.0/elevenlabs-cli-x86_64-unknown-linux-gnu.tar.gz"
@@ -56,6 +78,10 @@ class Reel < Formula
 
   def install
     bin.install "reel"
+    resource("gemini-api").stage do
+      libexec.install "gemini-api"
+      doc.install "LICENSE" => "LICENSE-gemini-api"
+    end
     resource("elevenlabs").stage do
       libexec.install "elevenlabs"
       doc.install "LICENSE" => "LICENSE-elevenlabs"
@@ -64,6 +90,8 @@ class Reel < Formula
   end
 
   test do
+    assert_match "ffmpeg version", shell_output("ffmpeg -version")
+    assert_match "gemini-api", shell_output("#{libexec}/gemini-api --version")
     assert_match "elevenlabs", shell_output("#{libexec}/elevenlabs --version")
     assert_match version.to_s, shell_output("#{bin}/reel version")
   end
