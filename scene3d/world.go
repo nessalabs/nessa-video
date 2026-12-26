@@ -138,6 +138,17 @@ func validFactor(x float64) bool     { return x == -1 || representable(x) && x >
 func validMultiplier(x float64) bool { return x >= .001 && x <= 1e6 }
 
 func (w *World) validate() error {
+	return w.validateFor("")
+}
+
+func (w *World) CheckLegacyMaterials(backend string) error {
+	if backend == "" {
+		return fmt.Errorf("missing legacy backend name")
+	}
+	return w.validateFor(backend)
+}
+
+func (w *World) validateFor(legacyBackend string) error {
 	if w == nil {
 		return fmt.Errorf("missing 3D world")
 	}
@@ -199,6 +210,14 @@ func (w *World) validate() error {
 			return fmt.Errorf("object %d has invalid material parameters", i)
 		}
 		if m := o.Material; m != nil {
+			if m.OpenPBR {
+				if m.Metallic < 0 || m.Roughness < 0 || m.Emission != 0 {
+					return fmt.Errorf("object %d requires resolved OpenPBR metalness, roughness and zero emission", i)
+				}
+				if legacyBackend != "" {
+					return fmt.Errorf("%s does not support OpenPBR on object %d; use Metal with static clay geometry or remove the explicit profile", legacyBackend, i)
+				}
+			}
 			if !representable(m.NormalScale) || !(m.OcclusionStrength >= 0 && m.OcclusionStrength <= 1) {
 				return fmt.Errorf("object %d has invalid material map parameters", i)
 			}
@@ -240,6 +259,7 @@ const (
 
 // Material overrides the surface defaults. Use -1 for inherited metallic or roughness.
 type Material struct {
+	OpenPBR bool
 	// glTF data maps use linear samples and share the mesh UV coordinates.
 	MetallicRoughnessMap, NormalMap, OcclusionMap MaterialMap
 	NormalScale, OcclusionStrength                float64

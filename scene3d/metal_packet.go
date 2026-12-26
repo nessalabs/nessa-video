@@ -170,7 +170,11 @@ func (p *MetalPacket) buildWorld(w *World) error {
 			p.appendRows(b.x.mul(s.X), b.y.mul(s.Y), b.z.mul(s.Z), at)
 			// Rotation and reflection are orthogonal, so only the scales invert.
 			p.appendRows(b.x.mul(1/s.X), b.y.mul(1/s.Y), b.z.mul(1/s.Z), Vec{})
-			p.Instances = append(p.Instances, float32(c.R)/255, float32(c.G)/255, float32(c.B)/255, float32(o.Surface))
+			surface := float32(o.Surface)
+			if o.Material != nil && o.Material.OpenPBR {
+				surface = -1 - surface
+			}
+			p.Instances = append(p.Instances, float32(c.R)/255, float32(c.G)/255, float32(c.B)/255, surface)
 			texture := -1
 			switch {
 			case o.BaseColorTexture != nil:

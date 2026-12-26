@@ -190,3 +190,46 @@ func TestMetalMaterialMaps(t *testing.T) {
 	}
 
 }
+
+func TestMetalOpenPBRSwatches(t *testing.T) {
+	r, err := NewMetalRenderer()
+	if err != nil {
+		if strings.Contains(err.Error(), "No Metal device") {
+			t.Skip(err)
+		}
+		t.Fatal(err)
+	}
+	defer r.Close()
+	mesh := Primitive("box")
+	swatch := func(open bool, metal float64, texture bool) color.RGBA {
+		w := NewWorld()
+		w.Camera.Eye = Vec{Z: 4}
+		w.Style = Clay
+		w.Lighting = DefaultLighting()
+		w.Lighting.SunPower = 0
+		o := NewObject(mesh)
+		o.Material = DefaultMaterial()
+		o.Material.OpenPBR = open
+		o.Material.Metallic, o.Material.Roughness = metal, .3
+		o.Color = color.RGBA{140, 140, 140, 255}
+		if texture {
+			img := image.NewNRGBA(image.Rect(0, 0, 1, 1))
+			img.SetNRGBA(0, 0, color.NRGBA{140, 140, 140, 255})
+			o.Color = color.RGBA{255, 255, 255, 255}
+			o.BaseColorTexture = img
+		}
+		w.Objects = []Object{o}
+		img := image.NewRGBA(image.Rect(0, 0, 128, 128))
+		if err := r.Draw(img, w, 0); err != nil {
+			t.Fatal(err)
+		}
+		return img.RGBAAt(64, 64)
+	}
+	matte := swatch(true, 0, false)
+	metal := swatch(true, 1, false)
+	legacy := swatch(false, 1, false)
+	mapped := swatch(true, 0, true)
+	if math.Abs(float64(matte.R)-73) > 1 || metal == matte || metal.R >= legacy.R || mapped != matte {
+		t.Fatalf("ambient swatches matte=%v metal=%v legacy metal=%v mapped matte=%v", matte, metal, legacy, mapped)
+	}
+}

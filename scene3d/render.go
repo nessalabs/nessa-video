@@ -96,7 +96,7 @@ func (w *World) view(width, height int, t float64) view {
 // Draw fills dst with the world sampled at scene-local seconds, including its
 // background unless TransparentBackground is enabled.
 func (r *Renderer) Draw(dst *image.RGBA, w *World, seconds float64) error {
-	if err := w.validate(); err != nil {
+	if err := w.CheckLegacyMaterials("CPU renderer"); err != nil {
 		return err
 	}
 	if dst == nil || !representable(seconds) || seconds < 0 {
