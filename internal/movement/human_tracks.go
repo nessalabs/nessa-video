@@ -152,6 +152,8 @@ func sampleAction(name string, p map[string]float64, rest map[string][3]float64,
 		var pose map[string]Key
 		var feet [2]Key
 		switch {
+		case name == "shoot" || name == "archery":
+			pose, feet[0] = rangedPose(name, u), rangedStep(name, u)
 		case name == "vault" || name == "precision-jump":
 			pose, feet = parkourPose(name, u)
 		case name == "salsa" || name == "salsa-follow":

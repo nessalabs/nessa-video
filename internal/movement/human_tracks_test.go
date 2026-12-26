@@ -49,6 +49,12 @@ func TestHumanContactChain(t *testing.T) {
 						if int(plant)%2 == j && math.Abs(step-plant) <= .25 && (math.Abs(foot.Z-plant*p["stride"]) > 1e-8 || math.Abs(foot.Y) > 1e-8) {
 							t.Fatalf("slide %v", foot)
 						}
+					} else if j == 0 && (name == "shoot" || name == "archery") {
+						want := rangedStep(name, float64(i)/float64(len(tr["hips"])-1))
+						want.Time = foot.Time
+						if foot != want {
+							t.Fatal("step drift")
+						}
 					} else if name != "jump" && (foot.X != 0 || foot.Y != 0 || foot.Z != 0) {
 						t.Fatal("unplanted stance")
 					}

@@ -71,11 +71,11 @@ var emotionPerformances = map[string]emotionPerformance{
 		// Compress before the lift, then let the laugh travel back through the ribs.
 		tracks: map[string][]performanceCue{
 			"hips":          emotionTrack(emotionHips, hips(.16, -.011, -.042, .008, 2, -2, 1), hips(.36, .015, -.007, .023, -3, 3, -2), hips(.55, .013, -.025, .035, 1, 1, -2), hips(.65, .008, -.012, .027, -2, 2, -1), hips(.80, .003, -.023, .009, 1, 1, 0)),
-			"spine":         emotionTrack(Key{}, turn(.17, 5, 0, 2), turn(.38, -5, 2, -2), turn(.55, 3, 1, -2), turn(.67, -3, 2, -1)),
-			"chest":         emotionTrack(Key{}, turn(.20, 3, -3, 1), turn(.41, -8, 4, -2), turn(.56, 1, 2, -1), turn(.68, -5, 2, -1)),
-			"upperChest":    emotionTrack(Key{}, turn(.24, 2, -2, 0), turn(.42, -5, 2, -2), turn(.56, 4, 1, 0), turn(.68, -4, 2, 0)),
-			"neck":          emotionTrack(Key{}, turn(.13, -3, -3, -3), turn(.41, -6, -4, 4), turn(.56, 4, -2, 4), turn(.69, -3, -3, 2)),
-			"head":          emotionTrack(Key{}, turn(.18, -4, -3, -2), turn(.42, -8, -6, 4), turn(.56, 6, -2, 2), turn(.68, -4, -3, 4)),
+			"spine":         emotionTrack(Key{}, turn(.17, 2.35, 0.0, 1.2), turn(.38, -2.35, 1.4, -1.2), turn(.55, 1.41, 0.7, -1.2), turn(.67, -1.41, 1.4, -0.6)),
+			"chest":         emotionTrack(Key{}, turn(.20, 1.41, -2.1, 0.6), turn(.41, -3.76, 2.8, -1.2), turn(.56, 0.47, 1.4, -0.6), turn(.68, -2.35, 1.4, -0.6)),
+			"upperChest":    emotionTrack(Key{}, turn(.24, 0.94, -1.4, 0.0), turn(.42, -2.35, 1.4, -1.2), turn(.56, 1.88, 0.7, 0.0), turn(.68, -1.88, 1.4, 0.0)),
+			"neck":          emotionTrack(Key{}, turn(.13, -1.41, -2.1, -1.8), turn(.41, -2.82, -2.8, 2.4), turn(.56, 1.88, -1.4, 2.4), turn(.69, -1.41, -2.1, 1.2)),
+			"head":          emotionTrack(Key{}, turn(.18, -1.88, -2.1, -1.2), turn(.42, -3.76, -4.2, 2.4), turn(.56, 2.82, -1.4, 1.2), turn(.68, -1.88, -2.1, 2.4)),
 			"jaw":           emotionTrack(Key{}, turn(.20, 2, 0, 0), turn(.40, 14, 0, 0), turn(.54, 5, 0, 0), turn(.65, 11, 0, 0), turn(.80, 3, 0, 0)),
 			"leftShoulder":  emotionTrack(Key{}, turn(.23, 1, 4, -2), turn(.38, -3, 8, 8), turn(.63, 0, 4, 5)),
 			"rightShoulder": emotionTrack(Key{}, turn(.24, 1, -2, 2), turn(.43, -2, -6, -7), turn(.64, 0, -4, -4)),

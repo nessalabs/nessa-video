@@ -85,6 +85,10 @@ func samplePerformance(track []performanceCue, u float64) Key {
 	if i == len(track) {
 		return track[i-1].key
 	}
+	// Preserve exact authored values at joins, including the return to rest.
+	if track[i].at == u {
+		return track[i].key
+	}
 	a, b := track[i-1], track[i]
 	d := b.at - a.at
 	p := (u - a.at) / d

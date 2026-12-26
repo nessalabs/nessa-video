@@ -96,3 +96,15 @@ func TestSpeechRestOverridesLaugh(t *testing.T) {
 		t.Fatal("speech should pause with a closed jaw and an active smile")
 	}
 }
+
+func TestSpeechInertia(t *testing.T) {
+	shapes := make([]MouthShape, 9)
+	shapes[4].Open = 1
+	if jawEnvelope(shapes, 4) >= .3 || jawEnvelope(shapes, 3) <= 0 || jawEnvelope(shapes, 3) != jawEnvelope(shapes, 5) {
+		t.Fatal("a single sample should spread evenly around the vowel")
+	}
+	nods := phraseNods([]SpeechWord{{"I", .2, .27}, {"am", .27, .38}}, []float64{.06, .26, .28, .39, .54})
+	if nods[0] > .001 || nods[1] < .99 || nods[2] < .99 || nods[3] <= 0 || nods[4] != 0 {
+		t.Fatalf("short words interrupted a phrase nod: %v", nods)
+	}
+}

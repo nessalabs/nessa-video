@@ -12,7 +12,7 @@ Use `motion human.walk` to require a full humanoid, or `motion human.sequence` t
 | `vault` | 1.6 | Travel 2 m over a .64 m high obstacle between .84 and 1.08 m. The right hand plants on top. |
 | `backflip` | 1.65 | Take off and land on the same mark. Frame above the actor for the tuck. |
 | `karate`, `taekwondo` | 2.4 | Show the block and punches from three quarters and the high kick in profile. |
-| `shoot`, `archery` | 2, 3 | Attach a stage prop to the right or left hand respectively. The action poses the actor. The script supplies props and any projectile effects. |
+| `shoot`, `archery` | 2, 3 | Attach a stage prop to the right or left hand respectively. Leave space for the left foot to step forward and out. Both hands meet for the shooting pose. The drawing hand rises to the cheek for archery. The script supplies props and any projectile effects. |
 | `salsa`, `salsa-follow` | 6.4 | Two eight-count patterns at 150 bpm. Use opposite headings 1 m apart. |
 | `embrace`, `slow-dance` | 3.6, 4.8 | Give both partners the same action and start time. Place them facing each other .47 m apart at native scale. |
 | `joy`, `sadness`, `anger`, `fear`, `surprise`, `affection` | 2.5 | Full-body reactions with [optional face controls](face.md). |

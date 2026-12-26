@@ -70,3 +70,32 @@ func TestStageBowPresentationAndRelease(t *testing.T) {
 		t.Fatal("the free hand should open on the release")
 	}
 }
+
+func TestRangedStance(t *testing.T) {
+	for _, action := range []string{"shoot", "archery"} {
+		plant := rangedStep(action, .4)
+		if plant.X < .09 || plant.Z < .09 || plant.Y != 0 || rangedStep(action, .13).Y < .04 || rangedStep(action, .87).Y < .04 ||
+			rangedStep(action, 0) != (Key{}) || rangedStep(action, 1) != (Key{}) {
+			t.Fatalf("%s must step out and recover", action)
+		}
+		for i := 45; i <= 72; i++ {
+			u := float64(i) / 100
+			if rangedStep(action, u) != plant {
+				t.Fatalf("%s front foot slid at %g", action, u)
+			}
+			pose := rangedPose(action, u)
+			right := gestureWorldPoint(pose, "rightHand", [3]float64{})
+			if action == "shoot" {
+				left := gestureWorldPoint(pose, "leftHand", [3]float64{})
+				if math.Hypot(left[0]-right[0], math.Hypot(left[1]-right[1], left[2]-right[2])) > .08 {
+					t.Fatalf("hands separated through recoil at %g", u)
+				}
+			} else if i >= 50 && i <= 65 {
+				head := gestureWorldPoint(pose, "head", [3]float64{})
+				if math.Abs(head[1]-right[1]) > .07 || math.Hypot(head[0]-right[0], head[2]-right[2]) > .21 {
+					t.Fatalf("drawing hand %v lost contact with cheek area %v at %g", right, head, u)
+				}
+			}
+		}
+	}
+}

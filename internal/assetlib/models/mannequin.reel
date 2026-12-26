@@ -188,11 +188,19 @@ part performer-skull skin:color=#CB8967 hair:color=#342328
   sphere at=.054,.198,.037 scale=.082,.064,.092 color={hair} rotate=0,0,-31
   sphere at=-.016,.217,.049 scale=.146,.059,.107 color={hair} rotate=-8,-8,16
   sphere at=-.005,.23,.036 scale=.138,.056,.105 color={hair} rotate=-8,-8,10
-  sphere at=0,.052,.084 scale=.04,.021,.016 color=#521E25
-  sphere at=0,.057,.09 scale=.034,.006,.006 color=#FFF1DF
+  sphere at=0,.054,.084 scale=.04,.018,.016 color=#521E25
+  sphere at=0,.057,.089 scale=.028,.005,.005 color=#FFF1DF
 
 part performer-mandible skin:color=#CB8967
-  sphere at=0,-.021,.024 scale=.132,.077,.143 color={skin}
+  loft sides=40 at=0,0,.009 rotate=-90,0,0 color={skin}
+    section -.059 .018 .039
+    section -.055 .035 .056
+    section -.047 .049 .067
+    section -.036 .059 .074
+    section -.024 .066 .077
+    section -.012 .07 .078
+    section .001 .071 .077
+    section .009 .068 .071
 
 part performer-eye iris:color=#29747A
   sphere at=0,0,-.001 scale=.036,.026,.025 color=#FFF5E9
@@ -228,15 +236,15 @@ part performer-upper-lip skin:color=#CB8967
   sphere at=.004,0,-.003 scale=.016,.006,.009 color=#A04B46 rotate=0,0,-8
 
 part performer-lower-lip skin:color=#CB8967
-  sphere at=0,-.01,-.035 scale=.094,.035,.063 color={skin}
-  sphere at=0,0,-.004 scale=.029,.008,.012 color=#C56859
+  sphere at=0,-.01,-.035 scale=.078,.03,.064 color={skin}
+  sphere at=0,0,-.004 scale=.029,.008,.012 color=#AF5750
 
 part performer-lip-side shade:color=#A04B46
   sphere at=0,0,-.004 scale=.028,.005,.009 color={shade}
 
 part performer-lip-lower-side skin:color=#CB8967
   sphere at=0,-.006,-.025 scale=.037,.013,.032 color={skin}
-  sphere at=0,0,-.004 scale=.03,.005,.009 color=#C56859
+  sphere at=0,0,-.004 scale=.03,.005,.009 color=#AF5750
 
 part performer-corner
   sphere at=0,0,-.003 scale=.009,.006,.007 color=#8B433C

@@ -19,6 +19,8 @@ scene welcome
   say "Maya, I'm back."
 ```
 
+The jaw eases into vowels over a short window centered on each sample. Lip contacts still close on cue. Head nods follow phrase openings and can carry across short words.
+
 The speaker follows all spoken lines in a scene, including `speak=` overrides. Use one speaker per scene up to 120 seconds. Start a new scene for a new speaker or emotion. The actor keeps a breathing pose. The planner binds jaw, gaze and expression after the voice timing is available. The standalone talk action uses the narration timeline and cannot be a child of a timed sequence. Neutral is the default expression. Without the optional face, a rig with a jaw can still open its mouth.
 
 Provider word boundaries take precedence. When the voice returns audio alone, Reel estimates word timing using pauses and text length. Silent previews without cached narration estimate timing from text. The [speech sampler](../internal/movement/speech.go) maps English letters and common exceptions to mouth shapes. Write numbers as words. Pronunciation, accents, and sounds within a word remain approximate. The system cannot recover a performance from an arbitrary recording.
