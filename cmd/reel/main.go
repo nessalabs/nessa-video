@@ -11,9 +11,11 @@ import (
 	"io"
 	"io/fs"
 	"os"
+	"os/signal"
 	"path/filepath"
 	"strings"
 	"sync"
+	"syscall"
 
 	"github.com/nessalabs/nessa-video/internal/app"
 	c "github.com/nessalabs/nessa-video/internal/composition"
@@ -65,7 +67,7 @@ Commands:
                 Render how each scene looks once its steps have run, as PNG.
   render [--backend cpu|metal|metal-video] [-o OUT.mp4] [--draft] [--scale FACTOR] [--crf N] [--preset NAME] [--mute] FILE|-
                 Render the whole video. --draft previews fast (scale=0.5,
-                preset=ultrafast, crf=28). --mute skips narration.
+                preset=ultrafast, crf=28). --mute skips narration and local sounds.
   worker        Render silent Metal movies from JSON lines on stdin (reel ref worker).
   float [--timeout 12s] [--mute] FILE
                 Play a narrated 3D model over the macOS desktop. Esc dismisses it.
@@ -624,7 +626,7 @@ func parseRenderFlags(args []string, errs io.Writer) (renderFlags, int) {
 	out := fs.String("o", "", "output file (default: the script name with .mp4, or out.mp4 for stdin)")
 	crf := fs.Float64("crf", 18, "quality: lower is better and larger, 14 to 28 is useful")
 	preset := fs.String("preset", "veryfast", "x264 speed preset: ultrafast to slow")
-	mute := fs.Bool("mute", false, "skip narration even if the script names a voice")
+	mute := fs.Bool("mute", false, "skip narration and local sounds")
 	draft := fs.Bool("draft", false, "fast preview render (defaults to scale=0.5, preset=ultrafast, crf=28)")
 	if err := fs.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
@@ -713,12 +715,15 @@ func renderCmd(args []string) int {
 		return 1
 	}
 	defer cv.Close()
-	tmp := opts.out + ".partial"
-	f, err := os.Create(tmp)
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	f, err := os.CreateTemp(filepath.Dir(opts.out), "."+filepath.Base(opts.out)+"-*.partial")
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "reel:", err)
 		return 1
 	}
+	tmp := f.Name()
+	defer os.Remove(tmp)
 	scale := opts.scale
 	vs := app.Videos{
 		Scale:  &scale,
@@ -730,7 +735,7 @@ func renderCmd(args []string) int {
 		NewVoice:    narrationVoice,
 	}
 	last := -1
-	stats, rep, err := vs.Render(string(src), f, func(done, total int) {
+	stats, rep, err := vs.RenderContext(ctx, string(src), f, func(done, total int) {
 		if pct := done * 100 / total; pct/10 != last/10 && isTerminal() {
 			last = pct
 			fmt.Fprintf(os.Stderr, "\rrendering %3d%%", pct)
@@ -739,9 +744,13 @@ func renderCmd(args []string) int {
 	if isTerminal() {
 		fmt.Fprint(os.Stderr, "\r")
 	}
-	f.Close()
+	if closeErr := f.Close(); err == nil {
+		err = closeErr
+	}
+	if err == nil {
+		err = ctx.Err()
+	}
 	if err != nil {
-		os.Remove(tmp)
 		if !rep.OK {
 			fmt.Fprint(os.Stderr, rep.FormatText(label))
 		}

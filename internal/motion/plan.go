@@ -181,8 +181,11 @@ func live(e *c.Element) bool {
 	return p != nil && prop(p, "flow", "") == "live"
 }
 
+type Sound c.Sound
+
 // ScenePlan is the timeline of one scene.
 type ScenePlan struct {
+	Sounds     []Sound
 	Moments    []NamedMoment
 	Scene      *c.Scene
 	Start, Dur float64 // Start is in video seconds
@@ -505,7 +508,7 @@ func planScene(sc *c.Scene, prev *ScenePlan, tm Timings, ds *diag.List) *ScenePl
 	// the scene's opening line may start as the scene draws in when only
 	// instant steps (clear, or with-less state set-up) come before it
 	firstStep := 0
-	for firstStep < len(sc.Steps) && sc.Steps[firstStep].Verb == "clear" {
+	for firstStep < len(sc.Steps) && (sc.Steps[firstStep].Verb == "clear" || sc.Steps[firstStep].Sound != nil) {
 		firstStep++
 	}
 	for si, st := range sc.Steps {
@@ -543,6 +546,16 @@ func planScene(sc *c.Scene, prev *ScenePlan, tm Timings, ds *diag.List) *ScenePl
 					start = d
 				}
 			}
+		}
+		if st.Sound != nil {
+			cue := Sound(*st.Sound)
+			if _, timed := st.Lookup("at"); !timed && !st.With && !onWord && st.Hook == "" {
+				start = 0
+			}
+			cue.Start = start
+			sp.Sounds = append(sp.Sounds, cue)
+			sp.timeline = append(sp.timeline, StepTime{Verb: st.Verb, Line: st.Pos.Line, Start: start, Dur: cue.Duration, Text: cue.Path})
+			continue
 		}
 		var durationPrecision precision
 		stepEase, _ := st.Lookup("ease")

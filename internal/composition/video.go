@@ -42,9 +42,18 @@ type Scene struct {
 	Pos      diag.Pos
 }
 
+type Sound struct {
+	Path                  string
+	Start, Gain, Duration float64
+	FadeIn, FadeOut       float64
+	Loop, Across          bool
+	Pos                   diag.Pos
+}
+
 // Step is one thing that happens during a scene: a state change, an exit,
 // a camera move, a caption. The motion context gives steps their timing.
 type Step struct {
+	Sound  *Sound
 	Verb   string
 	Target *selector.Selector // nil for steps without a target, like wait or say
 	Args   []string

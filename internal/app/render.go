@@ -54,6 +54,13 @@ type RenderStats struct {
 // Render checks src and writes the encoded video to out. progress, if set,
 // is called after each frame is encoded.
 func (vs Videos) Render(src string, out io.Writer, progress func(done, total int)) (RenderStats, CheckReport, error) {
+	return vs.RenderContext(context.Background(), src, out, progress)
+}
+
+func (vs Videos) RenderContext(ctx context.Context, src string, out io.Writer, progress func(done, total int)) (RenderStats, CheckReport, error) {
+	if err := ctx.Err(); err != nil {
+		return RenderStats{}, CheckReport{}, err
+	}
 	start := time.Now()
 	rep := CheckIn(src, vs.Dir)
 	if !rep.OK {
@@ -65,16 +72,38 @@ func (vs Videos) Render(src string, out io.Writer, progress func(done, total int
 	v := rep.video
 	st := &stage.Stage{Tokens: v.Tokens, Measure: vs.Measure, W: v.Width, H: v.Height}
 
-	if v.Voice != nil && !vs.Mute && vs.EncodeAudio == nil {
+	var clips soundtrack
+	if !vs.Mute {
+		var err error
+		clips, err = loadSounds(ctx, vs.Dir, rep.plan)
+		if err != nil {
+			return RenderStats{}, rep, err
+		}
+	}
+	if (v.Voice != nil || len(clips) > 0) && !vs.Mute && vs.EncodeAudio == nil {
 		return RenderStats{}, rep, errors.New("this build cannot narrate; render with --mute")
 	}
-	plan, speech, err := rep.narratedPlan(context.Background(), vs.Mute, vs.NewVoice, vs.Log)
+	plan, speech, err := rep.narratedPlan(ctx, vs.Mute, vs.NewVoice, vs.Log)
 	if err != nil {
 		return RenderStats{}, rep, err
 	}
 	if plan != rep.plan {
 		rep.setPlan(plan)
 		rep.Spoken = len(speech)
+	}
+	var audio *encode.Audio
+	if len(speech) > 0 || len(clips) > 0 {
+		pcm, err := clips.mix(ctx, plan, speech)
+		if err != nil {
+			return RenderStats{}, rep, err
+		}
+		audio, err = vs.EncodeAudio(pcm, voice.Rate)
+		if err != nil {
+			return RenderStats{}, rep, err
+		}
+	}
+	if err := ctx.Err(); err != nil {
+		return RenderStats{}, rep, err
 	}
 	lays := st.Layouts(plan)
 
@@ -84,6 +113,14 @@ func (vs Videos) Render(src string, out io.Writer, progress func(done, total int
 		return RenderStats{}, rep, err
 	}
 
+	if audio != nil {
+		sink, ok := enc.(encode.AudioSink)
+		if !ok {
+			enc.Close()
+			return RenderStats{}, rep, errors.New("encoder cannot write audio")
+		}
+		sink.SetAudio(audio)
+	}
 	workers := vs.Workers
 	if workers <= 0 {
 		workers = runtime.NumCPU()
@@ -118,6 +155,9 @@ func (vs Videos) Render(src string, out io.Writer, progress func(done, total int
 	}
 	go func() {
 		for i := 0; i < n; i++ {
+			if ctx.Err() != nil {
+				break
+			}
 			slots <- struct{}{}
 			jobs <- i
 		}
@@ -137,7 +177,9 @@ func (vs Videos) Render(src string, out io.Writer, progress func(done, total int
 		for f, ok := pending[next]; ok; f, ok = pending[next] {
 			delete(pending, next)
 			if firstErr == nil {
-				if err := enc.Write(f); err != nil {
+				if err := ctx.Err(); err != nil {
+					firstErr = err
+				} else if err := enc.Write(f); err != nil {
 					firstErr = err
 				}
 			}
@@ -149,15 +191,8 @@ func (vs Videos) Render(src string, out io.Writer, progress func(done, total int
 			}
 		}
 	}
-	if len(speech) > 0 && firstErr == nil {
-		if sink, ok := enc.(encode.AudioSink); ok {
-			a, err := vs.EncodeAudio(mixNarration(plan, speech), voice.Rate)
-			if err != nil {
-				firstErr = err
-			} else {
-				sink.SetAudio(a)
-			}
-		}
+	if firstErr == nil {
+		firstErr = ctx.Err()
 	}
 	if err := enc.Close(); err != nil && firstErr == nil {
 		firstErr = err
@@ -248,6 +283,10 @@ func speakAll(ctx context.Context, v *c.Video, vo voice.Voice, log func(string))
 
 // mixNarration places each spoken line at its cue on one track.
 func mixNarration(p *motion.Plan, speech map[[2]int]voice.Spoken) []int16 {
+	return quantize(narrationTrack(p, speech))
+}
+
+func narrationTrack(p *motion.Plan, speech map[[2]int]voice.Spoken) []int32 {
 	n := int(math.Ceil(p.Total * voice.Rate))
 	mix := make([]int32, n)
 	for _, cue := range p.Narration() {
@@ -260,7 +299,10 @@ func mixNarration(p *motion.Plan, speech map[[2]int]voice.Spoken) []int16 {
 			mix[at+i] += int32(v)
 		}
 	}
-	out := make([]int16, n)
+	return mix
+}
+func quantize(mix []int32) []int16 {
+	out := make([]int16, len(mix))
 	for i, v := range mix {
 		out[i] = int16(max(-32768, min(32767, v)))
 	}
