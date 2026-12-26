@@ -88,3 +88,19 @@ func TestEmotionSilhouettes(t *testing.T) {
 		t.Fatalf("affection should tilt the head and bring one hand over the chest; hands %v %v", affectionLeft, affectionRight)
 	}
 }
+
+func TestSurpriseKeepsBalance(t *testing.T) {
+	rest := gestureWorldPoint(emotionPose("surprise", 0), "head", [3]float64{})
+	var retreat, tilt float64
+	for i := 0; i <= 150; i++ {
+		p := emotionPose("surprise", float64(i)/150)
+		head := gestureWorldPoint(p, "head", [3]float64{})
+		forward := gestureWorldPoint(p, "head", [3]float64{0, 0, 1})
+		retreat = max(retreat, rest[2]-head[2])
+		tilt = max(tilt, math.Asin(forward[1]-head[1])*180/math.Pi)
+	}
+	t.Logf("peak head retreat %.1f cm, upward tilt %.1f degrees", 100*retreat, tilt)
+	if retreat > .075 || tilt > 12 {
+		t.Fatal("surprise tips the actor backwards")
+	}
+}
