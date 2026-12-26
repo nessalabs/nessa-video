@@ -13,7 +13,7 @@ import (
 // ExportGLB bakes a solid-colour pose into one vertex-coloured mesh per
 // assembly. Keep pivots near each assembly for editing in a DCC.
 func (w *World) ExportGLB(dst io.Writer, seconds float64) error {
-	if err := w.validate(); err != nil {
+	if err := w.CheckLegacyMaterials("GLB export"); err != nil {
 		return err
 	}
 	if seconds < 0 || !representable(seconds) {

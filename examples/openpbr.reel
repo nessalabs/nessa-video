@@ -1,0 +1,9 @@
+video "Matte and metal"
+  size 960x540 fps 24
+
+scene finishes 2s
+  world style=clay shadows=8
+    camera eye=0,1.8,6 target=0,0.8,0 fov=32
+    sphere at=-1.05,0.8,0 scale=1.6 profile=openpbr base-color=0.72,0.32,0.12 specular-roughness=0.85
+    sphere at=1.05,0.8,0 scale=1.6 profile=openpbr base-color=0.72,0.32,0.12 base-metalness=1 specular-roughness=0.22
+    box at=0,-0.1,0 scale=10,0.2,8 color=#98918A

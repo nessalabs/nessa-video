@@ -8,7 +8,7 @@ import (
 
 // ExportInstances writes one static, opaque vertex-normal snapshot with RGB tints.
 func (w *World) ExportInstances(dst io.Writer, seconds float64) error {
-	if err := w.validate(); err != nil {
+	if err := w.CheckLegacyMaterials("instance export"); err != nil {
 		return err
 	}
 	if seconds < 0 || !representable(seconds) {

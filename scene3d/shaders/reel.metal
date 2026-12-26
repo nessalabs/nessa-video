@@ -92,6 +92,14 @@ float sunlight(depth2d<float> map, constant Uniforms &u, float3 p, float3 n, flo
     return mix(1.f, light / 144, smoothstep(0.f, .045f, edge));
 }
 
+float3 decodeSRGB(float3 c) {
+    return select(pow((c + .055f) / 1.055f, float3(2.4f)), c / 12.92f, c <= .04045f);
+}
+
+float3 encodeSRGB(float3 c) {
+    return select(1.055f * pow(c, float3(1.f / 2.4f)) - .055f, 12.92f * c, c <= .0031308f);
+}
+
 // Planar projection in metres. Fade each frequency before it becomes subpixel.
 float3 finishColor(float3 color, float3 p, float3 n, int material, float footprint) {
     if (material == 0) return color;
@@ -155,7 +163,8 @@ fragment float4 rm_fragment(Surface in [[stage_in]], constant Uniforms &u [[buff
     float3 l = u.sun.xyz;
     float3 n = normalize(dot(in.normal, in.normal) > 1e-8f ? in.normal : cross(dx, dy));
     if (dot(n, v) < 0) n = -n;
-    int material = int(in.material);
+    bool openPBR = in.material < 0;
+    int material = int(openPBR ? -1.f - in.material : in.material);
     float3 base = finishColor(in.color, p, n, material, footprint);
     int layer = int(in.finish.w);
     if (layer >= 0) {
@@ -165,7 +174,7 @@ fragment float4 rm_fragment(Surface in [[stage_in]], constant Uniforms &u [[buff
         float2 mapped(wrapUV(uv.x,in.wrap.x),wrapUV(uv.y,in.wrap.y));
         float3 texel = all(in.wrap==0) ? images.sample(tiled,uv,uint(layer)).rgb :
             images.sample(clamped,mapped,uint(layer),gradient2d(dfdx(uv),dfdy(uv))).rgb;
-        base *= pow(texel,float3(2.2));
+        base *= openPBR ? decodeSRGB(texel) : pow(texel,float3(2.2));
     } else if (layer <= -2) {
         float2 cell = in.uv * float2(8,6);
         float index = floor(cell.y) + (layer == -2 ? floor(cell.x) : 0);
@@ -214,8 +223,8 @@ fragment float4 rm_fragment(Surface in [[stage_in]], constant Uniforms &u [[buff
     float alpha = roughness * roughness;
     float a2 = alpha * alpha;
     float nv = max(.001f, dot(n, v));
-    float3 f0 = mix(float3(.032),base,metal);
-    float3 diffuse = base * (1 - .68f*metal);
+    float3 f0 = mix(float3(openPBR ? .04f : .032f),base,metal);
+    float3 diffuse = base * (openPBR ? .96f * (1 - metal) : 1 - .68f*metal);
     float3 rgb = diffuse * (sky + direct);
     // Reflected sky still needs Fresnel in shadow. Dielectrics can skip it.
     if (sun * nl > 0 || metal > 0) {
@@ -256,7 +265,7 @@ fragment float4 rm_fragment(Surface in [[stage_in]], constant Uniforms &u [[buff
     // Compress highlights by peak channel to preserve hue.
     float peak = max(rgb.r, max(rgb.g, rgb.b));
     if (peak > .68f) rgb *= (1 - .32f / (1 + (peak - .68f) / .32f)) / peak;
-    float3 encoded = pow(saturate(rgb), float3(1.f / 2.2f));
+    float3 encoded = openPBR ? encodeSRGB(saturate(rgb)) : pow(saturate(rgb), float3(1.f / 2.2f));
     float distanceM = 1.f / invDistance;
     float haze = 1 - exp(-.0027f * max(0.f, distanceM - 7));
     float3 air = mix(u.background.rgb, float3(.94, .85, .78), .55f);
@@ -311,7 +320,7 @@ vertex Surface rm_instance_vertex(uint id [[vertex_id]], uint i [[instance_id]],
     float3 n = mesh[id].normal;
     n = float3(dot(obj.nx.xyz,n),dot(obj.ny.xyz,n),dot(obj.nz.xyz,n));
     n *= rsqrt(max(1.e-30f,dot(n,n)));
-    float3 color = pow(saturate(obj.paint.rgb), float3(2.2));
+    float3 color = obj.paint.a < 0 ? decodeSRGB(saturate(obj.paint.rgb)) : pow(saturate(obj.paint.rgb), float3(2.2));
     return {u.viewProjection * float4(p,1), p, n, color, obj.paint.a, mesh[id].uv * obj.mapping.xy, obj.finish, obj.mapping.zw, obj.maps, obj.sampling};
 }
 

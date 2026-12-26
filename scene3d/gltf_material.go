@@ -46,7 +46,7 @@ func (l *gltfLoader) material(index *int) (ModelPart, gltfUV, error) {
 	mat := DefaultMaterial()
 	p.Material = mat
 	mat.Metallic, mat.Roughness = pbr.MetallicFactorOrDefault(), pbr.RoughnessFactorOrDefault()
-	if mat.Metallic < 0 || mat.Metallic > 1 || mat.Roughness < 0 || mat.Roughness > 1 {
+	if !(mat.Metallic >= 0 && mat.Metallic <= 1 && mat.Roughness >= 0 && mat.Roughness <= 1) {
 		return p, uv, fmt.Errorf("metallic and roughness factors must be in [0,1]")
 	}
 	f := pbr.BaseColorFactorOrDefault()
@@ -56,13 +56,7 @@ func (l *gltfLoader) material(index *int) (ModelPart, gltfUV, error) {
 		}
 	}
 	// glTF factors are linear; Reel's diffuse material palette is encoded.
-	srgb := func(v float64) uint8 {
-		if v <= .0031308 {
-			return uint8(math.Round(255 * 12.92 * v))
-		}
-		return uint8(math.Round(255 * (1.055*math.Pow(v, 1/2.4) - .055)))
-	}
-	p.Color = color.RGBA{srgb(f[0]), srgb(f[1]), srgb(f[2]), 255}
+	p.Color = EncodeLinearRGB(f[0], f[1], f[2])
 	// Mesh vertices carry one UV pair. Each sampler can still wrap independently.
 	hasUV := false
 	load := func(info *gltf.TextureInfo, dst *MaterialMap) error {
