@@ -16,10 +16,20 @@ class Reel < Formula
     on_arm do
       url "$url-darwin-arm64.tar.gz"
       sha256 "$(sum darwin-arm64 "$2")"
+
+      resource "elevenlabs" do
+        url "https://github.com/elevenlabs/cli/releases/download/v1.21.0/elevenlabs-cli-aarch64-apple-darwin.tar.gz"
+        sha256 "eb953770854c86305f3cbf37f450e3a960a9fa52a8904d7a50cb27d62f014361"
+      end
     end
     on_intel do
       url "$url-darwin-amd64.tar.gz"
       sha256 "$(sum darwin-amd64 "$2")"
+
+      resource "elevenlabs" do
+        url "https://github.com/elevenlabs/cli/releases/download/v1.21.0/elevenlabs-cli-x86_64-apple-darwin.tar.gz"
+        sha256 "046b97a5abb33a7bd28a9db131de618bb13b3a48c546d4ff7cb93fd0b6e183d0"
+      end
     end
   end
 
@@ -27,19 +37,34 @@ class Reel < Formula
     on_arm do
       url "$url-linux-arm64.tar.gz"
       sha256 "$(sum linux-arm64 "$2")"
+
+      resource "elevenlabs" do
+        url "https://github.com/elevenlabs/cli/releases/download/v1.21.0/elevenlabs-cli-aarch64-unknown-linux-gnu.tar.gz"
+        sha256 "41d2da2e5289a1e56dc11e502cae6e40cafbfcb94e80325842f5bc858588a4bd"
+      end
     end
     on_intel do
       url "$url-linux-amd64.tar.gz"
       sha256 "$(sum linux-amd64 "$2")"
+
+      resource "elevenlabs" do
+        url "https://github.com/elevenlabs/cli/releases/download/v1.21.0/elevenlabs-cli-x86_64-unknown-linux-gnu.tar.gz"
+        sha256 "0e57b6683dee7cfc6e363ac98167d2321097c677dba91cd1868f3d2068d3fd30"
+      end
     end
   end
 
   def install
     bin.install "reel"
+    resource("elevenlabs").stage do
+      libexec.install "elevenlabs"
+      doc.install "LICENSE" => "LICENSE-elevenlabs"
+    end
     doc.install "README.md", "THIRD_PARTY_NOTICES.md"
   end
 
   test do
+    assert_match "elevenlabs", shell_output("#{libexec}/elevenlabs --version")
     assert_match version.to_s, shell_output("#{bin}/reel version")
   end
 end

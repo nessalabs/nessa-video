@@ -4,6 +4,7 @@ reel includes or links the following software and fonts.
 
 | Component | Use | Licence |
 | --- | --- | --- |
+| [ElevenLabs CLI v1.21.0](https://github.com/elevenlabs/cli/releases/tag/v1.21.0) | Separate Homebrew resource for optional sound generation | MIT, supplied in LICENSE-elevenlabs |
 | Inter (Latin subset, weights 400, 500, 600) | Embedded font for the hairline theme | SIL Open Font License 1.1 |
 | JetBrains Mono (Latin subset, weight 400) | Embedded font for the hairline theme | SIL Open Font License 1.1 |
 | github.com/tdewolff/canvas | Vector drawing, text and rasterizing | MIT |
