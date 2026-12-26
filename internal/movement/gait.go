@@ -69,7 +69,7 @@ func readLeg(side string, pivots map[string][3]float64) (gaitLeg, error) {
 
 // Alternate world-space foot plants. The first and last steps are half
 // cycles for the foot that would otherwise start or end in mid-air.
-func footOffset(u, phase, steps, stride, lift, stance float64) jointYZ {
+func footOffset(u, phase, steps, stride, lift, stance, drive float64) (jointYZ, float64) {
 	a := 2*math.Floor((u-phase)/2) + phase
 	b := a + 2
 	left, right := a+stance, b-stance
@@ -83,7 +83,12 @@ func footOffset(u, phase, steps, stride, lift, stance float64) jointYZ {
 	z := (a + (b-a)*v*v*(3-2*v)) * stride
 	// The heel rises earlier than it falls.
 	h := math.Sin(math.Pi * v)
-	return jointYZ{lift * h * h * (1 + .55*math.Cos(math.Pi*v)), z}
+	y := lift * h * h * (1 + .55*math.Cos(math.Pi*v))
+	// Recover the heel behind the hip before reaching forward. Keep the
+	// toe down early in swing, easing back to a level sole before contact.
+	z -= drive * .25 * stride * (b - a) / 2 * h * h * math.Sin(2*math.Pi*v)
+	pitch := drive * min(1., y/.25) * 62 * (1 - v*v)
+	return jointYZ{y, z}, pitch
 }
 
 // Rotate an authored segment in the YZ plane, translating its pivot to target.
@@ -139,25 +144,33 @@ func CompileGait(name string, p map[string]float64, pivots map[string][3]float64
 	for _, role := range []string{"body", "left-arm", "right-arm", "left-leg", "right-leg", "left-shin", "right-shin", "left-foot", "right-foot"} {
 		out[role] = make([]Key, n*gaitSamples+1)
 	}
+	center := jointYZ{(legs[0].hip.y + legs[1].hip.y) / 2, (legs[0].hip.z + legs[1].hip.z) / 2}
+	drive := (.5 - stance) * 4
 	for i := 0; i <= n*gaitSamples; i++ {
 		u := float64(i) / gaitSamples
 		root := Key{Time: StepTime(p, u), Z: u * p["stride"]}
 		fade := min(1., min(u, p["steps"]-u)*2)
 		wave := math.Sin(math.Pi * u)
 		root.Y = -p["bob"] * (1 - wave*wave) * fade * fade
-		var feet [2]jointYZ
+		// Lean around the hip midpoint so travel remains independent of posture.
+		lean := drive * (11 + 2*math.Cos(2*math.Pi*u)) * fade * fade * (3 - 2*fade)
+		sy, cy := math.Sincos(lean * math.Pi / 180)
+		var shifts, feet [2]jointYZ
+		var pitch [2]float64
 		// Lower the whole pelvis when either planted ankle would be unreachable.
 		for k, l := range legs {
-			f := footOffset(u, float64(k), p["steps"], p["stride"], p["lift"], stance)
-			feet[k] = f
-			dz := l.ankle.z + f.z - l.hip.z - root.Z
+			f, angle := footOffset(u, float64(k), p["steps"], p["stride"], p["lift"], stance, drive)
+			feet[k], pitch[k] = f, angle
+			dy, dz0 := l.hip.y-center.y, l.hip.z-center.z
+			shifts[k] = jointYZ{dy*(cy-1) - dz0*sy, dz0*(cy-1) + dy*sy}
+			dz := l.ankle.z + f.z - l.hip.z - root.Z - shifts[k].z
 			r := l.thigh + l.shin
 			if math.Abs(dz) >= r {
 				return nil, fmt.Errorf("%s leg cannot reach, reduce stride", l.side)
 			}
 			// Smooth the last few percent of extension. Locking a straight
 			// knee abruptly gives an angular jump between nearby poses.
-			height := l.ankle.y + f.y + math.Sqrt(r*r-dz*dz) - l.hip.y
+			height := l.ankle.y + f.y + math.Sqrt(r*r-dz*dz) - l.hip.y - shifts[k].y
 			width := .04 * r * fade * fade
 			diff := math.Abs(height - root.Y)
 			root.Y = min(root.Y, height)
@@ -169,13 +182,21 @@ func CompileGait(name string, p map[string]float64, pivots map[string][3]float64
 			root.Y = 0
 			wave = 0
 		}
-		out["body"][i] = root
+		torso := root
+		torso.Pitch = lean
+		torso.Y += center.y*(1-cy) + center.z*sy
+		torso.Z += center.z*(1-cy) - center.y*sy
+		out["body"][i] = torso
 		for k, l := range legs {
-			a, b, err := l.solve(root, feet[k])
+			base := root
+			base.Y += shifts[k].y
+			base.Z += shifts[k].z
+			a, b, err := l.solve(base, feet[k])
 			if err != nil {
 				return nil, err
 			}
-			foot := Key{Time: root.Time, Y: feet[k].y, Z: feet[k].z}
+			sn, cs := math.Sincos(pitch[k] * math.Pi / 180)
+			foot := Key{Time: root.Time, Pitch: pitch[k], Y: feet[k].y + l.ankle.y*(1-cs) + l.ankle.z*sn, Z: feet[k].z + l.ankle.z*(1-cs) - l.ankle.y*sn}
 			if i == 0 || i == n*gaitSamples {
 				a, b, foot = root, root, root
 			}
@@ -183,7 +204,11 @@ func CompileGait(name string, p map[string]float64, pivots map[string][3]float64
 			out[l.side+"-shin"][i] = b
 			out[l.side+"-foot"][i] = foot
 			arm := root
-			arm.Pitch = wave * float64(2*k-1) * .78 * min(54., p["stride"]*54+p["lift"]*75)
+			// Shoulder travel follows the chest even as the arms counter-swing.
+			shoulder := pivots[l.side+"-arm"]
+			arm.Y = torso.Y + shoulder[1]*(cy-1) - shoulder[2]*sy
+			arm.Z = torso.Z + shoulder[2]*(cy-1) + shoulder[1]*sy
+			arm.Pitch = lean + wave*float64(2*k-1)*(.78-.14*drive)*min(54., p["stride"]*54+p["lift"]*75)
 			out[l.side+"-arm"][i] = arm
 		}
 	}

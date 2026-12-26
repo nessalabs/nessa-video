@@ -34,7 +34,13 @@ scene test 4s
 					for i, label := range g.Labels {
 						if label == "head" {
 							found = true
-							if x := g.T[i][9]; math.Abs(x-sample.x-.01) > .0001 {
+							// The head follows the forward tilt around the hips at mid-run.
+							angle := 0.
+							if sample.time == 2 {
+								angle = map[string]float64{"run": 9, "jog": 4.5}[tc.motion] * math.Pi / 180
+							}
+							want := sample.x + .709*math.Sin(angle) + .01*math.Cos(angle)
+							if x := g.T[i][9]; math.Abs(x-want) > .0001 {
 								t.Errorf("at %g head x=%g", sample.time, x)
 							}
 						}

@@ -32,7 +32,7 @@ scene street 4s
       asset human tint=#885599
 ```
 
-Use `walk`, `jog` or `run`. Distance is steps × stride in metres. Cadence is steps per second. A positive end-cadence ramps the rate linearly over time, so this jog takes 8 / 2.5 = 3.2 seconds. Omit it or set it to zero for constant speed. Adjust bob for pelvis movement and lift for foot clearance.
+Use `walk`, `jog` or `run`. Distance is steps × stride in metres. Cadence is steps per second. A positive end-cadence ramps the rate linearly over time, so this jog takes 8 / 2.5 = 3.2 seconds. Omit it or set it to zero for constant speed. Adjust bob for pelvis movement and lift for foot clearance. Articulated jogs and runs tilt the torso over the hips and raise the heel in swing. For a brisk run, start near three steps per second and adjust stride to cover the shot. Keep elbows bent in the model and check the gaze after the torso leans forward.
 
 For a custom character, combine `asset human-legs` with a torso whose hips sit at y=.96. Bind each arm as a unit, for example `use sleeve at=.23,1.44,0 joint=left-arm pivot=0,0,0` when the sleeve origin is the shoulder. Include the hand and any held prop inside that part. Surface inspection labels remain available.
 

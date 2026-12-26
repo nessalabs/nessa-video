@@ -53,7 +53,9 @@ func TestGaitJointContacts(t *testing.T) {
 			}
 		}
 		for i, root := range tracks["body"] {
-			if math.Abs(TravelAt(p, root.Time)-root.Z) > 1e-10 {
+			sn, cs := math.Sincos(root.Pitch * math.Pi / 180)
+			travel := root.Z + .96*sn + .01*(cs-1)
+			if math.Abs(TravelAt(p, root.Time)-travel) > 1e-10 {
 				t.Fatal("root travel", i)
 			}
 			for phase, side := range []string{"left", "right"} {
@@ -73,7 +75,7 @@ func TestGaitJointContacts(t *testing.T) {
 					}
 				}
 				f := tracks[foot][i]
-				u := root.Z / p["stride"]
+				u := travel / p["stride"]
 				plant := math.Round(u)
 				if int(plant)%2 == phase && math.Abs(u-plant) <= .25 {
 					if math.Abs(f.Y) > 1e-12 || math.Abs(f.Z-plant*p["stride"]) > 1e-10 {
@@ -83,7 +85,8 @@ func TestGaitJointContacts(t *testing.T) {
 				if tracks[side+"-hand"][i] != tracks[side+"-arm"][i] {
 					t.Fatal("detached hand")
 				}
-				if f.Y < 0 || f.Pitch != 0 {
+				fs, fc := math.Sincos(f.Pitch * math.Pi / 180)
+				if f.Y+piv[foot][2]*fs-.196*fs < -1e-10 || f.Pitch < 0 || fc <= 0 {
 					t.Fatal("foot intersects floor", f)
 				}
 			}
@@ -146,5 +149,29 @@ func TestGaitInterpolation(t *testing.T) {
 	t.Logf("largest interpolated gap %.2f mm", 1000*worst)
 	if !(worst < .003) {
 		t.Fatalf("joint gap %.5f m", worst)
+	}
+}
+
+func TestRunningPosture(t *testing.T) {
+	piv := testPivots()
+	piv["left-arm"] = [3]float64{.22, 1.45, .03}
+	tr, err := CompileGait("run", Defaults("run"), piv)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var maxPitch float64
+	for i, body := range tr["body"] {
+		arm := tr["left-arm"][i]
+		shoulder := piv["left-arm"]
+		s, c := math.Sincos(body.Pitch * math.Pi / 180)
+		// The resolver rotates the arm about its shoulder after applying this offset.
+		if gap := math.Hypot(body.Y+shoulder[1]*(c-1)-shoulder[2]*s-arm.Y, body.Z+shoulder[1]*s+shoulder[2]*(c-1)-arm.Z); gap > 1e-9 {
+			t.Fatalf("shoulder gap %g at key %d", gap, i)
+		}
+		maxPitch = max(maxPitch, tr["left-foot"][i].Pitch)
+	}
+	mid := gaitSamples + gaitSamples/2
+	if maxPitch < 20 || tr["body"][mid].Pitch < 5 || tr["left-arm"][mid].Pitch <= tr["right-arm"][mid].Pitch {
+		t.Fatal("missing heel recovery, forward lean or opposing arm swing")
 	}
 }

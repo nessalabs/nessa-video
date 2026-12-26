@@ -26,6 +26,10 @@ func bindGait(name string, params map[string]float64, objects []scene3d.Object, 
 			joints[j.Role] = [3]float64{v.X, v.Y, v.Z}
 		}
 	}
+	for _, role := range []string{"left-arm", "right-arm"} {
+		v := pivots[role]
+		joints[role] = [3]float64{v.X, v.Y, v.Z}
+	}
 	gait, err := movement.CompileGait(name, params, joints)
 	if err != nil {
 		return fmt.Errorf("%w (bind hip, knee and ankle on both sides with explicit pivot=)", err)
