@@ -661,6 +661,11 @@ func (r *resolver) finishWorldObject(ch *script.Node, keys string, parts []scene
 	}
 	p.applyMaterial(&o)
 	authored := o.Material
+	openPBR := authored != nil && authored.OpenPBR
+	_, explicitTint := p.Prop("base-color")
+	_, explicitMetal := p.Prop("base-metalness")
+	_, explicitRough := p.Prop("specular-roughness")
+	tint := o.Color
 	objects := make([]scene3d.Object, 0, len(parts))
 	for _, part := range parts {
 		o.Mesh, o.Color = part.Mesh, part.Color
@@ -668,10 +673,11 @@ func (r *resolver) finishWorldObject(ch *script.Node, keys string, parts []scene
 		if part.Material != nil {
 			m := *part.Material
 			if authored != nil {
-				if authored.Metallic >= 0 {
+				m.OpenPBR = openPBR
+				if authored.Metallic >= 0 && (!openPBR || explicitMetal) {
 					m.Metallic = authored.Metallic
 				}
-				if authored.Roughness >= 0 {
+				if authored.Roughness >= 0 && (!openPBR || explicitRough) {
 					m.Roughness = authored.Roughness
 				}
 				m.Repeat, m.Emission = authored.Repeat, authored.Emission
@@ -681,8 +687,11 @@ func (r *resolver) finishWorldObject(ch *script.Node, keys string, parts []scene
 		if overrideColor {
 			o.Color = col
 		}
-		if hasAlbedo && !overrideColor {
+		if hasAlbedo && !overrideColor && !openPBR {
 			o.Color = white
+		}
+		if openPBR && (part.Material == nil || explicitTint) {
+			o.Color = tint
 		}
 		if !overrideTexture && !hasAlbedo {
 			o.BaseColorTexture, o.WrapS, o.WrapT = part.BaseColorTexture, part.WrapS, part.WrapT
