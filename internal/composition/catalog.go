@@ -29,7 +29,7 @@ var Verbs = []string{
 	"camera", "send", "ping", "move", "type", "play", "walk", "swap", "mark", "ptr", "show", "set",
 	"sort",         // charts
 	"note", "zoom", // plots and 2D camera
-	"say", "wait", "hold",
+	"say", "sound", "wait", "hold",
 }
 
 // States an element can be in.

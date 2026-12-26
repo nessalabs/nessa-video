@@ -834,6 +834,9 @@ var relNumRe = regexp.MustCompile(`^[+-]\d+(?:\.\d+)?$`)
 func (r *resolver) step(n *script.Node) c.Step { return r.stepFor(nil, n) }
 
 func (r *resolver) stepFor(s *c.Scene, n *script.Node) c.Step {
+	if n.Kind == "sound" {
+		return r.sound(n)
+	}
 	st := c.Step{Verb: n.Kind, With: n.With, Pos: n.Pos}
 	args := joinGroups(n.Args)
 	for _, p := range n.Props {

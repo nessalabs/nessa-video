@@ -26,7 +26,13 @@ func (r *resolver) checkMoments(sc *c.Scene) {
 				owners[d.Value] = i
 			}
 		}
-		at, _ := st.Lookup("at")
+		at, timed := st.Lookup("at")
+		if st.Sound != nil && timed {
+			if _, on := st.Lookup("on"); on || st.Hook != "" {
+				r.diags.Errorf(st.Pos, "choose one time source", "cannot combine sound at and on")
+				continue
+			}
+		}
 		if !strings.HasPrefix(at, "@") {
 			continue
 		}

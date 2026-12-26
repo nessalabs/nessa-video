@@ -182,6 +182,30 @@ line never says. Inline `with <step>` also runs alongside the previous step;
 `ease=linear|in|out|in-out|spring` its easing curve, and `scene name 6s` the
 scene's length. Otherwise everything is automatic.
 
+### Sound effects and ambience
+
+Put a PCM WAV file beside the script and add `sound "click.wav"` to play it
+once at scene start. A sound never advances the visual clock. Place it at a
+scene time (`at=350ms`), follow an earlier named moment, or attach it to
+`on arrive` under a send. Imported sequences resolve paths relative to their
+own file. Keep files inside the entry script's project directory.
+
+```reel
+scene route 3s
+  box #client "Client"
+  box #api "API"
+  #client -> #api
+  sound "room.wav" loop=true gain=0.15 fade-in=100ms fade-out=200ms
+  send #client mark-end=arrival
+  sound "click.wav" at=@arrival gain=0.7
+```
+
+Gain is linear from 0 to 4 (default 1). Clips stop at the cut unless
+`across=true` lets them continue into later scenes. Use `loop=true` to
+repeat and `for=2s` to cap playback. The end of the video always wins.
+A zero duration for a sound in `check --timeline` means no explicit cap.
+See [audio](audio.md) for export limits.
+
 ### Named moments
 
 Name a step boundary when another action should follow it through edits. See `examples/arrival.reel`.

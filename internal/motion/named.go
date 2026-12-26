@@ -49,9 +49,13 @@ func (sp *ScenePlan) checkMoments(ds *diag.List) {
 		}
 	}
 	for i, st := range sp.Scene.Steps {
-		if st.MomentRef != "" {
+		if st.MomentRef != "" || st.Sound != nil {
 			t := sp.timeline[i].Start
 			if t < 0 || t >= sp.Dur {
+				if st.Sound != nil {
+					ds.Errorf(st.Pos, "start the sound before the cut", "sound %q at %.6gs outside scene [0, %.6gs)", st.Sound.Path, t, sp.Dur)
+					continue
+				}
 				ds.Errorf(st.Pos, "adjust the offset", "reference to %q at %.6gs outside scene [0, %.6gs)", st.MomentRef, t, sp.Dur)
 			}
 		}
