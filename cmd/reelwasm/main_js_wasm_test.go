@@ -1,6 +1,7 @@
 package main
 
 import (
+	"strings"
 	"syscall/js"
 	"testing"
 )
@@ -32,6 +33,11 @@ func TestPreviewLoadsPicksAndCutsImportedGeometry(t *testing.T) {
 	}
 	if selected := pick(); selected.Get("label").String() != "Housing" || selected.Get("description").String() != "Outside surface" {
 		t.Fatal("picked another surface")
+	}
+	files["lesson/parts/probe.reel"] = "part probe\n  box profile=openpbr"
+	rejected := load()
+	if rejected.Get("ok").Bool() || !strings.Contains(rejected.Get("diagnostics").Index(0).Get("message").String(), "OpenPBR") || pick().Get("label").String() != "Housing" {
+		t.Fatal("an unsupported material must preserve the last good preview")
 	}
 	files["lesson/parts/probe.reel"] = module + " invalidProperty=1"
 	bad := load()

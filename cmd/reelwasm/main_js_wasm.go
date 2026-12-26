@@ -107,6 +107,11 @@ func (p *preview) load(_ js.Value, args []js.Value) any {
 	plan := motion.New(v, motion.TimingsFrom(v.Tokens))
 	scenes := make([]any, 0, len(v.Scenes))
 	for index, sc := range v.Scenes {
+		if sc.World != nil {
+			if err := sc.World.CheckLegacyMaterials("browser preview"); err != nil {
+				return fail(err.Error())
+			}
+		}
 		scenes = append(scenes, map[string]any{"index": index, "name": sc.Name, "duration": plan.Scenes[index].Dur, "hasWorld": sc.World != nil})
 	}
 	p.video, p.last = v, nil
