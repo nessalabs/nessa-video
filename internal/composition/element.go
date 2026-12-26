@@ -7,6 +7,7 @@ import (
 	"image"
 
 	"github.com/nessalabs/nessa-video/internal/diag"
+	"github.com/nessalabs/nessa-video/internal/movie"
 	"github.com/nessalabs/nessa-video/internal/selector"
 	"github.com/nessalabs/nessa-video/internal/source"
 )
@@ -29,14 +30,17 @@ type Element struct {
 	Edge *Edge
 
 	// Content blocks; at most one is set.
-	Code     *CodeBlock
-	Array    *ArrayBlock
-	Chart    *ChartBlock
-	Timeline *TimelineBlock
-	Sequence *SequenceBlock
-	Git      *GitBlock
-	Plot     *PlotBlock
-	Image    image.Image // decoded bitmap for the `image` primitive; shared across clones
+	Code       *CodeBlock
+	Array      *ArrayBlock
+	Chart      *ChartBlock
+	Timeline   *TimelineBlock
+	Sequence   *SequenceBlock
+	Git        *GitBlock
+	Plot       *PlotBlock
+	Movie      *movie.Clip
+	MovieStart float64
+	MovieLoop  bool
+	Image      image.Image // decoded bitmap for the `image` primitive; shared across clones
 
 	parent   *Element
 	owner    *Element // component instance that owns this part

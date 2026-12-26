@@ -10,7 +10,7 @@ import "sort"
 var Primitives = []string{
 	"box", "card", "circle", "decision", "store", "stack",
 	"title", "p", "code", "label", "metric", "arrow", "meter", "badge", "timer",
-	"status", "image",
+	"status", "image", "movie",
 }
 
 // Layouts arrange their children.
@@ -50,7 +50,7 @@ var Props = []string{
 	// motion
 	"enter", "exit", "stagger", "for", "at", "mark-start", "mark-end", "ease", "keep",
 	// content
-	"file", "path", "lines", "hunk", "focus", "lang", "items", "n", "data", "kind",
+	"file", "loop", "path", "lines", "hunk", "focus", "lang", "items", "n", "data", "kind",
 	"ptr", "cells", "unit", "dir", "rank", "order", "hidden", "fit", "flow", "sides", "len", "max", "aside", "backdrop", "keep", "from", "layout", "carry", "travel", "context", "speak", "model", "on", "to", "reveal",
 	// system components: lanes, replies, spending, outlines, anchors
 	"lanes", "reply", "spend", "outline", "anchor", "unit", "idle",
@@ -100,6 +100,7 @@ var KindProps = map[string]string{
 	"label":    `"text" color= font= size=`,
 	"meter":    `"3" max=5 kind=slots|bar|dots len= (bar length) r= (dot radius) unit="tokens" (a count under it: 3 of 5 tokens) tone=; set #m "4" fills or empties it smoothly, refilled dots grow back`,
 	"status":   `"Closed" tone=good|bad|warn|info; a dot and a label. set #s "Open" tone=bad changes both smoothly; play #s for=4s shows a small countdown ring beside the label`,
+	"movie":    `file=PATH.mjpeg w= h= r= opacity= at=TIME loop=true|false (silent, 24 fps)`,
 	"image":    `file=PATH w= h= r= (corner radius) opacity= (0..1); scales preserving aspect ratio if only w= or h= is given`,
 	"badge":    `"leader" tone=; a small tag pinned to the top right corner of the element it is written inside`,
 	"timer":    `"TTL" r=16 tone= idle=hide (seen only while it runs); a ring that empties while play #t for=5s runs, full again at each play`,

@@ -763,7 +763,7 @@ func (e *engine) intrinsic(el *c.Element) (float64, float64) {
 		return 100, 80
 	case kind == "stack":
 		return 132, 76
-	case kind == "image":
+	case kind == "image" || kind == "movie":
 		w, h := num(el, "w", 0), num(el, "h", 0)
 		if el.Image != nil {
 			b := el.Image.Bounds()

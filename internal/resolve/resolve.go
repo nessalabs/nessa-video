@@ -16,6 +16,7 @@ import (
 
 	c "github.com/nessalabs/nessa-video/internal/composition"
 	"github.com/nessalabs/nessa-video/internal/diag"
+	"github.com/nessalabs/nessa-video/internal/movie"
 	"github.com/nessalabs/nessa-video/internal/script"
 	"github.com/nessalabs/nessa-video/internal/selector"
 	"github.com/nessalabs/nessa-video/internal/source"
@@ -35,7 +36,8 @@ type Options struct {
 	Session *Session
 	// ReadFile reads component modules and assets relative to the entry script.
 	// nil means files cannot be read, which is reported as an error.
-	ReadFile func(path string) ([]byte, error)
+	ReadFile  func(path string) ([]byte, error)
+	ReadMovie func(path string, limit int64) ([]byte, error)
 }
 
 // Script resolves a .reel source that does not read files.
@@ -150,6 +152,8 @@ type resolver struct {
 	architectureLOD    map[*scene3d.Mesh]architectureDetail
 	budgeted           bool
 	budgets            []triangleBudget
+	movies             map[string]*movie.Clip
+	movieBytes         int
 	albedos            map[string]*image.NRGBA
 	generatedInstances int
 	partObjects        map[partVariant]partGeometry
@@ -1056,7 +1060,7 @@ func (r *resolver) element(parent *c.Element, n *script.Node, inst *instance) {
 	switch n.Kind {
 	case "code", "diff":
 		r.codeBlock(e, n)
-	case "image":
+	case "image", "movie":
 		r.imageBlock(e, n)
 	case "array", "chart", "timeline", "mermaid", "math", "git", "plot":
 		r.block(e, n)
