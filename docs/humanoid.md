@@ -18,6 +18,23 @@ Walk, jog and run share [foot paths and timing](../internal/movement/gait.go). T
 
 Breathe, wave, punch and drink use [timed joint curves](../internal/movement/performance.go). They last 4, 2.2, 1.45 and 3 seconds by default. Intermediate poses preserve velocity when movement continues in the same direction. These are separate actions. Blending actions, solving arbitrary hand contacts and part-to-part collision response are outside this implementation.
 
+## Foot chases
+
+```reel
+video "Getaway"
+scene escape 3s
+  world style=clay
+    camera eye=0,1.3,5 target=0,1,0 fov=30
+      key 0s eye=-7.14,1.3,5 target=-7.14,1,0 fov=30
+      key 3s eye=7.14,1.3,5 target=7.14,1,0 fov=30
+    motion run style=chase steps=12 cadence=4 glance=1.2 at=-7.14,0,0 rotate=0,90,0
+      asset mannequin
+```
+
+A 55-joint run uses a [separate swing path](../internal/movement/running.go). The heel rises behind the hips, the knee comes through first, then the foot reaches forward and plants. Arm drive peaks around opposite knee drive. The ordinary run uses the same timing correction.
+
+Choose `style=chase` on a humanoid run for a stronger forward lean and tighter arms. Defaults are 1.19 m per step, 3.8 steps per second, .285 lift and .077 bob. The maximum stride is 1.58 times the shorter leg length in the standing rig. At native scale, 12 steps at cadence 4 cover 14.28 metres in three seconds. Use `glance` for an optional look back over the right shoulder, timed in seconds from the motion start. Allow about .8 seconds before the run ends. This is an authored gesture, independent of other actors.
+
 ## Cup contact
 
 The drink is fitted to the reference wrist and mouth. Place this part beside the actor under the same motion. The handle can be modeled toward local −Z. For another mug, inspect the rim at 46%, 58% and 66% of the action. The engine does not infer a new grip.

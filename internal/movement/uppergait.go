@@ -25,9 +25,9 @@ func upperGaitProfile(name string) (upperBodyGait, bool) {
 		}, true
 	case "run":
 		return upperBodyGait{
-			lean: 13, pelvisYaw: 3.8, pelvicRoll: 2.3, sway: .012,
-			chestYaw: 6.4, chestRoll: 2.2, armSwing: 38,
-			elbowBend: 79, elbowSwing: 17, grip: 27,
+			lean: 10, pelvisYaw: 4.5, pelvicRoll: 2.3, sway: .012,
+			chestYaw: 6.4, chestRoll: 2.2, armSwing: 31,
+			elbowBend: 86, elbowSwing: 10, grip: 27,
 		}, true
 	default:
 		return upperBodyGait{}, false
@@ -48,7 +48,21 @@ func UpperGait(name string, p map[string]float64, step float64) map[string]Key {
 		return nil
 	}
 
+	chase := name == "run" && p["_chase"] != 0
+	if chase {
+		gait.lean = 16 + 6*(1-gaitSettle(step/3))
+		gait.armSwing = 36
+		gait.chestYaw = 8
+		gait.elbowBend = 87
+		gait.grip = 36
+	}
 	phase := math.Pi * step
+	// Arm drive peaks near the opposite knee drive, before that foot
+	// lands. At mid-stance the arms are already passing the torso.
+	swingPhase := phase
+	if name == "run" {
+		swingPhase += 1.41
+	}
 	swayPhase := math.Cos(phase - .46)
 	// At brisk walking speeds the pelvis moves more in phase with the
 	// thighs. The chest stays coordinated with the opposite arm swing.
@@ -62,10 +76,15 @@ func UpperGait(name string, p map[string]float64, step float64) map[string]Key {
 	trunkGain := gaitSettle(step/.65) * gaitSettle((p["steps"]-step)/.7) * activity
 	armGain := gaitSettle(step/.8) * gaitSettle((p["steps"]-step)/.85) * activity
 
-	pelvicLag := math.Pi * (1 - gaitSettle((speed-.55)/.9))
-	pelvisYaw := -gait.pelvisYaw * math.Cos(phase-pelvicLag) * trunkGain
+	pace := gaitSettle((speed - .55) / .9)
+	pelvicWave := math.Cos(phase - math.Pi*(1-pace))
+	if name == "run" {
+		// Keep the twist aligned with arm drive as the direction reverses.
+		pelvicWave = math.Cos(swingPhase) * (2*pace - 1)
+	}
+	pelvisYaw := -gait.pelvisYaw * pelvicWave * trunkGain
 	pelvisRoll := gait.pelvicRoll * swayPhase * trunkGain
-	thoraxYaw := gait.chestYaw * math.Cos(phase-.24) * trunkGain
+	thoraxYaw := gait.chestYaw * math.Cos(swingPhase-.24) * trunkGain
 	thoraxRoll := -.5 * gait.chestRoll * swayPhase * trunkGain
 	twist := thoraxYaw - pelvisYaw
 	bend := thoraxRoll - pelvisRoll
@@ -82,13 +101,33 @@ func UpperGait(name string, p map[string]float64, step float64) map[string]Key {
 		"head":       {Pitch: -.35*lean + .7*math.Sin(2*phase-.85)*trunkGain, Yaw: -.47 * thoraxYaw, Roll: -.4 * thoraxRoll},
 	}
 
+	if chase {
+		// Pitch from the hips as well as the spine when pushing forward.
+		h := pose["hips"]
+		h.Pitch = 3.5 * trunkGain
+		pose["hips"] = h
+	}
+	if glance, ok := p["glance"]; ok && chase {
+		t := StepTime(p, step) - glance
+		// Look first, follow with the shoulders, then face forward again.
+		for _, part := range []struct {
+			bone     string
+			lag, yaw float64
+		}{
+			{"head", 0, -39}, {"neck", .035, -27}, {"upperChest", .08, -16}, {"chest", .11, -12},
+		} {
+			k := pose[part.bone]
+			k.Yaw += part.yaw * gestureWeight(t-part.lag, 0, .21, .34, .64) * trunkGain
+			pose[part.bone] = k
+		}
+	}
 	for i, side := range []string{"left", "right"} {
 		// Left arm is behind at left contact. The upper arm changes
 		// direction before the elbow and before the relaxed wrist.
 		sign := 1 - 2*float64(i)
-		swing := sign * math.Cos(phase-.12)
-		elbow := sign * math.Cos(phase-.48)
-		wrist := sign * math.Cos(phase-.76)
+		swing := sign * math.Cos(swingPhase-.12)
+		elbow := sign * math.Cos(swingPhase-.48)
+		wrist := sign * math.Cos(swingPhase-.76)
 		pose[side+"Shoulder"] = Key{
 			Yaw:  sign * (1.8 + 1.5*swing) * armGain,
 			Roll: sign * (1 + 1.5*elbow) * armGain,

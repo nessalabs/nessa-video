@@ -97,7 +97,7 @@ func groundLegs(pose map[string]Key, center [3]float64, legs [2]humanLeg, feet [
 }
 
 // HumanTracks compiles one synchronized sample clock across the skeleton.
-// Walking and running reuse the existing foot paths and step timing.
+// Gaits share the step clock. Running has its own toe-off and recovery path.
 // Cost is O(bones * samples), bounded by the profile's step limit.
 func HumanTracks(name string, p map[string]float64, rest map[string][3]float64) (Tracks, error) {
 	legs, err := humanLegs(rest)
@@ -111,6 +111,9 @@ func HumanTracks(name string, p map[string]float64, rest map[string][3]float64) 
 		stance, limit, err = gaitLimits(name, p)
 		if err != nil {
 			return nil, err
+		}
+		if name == "run" {
+			limit = 1.58
 		}
 		for _, l := range legs {
 			if p["stride"] > limit*(l.thigh+l.shin) {
@@ -141,14 +144,23 @@ func HumanTracks(name string, p map[string]float64, rest map[string][3]float64) 
 			fade := min(1., min(step, p["steps"]-step)*2)
 			wave := math.Sin(math.Pi * step)
 			hips.Y = -p["bob"] * (1 - wave*wave) * fade * fade
-			// In flight both shoes clear the floor and the pelvis follows them.
-			// The interval closes at either end of the authored action.
-			drive := (.5 - stance) * 4
-			flight := drive * min(.042, p["lift"]*.25) * math.Pow(max(0, 2*wave*wave-1), 2) * min(1, min(step, p["steps"]-step))
-			hips.Y += flight
-			for k := range legs {
-				f, angle := footOffset(step, float64(k), p["steps"], p["stride"], p["lift"], stance, drive)
-				feet[k] = Key{Y: f.y + flight, Z: f.z, Pitch: angle}
+			if name == "run" {
+				// The pelvis rides lower than standing height even in flight. Both
+				// shoes clear the ground through ankle recovery, independently of bob.
+				hips.Y = -p["bob"] * (.23 + .77*(1-wave*wave)) * fade * fade
+				for k := range legs {
+					feet[k] = runningFoot(step, float64(k), p["steps"], p["stride"], p["lift"])
+				}
+			} else {
+				// In flight both shoes clear the floor and the pelvis follows them.
+				// The interval closes at either end of the authored action.
+				drive := (.5 - stance) * 4
+				flight := drive * min(.042, p["lift"]*.25) * math.Pow(max(0, 2*wave*wave-1), 2) * min(1, min(step, p["steps"]-step))
+				hips.Y += flight
+				for k := range legs {
+					f, angle := footOffset(step, float64(k), p["steps"], p["stride"], p["lift"], stance, drive)
+					feet[k] = Key{Y: f.y + flight, Z: f.z, Pitch: angle}
+				}
 			}
 			pose["hips"] = hips
 		case name == "jump":

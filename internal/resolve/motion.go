@@ -41,6 +41,18 @@ func (p *worldParts) motion(n *script.Node, scope map[string]*script.Node) partG
 	params := movement.Defaults(name)
 	allowed := "at rotate start"
 	_, sized := q.Prop("stature")
+	style, styled := q.Prop("style")
+	if name == "run" && styled {
+		if style != "chase" {
+			q.bad("style", "use style=chase on a humanoid run")
+			return partGeometry{}
+		}
+		allowed += " style glance"
+		params = movement.ChaseDefaults()
+		if _, ok := q.Prop("glance"); ok {
+			params["glance"] = q.number("glance", 0, 0, 1e5)
+		}
+	}
 	if sized && (performance || name == "walk" || name == "jog" || name == "run" || name == "jump") {
 		allowed += " stature"
 	}
@@ -50,6 +62,9 @@ func (p *worldParts) motion(n *script.Node, scope map[string]*script.Node) partG
 			params[c.Name] = float64((&building{worldProps: q}).count(c.Name, int(c.Default), int(c.Min), int(c.Max)))
 		} else {
 			fallback := c.Default
+			if value, ok := params[c.Name]; ok {
+				fallback = value
+			}
 			switch c.Name {
 			case "wind":
 				fallback = p.wind
@@ -60,7 +75,7 @@ func (p *worldParts) motion(n *script.Node, scope map[string]*script.Node) partG
 		}
 	}
 	q.propertyKeys(allowed)
-	if performance || sized {
+	if performance || sized || (name == "run" && styled) {
 		shape := p.children(n, scope, nil)
 		if !p.reserve(n, len(shape.objects), 1) {
 			return partGeometry{}

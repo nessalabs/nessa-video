@@ -100,3 +100,24 @@ func TestHumanDiagnostics(t *testing.T) {
 		assertDiagContains(t, "video \"Test\"\nscene test 3s\n  world\n    "+c.body+"\n", c.msg)
 	}
 }
+
+func TestChaseControls(t *testing.T) {
+	const src = `video "Chase"
+scene test 4s
+  world
+    motion run style=chase steps=12 cadence=4 glance=1.2 start=.25
+      asset mannequin
+`
+	w := jointWorld(t, src)
+	if len(w.Objects) < 55 {
+		t.Fatal("missing rig")
+	}
+	for _, tc := range []struct{ motion, actor, want string }{
+		{"run style=chase", "human", "requires a humanoid"},
+		{"run style=unknown", "mannequin", "invalid style"},
+		{"run style=chase glance=-1", "mannequin", "invalid glance"},
+		{"run style=chase stride=2", "mannequin", "stride exceeds"},
+	} {
+		assertDiagContains(t, "video \"Test\"\nscene test 3s\n  world\n    motion "+tc.motion+"\n      asset "+tc.actor+"\n", tc.want)
+	}
+}
