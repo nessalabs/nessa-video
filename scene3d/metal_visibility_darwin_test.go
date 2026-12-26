@@ -95,10 +95,15 @@ func TestMetalWorkerShadowCache(t *testing.T) {
 	if err := p.AddShot(w, 1); err != nil {
 		t.Fatal(err)
 	}
+	encoded := false
 	write := func() {
 		if err := worker.WriteMovie(&p, filepath.Join(t.TempDir(), "test.mp4")); err != nil {
+			if !encoded && strings.HasSuffix(err.Error(), "Cannot prepare hardware H.264 encoder (-12908)") {
+				t.Skip(err)
+			}
 			t.Fatal(err)
 		}
+		encoded = true
 	}
 	write()
 	p.Frames[0][12] += .1
