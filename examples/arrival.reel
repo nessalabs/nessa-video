@@ -1,0 +1,14 @@
+video "When the request arrives"
+  size 1280x720 fps 30
+  voice phonon
+
+scene route
+  row gap=240 align=center
+    laptop #web "Client"
+    server #api "API"
+  #web -> #api "GET /items"
+  say "The client requests the list of items."
+  send #web to=#api mark-start=departure mark-end=arrival
+  pulse #api at=@arrival
+  focus #api at=@arrival+100ms
+  say "The server now has the request."

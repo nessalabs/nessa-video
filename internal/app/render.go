@@ -72,6 +72,10 @@ func (vs Videos) Render(src string, out io.Writer, progress func(done, total int
 	if err != nil {
 		return RenderStats{}, rep, err
 	}
+	if plan != rep.plan {
+		rep.setPlan(plan)
+		rep.Spoken = len(speech)
+	}
 	lays := st.Layouts(plan)
 
 	n := frameCount(plan.Total, v.FPS)
@@ -168,6 +172,7 @@ func applySpeech(v *c.Video, speech map[[2]int]voice.Spoken) {
 		st := &v.Scenes[k[0]].Steps[k[1]]
 		st.Speech = s.Audio.Seconds()
 		timed := s.Words
+		st.EstimatedWords = len(timed) == 0
 		if len(timed) == 0 { // the engine gave no timings: estimate them
 			timed = voice.EstimateWordsFromAudio(voice.Plain(st.Spoken()), s.Audio)
 		}

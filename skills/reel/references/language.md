@@ -182,6 +182,37 @@ line never says. Inline `with <step>` also runs alongside the previous step;
 `ease=linear|in|out|in-out|spring` its easing curve, and `scene name 6s` the
 scene's length. Otherwise everything is automatic.
 
+### Named moments
+
+Name a step boundary when another action should follow it through edits. See `examples/arrival.reel`.
+
+```reel
+  send #web to=#api mark-start=departure mark-end=arrival
+  pulse #api at=@arrival
+  focus #api at=@arrival+100ms
+```
+
+For a spoken cue, put `on "ready" pulse #api mark-start=signal` under a
+`say` containing “ready”. This names the aligned action, including any
+highlight lead. A send with a reply ends after the return trip. To mark
+the outbound arrival, put `on arrive pulse #api mark-start=arrival` under it.
+
+Define each name once per scene before referring to it. Start with a letter
+or underscore and continue with ASCII letters, digits or underscores. Pass
+distinct names into repeated sequence calls. Ties follow expanded script
+order. A reference may add or subtract a duration, as in
+`at=@arrival-100ms`. Use one timing source per step. Moments and referenced
+starts must fall within the scene, strictly before its cut.
+
+`reel check --timeline` and `reel check --json` report the source position,
+video seconds and zero-based frame displayed at that instant, as in
+`inspect --at` (floor seconds × fps, clamped to the last frame). For an
+instant between frames, the next sample first shows the reaction.
+Precision describes scene-local timing. Scripted times use authored values,
+measured times depend on recorded speech, and estimated times can change
+after narration. Check again with cached audio. Freezing a 3D pose holds
+the model while the video clock and captions continue.
+
 ## Selectors and style
 
 `kind`, `#id`, `.class`, `#id/part`, `a b` (inside), `a > b` (child),

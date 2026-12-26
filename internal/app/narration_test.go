@@ -86,3 +86,48 @@ func TestRenderWithNarration(t *testing.T) {
 		t.Fatalf("muted render: %v spoken=%d", err, stats.Spoken)
 	}
 }
+
+func TestArrivalTracksRenderedAndCachedNarration(t *testing.T) {
+	cv, err := canvas.New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	vs := Videos{Raster: cv, Measure: cv, EncodeAudio: aac.Encode,
+		NewEncoder: func(w io.Writer, o encode.Options) (encode.Encoder, error) { return x264.New(w, o) },
+		NewVoice:   func(*c.VoiceSpec) (voice.Voice, error) { return voice.Cached{Voice: tone{}, Dir: dir}, nil }}
+	offline := func(*c.VoiceSpec) voice.Voice { return voice.Cached{Voice: voice.Offline{K: "tone"}, Dir: dir} }
+	var first MomentInfo
+	for _, line := range []string{"one", "one two"} {
+		src := `video "arrival"
+  size 320x180 fps 24
+  voice silent
+scene request
+  box #a
+  box #b
+  #a -> #b
+  say "` + line + `"
+  send #a mark-end=arrival
+  pulse #b at=@arrival
+  focus #b at=@arrival+100ms
+`
+		_, rendered, err := vs.Render(src, io.Discard, nil)
+		if err != nil {
+			t.Fatalf("%v %v", err, rendered.Diags)
+		}
+		cached := CheckWith(src, "", offline)
+		if !cached.OK || cached.Spoken != 1 || cached.FormatTimeline() != rendered.FormatTimeline() || len(cached.Scenes[0].Moments) != 1 {
+			t.Fatalf("cached %s rendered %s", cached.FormatTimeline(), rendered.FormatTimeline())
+		}
+		m := cached.Scenes[0].Moments[0]
+		steps := rendered.plan.Scenes[0].Timeline()
+		if m.Precision != "measured" || m.Pos.Line != 9 || steps[2].Start != m.Time || math.Abs(steps[3].Start-m.Time-.1) > 1e-8 || !strings.Contains(rendered.FormatTimeline(), "@arrival") {
+			t.Fatal(rendered.FormatTimeline())
+		}
+		if line == "one" {
+			first = m
+		} else if m.Frame-first.Frame != 24 || math.Abs(m.Time-first.Time-1) > 1e-8 {
+			t.Fatal(first, m)
+		}
+	}
+}

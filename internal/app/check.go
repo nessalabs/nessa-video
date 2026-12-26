@@ -40,13 +40,26 @@ type CheckReport struct {
 
 // SceneInfo summarizes one scene.
 type SceneInfo struct {
-	Objects3D int     `json:"objects3d,omitempty"`
-	Name      string  `json:"name"`
-	Elements  int     `json:"elements"`
-	Steps     int     `json:"steps"`
-	Duration  string  `json:"duration,omitempty"` // as written in the script
-	Start     float64 `json:"start"`              // seconds into the video
-	Seconds   float64 `json:"seconds"`            // how long it plays
+	Moments   []MomentInfo `json:"moments,omitempty"`
+	Objects3D int          `json:"objects3d,omitempty"`
+	Name      string       `json:"name"`
+	Elements  int          `json:"elements"`
+	Steps     int          `json:"steps"`
+	Duration  string       `json:"duration,omitempty"` // as written in the script
+	Start     float64      `json:"start"`              // seconds into the video
+	Seconds   float64      `json:"seconds"`            // how long it plays
+}
+
+type MomentInfo struct {
+	Name      string   `json:"name"`
+	Time      float64  `json:"time"`
+	Frame     int      `json:"frame"`
+	Pos       diag.Pos `json:"pos"`
+	Precision string   `json:"precision"`
+}
+
+func DisplayFrame(seconds float64, fps, count int) int {
+	return min(count-1, int(math.Floor(seconds*float64(fps)+1e-9)))
 }
 
 // Check resolves a script that reads no files.
@@ -96,7 +109,16 @@ func CheckSession(src, dir string, vo func(*c.VoiceSpec) voice.Voice, session *r
 		lintPacing(v, &rep.Diags)
 	}
 	plan := motion.New(v, motion.TimingsFrom(v.Tokens))
+	rep.Diags = append(rep.Diags, plan.Diags...)
+	rep.OK = !rep.Diags.HasErrors()
+	rep.setPlan(plan)
+	return rep
+}
+
+func (rep *CheckReport) setPlan(plan *motion.Plan) {
+	v := rep.video
 	rep.plan = plan
+	rep.Scenes = nil
 	rep.Seconds = round1(plan.Total)
 	for i, s := range v.Scenes {
 		n := 0
@@ -109,9 +131,15 @@ func CheckSession(src, dir string, vo func(*c.VoiceSpec) voice.Voice, session *r
 			info.Duration = s.Duration.String()
 		}
 		info.Start, info.Seconds = round1(plan.Scenes[i].Start), round1(plan.Scenes[i].Dur)
+		sp := plan.Scenes[i]
+		for _, m := range sp.Moments {
+			t := sp.Start + m.Start
+			info.Moments = append(info.Moments, MomentInfo{
+				Name: m.Name, Time: t, Frame: DisplayFrame(t, v.FPS, frameCount(plan.Total, v.FPS)), Pos: m.Pos, Precision: m.Precision,
+			})
+		}
 		rep.Scenes = append(rep.Scenes, info)
 	}
-	return rep
 }
 
 // PropOrigin explains one computed property.
@@ -175,7 +203,7 @@ func (r CheckReport) FormatTimeline() string {
 		return ""
 	}
 	var b strings.Builder
-	for _, sp := range r.plan.Scenes {
+	for i, sp := range r.plan.Scenes {
 		fmt.Fprintf(&b, "%s  (%.1fs from %.1fs)\n", sp.Scene.Name, sp.Dur, sp.Start)
 		for _, st := range sp.Timeline() {
 			what := st.Verb
@@ -186,6 +214,9 @@ func (r CheckReport) FormatTimeline() string {
 				what += fmt.Sprintf(" %q", st.Text)
 			}
 			fmt.Fprintf(&b, "  %6.2fs  %5.2fs  line %-4d %s\n", sp.Start+st.Start, st.Dur, st.Line, what)
+		}
+		for _, m := range r.Scenes[i].Moments {
+			fmt.Fprintf(&b, "  @%s  %.9gs  frame %d  %s  %s\n", m.Name, m.Time, m.Frame, m.Pos, m.Precision)
 		}
 	}
 	return b.String()

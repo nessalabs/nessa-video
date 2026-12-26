@@ -244,7 +244,7 @@ func inspect(args []string, out, errs io.Writer) int {
 		stride = *every
 	}
 	frameAt := func(t float64) int {
-		return min(in.FrameCount-1, int(math.Floor(t*float64(in.FPS)+1e-9)))
+		return app.DisplayFrame(t, in.FPS, in.FrameCount)
 	}
 	first, last := frameAt(start), frameAt(end)
 	sample := func(seconds float64) (app.InspectionFrame, error) {

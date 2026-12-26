@@ -105,6 +105,9 @@ func (p *preview) load(_ js.Value, args []js.Value) any {
 	}
 	v := res.Video
 	plan := motion.New(v, motion.TimingsFrom(v.Tokens))
+	if plan.Diags.HasErrors() {
+		return fail(plan.Diags[0].Error())
+	}
 	scenes := make([]any, 0, len(v.Scenes))
 	for index, sc := range v.Scenes {
 		scenes = append(scenes, map[string]any{"index": index, "name": sc.Name, "duration": plan.Scenes[index].Dur, "hasWorld": sc.World != nil})

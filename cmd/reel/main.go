@@ -58,7 +58,7 @@ Workflow for agents and people:
 Commands:
   check [--json] [--timeline] [--layout] [--explain SELECTOR] FILE|-
                 Parse and resolve a script; report problems with line numbers.
-                --timeline lists when every step runs; --layout checks each scene
+                --timeline lists step times and named moments; --layout checks each scene
                 for overlaps and offscreen clipping; --explain '#id' shows where
                 each property of an element came from.
   still [--scene NAME | --at SECONDS] [--scale FACTOR] [-o PATH] FILE|-
@@ -225,7 +225,7 @@ func checkTo(args []string, stdin io.Reader, out, errs io.Writer) int {
 	asJSON := fs.Bool("json", false, "print JSON")
 	explain := fs.String("explain", "", "show where each property of matching elements came from")
 	surfaces := fs.Bool("surfaces", false, "check coincident, differently coloured box faces at scene start")
-	timeline := fs.Bool("timeline", false, "list when every step runs")
+	timeline := fs.Bool("timeline", false, "list step times and named moments")
 	layoutCheck := fs.Bool("layout", false, "check each scene for overlaps and offscreen clipping")
 	if err := fs.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
