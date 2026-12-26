@@ -4,7 +4,9 @@ reel includes or links the following software and fonts.
 
 | Component | Use | Licence |
 | --- | --- | --- |
-| [ElevenLabs CLI v1.21.0](https://github.com/elevenlabs/cli/releases/tag/v1.21.0) | Separate Homebrew resource for optional sound generation | MIT, supplied in LICENSE-elevenlabs |
+| [Google Gen AI Go SDK](https://github.com/googleapis/go-genai) | Google Cloud Veo generation | Apache-2.0 |
+| [Gemini API CLI v0.8.0](https://github.com/google-gemini/gemini-api-cli/releases/tag/v0.8.0) | Separate Homebrew resource for Google AI Studio | Apache-2.0, supplied in LICENSE-gemini-api |
+| [ElevenLabs CLI v1.21.0](https://github.com/elevenlabs/cli/releases/tag/v1.21.0) | Separate Homebrew resource for optional sound and video generation | MIT, supplied in LICENSE-elevenlabs |
 | Inter (Latin subset, weights 400, 500, 600) | Embedded font for the hairline theme | SIL Open Font License 1.1 |
 | JetBrains Mono (Latin subset, weight 400) | Embedded font for the hairline theme | SIL Open Font License 1.1 |
 | github.com/tdewolff/canvas | Vector drawing, text and rasterizing | MIT |

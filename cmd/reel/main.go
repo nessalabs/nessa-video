@@ -58,6 +58,10 @@ Workflow for agents and people:
   Fix what check reports and re-run until it passes before rendering.
 
 Commands:
+  google api set|status|unset
+                Manage your own Google AI Studio key. Uses the official gemini-api login.
+  google video --text PROMPT [--model MODEL] [--project PROJECT] [--dry-run]
+                AI Studio Omni by default. Cloud Veo uses application default credentials. Live requests may incur charges.
   elevenlabs video (--text PROMPT | --file FILE.mp4) [--dry-run]
                 Prepare a silent movie for offline playback. See reel ref video.
   elevenlabs login | elevenlabs prepare --text BRIEF [--dry-run] | elevenlabs prepare --file FILE.wav
@@ -143,6 +147,8 @@ func main() {
 	switch os.Args[1] {
 	case "assets":
 		os.Exit(assetsCommand(os.Args[2:], os.Stdout, os.Stderr))
+	case "google":
+		os.Exit(googleCommand(os.Args[2:]))
 	case "elevenlabs":
 		os.Exit(elevenLabsCommand(os.Args[2:]))
 	case "export":

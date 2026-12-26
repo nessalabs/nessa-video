@@ -1,11 +1,47 @@
 # Prepare a video clip
 
-Run from the script directory. Install FFmpeg for the one-time conversion
-(`brew install ffmpeg` on macOS). A prepared movie plays offline with Reel
+Run from the script directory. Homebrew installs FFmpeg for conversion.
+For direct builds install FFmpeg separately. A prepared movie plays offline with Reel
 alone. Use `reel elevenlabs login` to sign in for generation. The Homebrew
 build includes the official CLI. Direct builds look for `elevenlabs` on PATH.
 
-## Generate or import
+## Google video
+
+Homebrew includes Google's [gemini-api CLI](https://aistudio.google.com/docs/cli.md).
+For direct builds install it on PATH. Each user supplies their own AI Studio
+key through Google's interactive login or the `GEMINI_API_KEY` environment
+variable. Keep keys out of command arguments, scripts and version control.
+
+```sh
+reel google api set
+reel google api status
+reel google video --text "A clay sphere rolling across a wood table" --dry-run
+```
+
+Set opens Google's login, which prefers the OS keychain and can fall back to
+Google's config file. Login can replace existing Google CLI credentials.
+Status reports sources only. `reel google api unset` runs Google's shared
+`gemini-api auth logout`. It leaves environment variables intact.
+
+The default is `gemini-omni-1.2-flash` (3 to 15 seconds, default 4).
+Google stores the interaction for background processing. The original MP4
+may contain audio. Reel plays only the frames.
+
+For [Veo on Google Cloud](https://docs.cloud.google.com/gemini/platform/models/video/generate-videos-from-text),
+enable the Vertex AI API on a billing-enabled project and configure application
+default credentials, for example with `gcloud auth application-default login`.
+Reel uses the Google Gen AI Go SDK in us-central1. Supply `--project` or
+`GOOGLE_CLOUD_PROJECT`. The two Veo models below support 4, 6 or 8 seconds.
+
+```sh
+reel google video --model veo-3.1-fast-generate-001 --project my-project --text "A rolling ball" --dry-run
+```
+
+Both paths support `--aspect 9:16` or `16:9`. Only remove `--dry-run` with
+approval to send the prompt and incur API charges. Check API billing and
+applicable Cloud credits first. Google One Flow credits do not pay API bills.
+
+## ElevenLabs generation and local import
 
 Preview the outbound prompt and settings locally first. Dry runs spend no
 credits and create no files.
@@ -61,7 +97,7 @@ file is required for rendering.
 
 Reel waits up to 20 minutes. A saved `.job` lets the same command resume
 polling or downloading without a new submission. An empty job marker means
-submission was uncertain. Check ElevenLabs history before removing that
+submission was uncertain. Check provider history before removing that
 marker. If the process was killed, confirm no preparation is active before
 removing its leftover `.pending` directory.
 

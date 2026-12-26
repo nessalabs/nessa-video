@@ -10,7 +10,13 @@ with no account and no internet connection.
 
 ## Use a generated video clip
 
-Preview a video request with `reel elevenlabs video --text "A rolling ball" --dry-run`.
+For Google AI Studio, run `reel google api set` once per user or provide
+`GEMINI_API_KEY`. Preview with `reel google video --text "A rolling ball" --dry-run`.
+This uses Gemini Omni. Cloud Veo requires separate Google Cloud credentials.
+Both services can incur API charges. Homebrew installs FFmpeg and includes
+the Google and ElevenLabs CLIs. Direct builds need FFmpeg for preparation.
+
+For ElevenLabs, preview a video request with `reel elevenlabs video --text "A rolling ball" --dry-run`.
 Remove `--dry-run` to generate with credits or use `reel elevenlabs video --file take.mp4`
 for a local recording. Preparation uses FFmpeg once. Use the returned path in
 a `movie` element and render offline. [Clip guide](skills/reel/references/video.md)
